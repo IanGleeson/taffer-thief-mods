@@ -1,0 +1,44 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"capItems\": true } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off: unused items are lost at the end of a mission, as in the original game.",
+    "capItems": "true: no more than the number in itemCaps of each item is carried over (the rest is lost). false: everything is carried over.",
+    "missionGear": "false: the mission's own arrows, potions and tools are taken out of your starting gear, so you start with only what you carried and what you buy. true: carried items are added to the mission's own gear. The first mission you play with this part keeps its gear, and so does the mission after one listed in noItemsFrom (Training by default).",
+    "itemCaps": "The items that can be carried over, with the most of each that is when capItems is on. Names are the game's own (FireArr = Fire Arrow, EarthArrow = Moss Arrow, Noise = Noisemaker, AirPotion = Breath Potion, HolyH2O = Holy Water). 0 stops an item being carried over at all (and with missionGear off, the mission's own stock of it is then kept).",
+    "holdItemsIn": "Missions you start without your gear. Your carried items wait for the next mission, and anything you finish this one with is added to them.",
+    "noItemsFrom": "Missions whose leftover items aren't carried over.",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "capItems": false,
+    "missionGear": false,
+    "itemCaps": {
+      "Broadhead": 20,
+      "Water": 8,
+      "FireArr": 4,
+      "EarthArrow": 4,
+      "GasArrow": 2,
+      "Noise": 3,
+      "RopeArrow": 4,
+      "Flashbomb": 4,
+      "Mine": 3,
+      "GasMine": 2,
+      "HealingPotion": 3,
+      "AirPotion": 2,
+      "SpeedPotion": 2,
+      "HolyH2O": 2,
+      "TP_SleepDart": 6,
+      "TP_SmokeBomb": 3,
+      "TP_FlareArrow": 4,
+      "TP_DecoyBell": 3,
+      "TP_MarkDart": 8,
+      "TP_SlowFall": 2,
+      "TP_VineArrow": 4,
+      "TP_GlassEye": 1
+    },
+    "holdItemsIn": ["Escape"],
+    "noItemsFrom": ["Training"],
+    "debug": false
+  }
+}

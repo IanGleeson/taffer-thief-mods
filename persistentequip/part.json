@@ -1,0 +1,6 @@
+{
+	"title": "Persistent Equipment",
+	"author": "Taffer",
+	"version": "1.0.1",
+	"description": "The arrows, potions and tools you finish a mission with are in the next mission's starting gear, in place of the mission's own. Keys, quest items and loot never carry over. The settings file can keep each mission's own gear as well, and set a limit for each item."
+}

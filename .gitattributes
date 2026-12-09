@@ -1,0 +1,2 @@
+# Files keep the line endings they have (scripts mix CRLF and LF on purpose: the game reads both).
+* -text

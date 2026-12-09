@@ -1,0 +1,31 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "Off by default, because the cone lets you hear guards through walls. Set it to true to have the cone sold in the shop.",
+    "price": "Price (sold for each mission, like other equipment).",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "reach": "How close (feet) a wall or door must be in front of you to listen through it.",
+    "hearing": "How far (feet) you can hear creatures.",
+    "settle": "Seconds of listening before you can tell where they are.",
+    "linger": "Seconds the markers stay after you stop listening.",
+    "moveLimit": "Feet you can drift before listening stops.",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and count per offer (offered only before the regular shop sells it).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": false,
+    "price": 300,
+    "shopFrom": "Cragscleft",
+    "reach": 3.0,
+    "hearing": 45.0,
+    "settle": 0.8,
+    "linger": 3.0,
+    "moveLimit": 0.4,
+    "name": "Listening Cone",
+    "description": "A brass ear-trumpet. Put it to a wall or door and hold the item key to hear who is on the other side, and where. Keep still while you listen.",
+    "blackMarket": {"tier": 1, "min": 1, "max": 1},
+    "debug": false
+  }
+}

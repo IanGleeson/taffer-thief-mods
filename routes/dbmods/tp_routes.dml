@@ -1,0 +1,28 @@
+DML1
+
+// Climbing Routes: settings controller on the player (see sq_scripts/tp_routes.nut)
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_RoutesMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPRoutesCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_RoutesMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_RoutesNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPRoutesNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_RoutesNetMP"

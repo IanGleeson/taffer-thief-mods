@@ -1,0 +1,45 @@
+DML1
+
+// Decoy Bell
+#script "Squirrel"
+
+// The bell: a grenade (Grenadz child, like the Smoke Bomb), thrown by the engine
+// like a Flash Bomb. Its look, physics and name are set by sq_scripts/tp_decoybell.nut.
+//  - "Don't Inherit" keeps any inherited script off it;
+//  - CollisionType 9 = bounce, no collision sound: guards don't hear it land or roll
+//    (it only calls them once it stops and rings - see the script).
+CreateArch "Grenadz" "TP_DecoyBell"
+{
+	+ObjProp "SalePrice" = 175
+	+ObjProp "CollisionType" = 9
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPDecoyBellScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop.
+CreateArch "MetaProperty" "TP_BellMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBellCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_BellMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_BellNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBellNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_BellNetMP"

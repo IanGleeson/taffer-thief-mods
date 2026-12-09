@@ -1,0 +1,43 @@
+DML1
+
+// Marking Darts
+#script "Squirrel"
+
+// The dart: a plain projectile like the Sleep Dart. Its look, weapon slot and
+// sticking are set up by sq_scripts/tp_markingdarts.nut.
+CreateArch "Projectile" "TP_MarkDart"
+{
+	+ObjProp "SalePrice" = 40
+	+ObjProp "StackCount" = 1
+	+ObjProp "Scripts"
+	{
+		"Script 0" "CollisionStick"
+		"Script 1" "TPMarkDartScript"
+		"Don't Inherit" FALSE
+	}
+}
+
+// Controller on the player: stocks the shop, keeps marks across saved games.
+CreateArch "MetaProperty" "TP_MarkMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMarkCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_MarkMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_MarkNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMarkNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_MarkNetMP"

@@ -1,0 +1,44 @@
+Title: Weapon Wheel+
+
+Look-alike replacements for the remaster's action wheels that can also show items added by mods.
+
+[h2]What it does[/h2]
+[list]
+[*]Z (weapons): Sleep Darts, Flare Arrows and Marking Darts from Taffer's Tools join at the bottom, and Vine Arrows sit beside the Rope Arrow.
+[*]X (tools): Smoke Bombs and Decoy Bells sit beside the Flash Bomb, the Listening Cone and Glass Eye beside the Compass, and the Slow-Fall Potion beside the Speed Potion.
+[*]V (items): keys, scrolls, loot and everything else you carry.
+[/list]
+It works like the original: hold the key, point the cursor at an item and release the key to select it. Esc cancels, and another wheel's key switches wheels. Items you don't carry are dimmed, and the highlighted one turns slowly with its description underneath.
+
+It's also useful without the other mods, because the items wheel shows a picture for every item you carry.
+
+The wheels open with Z, X and V. If you've rebound the "Action Wheel" keys, set the same keys in the settings file.
+
+[h2]Known limitations[/h2]
+[list]
+[*]The mouse cursor stays visible while a wheel is open.
+[*]Keyboard and mouse only. Gamepads keep the original wheels.
+[*]Items unique to one mission may show only their name.
+[/list]
+[h2]For mod authors[/h2]
+Other mods can add their own wheel entries. See the registry notes at the end of sq_scripts/tp_weaponwheel.nut.
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Eight mods that work alone or together. None needs any of the others.
+[list]
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion
+[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes
+[*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
+[*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
+[*][b]Music Boxes[/b]: antique music boxes in the grand houses
+[*][b]Map Fragments[/b]: hand-drawn map pages for the areas the maps leave out
+[*][b]Treasure Notes[/b]: notes, found or bought, that point at hidden loot
+[*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
+[/list]
+With all of them, the Black Market can offer the new tools early, and Weapon Wheel+ gives them their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

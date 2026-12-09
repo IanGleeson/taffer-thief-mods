@@ -1,0 +1,38 @@
+Title: Black Market
+
+Before each mission, a fence slips a few extra items into the shop.
+
+[h2]What it does[/h2]
+Every shop gets [b]2-4 Black Market offers[/b], marked "(Black Market)" with their price compared to the normal one. Prices swing from 20% below to 40% above normal, and now and then one offer is a half-price [b]Black Market Deal[/b].
+[list]
+[*]Better gear unlocks as the campaign goes on: water and moss arrows, potions, noisemakers and rope arrows from Lord Bafford's Manor; flash bombs, holy water, fire arrows and mines from Down in the Bonehoard; gas arrows, speed potions and gas mines from Thieves' Guild.
+[*]Only items the regular shop isn't already selling are offered.
+[*]Offers are fixed per campaign and mission - reloading or restarting doesn't reroll them. (One exception: if you skipped Training, restarting Lord Bafford's Manor rolls new offers there.)
+[*]Bought items lose the "(Black Market)" tag once the mission starts.
+[/list]
+[h2]With the other mods[/h2]
+Offers Sleep Darts, Smoke Bombs and the Rope Upgrades a mission or two before they reach the regular shop. One-time upgrades are never offered once you own them, and never in both shops at once.
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Twelve small mods that work alone or together - none needs any of the others:
+[list]
+[*][b]Persistent Purse[/b] - unspent shop gold carries over to the next mission
+[*][b]Black Market[/b] - extra, randomly rolled shop offers each mission
+[*][b]Sleep Darts[/b] - a knockout dart for unsuspecting guards
+[*][b]Rope Upgrades[/b] - longer ropes, and rope arrows that bite into stone
+[*][b]Smoke Bombs[/b] - a thrown smoke screen
+[*][b]Weapon Wheel+[/b] - the action wheels, able to show the new items
+[*][b]Music Boxes[/b] - antique music boxes in the grand houses
+[*][b]Flare Arrows[/b] - arrows that light up the dark and burn the undead
+[*][b]Decoy Bell[/b] - a rolling bell that calls guards to where it stops
+[*][b]Marking Darts[/b] - tag a guard and see where he is, through walls
+[*][b]Listening Cone[/b] - put it to a wall and hear who's beyond, and where
+[*][b]Glass Eye[/b] - throw it, then look through it
+[/list]
+Together, the Black Market can offer the new items early, and Weapon Wheel+ gives all the new items their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

@@ -1,0 +1,33 @@
+DML1
+
+// Treasure Notes
+#script "Squirrel"
+
+// A mission has up to three notes. Each slot is a vanilla scroll (picked up into the
+// inventory, read when used). Name, description, price, text (books/english/tpnN_k.str)
+// and art (books/tpnN_k/: the parchment with the sketch) are set per mission by
+// sq_scripts/tp_treasurenotes.nut.
+CreateArch "Scroll" "TP_TNote1"
+{
+	+ObjProp "SalePrice" = 50
+}
+CreateArch "Scroll" "TP_TNote2"
+{
+	+ObjProp "SalePrice" = 50
+}
+CreateArch "Scroll" "TP_TNote3"
+{
+	+ObjProp "SalePrice" = 50
+}
+
+// Controller on the player: stocks the shop, puts the found notes in the level.
+CreateArch "MetaProperty" "TP_TNotesMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPTNotesCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_TNotesMP"

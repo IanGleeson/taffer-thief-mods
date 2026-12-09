@@ -1,0 +1,72 @@
+{
+ "lullaby": {
+  "title": "Brahms - Lullaby (Wiegenlied, 1868)",
+  "file": "tpmb_lullaby",
+  "seconds": 43.4
+ },
+ "elise": {
+  "title": "Beethoven - Fur Elise (1810)",
+  "file": "tpmb_elise",
+  "seconds": 40.8
+ },
+ "gymnopedie": {
+  "title": "Satie - Gymnopedie No. 1 (1888)",
+  "file": "tpmb_gymnopedie",
+  "seconds": 59.0
+ },
+ "greensleeves": {
+  "title": "Greensleeves (traditional, 16th century)",
+  "file": "tpmb_greensleeves",
+  "seconds": 43.0
+ },
+ "odetojoy": {
+  "title": "Beethoven - Ode to Joy (Symphony No. 9, 1824)",
+  "file": "tpmb_odetojoy",
+  "seconds": 39.6
+ },
+ "minuet": {
+  "title": "Petzold - Minuet in G (Anna Magdalena Bach notebook, 1725)",
+  "file": "tpmb_minuet",
+  "seconds": 32.4
+ },
+ "toccata": {
+  "title": "Bach - Toccata in D minor (BWV 565)",
+  "file": "tpmb_toccata",
+  "seconds": 40.1
+ },
+ "mountainking": {
+  "title": "Grieg - In the Hall of the Mountain King (1875)",
+  "file": "tpmb_mountainking",
+  "seconds": 38.9
+ },
+ "funeralmarch": {
+  "title": "Chopin - Funeral March (Piano Sonata No. 2, 1839)",
+  "file": "tpmb_funeralmarch",
+  "seconds": 41.6
+ },
+ "scarborough": {
+  "title": "Scarborough Fair (traditional English ballad)",
+  "file": "tpmb_scarborough",
+  "seconds": 35.6
+ },
+ "auldlangsyne": {
+  "title": "Auld Lang Syne (traditional Scottish, 1788)",
+  "file": "tpmb_auldlangsyne",
+  "seconds": 45.3
+ },
+ "canon": {
+  "title": "Pachelbel - Canon in D (c. 1690)",
+  "file": "tpmb_canon",
+  "seconds": 49.6
+ },
+ "habanera": {
+  "title": "Bizet - Habanera (Carmen, 1875)",
+  "file": "tpmb_habanera",
+  "seconds": 32.1
+ },
+ "cancan": {
+  "title": "Offenbach - Can-Can (Orpheus in the Underworld, 1858)",
+  "file": "tpmb_cancan",
+  "seconds": 30.2
+ }
+}

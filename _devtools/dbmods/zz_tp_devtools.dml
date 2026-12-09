@@ -1,0 +1,16 @@
+DML1
+
+// ThiefPurse dev tools - TESTING ONLY. Named zz_ so it loads after the
+// packages whose archetypes it builds on.
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_DevMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPDevCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_DevMP"

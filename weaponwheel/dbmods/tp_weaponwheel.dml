@@ -1,0 +1,16 @@
+DML1
+
+// Weapon Wheel+: a controller on the player so the wheel knows whose
+// inventory to show. The wheel itself is an overlay set up by the script.
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_WheelMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPWheelCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_WheelMP"

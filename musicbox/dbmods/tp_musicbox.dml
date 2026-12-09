@@ -1,0 +1,42 @@
+DML1
+
+// Music Boxes
+#script "Squirrel"
+
+// A parlour music box: furniture (fixed in place, like the vanilla Harp) whose
+// "use" runs our script. Model, name and frob settings are applied by
+// sq_scripts/tp_musicbox.nut on every load (saved games restore archetype
+// properties).
+CreateArch "Furniture" "TP_MusicBox"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMusicBox"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: places this mission's boxes when the mission starts.
+CreateArch "MetaProperty" "TP_MBoxMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMBoxCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_MBoxMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_MBoxNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMBoxNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_MBoxNetMP"

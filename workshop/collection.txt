@@ -1,0 +1,18 @@
+Title: Taffer's Thief Tweaks
+
+Eight mods for Thief: The Dark Project Remastered: new tools, permanent upgrades, changes to the shop, action wheels that can show the new items, music boxes, extra map pages, treasure notes and new climbing routes. Each works on its own, and they also work together.
+
+[list]
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion.
+[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes.
+[*][b]Taffer's Economy[/b]: Persistent Purse (unspent gold carries over), Persistent Equipment (unused items carry over) and the Black Market (extra, randomly rolled offers).
+[*][b]Weapon Wheel+[/b]: look-alike action wheels that give the new items their own slots.
+[*][b]Music Boxes[/b]: fourteen antique music boxes in the grand houses, each with its own old tune.
+[*][b]Map Fragments[/b]: one extra hand-drawn map page per mission for an area its map leaves out.
+[*][b]Treasure Notes[/b]: 33 notes that point at hidden loot, found in the levels or bought from your fence.
+[*][b]Climbing Routes[/b]: new rope and ladder climbs in all 16 missions. 76 lead to small caches of loot and 17 up to high ledges that go on to another part of the level, and 7 floor crawlspaces link rooms.
+[/list]
+
+Enable them in [b]Extras > Mods[/b] (select, Add, Apply). The order of the list only matters for Climbing Routes: it replaces whole mission files, so it has to be above T1 Fixed.
+
+[i]For the original campaign. By Taffer.[/i]

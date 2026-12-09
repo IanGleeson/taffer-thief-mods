@@ -1,0 +1,29 @@
+DML1
+
+// Black Market: attach the controller script to the player (Garrett)
+// through its own metaproperty.
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_MarketMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMarketCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_MarketMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_MarketNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMarketNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_MarketNetMP"

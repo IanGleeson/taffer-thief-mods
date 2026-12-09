@@ -1,0 +1,749 @@
+// ============================================================================
+//  Weapon Wheel+  v1.0.5
+//  for Thief: The Dark Project Remastered (Nightdive KEX engine)
+//
+//  Replaces the three action wheels - weapons (hold Z), tools (X) and items
+//  (V) - with look-alikes that can also show items added by mods (Sleep
+//  Darts in the weapon wheel's free bottom slot, Smoke Bombs beside the Flash
+//  Bomb). Same layout as the original: point the cursor at an item, release
+//  the key to select it, Esc to cancel; items you don't carry are dimmed; the
+//  highlighted one revolves.
+//
+//  Other mods add slots via ::TPWheelRegistry (format at the bottom).
+//  Art: intrface/TPww_<key>*.png (sharp, drawn as scaled overlay layers) and
+//  intrface/TPwf_<key>*.png (fallback, drawn 1:1 on the 480-tall canvas).
+//
+//  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
+// ============================================================================
+
+// Overlay layers outlive the scripts: loading a save or starting a mission
+// restarts the scripts but keeps the old run's layers, which nothing can reach
+// any more (the engine allows only 64 in total). Free them before we make new ones.
+for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) {} }
+
+::TPWheel <- {
+
+    VERSION = "1.0.5"
+    TAG     = "WeaponWheel"   // log prefix
+
+    // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
+    SETTINGS = {
+        selectWith        = ["INPUT", "text"]
+        cursorDeadZone    = ["CURSOR_DEAD", "num", 0, 200]
+        snapDegrees       = ["SNAP_DEG", "num", 1, 180]
+        lookGain          = ["LOOK_GAIN", "num", 0.01, 10]
+        lookDeadZone      = ["STICK_DEAD", "num", 0, 0.95]
+        spinMsPerFrame    = ["SPIN_MS", "int", 10, 1000]
+        dimAlpha          = ["DIM_ALPHA", "int", 0, 255]
+        namesUpTo         = ["CROWDED", "int", 1, 60]
+        showPointer       = ["SHOW_POINTER", "bool"]
+        keys              = ["CFG_KEYS", "list"]
+        labelColour       = ["COL_LABEL", "list"]
+        highlightColour   = ["COL_HI", "list"]
+        dimColour         = ["COL_DIM", "list"]
+        descriptionColour = ["COL_DESC", "list"]
+        debug             = ["DEBUG", "bool"]
+    }
+
+    // ---- Settings ----------------------------------------------------------
+    // keys that open each wheel (your "Action Wheel" keys): weapons, tools, items
+    WHEEL_KEYS  = [['z', "weapons"], ['x', "tools"], ['v', "items"]]
+    TOOLS_START = -18     // tools are spaced evenly round the wheel, the first this far from the top
+    RING_UNITS  = 376     // the ring of pictures is one layer this many canvas units square...
+    RING_PX     = 1692    // ...made from intrface/TPww_ring.png (blank, 4.5 px per unit = sharp at 4K)
+    RADIUS      = 162     // canvas units (canvas is 480 tall, scaled to the screen)
+    ICON        = 46      // item picture size
+    ICON_HI     = 62      // highlighted (revolving) picture size
+    ICON_ABOVE  = 22      // picture centre sits this far above its label
+    PTR_RADIUS  = 125     // gold pointer distance from the centre
+    PTR_SIZE    = 22
+    DESC_Y      = 438     // description line (canvas y) - below the bottom slot's label
+    DESC_W      = 600     // longer descriptions wrap onto more lines
+    CROWDED     = 12      // with more items than this, only the highlighted item's name is shown
+    CURSOR_DEAD = 40      // cursor mode: no pick while the cursor is this close to the centre (canvas units)
+    SHOW_POINTER = false  // the gold arrowhead (the cursor does that job in cursor mode)
+    INPUT       = "cursor" // "cursor": cursor mode (view stays still; cursor visible)
+                           // "look": mouse-look (no cursor, but leaves a small up/down tilt)
+    LOOK_GAIN   = 0.3     // stick travel per degree the view turns (full lean at ~3 degrees)
+    LOOK_SIGN_X = 1.0     // flip if left/right is reversed
+    LOOK_SIGN_Y = 1.0     // flip if up/down is reversed
+    STICK_DEAD  = 0.35    // stick must lean this far before anything is picked
+    SNAP_DEG    = 30      // pick the nearest item within this many degrees
+    SPIN_FRAMES = 48      // revolve frames per turn (intrface/TPww_<key>_s00.._s47)
+    SPIN_MS     = 42      // ms per revolve frame (48 x 42 ms = one turn in 2 s)
+    DIM_ALPHA   = 70      // 0-255 for items you don't carry
+    DEBUG       = false
+
+    COL_LABEL   = [214, 208, 196]
+    COL_HI      = [255, 255, 255]
+    COL_DIM     = [96, 96, 96]
+    COL_DESC    = [232, 228, 220]
+
+    // The original wheel's 9 weapons, 36 degrees apart clockwise from the top
+    // (0 = up). The bottom position (180) is free for mods.
+    SLOTS = [
+        { key = "blackjack",  arch = "Blackjack",  angle = 0,   label = "Blackjack",        desc = "This weapon will knock out an unsuspecting target with little noise and no blood." }
+        { key = "water",      arch = "Water",      angle = 36,  label = "Water Arrow",      desc = "The water arrow does not do any damage, but it douses torches and other burning objects." }
+        { key = "eartharrow", arch = "EarthArrow", angle = 72,  label = "Moss Arrow",       desc = "This arrow sends out a cloud of moss upon impact, which settles into a soft and silent carpet." }
+        { key = "noise",      arch = "Noise",      angle = 108, label = "Noisemaker Arrow", desc = "The mechanism in this arrow produces a strange noise upon impact, useful as a distraction." }
+        { key = "ropearrow",  arch = "RopeArrow",  angle = 144, label = "Rope Arrow",       desc = "This arrow will stick into wooden surfaces and deploy a hanging rope." }
+        { key = "gasarrow",   arch = "GasArrow",   angle = 216, label = "Gas Arrow",        desc = "This arrow explodes on impact into a cloud of knockout gas, putting most living creatures inside its area to sleep." }
+        { key = "firearr",    arch = "FireArr",    angle = 252, label = "Fire Arrow",       desc = "This arrow will explode on impact, damaging its target and setting burnables such as torches on fire." }
+        { key = "broadhead",  arch = "Broadhead",  angle = 288, label = "Broadhead Arrow",  desc = "This is a sharp arrow." }
+        { key = "sword",      arch = "Sword",      angle = 324, label = "Sword",            desc = "In addition to putting holes in the enemy, a sword can block a foe's attack." }
+    ]
+
+    // The original tools wheel, clockwise from the top-left (spaced evenly).
+    TOOLS = [
+        { key = "flashbomb",     arch = "Flashbomb",     label = "Flash Bomb",                desc = "This grenade will produce a bright flash of light, blinding enemies who are looking at it - or the unwary thief." }
+        { key = "holyh2o",       arch = "HolyH2O",       label = "Holy Water",                desc = "This vial of Hammer-sanctified liquid is potent protection against the undead when used on your water arrows." }
+        { key = "gasmine",       arch = "GasMine",       label = "Gas Mine",                  desc = "This grenade will explode when touched into a cloud of knockout gas, putting most living creatures inside its area to sleep." }
+        { key = "lockpicklg",    arch = "LockPickLG",    label = "Triangle-toothed Lockpick", desc = "These tools will let you unlock most locks, with a little work." }
+        { key = "speedpotion",   arch = "SpeedPotion",   label = "Speed Potion",              desc = "This potion will greatly increase your speed for a little while." }
+        { key = "compass",       arch = ["Compass", "Compass2"], label = "Compass",           desc = "Shows which way is north." }
+        { key = "healingpotion", arch = "HealingPotion", label = "Healing Potion",            desc = "This potion restores lost health." }
+        { key = "airpotion",     arch = "AirPotion",     label = "Breath Potion",             desc = "This potion will provide you an extra few seconds of air when swimming underwater." }
+        { key = "lockpicksm",    arch = "LockPickSM",    label = "Square-toothed Lockpick",   desc = "These tools will let you unlock most locks, with a little work." }
+        { key = "mine",          arch = "Mine",          label = "Mine",                      desc = "This grenade will produce a fiery explosion when touched." }
+    ]
+
+    // ---- Runtime -----------------------------------------------------------
+    wheel = "weapons"   // which wheel is open
+    wheelKey = 'z'
+
+    player = 0
+    open = false
+    toggledCursor = false
+    mouse = [426, 240]
+    lastMouse = null
+    moved = false
+    stick = [0.0, 0.0]
+    slots = []          // { def, obj, count, x, y }
+    sel = -1
+    openedAt = 0
+    layers = null       // true = overlay layers work, false = plain fallback, null = untested
+    loggedOnce = false
+    // Engine limits (measured in-game):
+    //  - only ~12-15 overlay layers get drawn per frame (the rest silently vanish)
+    //  - ~128 loaded bitmaps; layers and bitmaps both outlive the scripts
+    //  - a layer can only be redrawn during DrawTOverlay, before any layer is drawn
+    //    (BeginTOverlayUpdate fails elsewhere; redrawing after drawing breaks the pass)
+    // So the wheel uses 3 layers: the ring (all item pictures, drawn into one big layer
+    // when the wheel opens or the highlight moves), the revolving item and the pointer.
+    // Everything exists only while the wheel is open and is freed on close.
+    ringLayer = -1
+    ringSel = -2        // highlight the ring was last drawn for
+    spinLayer = -1
+    ptrLayer = -1
+    stillBms = []       // bitmaps behind the layers (freed after the layers on close)
+    frameBms = {}       // revolve frame -> bitmap, for the highlighted item (loaded as needed)
+    ptrBms = {}         // pointer step -> bitmap
+    hiKey = ""
+    hiAt = 0
+    spinShown = -1      // revolve frame currently drawn into spinLayer (-1 = none yet)
+    ptrShown = -1
+    ptrAt = [0, 0]
+
+
+    function Canvas()
+    {
+        local w = int_ref(), h = int_ref();
+        try { Engine.GetCanvasSize(w, h); return [w.tointeger(), h.tointeger()]; } catch (e) {}
+        return [853, 480];
+    }
+
+    function Registry(which)
+    {
+        local out = [];
+        if ("TPWheelRegistry" in getroottable())
+            foreach (k, d in ::TPWheelRegistry)
+                if ((("wheel" in d) ? d.wheel : "weapons") == which) out.append(d);
+        return out;
+    }
+
+    function Arches(d) { return (typeof d.arch == "array") ? d.arch : [d.arch]; }
+    function Norm(a) { a = a % 360.0; return (a < 0) ? a + 360.0 : a; }
+
+    // Every archetype that has a place on the weapons or tools wheel.
+    function Claimed()
+    {
+        local c = {};
+        foreach (list in [SLOTS, TOOLS, Registry("weapons"), Registry("tools")])
+            foreach (d in list) foreach (a in Arches(d)) c[a.tolower()] <- true;
+        if ("TPWheelHidden" in getroottable()) foreach (k, v in ::TPWheelHidden) c[k.tolower()] <- true;
+        return c;
+    }
+
+    // The entries for one wheel: { key, arch, label, desc, angle, obj? }
+    function Defs(which, inv)
+    {
+        local defs = [];
+        if (which == "weapons") {
+            foreach (d in SLOTS) defs.append(d);
+            local extra = Registry("weapons");
+            foreach (d in extra) defs.append(d);
+            if (extra.len() <= 1) return defs;     // the original layout; one extra takes the free bottom slot
+            // several extra weapons (e.g. Sleep Darts and Flare Arrows): everything evenly
+            // round the ring, in the order of the angles they ask for
+            defs.sort(@(a, b) (a.angle <=> b.angle));
+            local out = [], n = defs.len();
+            foreach (i, d in defs) {
+                local e = clone d;
+                e.angle = i * 360.0 / n;
+                out.append(e);
+            }
+            return out;
+        }
+        if (which == "tools") {
+            foreach (d in TOOLS) defs.append(d);
+            // registered tools, each placed after the one it names (which may itself be a
+            // registered tool: those wait until it's in place). "after" can be a list: the first
+            // one that's on the wheel (or still to be placed) is used, so a part that's switched
+            // off falls back to the next name.
+            local pending = Registry("tools");
+            while (pending.len() > 0) {
+                local later = [], keys = {};
+                foreach (d in pending) keys[d.key] <- true;
+                foreach (d in pending) {
+                    local at = -1, wait = false;
+                    local names = !("after" in d) ? [] : (typeof d.after == "array" ? d.after : [d.after]);
+                    foreach (name in names) {
+                        foreach (i, e in defs) if (e.key == name) at = i + 1;
+                        if (at >= 0) break;
+                        if ((name in keys) && name != d.key) { wait = true; break; }
+                    }
+                    if (wait) { later.append(d); continue; }
+                    defs.insert(at < 0 ? defs.len() : at, d);
+                }
+                if (later.len() == pending.len()) { foreach (d in later) defs.append(d); break; }   // a loop
+                pending = later;
+            }
+        } else {
+            // items: whatever else you carry
+            local claimed = Claimed();
+            foreach (o in inv.objs) {
+                local arch = Object.GetName(Object.Archetype(o));
+                if (arch.tolower() in claimed) continue;
+                local t = -1;
+                try { t = Property.Get(o, "InvType"); } catch (e) {}
+                if (t == 2) continue;                                // a weapon
+                local model = "";
+                try { model = Property.Get(o, "ModelName"); } catch (e) {}
+                if (typeof model != "string") model = "";
+                local label = ObjText(o, "objnames", "GameName");
+                defs.append({ key = "m_" + model.tolower(), arch = arch, obj = o,
+                              label = (label != "") ? label : arch, desc = ObjText(o, "objdescs", "GameDesc") });
+            }
+        }
+        // evenly spaced
+        local n = defs.len();
+        local start = (which == "tools") ? TOOLS_START : ((n <= 1) ? 0.0 : -180.0 / n);
+        local out = [];
+        foreach (i, d in defs) {
+            local e = clone d;
+            e.angle <- Norm(start + i * 360.0 / n);
+            out.append(e);
+        }
+        return out;
+    }
+
+    // An object's display name / description: the game's string tables, else the
+    // quoted text in its GameName / GameDesc property.
+    function ObjText(o, table, prop)
+    {
+        local s = "";
+        try { s = Data.GetObjString(o, table); } catch (e) {}
+        if (typeof s == "string" && s != "" && s.find("_") == null) return s;
+        try {
+            local g = Property.Get(o, prop);
+            if (typeof g == "string") {
+                local q = g.find("\""), r = (q != null) ? g.find("\"", q + 1) : null;
+                if (r != null) {
+                    local t = g.slice(q + 1, r);
+                    local cost = t.find("  Cost:");                  // shop descriptions end with a price
+                    return (cost != null) ? t.slice(0, cost) : t;
+                }
+            }
+        } catch (e) {}
+        return "";
+    }
+
+    function Inventory()
+    {
+        local have = {}, objs = [];
+        if (player == 0) return { have = have, objs = objs };
+        foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), player, 0)) {
+            local o = sLink(l).dest;
+            have[Object.GetName(Object.Archetype(o)).tolower()] <- o;
+            objs.append(o);
+        }
+        return { have = have, objs = objs };
+    }
+
+    // ---- Bitmaps and overlay layers ------------------------------------------------
+    function Two(n) { return (n < 10 ? "0" : "") + n; }
+    function Load(name)
+    {
+        local bm = -1;
+        try { bm = DarkOverlay.GetBitmap(name, "intrface\\"); } catch (e) {}
+        return bm;
+    }
+    function Flush(bm) { if (bm >= 0) try { DarkOverlay.FlushBitmap(bm); } catch (e) {} }
+    function Free(h) { if (h >= 0) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) {} }
+
+    // A layer made from a picture file (its bitmap is kept until the wheel closes).
+    function MakeLayer(name)
+    {
+        local bm = Load(name);
+        if (bm < 0) return -1;
+        local h = -1;
+        try { h = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, bm, true); } catch (e) {}
+        if (h < 0) { Flush(bm); return -1; }
+        stillBms.append(bm);
+        return h;
+    }
+
+    // Replace a layer's picture. Only works inside DrawTOverlay, before drawing.
+    function Redraw(layer, bm)
+    {
+        if (layer < 0 || bm < 0) return false;
+        if (!DarkOverlay.BeginTOverlayUpdate(layer)) return false;
+        DarkOverlay.FillTOverlay(0, 0);                 // clear to transparent
+        DarkOverlay.DrawBitmap(bm, 0, 0);
+        DarkOverlay.EndTOverlayUpdate();
+        return true;
+    }
+
+    // The previous item's revolve frames are let go a little later, not at once: the
+    // engine may still be drawing from one this frame, and a freed slot gets reused by
+    // the next picture loaded (seen as a big stray picture when jiggling the mouse).
+    retired = []        // [bitmap, release time]
+    function FlushFrames()
+    {
+        local at = Engine.SimTime() + 500;
+        foreach (f, bm in frameBms) retired.append([bm, at]);
+        frameBms = {};
+    }
+    function FlushRetired(all)
+    {
+        local now = Engine.SimTime(), keep = [];
+        foreach (r in retired) { if (all || now >= r[1]) Flush(r[0]); else keep.append(r); }
+        retired = keep;
+    }
+
+    // Draw every item picture into the ring layer - except the highlighted one, which
+    // revolves in its own layer (unless it has no revolve frames: spinShown == -2).
+    function RedrawRing()
+    {
+        if (ringLayer < 0 || !DarkOverlay.BeginTOverlayUpdate(ringLayer)) return false;
+        DarkOverlay.FillTOverlay(0, 0);
+        local c = Canvas(), k = RING_PX.tofloat() / RING_UNITS;
+        local x0 = c[0] / 2 - RING_UNITS / 2, y0 = c[1] / 2 - ICON_ABOVE - RING_UNITS / 2;
+        foreach (i, s in slots) {
+            if ((i == sel && spinShown != -2) || s.bm < 0) continue;
+            DarkOverlay.DrawBitmap(s.bm, ((s.x - ICON / 2 - x0) * k).tointeger(), ((s.y - ICON_ABOVE - ICON / 2 - y0) * k).tointeger());
+        }
+        DarkOverlay.EndTOverlayUpdate();
+        ringSel = sel;
+        return true;
+    }
+
+    // Start of DrawTOverlay: redraw what changed (ring, pointer, revolving item).
+    function UpdateLayers()
+    {
+        // At most ONE layer redraw per frame: a second one in the same frame can land on
+        // the screen itself (a big copy of the picture flashing up at the left).
+        if (layers != true) return;
+        FlushRetired(false);
+        local key = (sel >= 0) ? slots[sel].def.key : "";
+        if (key != hiKey) {
+            FlushFrames();
+            hiKey = key; hiAt = Engine.SimTime(); spinShown = -1;
+        }
+        local f = ((Engine.SimTime() - hiAt) / SPIN_MS).tointeger() % SPIN_FRAMES;
+        if (key.len() > 2 && key.slice(0, 2) == "m_") f -= f % 2;         // items-wheel art: every other frame (24)
+        if (key != "" && spinShown == -1) { SpinTo(key, f); if (spinShown != -2) return; }   // newly highlighted item first
+        if (ringSel != sel) { RedrawRing(); return; }                      // then the ring without it
+        if (key == "") return;
+        local step = ((slots[sel].def.angle + 5) / 10).tointeger() % 36;
+        if (ptrLayer >= 0 && step != ptrShown) {
+            if (!(step in ptrBms)) ptrBms[step] <- Load("TPww_ptr" + Two(step));
+            if (Redraw(ptrLayer, ptrBms[step])) ptrShown = step;
+            return;
+        }
+        if (spinShown >= 0 && f != spinShown) SpinTo(key, f);
+    }
+
+    // spinShown: frame on show, -1 = not yet, -2 = this item can't revolve (no revolve
+    // frames, or no spin layer) - its still stays in the ring instead.
+    function SpinTo(key, f)
+    {
+        if (spinLayer < 0) { spinShown = -2; return; }
+        if (!(f in frameBms)) frameBms[f] <- Load("TPww_" + key + "_s" + Two(f));
+        if (frameBms[f] < 0) { spinShown = -2; return; }
+        if (Redraw(spinLayer, frameBms[f])) spinShown = f;
+    }
+
+    function DestroyAll()
+    {
+        Free(ringLayer); Free(spinLayer); Free(ptrLayer);
+        ringLayer = -1; spinLayer = -1; ptrLayer = -1; ringSel = -2;
+        foreach (bm in stillBms) Flush(bm);
+        foreach (st, bm in ptrBms) Flush(bm);
+        stillBms = []; ptrBms = {};
+        FlushFrames();
+        FlushRetired(true);            // the layers are gone, nothing can still draw from them
+        hiKey = ""; spinShown = -1; ptrShown = -1;
+    }
+
+    function Place(layer, cx, cy, size, alpha)
+    {
+        DarkOverlay.UpdateTOverlaySize(layer, size, size);
+        DarkOverlay.UpdateTOverlayPosition(layer, (cx - size / 2).tointeger(), (cy - size / 2).tointeger());
+        DarkOverlay.UpdateTOverlayAlpha(layer, alpha);
+        DarkOverlay.DrawTOverlayItem(layer);
+    }
+
+    // ---- Mouse input ------------------------------------------------------------------
+    // No working way to hide or move the cursor (cursor cvars do nothing from scripts,
+    // every ShockOverlay call CRASHES the game) and scripts can't change the mouse
+    // sensitivity. So the wheel stays in mouse-look: the view's turn each frame drives
+    // the stick (a few degrees is a full lean), and when the wheel closes the player is
+    // turned back to where they were facing when it opened.
+    lastFacing = null
+    openView = null     // camera facing when the wheel opened
+    rawLook = [0.0, 0.0]
+    function Facing() { try { local f = Camera.GetFacing(); return [f.z, f.y]; } catch (e) {} return null; }
+    function AngleDiff(a, b) { local d = a - b; while (d > 180.0) d -= 360.0; while (d < -180.0) d += 360.0; return d; }
+    // Turn the player back to the heading they had when the wheel opened. (Measured:
+    // Object.Teleport restores the heading exactly; the up/down look angle can't be
+    // set from scripts, so a small tilt from picking a top/bottom item stays.)
+    function RestoreView()
+    {
+        if (openView == null || player == 0) return;
+        try { Object.Teleport(player, Object.Position(player), vector(0, openView.y, openView.z), 0); }
+        catch (e) { Log("couldn't turn back: " + e); }
+        openView = null;
+    }
+    invertY = 1.0
+    function ReadInvert()
+    {
+        try { local v = Engine.BindingGetFloat("mouse_invert"); invertY = (v != null && v.tofloat() > 0.5) ? -1.0 : 1.0; } catch (e) { invertY = 1.0; }
+    }
+
+    // ---- Open / close ------------------------------------------------------------
+    // A failure part-way (e.g. a malformed entry from another mod) frees what was already made,
+    // instead of leaving overlay layers behind on every key press.
+    function Open(which)
+    {
+        if (open) return;
+        try { OpenWheel(which); }
+        catch (e) {
+            Log("ERROR opening the wheel: " + e);
+            if (open) Close(false); else { DestroyAll(); slots = []; }
+        }
+    }
+    function OpenWheel(which)
+    {
+        wheel = which;
+        local c = Canvas(), cx = c[0] / 2, cy = c[1] / 2;
+        local inv = Inventory();
+        slots = [];
+        foreach (d in Defs(which, inv)) {
+            local a = d.angle * PI / 180.0;
+            local obj = ("obj" in d) ? d.obj : 0;
+            if (obj == 0) foreach (k in Arches(d)) if (k.tolower() in inv.have) { obj = inv.have[k.tolower()]; break; }
+            local count = -1;
+            if (obj > 0) try { if (Property.Possessed(obj, "StackCount")) count = Property.Get(obj, "StackCount"); } catch (e) {}
+            slots.append({ def = d, obj = obj, count = count, bm = -1,
+                           x = cx + sin(a) * RADIUS, y = cy - cos(a) * RADIUS });
+        }
+        // three layers, each made from a picture file of the right pixel size
+        if (slots.len() > 0) {                                 // (tried again every open)
+            ringLayer = MakeLayer("TPww_ring");
+            spinLayer = MakeLayer("TPww_blackjack_s00");      // any revolve frame
+            if (SHOW_POINTER) ptrLayer = MakeLayer("TPww_ptr00");
+            layers = (ringLayer >= 0);
+            if (!layers) Log("overlay layers unavailable - using small plain pictures");
+        }
+        // item pictures: full-size (dimmed if you don't carry it) for the ring, small for the fallback
+        foreach (s in slots) {
+            s.bm = Load(((layers == true) ? ((s.obj > 0) ? "TPww_" : "TPwd_") : "TPwf_") + s.def.key);
+            if (s.bm >= 0) stillBms.append(s.bm);
+        }
+        open = true; sel = -1; openedAt = Engine.SimTime();
+        stick = [0.0, 0.0]; lastMouse = null; moved = false; toggledCursor = false; lastFacing = null;
+        if (INPUT == "look") { ReadInvert(); try { local f = Camera.GetFacing(); openView = vector(f.x, f.y, f.z); } catch (e) { openView = null; } }
+        else {
+            try { if (!ShockGame.MouseCursor()) { ShockGame.ToggleCursor(); toggledCursor = true; } }
+            catch (e) { Log("cursor mode failed: " + e); }
+        }
+        if (!loggedOnce) {
+            loggedOnce = true;
+            Log("first open: canvas " + c[0] + "x" + c[1] + ", " + slots.len() + " slots, pictures via "
+                + (layers == true ? "scaled overlay layers" : "plain fallback"));
+        }
+    }
+
+    function Close(choose)
+    {
+        if (!open) return;
+        open = false;
+        if (choose && sel >= 0) {
+            local s = slots[sel];
+            try { DarkUI.InvSelect(s.obj); Dbg("selected " + s.def.label); }
+            catch (e) { Log("ERROR selecting " + s.def.label + ": " + e); }
+        }
+        sel = -1;
+        DestroyAll();                  // pictures only exist while the wheel is open
+        if (INPUT == "look") RestoreView();
+        if (toggledCursor) { try { ShockGame.ToggleCursor(); } catch (e) {} toggledCursor = false; }
+    }
+
+    // ---- Per frame -----------------------------------------------------------------
+    // The mouse works like a stick: its movement leans the stick, and the
+    // selection snaps to the item the stick leans towards.
+    function UpdateSelection()
+    {
+        local ang = null;
+        if (INPUT == "look") {
+            local f = Facing();
+            if (f != null && lastFacing != null) {
+                stick[0] += -AngleDiff(f[0], lastFacing[0]) * LOOK_GAIN * LOOK_SIGN_X;
+                stick[1] += AngleDiff(f[1], lastFacing[1]) * LOOK_GAIN * LOOK_SIGN_Y * invertY;
+            }
+            if (f != null) lastFacing = f;
+            local slen = sqrt(stick[0] * stick[0] + stick[1] * stick[1]);
+            if (slen > 1.0) { stick[0] /= slen; stick[1] /= slen; slen = 1.0; }
+            if (slen >= STICK_DEAD) ang = atan2(stick[0], -stick[1]) * 180.0 / PI;
+        } else {
+            // the item the cursor points at, seen from the centre of the wheel
+            if (lastMouse == null) lastMouse = [mouse[0], mouse[1]];
+            if (!moved && fabs(mouse[0] - lastMouse[0]) + fabs(mouse[1] - lastMouse[1]) > 3) moved = true;
+            local c = Canvas();
+            local dx = mouse[0] - c[0] / 2, dy = mouse[1] - c[1] / 2;
+            stick = [dx, dy];
+            // nothing until the mouse moves (the cursor reopens where it was left),
+            // and nothing while it's near the centre
+            if (moved && sqrt(dx * dx + dy * dy) >= CURSOR_DEAD) ang = atan2(dx, -dy) * 180.0 / PI;
+        }
+        if (ang == null) { sel = -1; return; }
+        if (ang < 0) ang += 360.0;                             // 0 = up, clockwise
+        local snap = (slots.len() > 0 && 180.0 / slots.len() > SNAP_DEG) ? 180.0 / slots.len() : SNAP_DEG;
+        local best = 999.0, pick = -1;
+        foreach (i, s in slots) {
+            if (s.obj <= 0) continue;                           // can't pick what you don't carry
+            local d = fabs(ang - s.def.angle);
+            if (d > 180.0) d = 360.0 - d;
+            if (d < best && d <= snap) { best = d; pick = i; }
+        }
+        sel = pick;
+    }
+
+    function Text(str, x, y, col)
+    {
+        local w = int_ref(), h = int_ref();
+        local tw = str.len() * 6, th = 12;
+        try { DarkOverlay.GetStringSize(str, w, h); tw = w.tointeger(); th = h.tointeger(); } catch (e) {}
+        DarkOverlay.SetTextColor(col[0], col[1], col[2]);
+        DarkOverlay.DrawString(str, (x - tw / 2).tointeger(), (y - th / 2).tointeger());
+        return th;
+    }
+
+    function Width(str)
+    {
+        local w = int_ref(), h = int_ref();
+        try { DarkOverlay.GetStringSize(str, w, h); return w.tointeger(); } catch (e) {}
+        return str.len() * 6;
+    }
+
+    // Split a long line at spaces so each piece fits in maxw canvas units.
+    function Wrap(str, maxw)
+    {
+        if (Width(str) <= maxw) return [str];
+        local lines = [], line = "";
+        foreach (word in split(str, " ")) {
+            local tryLine = (line == "") ? word : line + " " + word;
+            if (line != "" && Width(tryLine) > maxw) { lines.append(line); line = word; }
+            else line = tryLine;
+        }
+        if (line != "") lines.append(line);
+        return lines;
+    }
+
+    function DrawText()
+    {
+        local crowded = slots.len() > CROWDED;        // too many names to fit: only the highlighted one
+        foreach (i, s in slots) {
+            local col = (s.obj <= 0) ? COL_DIM : ((i == sel) ? COL_HI : COL_LABEL);
+            local th = 12;
+            if (!crowded || i == sel || s.bm < 0) th = Text(s.def.label, s.x, s.y, col);
+            if (s.obj > 0 && s.count > 0) Text("" + s.count, s.x, s.y + th + 1, col);
+        }
+        if (slots.len() == 0) {
+            local c = Canvas();
+            Text("Nothing here", c[0] / 2, c[1] / 2, COL_DIM);
+        }
+        if (sel >= 0) {
+            local c = Canvas();
+            local lines = Wrap(slots[sel].def.desc, DESC_W);
+            local y = DESC_Y - (lines.len() - 1) * 7;
+            foreach (l in lines) y += Text(l, c[0] / 2, y, COL_DESC) + 1;
+        }
+        if (Dev("debug")) {
+            local frames = 0;
+            foreach (f, bm in frameBms) frames++;
+            DarkOverlay.SetTextColor(255, 230, 120);
+            DarkOverlay.DrawString("ring layer " + ringLayer + " (for sel " + ringSel + ")  spin layer " + spinLayer + " frame " + spinShown + "  pointer layer " + ptrLayer + " step " + ptrShown
+                + "  bitmaps " + (stillBms.len() + frames + ptrBms.len()), 12, 12);
+            local cf = Facing();
+            DarkOverlay.DrawString("view " + (cf ? cf[0] + " " + cf[1] : "?") + "  d " + rawLook[0] + " " + rawLook[1] + "  stick " + stick[0] + " " + stick[1] + "  ptr at " + ptrAt[0] + "," + ptrAt[1], 12, 26);
+        }
+    }
+
+    // Plain fallback pictures (no layers): drawn during the HUD pass.
+    function DrawPlain()
+    {
+        if (layers == true) return;
+        foreach (i, s in slots) {
+            if (s.bm < 0 || s.obj <= 0) continue;
+            DarkOverlay.DrawBitmap(s.bm, (s.x - 22).tointeger(), (s.y - ICON_ABOVE - 22).tointeger());
+        }
+    }
+
+    // Layer pictures: drawn during the transparent-overlay pass, after UpdateLayers.
+    function DrawLayers()
+    {
+        if (layers != true) return;
+        local c = Canvas();
+        local spinning = (sel >= 0) && (spinShown >= 0) && (spinLayer >= 0);
+        // Every layer is drawn every frame - when there's nothing to show, invisibly and
+        // off to the side. A layer that skipped frames and is then redrawn and shown again
+        // gets drawn once at its raw size (a big stray picture), so never let one rest.
+        if (ringLayer >= 0) Place(ringLayer, c[0] / 2, c[1] / 2 - ICON_ABOVE, RING_UNITS, (ringSel > -2) ? 255 : 0);
+        if (spinLayer >= 0) {
+            if (spinning) Place(spinLayer, slots[sel].x, slots[sel].y - ICON_ABOVE, ICON_HI, 255);
+            else Place(spinLayer, -100, -100, ICON_HI, 0);
+        }
+        if (ptrLayer >= 0 && (sel < 0 || ptrShown < 0)) Place(ptrLayer, -100, -100, PTR_SIZE, 0);
+        if (sel < 0) return;
+        local s = slots[sel];
+        local a = s.def.angle * PI / 180.0;
+        if (ptrShown >= 0 && ptrLayer >= 0) {
+            // keep the pointer clear of the picture (matters for lower slots, whose
+            // picture sits between the label and the centre)
+            local dx = s.x - c[0] / 2, dy = (s.y - ICON_ABOVE) - c[1] / 2;
+            local r = sqrt(dx * dx + dy * dy) - ICON_HI / 2 - PTR_SIZE / 2 - 4;
+            if (r > PTR_RADIUS) r = PTR_RADIUS;
+            ptrAt = [c[0] / 2 + sin(a) * r, c[1] / 2 - cos(a) * r];
+            Place(ptrLayer, ptrAt[0], ptrAt[1], PTR_SIZE, 255);
+        }
+    }
+
+    cancelledKey = 0    // wheel key still held after Esc: its key-repeats mustn't reopen the wheel
+    function OnKey(ch, keycode)
+    {
+        local down = (keycode & 256) != 0;
+        local c = (ch >= 'A' && ch <= 'Z') ? ch + 32 : ch;
+        foreach (wk in WHEEL_KEYS) {
+            if (c != wk[0]) continue;
+            if (down) {
+                if (cancelledKey == wk[0]) return true;
+                if (open && wheelKey != wk[0]) Close(false);    // another wheel's key: switch wheels
+                if (!open) { wheelKey = wk[0]; Open(wk[1]); }
+            } else {
+                if (cancelledKey == wk[0]) cancelledKey = 0;
+                // Releasing the open wheel's key picks. (If its key-up got lost - alt-tab
+                // while holding it - tapping the key again or Esc closes the wheel.)
+                else if (open && wheelKey == wk[0]) Close(true);
+            }
+            return true;                                        // the original wheels stay closed
+        }
+        if (open && ch == 27) { if (down) { cancelledKey = wheelKey; Close(false); } return true; }   // Esc cancels
+        return false;
+    }
+};
+
+//@include tp_config.nut
+//@include tp_common.nut
+::TPWheel.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
+{
+    local cfg = ::TPConfig.Load("[WeaponWheel]", ::TPConfig.Root(), "tp_weaponwheel.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[WeaponWheel]", ::TPWheel, ::TPWheel.SETTINGS, cfg.settings);
+    local T = ::TPWheel;
+    if (T.INPUT != "cursor" && T.INPUT != "look") {
+        print("[WeaponWheel] settings: \"selectWith\" must be \"cursor\" or \"look\" - using \"cursor\"");
+        T.INPUT = "cursor";
+    }
+    foreach (k in ["COL_LABEL", "COL_HI", "COL_DIM", "COL_DESC"]) {
+        local c = T[k];
+        if (c.len() != 3) { print("[WeaponWheel] settings: colours are [red, green, blue], 0-255"); T[k] = [214, 208, 196]; }
+        else T[k] = [c[0].tointeger(), c[1].tointeger(), c[2].tointeger()];
+    }
+    if ("CFG_KEYS" in ::TPWheel) {                    // ["z", "x", "v"]: weapons, tools, items
+        local k = ::TPWheel.CFG_KEYS, ok = (typeof k == "array" && k.len() == 3);
+        if (ok) foreach (c in k) if (typeof c != "string" || c.len() != 1 || !((c[0] >= 'a' && c[0] <= 'z') || (c[0] >= 'A' && c[0] <= 'Z') || (c[0] >= '0' && c[0] <= '9'))) ok = false;
+        if (ok && (k[0].tolower() == k[1].tolower() || k[0].tolower() == k[2].tolower() || k[1].tolower() == k[2].tolower())) ok = false;
+        if (!ok) print("[WeaponWheel] settings: \"keys\" needs three different single letters or digits, e.g. [\"z\", \"x\", \"v\"] - ignored");
+        else foreach (i, c in k) ::TPWheel.WHEEL_KEYS[i][0] = c.tolower()[0];
+    }
+}
+
+// Mods add items here.
+//   weapons wheel (angle: 0 = top, clockwise; 180 is free - with more than one added
+//   weapon, the whole wheel is spaced evenly in the order of the angles asked for):
+//     ::TPWheelRegistry["mykey"] <- { key = "mykey", arch = "MyArchetype", angle = 180,
+//                                     label = "Shown Name", desc = "Description." };
+//   tools wheel (spaced evenly; "after" puts it next to another tool):
+//     ::TPWheelRegistry["mykey"] <- { wheel = "tools", after = "flashbomb", key = ..., arch = ..., label = ..., desc = ... };
+//     (after can also be a list, e.g. ["tp_smokebomb", "flashbomb"]: the first one on the wheel is used)
+// Pictures: intrface/TPww_mykey.png (+ _s00.._s47 revolve frames) - optional.
+// Items the items wheel should not list (e.g. hidden upgrade tokens):
+//     ::TPWheelHidden["MyArchetype"] <- true;
+// The items wheel finds pictures by model: intrface/TPww_m_<modelname>.png
+// (+ even revolve frames only: _s00, _s02 .. _s46).
+if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
+if (!("TPWheelHidden" in getroottable())) ::TPWheelHidden <- {};
+
+class TPWheelOverlay extends IDarkOverlayHandler
+{
+    cursorChecked = false
+    function DrawHUD()
+    {
+        DarkOverlay.SetKeyboardInputCapture(true);
+        if (!cursorChecked) {
+            // First frame after a (re)load: if a wheel was open when the scripts restarted,
+            // its cursor mode may still be on - nothing else in Thief uses it in play.
+            cursorChecked = true;
+            try { if (!::TPWheel.open && ShockGame.MouseCursor()) ShockGame.ToggleCursor(); } catch (e) {}
+        }
+        if (!::TPWheel.open) return;
+        try {
+            ::TPWheel.UpdateSelection();
+            ::TPWheel.DrawPlain();
+            ::TPWheel.DrawText();
+        } catch (e) { ::TPWheel.Log("draw error: " + e); ::TPWheel.Close(false); }
+    }
+    function DrawTOverlay()
+    {
+        if (!::TPWheel.open) return;
+        try { ::TPWheel.UpdateLayers(); ::TPWheel.DrawLayers(); } catch (e) { ::TPWheel.Log("layer draw error: " + e); }
+    }
+    function IsMouseOver(x, y) { ::TPWheel.mouse = [x, y]; return ::TPWheel.open; }
+    function HandleKey(ch, keycode) { return ::TPWheel.OnKey(ch, keycode); }
+}
+
+// On the player (set by tp_weaponwheel.dml): tells the wheel whose inventory to show.
+class TPWheelCtl extends SqRootScript
+{
+    constructor()        { ::TPWheel.player = self; }
+    function OnBeginScript() { ::TPWheel.player = self; }
+    // Mission ending or a save being loaded while a wheel is open: give back its
+    // pictures and cursor mode now (bitmaps outlive the scripts).
+    function OnEndScript()   { try { ::TPWheel.Close(false); } catch (e) {} }
+}
+
+if ("g_TPWheelOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPWheelOverlay); } catch (e) {} }
+::g_TPWheelOverlay <- TPWheelOverlay();
+DarkOverlay.AddHandler(::g_TPWheelOverlay);
+::TPWheel.Log("Weapon Wheel+ v" + ::TPWheel.VERSION + " loaded");

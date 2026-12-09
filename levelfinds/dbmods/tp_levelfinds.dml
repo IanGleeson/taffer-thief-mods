@@ -1,0 +1,17 @@
+DML1
+
+// Found in the Levels
+#script "Squirrel"
+
+// Controller on the player: puts a find or two (the switched-on tools of Taffer's Tools) in
+// the mission's chests when it starts. See sq_scripts/tp_levelfinds.nut.
+CreateArch "MetaProperty" "TP_FindsMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPFindsCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_FindsMP"

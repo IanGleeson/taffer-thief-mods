@@ -1,0 +1,16 @@
+DML1
+
+// Persistent Purse: attach the controller script to the player (Garrett)
+// through its own metaproperty, so it doesn't use one of Garrett's 4 script slots.
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_PurseMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPPurseCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_PurseMP"

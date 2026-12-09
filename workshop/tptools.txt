@@ -1,0 +1,40 @@
+Title: Taffer's Tools
+
+Nine new tools for a thief, sold in the shop between missions.
+
+[h2]What's in it[/h2]
+[list]
+[*][b]Sleep Darts[/b]: a needle dart that silently knocks out anyone who hasn't noticed anything is wrong.
+[*][b]Vine Arrows[/b]: a rope arrow whose vine catches on stone, tile and metal as well as wood.
+[*][b]Smoke Bombs[/b]: a thrown cloud that guards can't see into, out of or through.
+[*][b]Flare Arrows[/b]: burn bright white for ten seconds. Undead caught in the light burn away.
+[*][b]Decoy Bell[/b]: rolls a long way without a sound, then rings, and guards come to look.
+[*][b]Marking Darts[/b]: hit a guard and you can see where he is, through walls, for three minutes.
+[*][b]Listening Cone[/b]: put it to a wall and you can tell where the guards on the other side are. Off by default; switch it on in its settings file.
+[*][b]Glass Eye[/b]: throw it round a corner, then look through it. A guard who sees it in the light says "Huh?" and takes it, and you can pick his pocket for it. Drunks don't notice it.
+[*][b]Slow-Fall Potion[/b]: for thirty seconds you jump higher, fall slowly and land without harm.
+[/list]
+Each is bought in the shop, like the game's own equipment, and some are only sold from later missions. With Taffer's Economy (Persistent Equipment), the ones you don't use carry over to the next mission. Now and then one turns up in a mission too, in a chest or footlocker, or with Climbing Routes at the top of a climb (only the ones switched on). Every tool has its own model and HUD picture, and a settings file with a switch to turn it off.
+
+[h2]Selecting them[/h2]
+With Weapon Wheel+, the new arrows join the weapons wheel (Z) and the others the tools wheel (X). Without it, cycle to them with the next/previous weapon or item keys.
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Eight mods that work alone or together. None needs any of the others.
+[list]
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion
+[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes
+[*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
+[*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
+[*][b]Music Boxes[/b]: antique music boxes in the grand houses
+[*][b]Map Fragments[/b]: hand-drawn map pages for the areas the maps leave out
+[*][b]Treasure Notes[/b]: notes, found or bought, that point at hidden loot
+[*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
+[/list]
+With all of them, the Black Market can offer the new tools early, and Weapon Wheel+ gives them their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

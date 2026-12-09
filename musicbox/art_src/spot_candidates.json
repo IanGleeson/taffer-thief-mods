@@ -1,0 +1,1700 @@
+{
+ "2": [
+  {
+   "obj": 92,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    -75.62,
+    59.05,
+    15.577
+   ],
+   "heading": 90.0,
+   "clear": 1.15,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "Necklace"
+   ],
+   "score": 5,
+   "near": [
+    [
+     "GoldChair",
+     3
+    ],
+    [
+     "FlutterBan2_0",
+     1
+    ],
+    [
+     "Necklace",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1104,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    -1.13,
+    51.75,
+    4.961
+   ],
+   "heading": 269.6,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 5,
+   "near": [
+    [
+     "OrnateBowl",
+     3
+    ],
+    [
+     "TrVaseGold",
+     1
+    ],
+    [
+     "FireplaceSmoke",
+     1
+    ],
+    [
+     "FireplaceYellow",
+     1
+    ],
+    [
+     "FireplaceOrange",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 62,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    -28.28,
+    111.81,
+    10.193
+   ],
+   "heading": 270.0,
+   "clear": 0.4,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "Candle+Stick2",
+    "bottle2",
+    "bedpostphys"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "FancyChair",
+     2
+    ],
+    [
+     "MatCarpet",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 253,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    -2.52,
+    20.4,
+    -45.923
+   ],
+   "heading": 0.0,
+   "clear": 0.55,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "handwritledger",
+    "PosterScroll"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "FineWine",
+     1
+    ],
+    [
+     "GoldChair",
+     1
+    ],
+    [
+     "PosterScroll",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 783,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    -93.62,
+    -52.57,
+    9.077
+   ],
+   "heading": 270.0,
+   "clear": 9,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "Ornate Chair",
+     2
+    ],
+    [
+     "FineWine",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 157,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    -6.99,
+    86.6,
+    2.577
+   ],
+   "heading": 0.0,
+   "clear": 9,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [],
+   "score": 2,
+   "near": [
+    [
+     "MatCarpet",
+     2
+    ]
+   ]
+  },
+  {
+   "obj": 1136,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    -16.94,
+    -68.55,
+    16.577
+   ],
+   "heading": 89.1,
+   "clear": 0.44,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "BaffBanner",
+    "Candle+Stick1"
+   ],
+   "score": 1,
+   "near": [
+    [
+     "BaffBanner",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 116,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    57.88,
+    56.52,
+    2.577
+   ],
+   "heading": 0.0,
+   "clear": 9,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [],
+   "score": 0,
+   "near": []
+  }
+ ],
+ "5": [
+  {
+   "obj": 451,
+   "arch": "RamirezDesk",
+   "ok": true,
+   "pos": [
+    28.71,
+    -222.24,
+    43.032
+   ],
+   "heading": 90.0,
+   "clear": 0.34,
+   "size": [
+    5.2,
+    2.4
+   ],
+   "clutter": [
+    "GoldCoinStack",
+    "GoldCoinStack",
+    "GoldCoinStack",
+    "GoldCoinStack",
+    "GoldCoinStack",
+    "GoldCoinStack",
+    "PosterScroll"
+   ],
+   "score": 7,
+   "near": [
+    [
+     "GoldCoinStack",
+     6
+    ],
+    [
+     "PosterScroll",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 575,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    1.92,
+    -364.85,
+    62.961
+   ],
+   "heading": 270.0,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 6,
+   "near": [
+    [
+     "FancyChair",
+     1
+    ],
+    [
+     "TrVaseGreen",
+     1
+    ],
+    [
+     "TrVaseGold",
+     1
+    ],
+    [
+     "FireplaceSmoke",
+     1
+    ],
+    [
+     "FireplaceYellow",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 579,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    20.95,
+    -366.92,
+    60.577
+   ],
+   "heading": 180.0,
+   "clear": 0.26,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "GemRing",
+    "PosterScroll"
+   ],
+   "score": 5,
+   "near": [
+    [
+     "FancyBed",
+     1
+    ],
+    [
+     "GoldChair",
+     1
+    ],
+    [
+     "Painting13",
+     1
+    ],
+    [
+     "GemRing",
+     1
+    ],
+    [
+     "PlainVase",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 569,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    -14.67,
+    -352.05,
+    60.577
+   ],
+   "heading": 90.0,
+   "clear": 9,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "FancyBed",
+     1
+    ],
+    [
+     "GoldChair",
+     1
+    ],
+    [
+     "PlainVase",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 952,
+   "arch": "LeavedTable",
+   "ok": true,
+   "pos": [
+    9.64,
+    -280.53,
+    43.163
+   ],
+   "heading": 180.0,
+   "clear": 9,
+   "size": [
+    4.7,
+    6.8
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "RamSofaChair",
+     2
+    ],
+    [
+     "RamSofa",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1655,
+   "arch": "LeavedTable",
+   "ok": true,
+   "pos": [
+    29.37,
+    -288.88,
+    43.038
+   ],
+   "heading": 180.0,
+   "clear": 2.14,
+   "size": [
+    4.7,
+    6.8
+   ],
+   "clutter": [
+    "Necklace"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "RamSofaChair",
+     1
+    ],
+    [
+     "FancyChair",
+     1
+    ],
+    [
+     "Necklace",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 44,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    133.5,
+    -256.94,
+    42.577
+   ],
+   "heading": 270.0,
+   "clear": 9,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [],
+   "score": 2,
+   "near": [
+    [
+     "GoldChair",
+     2
+    ]
+   ]
+  },
+  {
+   "obj": 584,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    7.85,
+    -349.08,
+    62.961
+   ],
+   "heading": 0.0,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 2,
+   "near": [
+    [
+     "FancyChair",
+     1
+    ],
+    [
+     "TrVaseGold",
+     1
+    ]
+   ]
+  }
+ ],
+ "6": [
+  {
+   "obj": 262,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    278.77,
+    73.08,
+    -53.423
+   ],
+   "heading": 90.0,
+   "clear": 9,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [],
+   "score": 4,
+   "near": [
+    [
+     "GoldChair",
+     1
+    ],
+    [
+     "FireplaceSmoke",
+     1
+    ],
+    [
+     "FireplaceYellow",
+     1
+    ],
+    [
+     "FireplaceOrange",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1152,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    254.39,
+    73.56,
+    -53.423
+   ],
+   "heading": 0.0,
+   "clear": 0.31,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "Papyrus"
+   ],
+   "score": 4,
+   "near": [
+    [
+     "Ornate Chair",
+     2
+    ],
+    [
+     "TrGobPurp",
+     2
+    ]
+   ]
+  },
+  {
+   "obj": 235,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    194.64,
+    205.17,
+    -76.423
+   ],
+   "heading": 62.2,
+   "clear": 1.4,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "TricksterBook"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "FancyChair",
+     1
+    ],
+    [
+     "TrGobPurp",
+     1
+    ],
+    [
+     "FineWine",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 967,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    274.07,
+    129.48,
+    -52.963
+   ],
+   "heading": 0.0,
+   "clear": 0.41,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [
+    "TrVaseGreen"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "GoldChair",
+     1
+    ],
+    [
+     "FancyTable",
+     1
+    ],
+    [
+     "TrVaseGreen",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 929,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    289.83,
+    71.95,
+    -69.423
+   ],
+   "heading": 90.0,
+   "clear": 0.7,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "TrVaseIndigo"
+   ],
+   "score": 2,
+   "near": [
+    [
+     "TrVaseIndigo",
+     1
+    ],
+    [
+     "GoldChair",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 594,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    284.59,
+    34.45,
+    -53.423
+   ],
+   "heading": 0.0,
+   "clear": 0.27,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "Papyrus",
+    "Key4"
+   ],
+   "score": 1,
+   "near": [
+    [
+     "FancyChair",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 490,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    262.07,
+    53.38,
+    -51.039
+   ],
+   "heading": 0.0,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 0,
+   "near": []
+  },
+  {
+   "obj": 591,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    307.81,
+    -87.06,
+    -69.423
+   ],
+   "heading": 0.0,
+   "clear": 9,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [],
+   "score": -2,
+   "near": []
+  }
+ ],
+ "7": [
+  {
+   "obj": 110,
+   "arch": "PPlatPedestal",
+   "ok": true,
+   "pos": [
+    285.67,
+    -90.23,
+    -32.691
+   ],
+   "heading": 0.0,
+   "clear": 9,
+   "size": [
+    2.4,
+    2.4
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "bks_1",
+     1
+    ],
+    [
+     "bks_2",
+     1
+    ],
+    [
+     "bks_5",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1397,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    105.21,
+    -463.5,
+    -51.423
+   ],
+   "heading": 90.0,
+   "clear": 1.63,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "TrVaseGreen"
+   ],
+   "score": 2,
+   "near": [
+    [
+     "TrVaseGreen",
+     1
+    ],
+    [
+     "Painting10",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1409,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    88.96,
+    -498.52,
+    -51.423
+   ],
+   "heading": 90.0,
+   "clear": 0.49,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "PlainVase"
+   ],
+   "score": 2,
+   "near": [
+    [
+     "PlainVase",
+     1
+    ],
+    [
+     "Painting4",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1414,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    76.62,
+    -502.86,
+    -32.039
+   ],
+   "heading": 90.0,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 1,
+   "near": [
+    [
+     "FancyChair",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1540,
+   "arch": "Keeper Tabletop",
+   "ok": true,
+   "pos": [
+    320.33,
+    -76.06,
+    -43.99
+   ],
+   "heading": 180.0,
+   "clear": 6.84,
+   "size": [
+    10.4,
+    9.0
+   ],
+   "clutter": [
+    "red book"
+   ],
+   "score": 1,
+   "near": [
+    [
+     "Keeper Tabletop",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1413,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    95.38,
+    -502.89,
+    -32.039
+   ],
+   "heading": 270.0,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 0,
+   "near": []
+  }
+ ],
+ "15": [
+  {
+   "obj": 1587,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    -204.88,
+    -358.36,
+    4.034
+   ],
+   "heading": 90.0,
+   "clear": 0.7,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [
+    "TrVaseGreen"
+   ],
+   "score": 4,
+   "near": [
+    [
+     "FancyChair",
+     2
+    ],
+    [
+     "FancyTable",
+     1
+    ],
+    [
+     "TrVaseGreen",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 2026,
+   "arch": "CabinetTable",
+   "ok": true,
+   "pos": [
+    -442.96,
+    78.54,
+    18.73
+   ],
+   "heading": 90.4,
+   "clear": 1.63,
+   "size": [
+    4.6,
+    2.4
+   ],
+   "clutter": [
+    "Candle+Stick1"
+   ],
+   "score": 4,
+   "near": [
+    [
+     "PosterScroll",
+     2
+    ],
+    [
+     "GoldNugget",
+     1
+    ],
+    [
+     "SilverNugget",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 14,
+   "arch": "CabinetTable",
+   "ok": true,
+   "pos": [
+    -416.21,
+    17.0,
+    4.73
+   ],
+   "heading": 0.0,
+   "clear": 1.63,
+   "size": [
+    4.6,
+    2.4
+   ],
+   "clutter": [
+    "Candle+Stick1"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "FancyChair",
+     2
+    ],
+    [
+     "FancyTable",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 458,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    -194.34,
+    -371.5,
+    18.034
+   ],
+   "heading": 0.0,
+   "clear": 1.05,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [
+    "printledger"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "Ornate Chair",
+     2
+    ],
+    [
+     "FancyTable",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 582,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    -465.81,
+    95.56,
+    17.034
+   ],
+   "heading": 49.9,
+   "clear": 1.52,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [
+    "Key1"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "RamSofa",
+     1
+    ],
+    [
+     "FancyTable",
+     1
+    ],
+    [
+     "Painting11",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1256,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    95.52,
+    -23.89,
+    -10.966
+   ],
+   "heading": 0.0,
+   "clear": 1.76,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [
+    "SilverCoinStack"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "TrVasePurp",
+     1
+    ],
+    [
+     "TrGobPurp",
+     1
+    ],
+    [
+     "SilverCoinStack",
+     1
+    ],
+    [
+     "AstroChart1",
+     1
+    ],
+    [
+     "FancyTable",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1613,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    -178.7,
+    -408.94,
+    4.034
+   ],
+   "heading": 0.0,
+   "clear": 9,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "FancyTable",
+     2
+    ],
+    [
+     "TrVaseGold",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1497,
+   "arch": "CabinetTable",
+   "ok": true,
+   "pos": [
+    -468.82,
+    72.45,
+    18.73
+   ],
+   "heading": 180.0,
+   "clear": 0.98,
+   "size": [
+    4.6,
+    2.4
+   ],
+   "clutter": [
+    "HealingPotion",
+    "PurpleBook"
+   ],
+   "score": 2,
+   "near": [
+    [
+     "FancyBed",
+     1
+    ],
+    [
+     "PosterScroll",
+     1
+    ]
+   ]
+  }
+ ],
+ "16": [
+  {
+   "obj": 634,
+   "arch": "MageTable",
+   "ok": true,
+   "pos": [
+    5.35,
+    25.35,
+    -47.026
+   ],
+   "heading": 90.0,
+   "clear": 1.34,
+   "size": [
+    12.4,
+    6.2
+   ],
+   "clutter": [
+    "Candle+Stick1",
+    "Candle+Stick1",
+    "Candle+Stick1",
+    "OrnatePlate",
+    "OrnatePlate",
+    "OrnatePlate",
+    "OrnatePlate",
+    "OrnatePlate",
+    "OrnatePlate",
+    "IronGoblet",
+    "IronGoblet",
+    "IronGoblet",
+    "IronGoblet",
+    "IronGoblet",
+    "IronGoblet"
+   ],
+   "score": 26,
+   "near": [
+    [
+     "FancyChair",
+     9
+    ],
+    [
+     "OrnatePlate",
+     9
+    ],
+    [
+     "IronGoblet",
+     8
+    ]
+   ]
+  },
+  {
+   "obj": 633,
+   "arch": "MageTable",
+   "ok": true,
+   "pos": [
+    -10.65,
+    14.65,
+    -47.026
+   ],
+   "heading": 90.0,
+   "clear": 1.25,
+   "size": [
+    12.4,
+    6.2
+   ],
+   "clutter": [
+    "IronGoblet",
+    "Candle+Stick1",
+    "Candle+Stick1",
+    "Candle+Stick1",
+    "OrnatePlate",
+    "OrnatePlate",
+    "OrnatePlate",
+    "OrnatePlate",
+    "OrnatePlate",
+    "OrnatePlate",
+    "IronGoblet",
+    "IronGoblet",
+    "IronGoblet",
+    "IronGoblet",
+    "IronGoblet"
+   ],
+   "score": 18,
+   "near": [
+    [
+     "IronGoblet",
+     6
+    ],
+    [
+     "FancyChair",
+     6
+    ],
+    [
+     "OrnatePlate",
+     6
+    ]
+   ]
+  },
+  {
+   "obj": 334,
+   "arch": "RamirezDesk",
+   "ok": true,
+   "pos": [
+    85.55,
+    -1.74,
+    -46.968
+   ],
+   "heading": 90.0,
+   "clear": 1.92,
+   "size": [
+    5.2,
+    2.4
+   ],
+   "clutter": [
+    "grey book"
+   ],
+   "score": 5,
+   "near": [
+    [
+     "SilverCoinStack",
+     7
+    ]
+   ]
+  },
+  {
+   "obj": 1936,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    -8.35,
+    -23.38,
+    -5.039
+   ],
+   "heading": 180.0,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 5,
+   "near": [
+    [
+     "IronGoblet",
+     2
+    ],
+    [
+     "Purse",
+     1
+    ],
+    [
+     "GoldGoblet",
+     1
+    ],
+    [
+     "GoldCoinStack",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1948,
+   "arch": "MageTable",
+   "ok": true,
+   "pos": [
+    9.35,
+    5.95,
+    -27.026
+   ],
+   "heading": 0.0,
+   "clear": 3.75,
+   "size": [
+    12.4,
+    6.2
+   ],
+   "clutter": [
+    "Papyrus",
+    "Candle+Stick1"
+   ],
+   "score": 4,
+   "near": [
+    [
+     "FancyChair",
+     4
+    ]
+   ]
+  },
+  {
+   "obj": 1964,
+   "arch": "MageTable",
+   "ok": true,
+   "pos": [
+    -30.45,
+    -49.55,
+    -47.026
+   ],
+   "heading": 0.0,
+   "clear": 4.95,
+   "size": [
+    12.4,
+    6.2
+   ],
+   "clutter": [
+    "Unrolled Scroll",
+    "Candle+Stick1",
+    "Candle+Stick1"
+   ],
+   "score": 4,
+   "near": [
+    [
+     "FancyChair",
+     4
+    ]
+   ]
+  },
+  {
+   "obj": 66,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    59.38,
+    12.15,
+    -5.039
+   ],
+   "heading": 270.0,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "FancyChair",
+     1
+    ],
+    [
+     "MageMedal2",
+     1
+    ],
+    [
+     "GoldNugget",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 1745,
+   "arch": "CabinetTable",
+   "ok": true,
+   "pos": [
+    38.02,
+    -31.0,
+    -45.27
+   ],
+   "heading": 90.5,
+   "clear": 9,
+   "size": [
+    4.6,
+    2.4
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "FancyChair",
+     2
+    ],
+    [
+     "MageStatue",
+     1
+    ]
+   ]
+  }
+ ],
+ "17": [
+  {
+   "obj": 133,
+   "arch": "RamirezDesk",
+   "ok": true,
+   "pos": [
+    -3.87,
+    -43.18,
+    38.032
+   ],
+   "heading": 270.0,
+   "clear": 0.35,
+   "size": [
+    5.2,
+    2.4
+   ],
+   "clutter": [
+    "GoldCStick",
+    "GoldCStick",
+    "handwritledger"
+   ],
+   "score": 6,
+   "near": [
+    [
+     "GoldCStick",
+     2
+    ],
+    [
+     "GoldChair",
+     1
+    ],
+    [
+     "LC_Tapestry",
+     1
+    ],
+    [
+     "AstroChart3",
+     1
+    ],
+    [
+     "MuseStatue",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 793,
+   "arch": "Cabinet",
+   "ok": true,
+   "pos": [
+    -71.35,
+    105.13,
+    39.961
+   ],
+   "heading": 180.0,
+   "clear": 9,
+   "size": [
+    3.0,
+    1.1
+   ],
+   "clutter": [],
+   "score": 4,
+   "near": [
+    [
+     "FancyChair",
+     2
+    ],
+    [
+     "Painting5",
+     1
+    ],
+    [
+     "Flute",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 807,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    -61.14,
+    53.48,
+    49.034
+   ],
+   "heading": 90.0,
+   "clear": 9,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [],
+   "score": 4,
+   "near": [
+    [
+     "FancyTable",
+     2
+    ],
+    [
+     "RamSofa",
+     1
+    ],
+    [
+     "TrVaseGreen",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 158,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    63.52,
+    98.28,
+    20.034
+   ],
+   "heading": 0.0,
+   "clear": 0.64,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [
+    "HealingPotion",
+    "Tiara"
+   ],
+   "score": 3,
+   "near": [
+    [
+     "FancyTable",
+     2
+    ],
+    [
+     "Tiara",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 737,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    66.45,
+    -53.48,
+    38.034
+   ],
+   "heading": 270.0,
+   "clear": 9,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "RamSofa",
+     1
+    ],
+    [
+     "FancyTable",
+     1
+    ],
+    [
+     "Painting4",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 803,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    63.55,
+    46.48,
+    49.034
+   ],
+   "heading": 90.0,
+   "clear": 9,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [],
+   "score": 3,
+   "near": [
+    [
+     "FancyChair",
+     2
+    ],
+    [
+     "FancyTable",
+     1
+    ]
+   ]
+  },
+  {
+   "obj": 111,
+   "arch": "table",
+   "ok": true,
+   "pos": [
+    66.62,
+    15.45,
+    -5.423
+   ],
+   "heading": 0.0,
+   "clear": 0.33,
+   "size": [
+    4.8,
+    2.6
+   ],
+   "clutter": [
+    "IronGoblet",
+    "IronGoblet"
+   ],
+   "score": 2,
+   "near": [
+    [
+     "IronGoblet",
+     2
+    ]
+   ]
+  },
+  {
+   "obj": 150,
+   "arch": "FancyTable",
+   "ok": true,
+   "pos": [
+    81.55,
+    -89.52,
+    36.034
+   ],
+   "heading": 90.0,
+   "clear": 9,
+   "size": [
+    4.7,
+    2.6
+   ],
+   "clutter": [],
+   "score": 1,
+   "near": [
+    [
+     "GoldChair",
+     2
+    ],
+    [
+     "FancyTable",
+     1
+    ]
+   ]
+  }
+ ]
+}

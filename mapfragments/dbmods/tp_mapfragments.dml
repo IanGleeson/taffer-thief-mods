@@ -1,0 +1,29 @@
+DML1
+
+// Map Fragments
+#script "Squirrel"
+
+// A scrap of map: a vanilla scroll (picked up into the inventory, read when used - its
+// text is books/english/tpmfNN.str), plus our script, which adds the fragment's page to
+// the map when it reaches Garrett's inventory (picked up, or bought in the shop).
+// Name, description, price and text are set per mission by sq_scripts/tp_mapfragments.nut.
+CreateArch "Scroll" "TP_MapScrap"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMapScrap"
+		"Don't Inherit" FALSE
+	}
+}
+
+// Controller on the player: stocks the shop, places the scrap in the level.
+CreateArch "MetaProperty" "TP_MapFragMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMapFragCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_MapFragMP"

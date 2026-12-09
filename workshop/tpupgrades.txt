@@ -1,0 +1,29 @@
+Title: Taffer's Upgrades
+
+Permanent upgrades, bought once in the shop and kept for the rest of the campaign.
+
+[h2]What's in it[/h2]
+[list]
+[*][b]Longer Ropes[/b] (600 gold, from Down in the Bonehoard): your rope arrows drop 45 ft of rope instead of 30. With Taffer's Tools, Vine Arrows' vines are longer too.
+[/list]
+It takes effect when the next mission starts, and a message confirms it. It can be switched off in its settings file.
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Eight mods that work alone or together. None needs any of the others.
+[list]
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion
+[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes
+[*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
+[*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
+[*][b]Music Boxes[/b]: antique music boxes in the grand houses
+[*][b]Map Fragments[/b]: hand-drawn map pages for the areas the maps leave out
+[*][b]Treasure Notes[/b]: notes, found or bought, that point at hidden loot
+[*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
+[/list]
+With all of them, the Black Market can offer the new tools early, and Weapon Wheel+ gives them their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

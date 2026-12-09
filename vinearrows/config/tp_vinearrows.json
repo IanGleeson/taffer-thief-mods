@@ -1,0 +1,27 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price per arrow.",
+    "shopFrom": "First mission whose regular shop sells them. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopStack": "Arrows for sale in each shop.",
+    "surfaces": "Surfaces a vine catches on, besides the wood and earth any rope arrow catches on (the game's material names: MatStone, MatTile, MatMetal, MatGlass, MatCeramic).",
+    "vineLook": "The rope it drops looks like a vine (false: an ordinary rope).",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and arrows per offer (offered only before the regular shop sells them).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 300,
+    "shopFrom": "Bonehoard",
+    "shopStack": 3,
+    "surfaces": ["MatStone", "MatTile", "MatMetal"],
+    "vineLook": true,
+    "name": "Vine Arrow",
+    "description": "A rope arrow with a coil of tough vine behind an iron hook. It catches in stone, tile and metal as well as wood, and drops a vine you can climb.",
+    "blackMarket": {"tier": 1, "min": 1, "max": 2},
+    "debug": false
+  }
+}

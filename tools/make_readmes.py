@@ -1,0 +1,647 @@
+"""Write <package>/README.txt for every package (text lives here; versions come from modinfo.json).
+
+usage: python -I mods-src/tools/make_readmes.py
+"""
+import json, os, sys
+SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INSTALL = """INSTALLING
+  1. Copy {pkg}.kpf into the game's "mods" folder, e.g.
+     ...\\steamapps\\common\\Thief The Dark Project Remastered\\mods\\
+  2. Start the game and open Extras > Mods. Select {upper} under Available
+     Mods, click Add (it's enabled straight away), then Apply.
+  To turn it off, select it there and click Disable (or Remove), then Apply.
+
+  Best added at the start of a campaign or between missions. If you turn it
+  off in the middle of a campaign, anything it added may vanish from your
+  inventory."""
+
+FAMILY = """THE FAMILY OF MODS
+  Eight mods that work alone or together:
+    Taffer's Tools     - new tools for a thief: Sleep Darts, Vine Arrows,
+                         Smoke Bombs, Flare Arrows, the Decoy Bell, Marking
+                         Darts, the Listening Cone, the Glass Eye and the
+                         Slow-Fall Potion
+    Taffer's Upgrades  - permanent upgrades, bought once: Longer Ropes
+    Taffer's Economy   - Persistent Purse, Persistent Equipment and the
+                         Black Market
+    Weapon Wheel+      - the action wheels, able to show the new items
+    Music Boxes        - antique music boxes in the grand houses
+    Map Fragments      - hand-drawn map pages for the areas the maps leave out
+    Treasure Notes     - notes, found or bought, that point at hidden loot
+    Climbing Routes    - new rope and ladder routes up to loot caches
+  Together: the Black Market can offer the new tools early, and Weapon
+  Wheel+ gives them all proper wheel slots.
+  (The tools, upgrades and shop changes come as packs, not one mod per item,
+  because the remaster only keeps the first 255 characters of its list of
+  enabled mods. With a mod per item the list overflows and missions fail
+  to load.)"""
+
+FOOT = """For Thief: The Dark Project Remastered (Nightdive Studios), original
+campaign. Fan missions should work but haven't been tested.
+Problems? The game's script log is
+  %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\darkscript.log
+- lines from this mod start with [{tag}].
+
+by Taffer - version {version}"""
+
+SETTINGS = """SETTINGS
+  config/{cfg} inside the mod holds the settings, each one explained:
+  {what}.
+  To change any, create a text file called {cfg} in
+    %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\
+  holding only what you want to change, for example
+    {{ "settings": {{ {example} }} }}
+  (or open the .kpf with a zip tool and copy the whole file there to edit).
+  Changes apply the next time a mission or saved game is loaded; mistakes
+  are reported in darkscript.log and skipped."""
+
+BUNDLE_SETTINGS = """SETTINGS
+  Each part has its own settings file inside the mod (config/), every
+  setting explained:
+{files}
+  To change any, create a text file with that name in
+    %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\
+  holding only what you want to change, for example
+    {{ "settings": {{ "enabled": false }} }}
+  switches that part off (its items are no longer sold or offered). Or open
+  the .kpf with a zip tool and copy the whole file there to edit. Changes
+  apply the next time a mission or saved game is loaded; mistakes are
+  reported in darkscript.log and skipped."""
+
+BUNDLE_INTRO = {
+    'tptools': """  Nine new tools for a thief, each sold in the shop with its own model:
+    Sleep Darts      - knock out guards who haven't noticed anything
+    Vine Arrows      - a rope arrow that catches on stone, tile and metal
+    Smoke Bombs      - a thrown cloud guards can't see through
+    Flare Arrows     - light up the dark and burn the undead
+    Decoy Bell       - rolls away in silence, then rings to draw guards
+    Marking Darts    - tag a guard and see where he is, through walls
+    Listening Cone   - hear who's beyond a wall, and where (off by default)
+    Glass Eye        - throw it, then look through it (guards may take it)
+    Slow-Fall Potion - fall slowly, land softly and jump higher for 30 s
+  Now and then one of them turns up in a mission, in a chest or footlocker,
+  or with Climbing Routes at the top of a climb (Found in the Levels).
+  Each is bought in the shop, like the game's own equipment, and can be
+  switched off on its own (see SETTINGS). With Taffer's Economy, the ones
+  you don't use carry over to the next mission.""",
+    'tpupgrades': """  Permanent upgrades: bought once in the shop and kept for the rest of
+  the campaign.
+    Longer Ropes     - rope arrows drop 45 ft of rope instead of 30
+  Can be switched off (see SETTINGS).""",
+    'tpeconomy': """  Three changes to the shop between missions:
+    Persistent Purse     - unspent gold carries over to the next mission
+    Persistent Equipment - unused arrows, potions and tools carry over too
+    Black Market         - extra, randomly rolled offers each mission
+  Each can be switched off on its own (see SETTINGS).""",
+}
+
+CONFIG = {
+    'thiefpurse':   ('tp_purse.json', "how much unspent gold is carried over", '"carryPercent": 50'),
+    'persistentequip': ('tp_equipment.json', "which items carry over, the optional limit for each, whether the\n  mission's own gear is kept, and the missions that hold or skip them", '"capItems": true'),
+    'blackmarket':  ('tp_blackmarket.json', "the number of offers, price range, deal chance, tiers and the items\n  on offer", '"maxOffers": 6'),
+    'sleepdarts':   ('tp_sleepdarts.json', "price, when the shop starts selling them, stock, which guards they\n  work on, knockout strength and the Black Market offer", '"price": 60'),
+    'ropeupgrades': ('tp_ropeupgrades.json', "rope length, and the upgrade's price and first shop", '"ropeLength": 60'),
+    'smokebombs':   ('tp_smokebombs.json', "price, stock, when they're sold, the cloud's size and duration, the\n  burst sound and the smoke's look", '"seconds": 15'),
+    'flarearrows':  ('tp_flarearrows.json', "price, stock, when they're sold, how long and how bright a flare\n  burns, how it treats the undead, its sparks and sounds", '"seconds": 15'),
+    'decoybell':    ('tp_decoybell.json', "price, stock, when they're sold, how far and fast it rolls, how long\n  it rings, the sound guards are told about and its own sounds", '"rollDistance": 60'),
+    'markingdarts': ('tp_markingdarts.json', "price, stock, when they're sold, how long a mark lasts and the sting", '"markSeconds": 300'),
+    'listeningcone': ('tp_listeningcone.json', "price, when it's sold, reach, how far you hear, how long markers\n  linger", '"hearing": 60'),
+    'glasseye':     ('tp_glasseye.json', "price, when it's sold, the view's height, how much you can move,\n  whether guards take it and how much light they need to see it", '"guardsTakeIt": false'),
+    'vinearrows':   ('tp_vinearrows.json', "price, stock, when they're sold, which surfaces a vine catches on,\n  and the vine look", '"price": 250'),
+    'levelfinds':   ('tp_levelfinds.json', "how many finds a mission has, from which mission, and how often\n  each tool is the one found", '"perMission": 0.5'),
+    'slowfall':     ('tp_slowfall.json', "price, stock, when it's sold, how long it lasts, the gravity, the\n  fall speed limit and the HUD feather", '"seconds": 45'),
+    'treasurenotes': ('tp_treasurenotes.json', "whether notes are sold in the shop and put in the levels, and the\n  shop prices", '"priceScale": 50'),
+    'mapfragments': ('tp_mapfragments.json', "the price, whether the fragment is sold in the shop and whether the\n  scrap is put in the level", '"price": 40'),
+    'routes':       ('tp_routes.json', "whether the floor-level crawlspaces can be opened and whether the\n  caches get the extra gold and tools", '"floorShortcuts": false'),
+    'weaponwheel':  ('tp_weaponwheel.json', "the keys, how you pick items (cursor or mouse-look), the dead zone,\n  spin speed, dimming and colours", '"selectWith": "look"'),
+}
+
+BODY = {
+'thiefpurse': ("ThiefPurse", """WHAT IT DOES
+  In the original game, gold you don't spend in the shop before a mission is
+  lost. With this mod it's kept: whatever you leave unspent is put aside
+  and added to the money you have in the next mission's shop.
+
+  - The shop's starting gear has a "Saved gold" line showing how much of
+    your cash it is.
+  - Missions without a shop keep it safe for the next one that has one.
+  - Works with an existing campaign: saving starts from your next shop."""),
+'persistentequip': ("PersistEquip", """WHAT IT DOES
+  In the original game, the arrows, potions and tools you didn't use in a
+  mission are lost. With this mod they're in the next mission's starting
+  gear instead of the arrows, potions and tools the mission gives you, so
+  you start with what you carried and what you buy.
+
+  - Things you picked up during the mission count too.
+  - Keys, quest items and loot are never carried over.
+  - Escape! starts you with nothing, so your items wait for the mission
+    after it, together with whatever you finish Escape! with. Training's
+    practice kit isn't carried into Lord Bafford's Manor.
+  - With Taffer's Tools: the shop doesn't sell a Glass Eye while you have
+    one. If you leave a mission without your eye (a guard took it, or it's
+    lying somewhere), it's gone and the shop sells you a new one.
+  - You can set a limit on how many of each item carry over (capItems in
+    the settings). It's off unless you switch it on.
+  - The first mission you play with this mod keeps its own gear, and so
+    does the mission after one whose leftovers aren't carried (Lord
+    Bafford's Manor, after Training).
+  - To keep each mission's own gear as well, with your carried items added
+    to it, switch on missionGear in the settings.
+  - Restarting a mission gives you back what you started it with.
+  - Works with an existing campaign: items carry from the next mission you
+    finish with it switched on."""),
+
+'routes': ("ClimbingRoutes", """WHAT IT DOES
+  Adds new ways up and across in the missions of the campaign.
+
+  A short wooden beam now sticks out under the edge of some roofs and high
+  ledges. Shoot a rope arrow into its underside, climb up, and pull yourself
+  onto the beam and over the edge (vine arrows work too). Some ladders lead
+  up from alleys, yards and halls and need no tools. A few places a rope
+  arrow could always reach, such as wooden rafters, had nothing up there;
+  now they do.
+
+  Version 1.1 adds high routes. In most missions a rope or ladder now takes
+  you up onto rafters, wall tops or a high ledge, and from there you can
+  move along at height and come down somewhere else in the level. In
+  Assassins one of them runs through a short crawlway in the wall.
+
+  There are also crawlspaces at floor level, behind sliding grates. Each
+  links two rooms through a wall, and some lead round a locked door. They
+  can be switched off in the settings, which keeps the grates locked.
+
+  Every climb ends at a cache of coins, purses, gold nuggets or the odd gem.
+  Since 1.1 the caches from 1.0 also hold 100 to 200 more gold and an
+  arrow, potion or other tool (Training's get gold only). Training has no
+  rope arrows to find, so every climb there is a ladder.
+
+                                     loot     high     floor
+                                     climbs   routes   crawlspaces
+    A Keeper's Training                4        1        -
+    Lord Bafford's Manor               8        1        1
+    Break from Cragscleft Prison       1        1        2
+    Down in the Bonehoard              5        1        -
+    Assassins                          6        2        1
+    Thieves' Guild                     2        -        -
+    The Sword                          5        2        -
+    The Haunted Cathedral              6        1        2
+    The Mage Towers                    7        1        -
+    The Lost City                      6        1        -
+    Song of the Caverns                6        2        -
+    Undercover                         4        1        -
+    Return to the Cathedral            5        2        1
+    Escape!                            4        -        -
+    Strange Bedfellows                 5        1        -
+    Into The Maw of Chaos              2        -        -
+
+SPOILER GUIDE
+  The mission maps with every route marked on them, and a picture of each
+  spot, are in the folder "Climbing Routes guide" in the game folder (the
+  one that holds the mods folder), and in the .kpf under guide/. It shows
+  where everything is, so leave it until you want it.
+
+HOW IT WAS MADE
+  The missions were rebuilt with DromEd from the remaster's own "T1 Fixed"
+  versions: the new beams and crawlways are real level geometry, the
+  ladders, grates and loot are placed objects, and lighting and AI
+  pathfinding were recomputed. Nothing else in the missions was changed.
+
+KNOWN LIMITATIONS
+  - The new routes appear when a mission is started. A saved game from
+    before you added the mod, or from version 1.0, keeps the mission as it
+    was.
+  - Switching the extra cache loot off only applies to missions started
+    after the change.
+  - The mod replaces whole mission files. It must be above "T1 Fixed" in
+    the mod list, and it doesn't combine with other mods that replace the
+    same missions. If Nightdive update T1 Fixed's missions, this mod's
+    copies stay as they were until it is rebuilt.
+  - A rope needs room to hang: on the tallest climbs the end of a vanilla
+    rope hangs a few feet above the floor, so jump to catch it. With the
+    Longer Ropes upgrade it reaches the ground."""),
+'blackmarket': ("BlackMarket", """WHAT IT DOES
+  Before each mission a fence slips a few extra items into the shop: 2 to 4
+  Black Market offers, marked "(Black Market)" with their price compared to
+  the normal one. Prices swing from 20% below to 40% above normal, and now
+  and then one offer is a half-price "Black Market Deal".
+
+  - Better gear unlocks as the campaign goes on: water and moss arrows,
+    breath and healing potions, noisemakers and rope arrows from Lord
+    Bafford's Manor; flash bombs, holy water, fire arrows and mines from
+    Down in the Bonehoard; gas arrows, speed potions and gas mines from
+    Thieves' Guild.
+  - Only items the regular shop isn't already selling are offered.
+  - Offers are rolled once per campaign and mission: reloading or
+    restarting the mission doesn't reroll them. (One exception: if you
+    skipped Training, restarting Lord Bafford's Manor rolls new offers
+    there.)
+  - With the other mods: offers the new tools (Sleep Darts, Smoke Bombs,
+    Vine Arrows, Longer Ropes and the rest) a few missions before they
+    reach the regular shop. Marking Darts are sold from the first shop,
+    so they're never offered. One-time upgrades are never offered once you
+    own them, and never in both shops."""),
+
+'sleepdarts': ("SleepDarts", """WHAT IT DOES
+  A new arrow: a needle dart with a small vial of sleeping draught. Shoot an
+  unsuspecting guard and he drops silently, as if blackjacked.
+
+  - It only works on someone who hasn't noticed anything is wrong (at most
+    heard a noise). A guard who is searching or hunting you shrugs it off.
+  - It never wounds or kills. Undead and most beasts are immune, just as
+    they are to the blackjack.
+  - Sold in the regular shop from Break from Cragscleft Prison: 4 per
+    mission, {price} gold each. With Black Market they can turn up a mission
+    earlier, at Lord Bafford's Manor.
+
+SELECTING IT
+  - With Weapon Wheel+: hold Z. Sleep Darts have the bottom slot.
+  - Without it: the remaster's own weapon wheel only lists the original
+    arrows, so use the next/previous weapon keys to cycle to the darts."""),
+
+'ropeupgrades': ("RopeUpgrades", """WHAT IT DOES
+  A one-time upgrade for your rope arrows, bought in the shop and kept for
+  the rest of the campaign:
+
+    Longer Ropes    600 gold, from Down in the Bonehoard
+                    Rope arrows drop 45 ft of rope instead of 30.
+
+  - The upgrade takes effect when the mission starts (a message confirms it).
+  - It lengthens the vines Vine Arrows drop too (Taffer's Tools).
+  - With Black Market: it can turn up there a couple of missions early."""),
+
+'vinearrows': ("VineArrows", """WHAT IT DOES
+  A rope arrow with a coil of tough green vine behind an iron hook. A rope
+  arrow only catches in wood and earth; a Vine Arrow also catches in stone,
+  tile and metal (walls, floors, beams, gates and grates), and drops a vine
+  you climb just like a rope.
+
+  - Shoot it at a stone ceiling, a metal grate or a tiled roof and climb.
+    Walk up to the arrow and pick it up to get it back, as with a rope arrow.
+  - Ordinary rope arrows are unchanged: they still only catch in wood.
+  - It can open routes the level designers didn't plan for.
+  - Sold in the regular shop from Down in the Bonehoard: 3 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold Z. Vine Arrows sit beside the Rope Arrow.
+  - Without it: the remaster's own weapon wheel only lists the original
+    arrows, so use the next/previous weapon keys to cycle to them."""),
+
+'smokebombs': ("SmokeBombs", """WHAT IT DOES
+  A clay pot you throw like a flash bomb. It rolls to a stop and bursts into
+  a thick cloud of smoke, about 8 ft across and 7 ft high, for 10 seconds.
+
+  - Guards can't see into, out of, or through the cloud.
+  - Inside it you're as hidden as in a dark corner (watch the light gem),
+    but a guard right next to you can still notice you, and all of them can
+    still hear you. It doesn't knock anyone out or blind them.
+  - Sold in the regular shop from Down in the Bonehoard: 2 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. Smoke Bombs sit beside the Flash Bomb.
+  - Without it: the remaster's own wheels don't list Smoke Bombs, so cycle
+    to them with the next/previous item keys (Tab, [ or the mouse wheel by
+    default). The HUD shows the clay pot when it's selected."""),
+
+'weaponwheel': ("WeaponWheel", """WHAT IT DOES
+  Replaces the remaster's three action wheels with look-alikes that can also
+  show items added by mods:
+    Z  weapons - Taffer's Tools' Sleep Darts, Flare Arrows and Marking Darts
+                 join at the bottom, Vine Arrows beside the Rope Arrow
+    X  tools   - its Smoke Bombs and Decoy Bells sit beside the Flash Bomb,
+                 the Listening Cone and Glass Eye beside the Compass,
+                 the Slow-Fall Potion beside the Speed Potion
+    V  items   - keys, scrolls, loot and everything else you carry
+
+  Same layout and behaviour as the original: hold the key, point the cursor
+  at an item and release the key to select it; Esc cancels. Items you don't
+  carry are dimmed and the highlighted one slowly revolves, with its
+  description underneath. If you've rebound the "Action Wheel" keys, set
+  the same keys in the settings (keys).
+
+KNOWN LIMITATIONS
+  - The mouse cursor stays visible while a wheel is open.
+  - Keyboard and mouse only; gamepads keep the original wheels.
+  - Items unique to one mission show their name only on the items wheel if
+    they have no picture yet.
+  - Not caused by this mod: on the first mission you load after starting
+    the game, scrolling the mouse wheel switches to items (the same happens
+    without mods).
+
+FOR MOD AUTHORS
+  Other mods can add their own entries - see the registry notes at the end
+  of sq_scripts/tp_weaponwheel.nut."""),
+'treasurenotes': ("TreasureNotes", """WHAT IT DOES
+  Adds 33 notes that point at hidden loot and secret ways in the campaign:
+  guards' complaints, servants' letters, a grave robber's notebook, fences'
+  tips. Each is drawn on one of the game's own papers. Most also carry a
+  small picture of the spot or a hand-drawn plan of the room. The pictures
+  were made from the levels themselves, so they show the real place. Some
+  notes say plainly where to look; others only hint.
+
+  - About two thirds of the notes are in the missions, on tables, beside
+    dead men's camps or pinned to walls. You usually find one before you
+    reach the place it describes. They come as folded letters, a sealed
+    letter, crumpled paper, scrolls, a pocket notebook, a Keeper's journal
+    and the back of an opera playbill.
+  - The rest are sold in the shop before the mission ("Tip: ...", 25 to 60
+    gold).
+  - None of them hints at a secret that Map Fragments already covers.
+  - A Keeper's Training and Into the Maw of Chaos have no notes.
+
+KNOWN LIMITATIONS
+  - The notes are put in place when a mission starts; a saved game from
+    before you added the mod gets them when loaded (one may then lie
+    somewhere you've already been).
+  - Some treasures only exist on some difficulties (a few rewards change
+    with the difficulty, as in the original game); the notes don't say so.
+  - Made for the remaster's standard missions (with the bundled "T1 Fixed"
+    mod, on by default). With other versions of a mission a note may lie in
+    the wrong place, and one whose spot is outside the level is left out."""),
+'mapfragments': ("MapFragments", """WHAT IT DOES
+  The maps you get before a job often leave whole areas out: "INSIDE ?",
+  "LOCATION UNKNOWN", or a basement drawn as an empty box. This mod adds one
+  extra map page to every mission of the campaign for such an area, drawn
+  by hand in the style of that mission's own map, with notes, circled
+  question marks and warnings in the margins.
+
+    A Keeper's Training         the sparring yard and the rooms past the gate
+    Lord Bafford's Manor        the cellars and the water under them
+    Break from Cragscleft       the barracks and the officers' quarters
+    Down in the Bonehoard       the burrick tunnels under the vaults
+    Assassins                   Ramirez's mansion from the inside
+    The Sword                   Constantine's mansion from the inside
+    The Haunted Cathedral       the cathedral and its grounds
+    The Lost City               the way down, and the library at the bottom
+    Undercover                  the crypts under the temple
+    Return to the Cathedral     the winter tunnels under the cloister
+    Escape!                     the caves under the mansion
+    Strange Bedfellows          the streets west of the temple
+    Into the Maw of Chaos       sketches of the places down there
+    The Thieves' Guild          Reuben's and Donal's houses from the inside
+    The Mage Towers             the gardens, and the Water Tower
+    Song of the Caverns         the caves on the way to Giry's
+
+  Two ways to get one:
+  - Buy it from your fence: each mission's shop sells "Map Fragment: ..."
+    before you go in.
+  - Find it: a scrap of map lies somewhere in the level (on a table, a
+    sarcophagus, near where you start...). Pick it up.
+  Either way the page is added to your map at once (a message says so),
+  and the scrap stays in your inventory; use it to read the note on it.
+  Missions without a shop (Training, Escape!) only have the scrap.
+
+  The pages are traced from the missions' own floor plans, so they're
+  accurate. They don't mark where the loot is.
+
+KNOWN LIMITATIONS
+  - The scrap is placed when a mission starts; a saved game from before you
+    added the mod gets it when loaded (it may then be somewhere you've
+    already been).
+  - Made for the remaster's standard missions (with the bundled "T1 Fixed"
+    mod, on by default). With other versions of a mission the page can be
+    off, and a scrap whose spot is outside the level is left out."""),
+'musicbox': ("MBOX", """WHAT IT DOES
+  Fourteen antique music boxes now stand in the grand houses of the city:
+  Lord Bafford's manor, Ramirez's house, Constantine's mansion, the Thieves'
+  Guild, the Mage Towers, the opera house, and one abandoned house in the
+  Old Quarter. Use one (frob it): the lid swings open, the pinned cylinder
+  turns and it plays its tune, slowing as the spring runs down, then the lid
+  closes again. Use it again while it plays to stop it. Some of the boxes
+  are already playing when you arrive.
+
+  - Every box has its own tune: old public-domain pieces (Brahms, Beethoven,
+    Bach, Satie, Grieg, Chopin, Pachelbel, Bizet, Offenbach and traditional
+    songs), arranged for a worn old comb that is a little out of tune.
+  - They're only for atmosphere: guards don't react to the music, and the
+    boxes can't be picked up.
+  - The boxes are put in place when a mission starts, so start (or restart)
+    a mission to see them. A saved game keeps whatever it already had.
+
+SETTINGS
+  config/tp_musicbox.json inside the mod lists every box (mission, spot,
+  tune, already playing or not) and the lid and cylinder speeds. To change
+  them, open the .kpf with a zip tool (7-Zip etc.), copy that file to
+    %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\
+  and edit the copy. For example, "enabled": false removes a box, "tune" picks
+  another of the tunes listed in the file. A copy that only has a
+  "settings" or "tunes" part changes just those; a "boxes" list replaces
+  the mod's whole list. Mistakes are reported in darkscript.log and
+  skipped.
+
+KNOWN LIMITATIONS
+  - The spots are for the remaster's standard missions (with the bundled
+    "T1 Fixed" mod, which is on by default). With other versions of a
+    mission a box can end up out of place; one whose spot is outside the
+    level is left out.
+  - A box keeps playing while you're far away, like any other sound in the
+    world; you just can't hear it from there."""),
+'flarearrows': ("FlareArrows", """WHAT IT DOES
+  A new arrow tipped with a magnesium flare. It ignites where it lands and
+  burns bright white for ten seconds, lighting up the area around it,
+  including you if you stand in its light (watch the light gem). Then it
+  goes out.
+
+  - Hit a creature and the flare sticks in it and burns there, so a guard
+    carrying one stays lit up wherever he goes.
+  - The undead burn in its light. Any zombie, haunt or apparition that stays
+    in the light for the whole ten seconds is destroyed when the flare goes
+    out, and zombies killed this way don't get back up.
+  - Sold in the regular shop from Down in the Bonehoard: 3 per mission, {price}
+    gold each. With the Black Market mod it can be offered earlier.
+
+SELECTING IT
+  - With Weapon Wheel+: hold Z. The weapons wheel makes room for it at the
+    bottom, next to the Sleep Dart if you have that mod too.
+  - Without it: the remaster's own wheel only lists the original arrows, so
+    cycle to it with the next/previous weapon keys."""),
+'decoybell': ("DecoyBell", """WHAT IT DOES
+  A palm-sized brass ball, like a sleigh bell, with a little clockwork
+  striker inside. Throw it like a flash bomb and it rolls a long way (about
+  40 ft on a flat floor) without a sound a guard would notice. Once it comes
+  to rest, the clockwork rings it for a few seconds, and guards who hear it
+  come to investigate the spot, just as they do for a Noisemaker arrow.
+
+  - Roll it down a corridor or across a courtyard to draw guards away from
+    where you want to go.
+  - You hear a soft knock when it lands or hits something; the guards don't.
+  - Single use: once it has rung it's spent, and can't be picked up again.
+    (Pick it up before it stops and you can throw it again.)
+  - Sold in the regular shop from Cragscleft Prison: 3 per mission, {price} gold
+    each. With the Black Market mod it can be offered earlier.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Flash Bomb and Smoke Bomb.
+  - Without it: the remaster's own wheels don't list it, so cycle to it with
+    the next/previous item keys (Tab, [ or the mouse wheel by default)."""),
+'markingdarts': ("MarkingDarts", """WHAT IT DOES
+  A dart with a broad pen-nib head dipped in purple phosphor paste. Hit a
+  guard (or any creature) and for three minutes a small marker shows where
+  he is, even through walls, coloured by how alert he is:
+  pale blue calm, yellow uneasy, orange searching, red hunting. When he's
+  out of view, a pointer at the edge of the screen shows which way he is.
+
+  - He feels the sting and becomes briefly suspicious: he looks round, but
+    doesn't search.
+  - The dart itself lands without a sound guards would notice.
+  - Marks are kept in your saved games.
+  - Sold in the regular shop from Lord Bafford's Manor: 5 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold Z. It sits at the bottom of the weapons wheel.
+  - Without it: cycle to it with the next/previous weapon keys."""),
+'listeningcone': ("ListeningCone", """WHAT IT DOES
+  A brass ear-trumpet. Put it to a wall or door and hold the item key (right
+  mouse button by default), or click it once to start and again to stop. After a
+  moment you can tell where the creatures beyond are: a small marker shows
+  each one within earshot (about 45 ft), through the wall, coloured by how
+  alert it is. Keep still: moving ends it. The markers fade a few seconds
+  after you stop listening.
+
+  - OFF BY DEFAULT: hearing guards through walls makes the game a lot
+    easier, so the cone isn't sold unless you switch it on. Create
+    tp_listeningcone.json in the Saved Games folder (see SETTINGS) holding
+      { "settings": { "enabled": true } }
+  - Bought for each mission, like other equipment. Sold in the regular shop
+    from Cragscleft Prison: {price} gold.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Compass.
+  - Without it: cycle to it with the next/previous item keys."""),
+'glasseye': ("GlassEye", """WHAT IT DOES
+  A copper-cased scrying eye with a glass lens. Throw it (like a flash bomb)
+  round a corner or into a room. It lands without a sound guards notice.
+  While it's out, "Glass Eye: Look" is in your inventory: use it to see what
+  the eye sees. Use it again, or move, and your view comes back. Walk over
+  and pick the eye up when you're done.
+
+  - Guards can find it. They notice it with their own eyes, the way they
+    notice you: a guard who sees it lying in some light walks over, picks it
+    up and hangs it on his belt. Left in shadow, it goes unseen. He gives
+    a puzzled "Huh?" when he spots it. Drunk guards never notice it.
+  - Look still works while he has it: you see what's in front of him as he
+    walks his rounds. Pick his pocket, or knock him out and take it, to get
+    it back. If he's knocked out or killed, the eye stays on his belt and
+    Look shows the view from beside him.
+  - If he already carries a key or purse, the eye hangs on his belt beside
+    it; each is picked separately.
+  - Sold in the regular shop from Down in the Bonehoard: {price} gold. With
+    Taffer's Economy an eye you still have at the end of a mission is kept
+    for the next one, and the shop doesn't sell another while you have it.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. The eye and its Look sit beside the
+    Listening Cone.
+  - Without it: cycle to it with the next/previous item keys."""),
+'levelfinds': ("LevelFinds", """WHAT IT DOES
+  Now and then one of the tools turns up in a mission: a few Sleep Darts in
+  a footlocker, a Slow-Fall Potion in a cabinet. About one find per mission
+  on average (none in some, two in others), from Lord Bafford's Manor on.
+
+  - Only tools that are switched on are found (so no Listening Cone unless
+    you've switched it on).
+  - Finds go into chests, footlockers, cabinets and money boxes, mostly
+    ones that already hold something. The two missions without any have
+    theirs lying beside loot instead.
+  - With Climbing Routes on, some finds are left at the top of a climb or
+    the end of a crawlspace, beside the loot there (about 4 in 10; the
+    routeCaches setting changes that).
+  - A find lying on the floor stays put until you pick it up: a smoke
+    bomb won't burst and a bell won't ring just from being left there.
+  - They're chosen when a mission starts. Loading a saved game keeps them;
+    restarting the mission chooses again."""),
+'slowfall': ("SlowFall", """WHAT IT DOES
+  A flask of pale, cloudy draught with a grey feather tied at the neck.
+  Drink it (use it from your inventory) and for 30 seconds you are lighter.
+  Gravity is halved, so your jumps go about twice as high, and you can't
+  fall faster than a slow drift, so no drop hurts you, however high.
+
+  - A small feather beside the light gem shows while it works. Over the
+    last 5 seconds it flickers and fades.
+  - Drinking another while one is working starts the 30 seconds again.
+  - Sold in the regular shop from Cragscleft Prison: 2 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Speed Potion.
+  - Without it: cycle to it with the next/previous item keys."""),
+}
+
+
+
+KPF_NAMES = json.load(open(os.path.join(SRC, 'kpf_names.json'), encoding='utf-8'))['names']
+
+
+def modinfo(folder, name='modinfo.json'):
+    f = os.path.join(SRC, folder, name)
+    return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else None
+
+
+def fill(part, body):
+    """Put the part's settings (e.g. {price}) into its README text, so the two can't drift."""
+    if '{' not in body or part not in CONFIG:
+        return body
+    cfg = os.path.join(SRC, part, 'config', CONFIG[part][0])
+    settings = json.load(open(cfg, encoding='utf-8'))['settings']
+    for k, v in settings.items():
+        body = body.replace('{' + k + '}', str(v))
+    assert '{price}' not in body, part + ': {price} not in its settings'
+    return body
+
+
+def indent(text, n=2):
+    return "\n".join((" " * n + l) if l.strip() else l for l in text.split("\n"))
+
+
+for pkg in sorted(os.listdir(SRC)):
+    info = modinfo(pkg)
+    if info is None or pkg.startswith('_'):
+        continue
+    bundle = modinfo(pkg, 'bundle.json')
+    if not bundle and pkg not in BODY:
+        print(pkg, 'skipped (its README is written by hand)')
+        continue
+    title = info['title']
+    head = title.upper() + "  " + info['version'] + "\n" + "=" * (len(title) + 2 + len(info['version']))
+    parts = [head, ""]
+    if bundle:
+        tags = []
+        parts += [BUNDLE_INTRO[pkg], ""]
+        files = []
+        for part in bundle['parts']:
+            ptitle = modinfo(part, 'part.json')['title']
+            tag, body = BODY[part]
+            body = fill(part, body)
+            tags.append("[" + tag + "]")
+            parts += ["-" * 74, ptitle.upper(), "-" * 74, indent(body, 2), ""]
+            if part in CONFIG:
+                cfg, what, example = CONFIG[part]
+                files.append("    " + cfg + " - " + what.replace("\n  ", "\n      "))
+        parts += ["-" * 74, "", BUNDLE_SETTINGS.format(files="\n".join(files)), ""]
+        tagtext = ", ".join(tags)
+    else:
+        tag, body = BODY[pkg]
+        body = fill(pkg, body)
+        parts += [body, ""]
+        tag = tag or ""
+        if pkg in CONFIG:
+            cfg, what, example = CONFIG[pkg]
+            parts += [SETTINGS.format(what=what, cfg=cfg, example=example), ""]
+        tagtext = "[" + tag + "]"
+    kpf = KPF_NAMES.get(pkg, pkg)
+    install = INSTALL.format(pkg=kpf, title=title, upper=kpf.upper())
+    foot = FOOT.replace("lines from this mod start with [{tag}].", "lines from this mod start with " + tagtext + ".")
+    if pkg == 'routes':                       # replaces mission files: campaign only, above T1 Fixed
+        install = install.replace("then Apply.\n", "then Apply.\n  It has to be above T1 Fixed in the list of enabled mods.\n", 1)
+        install = install.split("\n\n  Best added")[0]
+        foot = ("For Thief: The Dark Project Remastered (Nightdive Studios), original\n"
+                "campaign. It changes only the campaign's own missions.\n"
+                "Problems? The game's script log is\n"
+                "  %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\darkscript.log\n"
+                "- lines from this mod start with " + tagtext + ".\n\nby Taffer - version {version}")
+    parts += [install, "", FAMILY, "", "-" * 74, foot.format(tag=tagtext, version=info['version'])]
+    text = "\n".join(parts) + "\n"
+    open(os.path.join(SRC, pkg, 'README.txt'), 'w', encoding='utf-8', newline='\r\n').write(text)
+    print(pkg, len(text.splitlines()), 'lines')

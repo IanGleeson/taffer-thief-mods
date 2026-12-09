@@ -1,0 +1,55 @@
+DML1
+
+// Flare Arrows
+#script "Squirrel"
+
+// The arrow: a plain projectile like the Sleep Dart (no Broadhead damage).
+// Look/sounds/weapon slot are copied from Broadhead by sq_scripts/tp_flarearrows.nut;
+// the flare itself (light, sparks, sound, burning the undead) is TPFlareArrowScript.
+CreateArch "Projectile" "TP_FlareArrow"
+{
+	+ObjProp "SalePrice" = 200
+	+ObjProp "StackCount" = 1
+	+ObjProp "Scripts"
+	{
+		"Script 0" "CollisionStick"
+		"Script 1" "TPFlareArrowScript"
+		"Don't Inherit" FALSE
+	}
+}
+
+// A burning flare stuck in a creature (the engine deletes an arrow that hits one,
+// so this takes its place and rides along). Same script; set up as burning on creation.
+CreateArch "Physical" "TP_FlareLit"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPFlareArrowScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop.
+CreateArch "MetaProperty" "TP_FlareMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPFlareCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_FlareMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_FlareNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPFlareNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_FlareNetMP"

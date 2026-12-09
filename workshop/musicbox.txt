@@ -1,0 +1,34 @@
+Title: Music Boxes
+
+Fourteen antique music boxes in the grand houses of the city, each with its own old tune.
+
+[h2]What it does[/h2]
+Lord Bafford's manor, Ramirez's house, Constantine's mansion, the Thieves' Guild, the Mage Towers and the opera house each get a few parlour music boxes, and one stands in an abandoned house in the Old Quarter.
+[list]
+[*]Use one and the lid opens, the cylinder turns and it plays its tune, slowing down as the spring runs out. Use it again to stop it.
+[*]Some boxes are already playing when you arrive.
+[*]Each box has its own tune: old public-domain pieces by Brahms, Beethoven, Bach, Satie, Grieg, Chopin, Pachelbel, Bizet and Offenbach, and some traditional songs, arranged for a worn and slightly out-of-tune comb.
+[*]They're only for atmosphere. Guards don't react to them, and they can't be picked up.
+[*]Boxes appear when a mission starts. Saved games keep what they already had.
+[/list]
+[h2]Settings[/h2]
+Every box (mission, spot, tune, playing or not) and the lid and cylinder speeds are in [b]config/tp_musicbox.json[/b] inside the mod. Copy it to [i]Saved Games\Nightdive Studios\Thief Remastered[/i] and edit the copy to move, remove or change boxes.
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+
+[h2]Part of a set[/h2]
+Eight mods that work alone or together. None needs any of the others.
+[list]
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion
+[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes
+[*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
+[*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
+[*][b]Music Boxes[/b]: antique music boxes in the grand houses
+[*][b]Map Fragments[/b]: hand-drawn map pages for the areas the maps leave out
+[*][b]Treasure Notes[/b]: notes, found or bought, that point at hidden loot
+[*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
+[/list]
+With all of them, the Black Market can offer the new tools early, and Weapon Wheel+ gives them their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

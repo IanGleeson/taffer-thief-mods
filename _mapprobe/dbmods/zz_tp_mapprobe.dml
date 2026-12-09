@@ -1,0 +1,15 @@
+DML1
+
+// DEV ONLY: map page probe (never packaged)
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_MapProbeMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMapProbe"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_MapProbeMP"

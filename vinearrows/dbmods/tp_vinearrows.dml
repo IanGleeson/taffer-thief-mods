@@ -1,0 +1,45 @@
+DML1
+
+// Vine Arrows
+#script "Squirrel"
+
+// The arrow: a plain projectile (like the Flare Arrow) running the game's own rope arrow
+// script, DeployRope, plus ours. Look, weapon slot and pick-up behaviour are copied from the
+// Rope Arrow by sq_scripts/tp_vinearrows.nut. While one is in flight, TPVineArrowScript lets
+// ropes catch on stone, tile and metal, and turns the rope it drops into a vine.
+CreateArch "Projectile" "TP_VineArrow"
+{
+	+ObjProp "SalePrice" = 300
+	+ObjProp "StackCount" = 1
+	+ObjProp "Scripts"
+	{
+		"Script 0" "DeployRope"
+		"Script 1" "TPVineArrowScript"
+		"Don't Inherit" FALSE
+	}
+}
+
+// Controller on the player: stocks the shop, puts the surfaces back after a load.
+CreateArch "MetaProperty" "TP_VineMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPVineCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_VineMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_VineNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPVineNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_VineNetMP"

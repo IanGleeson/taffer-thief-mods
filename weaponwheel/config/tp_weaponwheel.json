@@ -1,0 +1,37 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"selectWith\": \"look\" } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "selectWith": "\"cursor\": point the mouse cursor at an item (default). \"look\": the view stays in mouse-look and you lean the mouse towards an item (the view's tilt may shift slightly).",
+    "cursorDeadZone": "\"cursor\": nothing is picked while the cursor is this close to the centre (wheel units; the ring is 162 out).",
+    "snapDegrees": "\"look\": pick the nearest item within this many degrees.",
+    "lookGain": "\"look\": how far a degree of mouse movement leans the pointer.",
+    "lookDeadZone": "\"look\": how far you must lean (0-1) before anything is picked.",
+    "spinMsPerFrame": "Speed of the highlighted item's revolve: milliseconds per frame (48 frames per turn).",
+    "dimAlpha": "How visible items you don't carry are, 0-255.",
+    "namesUpTo": "With more items than this on a wheel, only the highlighted item's name is shown.",
+    "keys": "The keys that open the weapons, tools and items wheels, one letter or digit each. Set them to the keys your Action Wheels are bound to in the game's controls.",
+    "showPointer": "Show the gold arrowhead in the middle (the cursor already does its job).",
+    "labelColour": "Item names [red, green, blue].",
+    "highlightColour": "The highlighted item's name.",
+    "dimColour": "Names of items you don't carry.",
+    "descriptionColour": "The description line.",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "selectWith": "cursor",
+    "cursorDeadZone": 40,
+    "snapDegrees": 30,
+    "lookGain": 0.3,
+    "lookDeadZone": 0.35,
+    "spinMsPerFrame": 42,
+    "dimAlpha": 70,
+    "namesUpTo": 12,
+    "keys": ["z", "x", "v"],
+    "showPointer": false,
+    "labelColour": [214, 208, 196],
+    "highlightColour": [255, 255, 255],
+    "dimColour": [96, 96, 96],
+    "descriptionColour": [232, 228, 220],
+    "debug": false
+  }
+}

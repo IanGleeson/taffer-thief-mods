@@ -1,0 +1,31 @@
+Title: Taffer's Economy
+
+Three changes to the shop between missions.
+
+[h2]What's in it[/h2]
+[list]
+[*][b]Persistent Purse[/b]: gold you don't spend in the shop is kept and added to the next mission's shop.
+[*][b]Persistent Equipment[/b]: the arrows, potions and tools you finish a mission with are in the next mission's starting gear, in place of the arrows, potions and tools the mission gives you (keys, quest items and loot never carry over). The settings can keep each mission's own gear as well, and set a limit for each item.
+[*][b]Black Market[/b]: 2 to 4 extra, randomly rolled offers in the shop each mission, at prices that change from mission to mission. Now and then one is half price.
+[/list]
+Each can be switched off in its settings file.
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Eight mods that work alone or together. None needs any of the others.
+[list]
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion
+[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes
+[*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
+[*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
+[*][b]Music Boxes[/b]: antique music boxes in the grand houses
+[*][b]Map Fragments[/b]: hand-drawn map pages for the areas the maps leave out
+[*][b]Treasure Notes[/b]: notes, found or bought, that point at hidden loot
+[*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
+[/list]
+With all of them, the Black Market can offer the new tools early, and Weapon Wheel+ gives them their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

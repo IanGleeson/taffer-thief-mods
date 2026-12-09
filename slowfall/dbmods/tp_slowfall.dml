@@ -1,0 +1,29 @@
+DML1
+
+// Slow-Fall Potion
+#script "Squirrel"
+
+// The potion: a child of the game's Potions (like the Speed and Breath Potions), so it
+// sits with the other potions. Drunk with the item key: sq_scripts/tp_slowfall.nut sets
+// its look and makes "use" run TPSlowFallPotion (which drinks one from the stack).
+CreateArch "Potions" "TP_SlowFall"
+{
+	+ObjProp "SalePrice" = 150
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPSlowFallPotion"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop, runs the effect and its HUD feather.
+CreateArch "MetaProperty" "TP_SlowFallMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPSlowFallCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_SlowFallMP"

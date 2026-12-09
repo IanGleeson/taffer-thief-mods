@@ -1,0 +1,45 @@
+DML1
+
+// Sleep Darts
+#script "Squirrel"
+
+// The dart: a plain projectile. Not a Broadhead child (would inherit its
+// damage) or a Water Arrow child (splashes and alerts the target). The weapon
+// wheel can't list new arrow types anyway; next/prev weapon reaches it.
+// Look/sounds/weapon slot are copied from Broadhead by sq_scripts/tp_sleepdarts.nut.
+CreateArch "Projectile" "TP_SleepDart"
+{
+	+ObjProp "SalePrice" = 150
+	+ObjProp "StackCount" = 1
+	+ObjProp "Scripts"
+	{
+		"Script 0" "CollisionStick"
+		"Script 1" "TPSleepDartScript"
+		"Don't Inherit" FALSE
+	}
+}
+
+// Controller on the player: stocks the shop.
+CreateArch "MetaProperty" "TP_DartsMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPDartsCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_DartsMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_DartsNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPDartsNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_DartsNetMP"

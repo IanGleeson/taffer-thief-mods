@@ -1,0 +1,42 @@
+Title: Sleep Darts
+
+A knockout dart for guards who never saw you coming.
+
+[h2]What it does[/h2]
+A new arrow: a needle dart carrying a small vial of sleeping draught. Shoot an unsuspecting guard and he drops silently, as if blackjacked.
+[list]
+[*]Only works on someone who hasn't noticed anything is wrong. A guard who is searching or hunting you shrugs it off.
+[*]Never wounds or kills. Undead and most beasts are immune, just as they are to the blackjack.
+[*]A dart that misses is spent - it can't knock anyone out later.
+[*]Sold in the shop from Break from Cragscleft Prison: 4 per mission, 90 gold each. With Black Market they can turn up a mission earlier.
+[*]Its own model, with its own picture on the HUD.
+[/list]
+[h2]Selecting it[/h2]
+[list]
+[*][b]With Weapon Wheel+:[/b] hold Z - Sleep Darts have the free bottom slot.
+[*][b]Without it:[/b] the remaster's weapon wheel only lists the original arrows, so cycle to the darts with the next/previous weapon keys.
+[/list]
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Twelve small mods that work alone or together - none needs any of the others:
+[list]
+[*][b]Persistent Purse[/b] - unspent shop gold carries over to the next mission
+[*][b]Black Market[/b] - extra, randomly rolled shop offers each mission
+[*][b]Sleep Darts[/b] - a knockout dart for unsuspecting guards
+[*][b]Rope Upgrades[/b] - longer ropes, and rope arrows that bite into stone
+[*][b]Smoke Bombs[/b] - a thrown smoke screen
+[*][b]Weapon Wheel+[/b] - the action wheels, able to show the new items
+[*][b]Music Boxes[/b] - antique music boxes in the grand houses
+[*][b]Flare Arrows[/b] - arrows that light up the dark and burn the undead
+[*][b]Decoy Bell[/b] - a rolling bell that calls guards to where it stops
+[*][b]Marking Darts[/b] - tag a guard and see where he is, through walls
+[*][b]Listening Cone[/b] - put it to a wall and hear who's beyond, and where
+[*][b]Glass Eye[/b] - throw it, then look through it
+[/list]
+Together, the Black Market can offer the new items early, and Weapon Wheel+ gives all the new items their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

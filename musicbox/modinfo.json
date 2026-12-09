@@ -1,0 +1,6 @@
+{
+	"title": "Music Boxes",
+	"author": "Taffer",
+	"version": "1.0.1",
+	"description": "Fourteen antique music boxes in the grand houses of the city, each playing its own old tune (Brahms, Beethoven, Bach, Satie, Grieg, Chopin and others) on a worn, slightly out-of-tune comb. Use one and it plays until the spring runs down; use it again to stop it. Some are already playing when you arrive. Boxes, tunes and speeds are set in a JSON file."
+}

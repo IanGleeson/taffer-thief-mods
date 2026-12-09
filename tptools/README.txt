@@ -1,0 +1,311 @@
+TAFFER'S TOOLS  1.2.1
+=====================
+
+  Nine new tools for a thief, each sold in the shop with its own model:
+    Sleep Darts      - knock out guards who haven't noticed anything
+    Vine Arrows      - a rope arrow that catches on stone, tile and metal
+    Smoke Bombs      - a thrown cloud guards can't see through
+    Flare Arrows     - light up the dark and burn the undead
+    Decoy Bell       - rolls away in silence, then rings to draw guards
+    Marking Darts    - tag a guard and see where he is, through walls
+    Listening Cone   - hear who's beyond a wall, and where (off by default)
+    Glass Eye        - throw it, then look through it (guards may take it)
+    Slow-Fall Potion - fall slowly, land softly and jump higher for 30 s
+  Now and then one of them turns up in a mission, in a chest or footlocker,
+  or with Climbing Routes at the top of a climb (Found in the Levels).
+  Each is bought in the shop, like the game's own equipment, and can be
+  switched off on its own (see SETTINGS). With Taffer's Economy, the ones
+  you don't use carry over to the next mission.
+
+--------------------------------------------------------------------------
+SLEEP DARTS
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A new arrow: a needle dart with a small vial of sleeping draught. Shoot an
+    unsuspecting guard and he drops silently, as if blackjacked.
+
+    - It only works on someone who hasn't noticed anything is wrong (at most
+      heard a noise). A guard who is searching or hunting you shrugs it off.
+    - It never wounds or kills. Undead and most beasts are immune, just as
+      they are to the blackjack.
+    - Sold in the regular shop from Break from Cragscleft Prison: 4 per
+      mission, 150 gold each. With Black Market they can turn up a mission
+      earlier, at Lord Bafford's Manor.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold Z. Sleep Darts have the bottom slot.
+    - Without it: the remaster's own weapon wheel only lists the original
+      arrows, so use the next/previous weapon keys to cycle to the darts.
+
+--------------------------------------------------------------------------
+VINE ARROWS
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A rope arrow with a coil of tough green vine behind an iron hook. A rope
+    arrow only catches in wood and earth; a Vine Arrow also catches in stone,
+    tile and metal (walls, floors, beams, gates and grates), and drops a vine
+    you climb just like a rope.
+
+    - Shoot it at a stone ceiling, a metal grate or a tiled roof and climb.
+      Walk up to the arrow and pick it up to get it back, as with a rope arrow.
+    - Ordinary rope arrows are unchanged: they still only catch in wood.
+    - It can open routes the level designers didn't plan for.
+    - Sold in the regular shop from Down in the Bonehoard: 3 per mission,
+      300 gold each.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold Z. Vine Arrows sit beside the Rope Arrow.
+    - Without it: the remaster's own weapon wheel only lists the original
+      arrows, so use the next/previous weapon keys to cycle to them.
+
+--------------------------------------------------------------------------
+SMOKE BOMBS
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A clay pot you throw like a flash bomb. It rolls to a stop and bursts into
+    a thick cloud of smoke, about 8 ft across and 7 ft high, for 10 seconds.
+
+    - Guards can't see into, out of, or through the cloud.
+    - Inside it you're as hidden as in a dark corner (watch the light gem),
+      but a guard right next to you can still notice you, and all of them can
+      still hear you. It doesn't knock anyone out or blind them.
+    - Sold in the regular shop from Down in the Bonehoard: 2 per mission,
+      175 gold each.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. Smoke Bombs sit beside the Flash Bomb.
+    - Without it: the remaster's own wheels don't list Smoke Bombs, so cycle
+      to them with the next/previous item keys (Tab, [ or the mouse wheel by
+      default). The HUD shows the clay pot when it's selected.
+
+--------------------------------------------------------------------------
+FLARE ARROWS
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A new arrow tipped with a magnesium flare. It ignites where it lands and
+    burns bright white for ten seconds, lighting up the area around it,
+    including you if you stand in its light (watch the light gem). Then it
+    goes out.
+
+    - Hit a creature and the flare sticks in it and burns there, so a guard
+      carrying one stays lit up wherever he goes.
+    - The undead burn in its light. Any zombie, haunt or apparition that stays
+      in the light for the whole ten seconds is destroyed when the flare goes
+      out, and zombies killed this way don't get back up.
+    - Sold in the regular shop from Down in the Bonehoard: 3 per mission, 200
+      gold each. With the Black Market mod it can be offered earlier.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold Z. The weapons wheel makes room for it at the
+      bottom, next to the Sleep Dart if you have that mod too.
+    - Without it: the remaster's own wheel only lists the original arrows, so
+      cycle to it with the next/previous weapon keys.
+
+--------------------------------------------------------------------------
+DECOY BELL
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A palm-sized brass ball, like a sleigh bell, with a little clockwork
+    striker inside. Throw it like a flash bomb and it rolls a long way (about
+    40 ft on a flat floor) without a sound a guard would notice. Once it comes
+    to rest, the clockwork rings it for a few seconds, and guards who hear it
+    come to investigate the spot, just as they do for a Noisemaker arrow.
+
+    - Roll it down a corridor or across a courtyard to draw guards away from
+      where you want to go.
+    - You hear a soft knock when it lands or hits something; the guards don't.
+    - Single use: once it has rung it's spent, and can't be picked up again.
+      (Pick it up before it stops and you can throw it again.)
+    - Sold in the regular shop from Cragscleft Prison: 3 per mission, 175 gold
+      each. With the Black Market mod it can be offered earlier.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. It sits beside the Flash Bomb and Smoke Bomb.
+    - Without it: the remaster's own wheels don't list it, so cycle to it with
+      the next/previous item keys (Tab, [ or the mouse wheel by default).
+
+--------------------------------------------------------------------------
+MARKING DARTS
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A dart with a broad pen-nib head dipped in purple phosphor paste. Hit a
+    guard (or any creature) and for three minutes a small marker shows where
+    he is, even through walls, coloured by how alert he is:
+    pale blue calm, yellow uneasy, orange searching, red hunting. When he's
+    out of view, a pointer at the edge of the screen shows which way he is.
+
+    - He feels the sting and becomes briefly suspicious: he looks round, but
+      doesn't search.
+    - The dart itself lands without a sound guards would notice.
+    - Marks are kept in your saved games.
+    - Sold in the regular shop from Lord Bafford's Manor: 5 per mission,
+      40 gold each.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold Z. It sits at the bottom of the weapons wheel.
+    - Without it: cycle to it with the next/previous weapon keys.
+
+--------------------------------------------------------------------------
+LISTENING CONE
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A brass ear-trumpet. Put it to a wall or door and hold the item key (right
+    mouse button by default), or click it once to start and again to stop. After a
+    moment you can tell where the creatures beyond are: a small marker shows
+    each one within earshot (about 45 ft), through the wall, coloured by how
+    alert it is. Keep still: moving ends it. The markers fade a few seconds
+    after you stop listening.
+
+    - OFF BY DEFAULT: hearing guards through walls makes the game a lot
+      easier, so the cone isn't sold unless you switch it on. Create
+      tp_listeningcone.json in the Saved Games folder (see SETTINGS) holding
+        { "settings": { "enabled": true } }
+    - Bought for each mission, like other equipment. Sold in the regular shop
+      from Cragscleft Prison: 300 gold.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. It sits beside the Compass.
+    - Without it: cycle to it with the next/previous item keys.
+
+--------------------------------------------------------------------------
+GLASS EYE
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A copper-cased scrying eye with a glass lens. Throw it (like a flash bomb)
+    round a corner or into a room. It lands without a sound guards notice.
+    While it's out, "Glass Eye: Look" is in your inventory: use it to see what
+    the eye sees. Use it again, or move, and your view comes back. Walk over
+    and pick the eye up when you're done.
+
+    - Guards can find it. They notice it with their own eyes, the way they
+      notice you: a guard who sees it lying in some light walks over, picks it
+      up and hangs it on his belt. Left in shadow, it goes unseen. He gives
+      a puzzled "Huh?" when he spots it. Drunk guards never notice it.
+    - Look still works while he has it: you see what's in front of him as he
+      walks his rounds. Pick his pocket, or knock him out and take it, to get
+      it back. If he's knocked out or killed, the eye stays on his belt and
+      Look shows the view from beside him.
+    - If he already carries a key or purse, the eye hangs on his belt beside
+      it; each is picked separately.
+    - Sold in the regular shop from Down in the Bonehoard: 350 gold. With
+      Taffer's Economy an eye you still have at the end of a mission is kept
+      for the next one, and the shop doesn't sell another while you have it.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. The eye and its Look sit beside the
+      Listening Cone.
+    - Without it: cycle to it with the next/previous item keys.
+
+--------------------------------------------------------------------------
+SLOW-FALL POTION
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A flask of pale, cloudy draught with a grey feather tied at the neck.
+    Drink it (use it from your inventory) and for 30 seconds you are lighter.
+    Gravity is halved, so your jumps go about twice as high, and you can't
+    fall faster than a slow drift, so no drop hurts you, however high.
+
+    - A small feather beside the light gem shows while it works. Over the
+      last 5 seconds it flickers and fades.
+    - Drinking another while one is working starts the 30 seconds again.
+    - Sold in the regular shop from Cragscleft Prison: 2 per mission,
+      150 gold each.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. It sits beside the Speed Potion.
+    - Without it: cycle to it with the next/previous item keys.
+
+--------------------------------------------------------------------------
+FOUND IN THE LEVELS
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    Now and then one of the tools turns up in a mission: a few Sleep Darts in
+    a footlocker, a Slow-Fall Potion in a cabinet. About one find per mission
+    on average (none in some, two in others), from Lord Bafford's Manor on.
+
+    - Only tools that are switched on are found (so no Listening Cone unless
+      you've switched it on).
+    - Finds go into chests, footlockers, cabinets and money boxes, mostly
+      ones that already hold something. The two missions without any have
+      theirs lying beside loot instead.
+    - With Climbing Routes on, some finds are left at the top of a climb or
+      the end of a crawlspace, beside the loot there (about 4 in 10; the
+      routeCaches setting changes that).
+    - A find lying on the floor stays put until you pick it up: a smoke
+      bomb won't burst and a bell won't ring just from being left there.
+    - They're chosen when a mission starts. Loading a saved game keeps them;
+      restarting the mission chooses again.
+
+--------------------------------------------------------------------------
+
+SETTINGS
+  Each part has its own settings file inside the mod (config/), every
+  setting explained:
+    tp_sleepdarts.json - price, when the shop starts selling them, stock, which guards they
+      work on, knockout strength and the Black Market offer
+    tp_vinearrows.json - price, stock, when they're sold, which surfaces a vine catches on,
+      and the vine look
+    tp_smokebombs.json - price, stock, when they're sold, the cloud's size and duration, the
+      burst sound and the smoke's look
+    tp_flarearrows.json - price, stock, when they're sold, how long and how bright a flare
+      burns, how it treats the undead, its sparks and sounds
+    tp_decoybell.json - price, stock, when they're sold, how far and fast it rolls, how long
+      it rings, the sound guards are told about and its own sounds
+    tp_markingdarts.json - price, stock, when they're sold, how long a mark lasts and the sting
+    tp_listeningcone.json - price, when it's sold, reach, how far you hear, how long markers
+      linger
+    tp_glasseye.json - price, when it's sold, the view's height, how much you can move,
+      whether guards take it and how much light they need to see it
+    tp_slowfall.json - price, stock, when it's sold, how long it lasts, the gravity, the
+      fall speed limit and the HUD feather
+    tp_levelfinds.json - how many finds a mission has, from which mission, and how often
+      each tool is the one found
+  To change any, create a text file with that name in
+    %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
+  holding only what you want to change, for example
+    { "settings": { "enabled": false } }
+  switches that part off (its items are no longer sold or offered). Or open
+  the .kpf with a zip tool and copy the whole file there to edit. Changes
+  apply the next time a mission or saved game is loaded; mistakes are
+  reported in darkscript.log and skipped.
+
+INSTALLING
+  1. Copy tftools.kpf into the game's "mods" folder, e.g.
+     ...\steamapps\common\Thief The Dark Project Remastered\mods\
+  2. Start the game and open Extras > Mods. Select TFTOOLS under Available
+     Mods, click Add (it's enabled straight away), then Apply.
+  To turn it off, select it there and click Disable (or Remove), then Apply.
+
+  Best added at the start of a campaign or between missions. If you turn it
+  off in the middle of a campaign, anything it added may vanish from your
+  inventory.
+
+THE FAMILY OF MODS
+  Eight mods that work alone or together:
+    Taffer's Tools     - new tools for a thief: Sleep Darts, Vine Arrows,
+                         Smoke Bombs, Flare Arrows, the Decoy Bell, Marking
+                         Darts, the Listening Cone, the Glass Eye and the
+                         Slow-Fall Potion
+    Taffer's Upgrades  - permanent upgrades, bought once: Longer Ropes
+    Taffer's Economy   - Persistent Purse, Persistent Equipment and the
+                         Black Market
+    Weapon Wheel+      - the action wheels, able to show the new items
+    Music Boxes        - antique music boxes in the grand houses
+    Map Fragments      - hand-drawn map pages for the areas the maps leave out
+    Treasure Notes     - notes, found or bought, that point at hidden loot
+    Climbing Routes    - new rope and ladder routes up to loot caches
+  Together: the Black Market can offer the new tools early, and Weapon
+  Wheel+ gives them all proper wheel slots.
+  (The tools, upgrades and shop changes come as packs, not one mod per item,
+  because the remaster only keeps the first 255 characters of its list of
+  enabled mods. With a mod per item the list overflows and missions fail
+  to load.)
+
+--------------------------------------------------------------------------
+For Thief: The Dark Project Remastered (Nightdive Studios), original
+campaign. Fan missions should work but haven't been tested.
+Problems? The game's script log is
+  %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
+- lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [ListeningCone], [GlassEye], [SlowFall], [LevelFinds].
+
+by Taffer - version 1.2.1

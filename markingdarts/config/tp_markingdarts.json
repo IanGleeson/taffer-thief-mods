@@ -1,0 +1,31 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price per dart.",
+    "shopFrom": "First mission whose regular shop sells them. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopStack": "Darts for sale in each shop.",
+    "markSeconds": "How long a marked creature shows, in seconds.",
+    "sting": "The hit makes the guard briefly suspicious (he looks round but doesn't search).",
+    "stingSound": "The game sound he reacts to (a \"minor anomaly\" one keeps it to suspicion).",
+    "stingAudible": "You hear the sting too (false: only he does).",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and darts per offer. Offered only before the regular shop sells them, so with shopFrom at Bafford (the first shop) the market never offers them.",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 40,
+    "shopFrom": "Bafford",
+    "shopStack": 5,
+    "markSeconds": 180.0,
+    "sting": true,
+    "stingSound": "arrow_body",
+    "stingAudible": true,
+    "name": "Marking Dart",
+    "description": "A pen-nib dart dipped in purple phosphor paste. Hit a guard and for three minutes you can see where he is, even through walls. He feels the sting, though.",
+    "blackMarket": {"tier": 1, "min": 2, "max": 4},
+    "debug": false
+  }
+}

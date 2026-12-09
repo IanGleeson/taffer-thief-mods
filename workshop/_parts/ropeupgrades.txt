@@ -1,0 +1,39 @@
+Title: Rope Upgrades
+
+Two one-time upgrades for your rope arrows, kept for the rest of the campaign.
+
+[h2]What it does[/h2]
+[list]
+[*][b]Longer Ropes[/b] - 600 gold, from Down in the Bonehoard. Rope arrows drop 45 ft of rope instead of 30.
+[*][b]Grappling Head[/b] - 1200 gold, from Thieves' Guild (needs Longer Ropes). Rope arrows also stick into stone and tile, not just wood and earth.
+[/list]
+The upgrade takes effect when the mission starts, and a message confirms it. You can't buy both in the same shop: Grappling Head appears once you own Longer Ropes.
+
+Fair warning: the Grappling Head can open routes the level designers never intended. That's rather the point.
+
+[h2]With the other mods[/h2]
+With Black Market, the upgrades can turn up there a couple of missions early.
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Twelve small mods that work alone or together - none needs any of the others:
+[list]
+[*][b]Persistent Purse[/b] - unspent shop gold carries over to the next mission
+[*][b]Black Market[/b] - extra, randomly rolled shop offers each mission
+[*][b]Sleep Darts[/b] - a knockout dart for unsuspecting guards
+[*][b]Rope Upgrades[/b] - longer ropes, and rope arrows that bite into stone
+[*][b]Smoke Bombs[/b] - a thrown smoke screen
+[*][b]Weapon Wheel+[/b] - the action wheels, able to show the new items
+[*][b]Music Boxes[/b] - antique music boxes in the grand houses
+[*][b]Flare Arrows[/b] - arrows that light up the dark and burn the undead
+[*][b]Decoy Bell[/b] - a rolling bell that calls guards to where it stops
+[*][b]Marking Darts[/b] - tag a guard and see where he is, through walls
+[*][b]Listening Cone[/b] - put it to a wall and hear who's beyond, and where
+[*][b]Glass Eye[/b] - throw it, then look through it
+[/list]
+Together, the Black Market can offer the new items early, and Weapon Wheel+ gives all the new items their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

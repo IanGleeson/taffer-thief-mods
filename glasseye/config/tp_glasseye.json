@@ -1,0 +1,33 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price (sold for each mission, like other equipment).",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "eyeHeight": "Feet above where the eye rests that its view is taken from.",
+    "moveLimit": "Feet you can drift before the view comes back to you.",
+    "guardsTakeIt": "A guard who sees the eye lying about walks over and puts it on his belt (false: guards ignore it).",
+    "spotDistance": "Guards further away than this (feet) ignore it; 0 = no limit. Guards notice it with their own eyes, like the player in light.",
+    "spotLight": "How lit the eye must be for a guard to notice it, from 0 (pitch dark) to 1 (bright). Around 0.15 is a dim corner; 0 lets them see it in darkness.",
+    "guardSpeaks": "He says one of his own \"What's this?\" lines when he notices it. Drunk guards never notice it.",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and count per offer (offered only before the regular shop sells it).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 350,
+    "shopFrom": "Bonehoard",
+    "eyeHeight": 0.6,
+    "moveLimit": 0.3,
+    "guardsTakeIt": true,
+    "spotDistance": 25.0,
+    "spotLight": 0.15,
+    "guardSpeaks": true,
+    "name": "Glass Eye",
+    "description": "A copper-cased scrying eye. Throw it, then use 'Glass Eye: Look' to see what it sees; moving brings your view back. Pick it up again when you're done. A guard who spots it will take it, so you may have to pick his pocket.",
+    "blackMarket": {"tier": 1, "min": 1, "max": 1},
+    "debug": false
+  }
+}

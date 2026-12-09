@@ -1,0 +1,73 @@
+<rml>
+
+    <head>
+        <link type="text/template" href="tpl_options.rml" />
+        <link type="text/rcss" href="rcss/binds.rcss" />
+        <script src="lua/binds.lua"></script>
+    </head>
+
+    <body template="options" data-model="thief_options">
+        <options_link onclick="binds.reset_all('menu/options_kbmbinds.rml')">$bind:resetAllBinds</options_link>
+        <shock2_bind filter="kbm" label="$bind:walkfast" command="+walkfast" />
+        <shock2_bind filter="kbm" label="$bind:forward" command="+forward" />
+        <shock2_bind filter="kbm" label="$bind:backfast" command="+backfast" />
+        <shock2_bind filter="kbm" label="$bind:moveleftfast" command="+moveleftfast" />
+        <shock2_bind filter="kbm" label="$bind:moverightfast" command="+moverightfast" />
+        <shock2_bind filter="kbm" label="$bind:turnleftfast" command="+turnleftfast" />
+        <shock2_bind filter="kbm" label="$bind:turnrightfast" command="+turnrightfast" />
+        <shock2_bind filter="kbm" label="$bind:lookup" command="+lookup" />
+        <shock2_bind filter="kbm" label="$bind:lookdown" command="+lookdown" />
+        <shock2_bind filter="kbm" label="$bind:lookcenter" command="lookcenter" />
+        <shock2_bind filter="kbm" label="$bind:lean" command="lean" />
+        <shock2_bind filter="kbm" label="$bind:leanleft" command="+leanleft" />
+        <shock2_bind filter="kbm" label="$bind:leanright" command="+leanright" />
+        <shock2_bind filter="kbm" label="$bind:leanforward" command="+leanforward" />
+        <shock2_bind filter="kbm" label="$bind:crouch" command="crouch" />
+        <shock2_bind filter="kbm" label="$bind:crouchhold" command="+crouchhold" />
+        <shock2_bind filter="kbm" label="$bind:jump" command="+jump" />
+        <shock2_bind filter="kbm" label="$bind:use_weapon" command="+use_weapon" />
+        <shock2_bind filter="kbm" label="$bind:use_item" command="+use_item" />
+        <shock2_bind filter="kbm" label="$bind:block" command="+block" />
+        <shock2_bind filter="kbm" label="$bind:jumpblock" command="+jumpblock" />
+        <shock2_bind filter="kbm" label="$bind:creepon" command="+creepon" />
+        <shock2_bind filter="kbm" label="$bind:slideon" command="+slideon" />
+        <shock2_bind filter="kbm" label="$bind:drop_item" command="drop_item" />
+        <shock2_bind filter="kbm" label="$bind:next_item" command="next_item" />
+        <shock2_bind filter="kbm" label="$bind:prev_item" command="prev_item" />
+        <shock2_bind filter="kbm" label="$bind:clear_item" command="clear_item" />
+        <shock2_bind filter="kbm" label="$bind:next_weapon" command="next_weapon" />
+        <shock2_bind filter="kbm" label="$bind:prev_weapon" command="prev_weapon" />
+        <shock2_bind filter="kbm" label="$bind:clear_weapon" command="clear_weapon" />
+        <shock2_bind filter="kbm" label="$bind:action_wheel_toggle_weapon" command="+action_wheel_toggle_weapon" />
+        <shock2_bind filter="kbm" label="$bind:action_wheel_toggle_tool" command="+action_wheel_toggle_tool" />
+        <shock2_bind filter="kbm" label="$bind:action_wheel_toggle_item" command="+action_wheel_toggle_item" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_sword" command="inv_toggle_select sword" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_blackjack" command="inv_toggle_select blackjack" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_broadhead" command="inv_toggle_select broadhead" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_water" command="inv_toggle_select water" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_firearr" command="inv_toggle_select firearr" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_eartharrow" command="inv_toggle_select eartharrow" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_gasarrow" command="inv_toggle_select gasarrow" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_ropearrow" command="inv_toggle_select ropearrow" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_noise" command="inv_toggle_select noise" />
+        <!-- Added by the Sleep Darts mod (shared file: identical in Sleep Darts and Smoke Bombs) -->
+        <shock2_bind filter="kbm" label="Select Sleep Dart (Sleep Darts mod)" command="inv_toggle_select tp_sleepdart" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_healingpotion" command="inv_toggle_select healingpotion" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_airpotion" command="inv_toggle_select airpotion" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_holyh2o" command="inv_toggle_select holyh2o" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_lockpicksm" command="inv_toggle_select lockpicksm" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_lockpicklg" command="inv_toggle_select lockpicklg" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_flashbomb" command="inv_toggle_select flashbomb" />
+        <!-- Added by the Smoke Bombs mod (shared file: identical in Sleep Darts and Smoke Bombs) -->
+        <shock2_bind filter="kbm" label="Select Smoke Bomb (Smoke Bombs mod)" command="inv_toggle_select tp_smokebomb" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_gasmine" command="inv_toggle_select gasmine" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_mine" command="inv_toggle_select mine" />
+        <shock2_bind filter="kbm" label="$bind:inv_select_compass2" command="inv_toggle_select compass2" />
+        <shock2_bind filter="kbm" label="$bind:automap" command="automap" />
+        <shock2_bind filter="kbm" label="$bind:objectives" command="objectives" />
+        <shock2_bind filter="kbm" label="$bind:gamma_delta+" command="gamma_delta 0.1" />
+        <shock2_bind filter="kbm" label="$bind:gamma_delta-" command="gamma_delta -0.1" />
+        <shock2_bind class="hide_console" filter="kbm" label="$bind:quicksave" command="quick_save" />
+        <shock2_bind class="hide_console" filter="kbm" label="$bind:quickload" command="quick_load" />
+    </body>
+</rml>

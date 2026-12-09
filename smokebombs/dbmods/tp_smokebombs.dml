@@ -1,0 +1,53 @@
+DML1
+
+// Smoke Bombs
+#script "Squirrel"
+
+// The bomb: a grenade (Grenadz child, like the Gas Mine and Mine), thrown by the
+// engine like a Flash Bomb. Not a Flashbomb child: the remaster's tools wheel
+// counted and picked Smoke Bombs in its Flash Bomb slot. The Flash Bomb's sounds
+// and physics are copied by sq_scripts/tp_smokebombs.nut.
+//  - "Don't Inherit" keeps any inherited script off it;
+//  - CollisionType 1 (bounce only) stops the engine destroying it on impact.
+//    Our script bursts it instead.
+// (Types built on top of another new type broke item/weapon selection in testing.)
+CreateArch "Grenadz" "TP_SmokeBomb"
+{
+	+ObjProp "SalePrice" = 175
+	+ObjProp "CollisionType" = 1
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPSmokeBombScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// The smoke effect: a particle emitter configured from scratch by
+// sq_scripts/tp_smokebombs.nut (big, soft particles using our own texture,
+// bitmap/TPsmk*.png). A few of these make up a cloud.
+CreateArch "SFX" "TP_SmokeCloudFX"
+
+// Controller on the player: stocks the shop and runs active smoke clouds.
+CreateArch "MetaProperty" "TP_SmokeMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPSmokeCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_SmokeMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_SmokeNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPSmokeNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_SmokeNetMP"

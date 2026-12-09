@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "_help": "Music Boxes settings. To customise, copy this file to Saved Games/Nightdive Studios/Thief Remastered and edit the copy, then restart the mission (boxes are placed when a mission starts; a saved game keeps the boxes it already has). Box 'pos' is the top of the surface it stands on (x, y, z in Dark units, feet); 'heading' is the direction of its long side in degrees (it turns to face the more open side by itself); 'playing': true = already playing when you arrive; 'tune': one of the names under 'tunes'; 'enabled': false removes a box. 'map' is the mission file: miss2 Bafford, miss5 Assassins, miss6 Sword, miss7 Haunted Cathedral, miss15 Thieves' Guild, miss16 Mage Towers, miss17 Song of the Caverns, etc. Tunes are sounds in snd/SFX: <file>_play (once, winds down; 'seconds' long) and <file>_loop. Settings: lidSpeed and cylinderSpeed in degrees per second, tuneStartsAt = how far open the lid is (0-1) when the tune starts, debug = log details to darkscript.log.",
+  "settings": { "lidSpeed": 120, "cylinderSpeed": 30, "tuneStartsAt": 0.7, "debug": false },
+  "tunes": {
+    "lullaby": { "title": "Brahms - Lullaby (Wiegenlied, 1868)", "file": "tpmb_lullaby", "seconds": 43.4 },
+    "elise": { "title": "Beethoven - Fur Elise (1810)", "file": "tpmb_elise", "seconds": 40.8 },
+    "gymnopedie": { "title": "Satie - Gymnopedie No. 1 (1888)", "file": "tpmb_gymnopedie", "seconds": 59.0 },
+    "greensleeves": { "title": "Greensleeves (traditional, 16th century)", "file": "tpmb_greensleeves", "seconds": 43.0 },
+    "odetojoy": { "title": "Beethoven - Ode to Joy (Symphony No. 9, 1824)", "file": "tpmb_odetojoy", "seconds": 39.6 },
+    "minuet": { "title": "Petzold - Minuet in G (Anna Magdalena Bach notebook, 1725)", "file": "tpmb_minuet", "seconds": 32.4 },
+    "toccata": { "title": "Bach - Toccata in D minor (BWV 565)", "file": "tpmb_toccata", "seconds": 40.1 },
+    "mountainking": { "title": "Grieg - In the Hall of the Mountain King (1875)", "file": "tpmb_mountainking", "seconds": 38.9 },
+    "funeralmarch": { "title": "Chopin - Funeral March (Piano Sonata No. 2, 1839)", "file": "tpmb_funeralmarch", "seconds": 41.6 },
+    "scarborough": { "title": "Scarborough Fair (traditional English ballad)", "file": "tpmb_scarborough", "seconds": 35.6 },
+    "auldlangsyne": { "title": "Auld Lang Syne (traditional Scottish, 1788)", "file": "tpmb_auldlangsyne", "seconds": 45.3 },
+    "canon": { "title": "Pachelbel - Canon in D (c. 1690)", "file": "tpmb_canon", "seconds": 49.6 },
+    "habanera": { "title": "Bizet - Habanera (Carmen, 1875)", "file": "tpmb_habanera", "seconds": 32.1 },
+    "cancan": { "title": "Offenbach - Can-Can (Orpheus in the Underworld, 1858)", "file": "tpmb_cancan", "seconds": 30.2 }
+  },
+  "boxes": [
+    { "where": "B1 Lord Bafford's Manor: the study with the blue banner", "map": "miss2", "pos": [-75.62, 59.05, 15.577], "heading": 0.0, "playing": true, "tune": "lullaby" },
+    { "where": "B2 Lord Bafford's Manor: bedroom with paintings", "map": "miss2", "pos": [-28.28, 111.81, 10.193], "heading": 180.0, "playing": false, "tune": "elise" },
+    { "where": "A1 Assassins (Ramirez's house): green sofa parlour", "map": "miss5", "pos": [9.64, -280.53, 43.163], "heading": 90.0, "playing": true, "tune": "odetojoy" },
+    { "where": "A3 Assassins (Ramirez's house): his desk, by the gold", "map": "miss5", "pos": [28.71, -222.24, 43.032], "heading": 0.0, "playing": false, "tune": "minuet" },
+    { "where": "S1 The Sword (Constantine's house): leaf wallpaper, carved skull", "map": "miss6", "pos": [278.77, 73.08, -53.423], "heading": 0.0, "playing": true, "tune": "toccata" },
+    { "where": "S2 The Sword: stained glass window, lion wallpaper", "map": "miss6", "pos": [289.83, 71.95, -69.423], "heading": 0.0, "playing": false, "tune": "mountainking" },
+    { "where": "S3 The Sword: bookcase, gold wallpaper", "map": "miss6", "pos": [262.07, 53.38, -51.039], "heading": 270.0, "playing": false, "tune": "funeralmarch" },
+    { "where": "G2 Thieves' Guild: cabinet under a lamp", "map": "miss15", "pos": [-416.21, 17.00, 4.730], "heading": 270.0, "playing": true, "tune": "greensleeves" },
+    { "where": "G3 Thieves' Guild: carved panels by a window", "map": "miss15", "pos": [-178.70, -408.94, 4.034], "heading": 270.0, "playing": false, "tune": "scarborough" },
+    { "where": "G4 Thieves' Guild: study with bookshelves", "map": "miss15", "pos": [95.52, -23.89, -10.966], "heading": 270.0, "playing": false, "tune": "auldlangsyne" },
+    { "where": "H1 The Haunted Cathedral: abandoned house, painting", "map": "miss7", "pos": [88.96, -498.52, -51.423], "heading": 0.0, "playing": true, "tune": "gymnopedie" },
+    { "where": "M1 The Mage Towers: chest of drawers under a lamp", "map": "miss16", "pos": [38.02, -31.00, -45.270], "heading": 0.5, "playing": false, "tune": "canon" },
+    { "where": "C1 Song of the Caverns: opera balcony box", "map": "miss17", "pos": [81.55, -89.52, 36.034], "heading": 0.0, "playing": true, "tune": "habanera" },
+    { "where": "C2 Song of the Caverns: musician's room", "map": "miss17", "pos": [-71.35, 105.13, 39.961], "heading": 90.0, "playing": false, "tune": "cancan" }
+  ]
+}

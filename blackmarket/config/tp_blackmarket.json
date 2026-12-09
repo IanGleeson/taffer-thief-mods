@@ -1,0 +1,47 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"maxOffers\": 6 } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "chancePercent": "Chance that the Black Market turns up in a mission, in percent.",
+    "minOffers": "Fewest offers.",
+    "maxOffers": "Most offers.",
+    "priceMinPercent": "Cheapest an offer can be, as a percentage of the item's normal price.",
+    "priceMaxPercent": "Dearest an offer can be.",
+    "luckyDealPercent": "Chance that one offer is a half-price deal.",
+    "label": "Tag added to the offers' names.",
+    "dealLabel": "Tag on a half-price deal.",
+    "tierFrom": "Missions from which tier 1, 2 and 3 items can be offered. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "tierWeights": "How likely tier 1, 2 and 3 items are, relative to each other.",
+    "items": "The game's own items the Black Market can offer: item = the game's archetype name; tier; min/max = how many per offer; price = normal price (offers swing around it); name/desc are used if the game's own text can't be read. Items from the other mods (the Taffer's Tools items and Longer Ropes) are added by those mods, with their own settings.",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "chancePercent": 100,
+    "minOffers": 2,
+    "maxOffers": 4,
+    "priceMinPercent": 80,
+    "priceMaxPercent": 140,
+    "luckyDealPercent": 10,
+    "label": "Black Market",
+    "dealLabel": "Black Market Deal",
+    "tierFrom": ["Bafford", "Bonehoard", "Thieves' Guild"],
+    "tierWeights": [6, 3, 1],
+    "items": [
+      {"item": "Water", "tier": 1, "min": 2, "max": 4, "price": 50, "name": "Water Arrow", "desc": "Douses torches and washes away blood."},
+      {"item": "EarthArrow", "tier": 1, "min": 1, "max": 2, "price": 125, "name": "Moss Arrow", "desc": "Grows a patch of moss on impact that muffles your footsteps."},
+      {"item": "AirPotion", "tier": 1, "min": 1, "max": 1, "price": 125, "name": "Breath Potion", "desc": "Gives you an extra few seconds of air underwater."},
+      {"item": "Noise", "tier": 1, "min": 1, "max": 2, "price": 250, "name": "Noisemaker Arrow", "desc": "Makes a racket on impact, drawing guards away."},
+      {"item": "HealingPotion", "tier": 1, "min": 1, "max": 1, "price": 250, "name": "Healing Potion", "desc": "Restores lost health."},
+      {"item": "RopeArrow", "tier": 1, "min": 1, "max": 2, "price": 200, "name": "Rope Arrow", "desc": "Fires a climbable rope into wood or other soft surfaces."},
+      {"item": "Flashbomb", "tier": 2, "min": 1, "max": 2, "price": 200, "name": "Flash Bomb", "desc": "Blinds enemies who are looking at the flash."},
+      {"item": "HolyH2O", "tier": 2, "min": 1, "max": 1, "price": 200, "name": "Holy Water", "desc": "Blessed water, deadly to the undead."},
+      {"item": "FireArr", "tier": 2, "min": 1, "max": 2, "price": 300, "name": "Fire Arrow", "desc": "Explodes on impact, damaging its target and lighting torches."},
+      {"item": "Mine", "tier": 2, "min": 1, "max": 1, "price": 350, "name": "Mine", "desc": "Explodes when something walks over it."},
+      {"item": "GasArrow", "tier": 3, "min": 1, "max": 1, "price": 500, "name": "Gas Arrow", "desc": "Bursts into a cloud of knockout gas on impact."},
+      {"item": "SpeedPotion", "tier": 3, "min": 1, "max": 1, "price": 500, "name": "Speed Potion", "desc": "Lets you move much faster for a short time."},
+      {"item": "GasMine", "tier": 3, "min": 1, "max": 1, "price": 650, "name": "Gas Mine", "desc": "Releases knockout gas when something walks over it."}
+    ],
+    "debug": false
+  }
+}

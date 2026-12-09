@@ -1,0 +1,41 @@
+Title: Listening Cone
+
+Put your ear to the wall.
+
+[h2]What it does[/h2]
+A brass ear-trumpet. Put it to a wall or door and hold the item key (or click once, and again to stop): after a moment you can tell where the creatures beyond are - a small marker shows each one within earshot, through the wall, coloured by how alert it is. Keep still; moving ends it.
+[list]
+[*]Bought once, yours for the rest of the campaign.
+[*]Sold in the shop from Cragscleft Prison: 300 gold.
+[*]Its own model, with its own picture on the HUD.
+[*]Reach, hearing range and more in a settings file (tp_listeningcone.json).
+[/list]
+[h2]Selecting it[/h2]
+[list]
+[*][b]With Weapon Wheel+:[/b] hold X - it sits beside the Compass.
+[*][b]Without it:[/b] cycle to it with the next/previous item keys.
+[/list]
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Twelve small mods that work alone or together - none needs any of the others:
+[list]
+[*][b]Persistent Purse[/b] - unspent shop gold carries over to the next mission
+[*][b]Black Market[/b] - extra, randomly rolled shop offers each mission
+[*][b]Sleep Darts[/b] - a knockout dart for unsuspecting guards
+[*][b]Rope Upgrades[/b] - longer ropes, and rope arrows that bite into stone
+[*][b]Smoke Bombs[/b] - a thrown smoke screen
+[*][b]Weapon Wheel+[/b] - the action wheels, able to show the new items
+[*][b]Music Boxes[/b] - antique music boxes in the grand houses
+[*][b]Flare Arrows[/b] - arrows that light up the dark and burn the undead
+[*][b]Decoy Bell[/b] - a rolling bell that calls guards to where it stops
+[*][b]Marking Darts[/b] - tag a guard and see where he is, through walls
+[*][b]Listening Cone[/b] - put it to a wall and hear who's beyond, and where
+[*][b]Glass Eye[/b] - throw it, then look through it
+[/list]
+Together, the Black Market can offer the new items early, and Weapon Wheel+ gives all the new items their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

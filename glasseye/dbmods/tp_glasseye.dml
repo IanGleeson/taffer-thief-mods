@@ -1,0 +1,54 @@
+DML1
+
+// Glass Eye
+#script "Squirrel"
+
+// The eye: a grenade (Grenadz child, like the Smoke Bomb), thrown by the engine like
+// a Flash Bomb. Its look, physics and name are set by sq_scripts/tp_glasseye.nut.
+//  - CollisionType 9: bounce, no self-destruction.
+CreateArch "Grenadz" "TP_GlassEye"
+{
+	+ObjProp "SalePrice" = 350
+	+ObjProp "CollisionType" = 9
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPGlassEyeScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// "Glass Eye: Look" - in your inventory while the eye is out; use it to look through the eye.
+CreateArch "Tulz" "TP_EyeLook"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPEyeLookScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop, runs the view, and has guards who spot the
+// eye pick it up.
+CreateArch "MetaProperty" "TP_EyeMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPEyeCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_EyeMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_EyeNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPEyeNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_EyeNetMP"

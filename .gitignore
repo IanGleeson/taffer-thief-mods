@@ -1,0 +1,18 @@
+# Taffer's mods (mods-src). The co-op mod has its own repository.
+_coop/
+
+# copies of installed .kpf packs, kept before reinstalling
+_backups/
+
+# Python
+__pycache__/
+*.pyc
+
+# generated: Climbing Routes' rebuilt missions come out of the DromEd pipeline (_dromed)
+routes/missions/*.mis
+
+# generated or reference pictures behind the shipped art (renders, game screenshots, previews)
+weaponwheel/art_src/items/
+weaponwheel/art_src/_work/
+treasurenotes/art_src/shots/
+treasurenotes/art_src/previews/

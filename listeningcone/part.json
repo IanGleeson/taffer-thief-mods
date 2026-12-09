@@ -1,0 +1,6 @@
+{
+	"title": "Listening Cone",
+	"author": "Taffer",
+	"version": "1.1.2",
+	"description": "OFF BY DEFAULT (switch it on in config/tp_listeningcone.json). A brass ear-trumpet. Put it to a wall or door and hold the item key: after a moment small markers show each guard in earshot beyond it, coloured by how alert he is, for as long as you keep still and listen. Sold for each mission from Cragscleft Prison (300 gold)."
+}

@@ -1,0 +1,17 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 40 } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches the mod off (no fragments sold, placed or unlocked) without removing it.",
+    "price": "Price of a map fragment in the shop.",
+    "sellInShop": "Sell the mission's fragment in the shop before the mission.",
+    "placeInLevel": "Put the scrap of map somewhere in the level (not if you bought it).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 60,
+    "sellInShop": true,
+    "placeInLevel": true,
+    "debug": false
+  }
+}

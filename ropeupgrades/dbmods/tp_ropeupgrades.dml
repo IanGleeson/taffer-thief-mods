@@ -1,0 +1,36 @@
+DML1
+
+// Rope Upgrades
+#script "Squirrel"
+
+// Shop item for the upgrade (used up when the mission starts).
+CreateArch "Tulz" "TP_LongerRopes"
+{
+	+ObjProp "SalePrice" = 600
+}
+
+// Controller on the player: stocks the shop, uses up bought upgrades,
+// applies owned upgrades on every mission load.
+CreateArch "MetaProperty" "TP_RopesMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPRopesCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_RopesMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_RopesNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPRopesNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_RopesNetMP"

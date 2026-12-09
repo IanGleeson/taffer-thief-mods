@@ -1,0 +1,33 @@
+Title: Map Fragments
+
+One extra hand-drawn map page per mission, for an area the mission's own map leaves out.
+
+[h2]What it does[/h2]
+The maps you get before a job often leave whole areas out: "INSIDE ?", "LOCATION UNKNOWN", or a basement drawn as an empty box. This mod adds a page to every mission's map for such an area, drawn in the style of that mission's own map, with notes and warnings in the margins. Examples: Ramirez's mansion from the inside, the crypts under the Hammer temple, the cathedral in the Old Quarter, the Water Tower in the Mage Towers.
+[list]
+[*]Buy the fragment in the shop before the mission, or find the scrap of map somewhere in the level.
+[*]The page is added to your map as soon as you have it, and the scrap stays in your inventory with a note on it.
+[*]The pages are traced from the levels' own floor plans, so they're accurate. They don't mark loot.
+[/list]
+[h2]Settings[/h2]
+The price, and whether fragments are sold or placed in the levels, are in [b]config/tp_mapfragments.json[/b] inside the mod.
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Eight mods that work alone or together. None needs any of the others.
+[list]
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion
+[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes
+[*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
+[*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
+[*][b]Music Boxes[/b]: antique music boxes in the grand houses
+[*][b]Map Fragments[/b]: hand-drawn map pages for the areas the maps leave out
+[*][b]Treasure Notes[/b]: notes, found or bought, that point at hidden loot
+[*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
+[/list]
+With all of them, the Black Market can offer the new tools early, and Weapon Wheel+ gives them their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]
