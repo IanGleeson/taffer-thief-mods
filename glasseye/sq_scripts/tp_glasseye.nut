@@ -160,8 +160,10 @@
                 eyes[o] <- true;
             }
         }
-        local out = [], gone = [];
-        foreach (o, _ in eyes) { if (Object.Exists(o) && !IsStandIn(o)) out.append(o); else gone.append(o); }
+        // (an id in the list may since belong to something else: an eye merged into another one's stack is
+        // destroyed and its number reused - co-op run e2, where the client reported it as an eye lying out)
+        local out = [], gone = [], a = Object.Named(ARCH);
+        foreach (o, _ in eyes) { if (Object.Exists(o) && a != 0 && Object.InheritsFrom(o, a) && !IsStandIn(o)) out.append(o); else gone.append(o); }
         foreach (o in gone) delete eyes[o];
         out.sort();
         return out;
@@ -622,7 +624,7 @@ class TPGlassEyeScript extends SqRootScript
         T.Dbg("eye " + self + " landed");
     }
     function OnCombine() { try { ::TPEye.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
-    function OnDestroy() { ::TPEye.Forget(self); }   // gone without being picked up
+    function OnDestroy() { ::TPEye.Forget(self); if (self in ::TPEye.eyes) delete ::TPEye.eyes[self]; }   // gone without being picked up (or merged into another eye)
     // picked up (by you or a guard), pickpocketed back, or put in a chest: it isn't out any
     // more; old sightings are forgotten and the Look token follows where it is now
     function OnContained()

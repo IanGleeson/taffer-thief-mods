@@ -3,20 +3,26 @@ DML1
 // Vine Arrows
 #script "Squirrel"
 
-// The arrow: a plain projectile (like the Flare Arrow) running the game's own rope arrow
-// script, DeployRope, plus ours. Look, weapon slot and pick-up behaviour are copied from the
-// Rope Arrow by sq_scripts/tp_vinearrows.nut. While one is in flight, TPVineArrowScript lets
-// ropes catch on stone, tile and metal, and turns the rope it drops into a vine.
+// The arrow: a plain projectile (like the Flare Arrow) with its own deploy script instead of the
+// rope arrow's (as Thief 2's vine arrow has DeployVine): TPVineArrowScript decides where it holds
+// (where a rope arrow would, and on stone, tile and metal) and hangs the vine. Look, weapon slot and
+// pick-up behaviour are copied from the Rope Arrow by sq_scripts/tp_vinearrows.nut.
 CreateArch "Projectile" "TP_VineArrow"
 {
 	+ObjProp "SalePrice" = 300
 	+ObjProp "StackCount" = 1
 	+ObjProp "Scripts"
 	{
-		"Script 0" "DeployRope"
-		"Script 1" "TPVineArrowScript"
+		"Script 0" "TPVineArrowScript"
 		"Don't Inherit" FALSE
 	}
+}
+
+// The vine it hangs: a rope arrow rope (climbed the same way; its script RopeFX gives the arrow
+// back when it's frobbed) with the look of the vines in some missions.
+CreateArch "RopeArrowRope" "TP_VineArrowVine"
+{
+	+ObjProp "ModelName" = "ropevine"
 }
 
 // Controller on the player: stocks the shop, puts the surfaces back after a load.

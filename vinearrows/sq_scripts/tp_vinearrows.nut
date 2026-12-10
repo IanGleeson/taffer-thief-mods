@@ -1,17 +1,19 @@
 // ============================================================================
-//  Vine Arrows  v1.0.2
+//  Vine Arrows  v1.1.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A rope arrow whose head is a coil of tough green vine behind an iron hook.
 //  Rope arrows only catch in wood and earth; a Vine Arrow also catches in stone,
 //  tile and metal, and drops a vine you climb like a rope.
 //
-//  How: the game decides where a rope can catch from each surface material's
-//  "CanAttach" flags, read when the arrow hits. While a Vine Arrow is in flight
-//  the flags are switched on for stone, tile and metal, and the moment it lands
-//  (after the game's rope script has read them) they're put back as they were,
-//  so ordinary rope arrows still only catch in wood. The arrow runs the game's own rope script (DeployRope); the
-//  rope it drops is then given the look of the vines found in some missions.
+//  How: the arrow has its own deploy script, as Thief 2's vine arrow does (its
+//  DeployVine). When the arrow hits, this script decides whether it holds: where
+//  a rope arrow would catch, or on stone, tile or metal. If it holds, the arrow
+//  stops there and a vine (TP_VineArrowVine, a kind of the game's rope arrow rope)
+//  hangs from it, made and linked the way the game's rope script (DeployRope)
+//  makes its rope; if not, the arrow breaks, as a rope arrow does on stone.
+//  Nothing outside the arrow changes, so ordinary rope arrows still only catch
+//  in wood. Frobbing the vine gives the arrow back (the rope's own script).
 //
 //  Sold in the regular shop from Down in the Bonehoard. With the Black Market
 //  mod they can be offered earlier.
@@ -21,7 +23,7 @@
 
 ::TPVine <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.1.0"
     TAG     = "VineArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -49,24 +51,19 @@
     DEBUG         = false
 
     ARCH  = "TP_VineArrow"
+    VINE_ARCH = "TP_VineArrowVine"   // the vine it drops (tp_vinearrows.dml: a RopeArrowRope)
     MODEL = "tpvine"         // obj/tpvine.bin (+ obj/txt16/TPvine.png)
-    VINE_MODEL = "ropevine"  // the game's own vine (archetype Vine)
     NAME  = "Vine Arrow"
     DESC  = "A rope arrow with a coil of tough vine behind an iron hook. It catches in stone, tile and metal as well as wood, and drops a vine you can climb."
 
     QV_STOCKED = "tp_vine_stocked"     // mission: regular shop stocked
-    RELEASE_AFTER = 0.0                // s after it lands that the surfaces go back to normal (0 = at once)
-    GIVE_UP       = 5.0                // s after firing: back to normal even if it never landed
 
     configured = false
     player = 0
-    flying = 0               // Vine Arrows in flight (surfaces gripped while > 0)
-    orig = null              // each surface's own CanAttach flags (read before the mission loads)
-    ropesBefore = {}         // arrow -> the ropes that existed when it was fired
 
     // ---- Utilities (the shared ones are in tp_common.nut) ----
 
-    // ---- Archetype setup (the archetype itself is created by tp_vinearrows.dml) --
+    // ---- Archetype setup (the archetypes themselves are created by tp_vinearrows.dml) --
     function EnsureArchetype()
     {
         local a = Object.Named(ARCH);
@@ -106,115 +103,66 @@
         Log("Shop stocked: " + REGULAR_STACK + " vine arrows @ " + PRICE + "g");
     }
 
-    // ---- Which surfaces a rope catches on ----------------------------------------
-    function Flags(mat)
+    // ---- Where a vine holds --------------------------------------------------------
+    function Flags(o)
     {
         local f = 0;
-        try { f = Property.Get(mat, "CanAttach", "Flags"); } catch (e) { try { f = Property.Get(mat, "CanAttach"); } catch (e2) {} }
+        try { f = Property.Get(o, "CanAttach", "Flags"); } catch (e) { try { f = Property.Get(o, "CanAttach"); } catch (e2) {} }
         return (typeof f == "integer") ? f : 0;
     }
-    // Each surface's own flags, as the game data has them (read at script load, before a mission
-    // or saved game is loaded, so a save made mid-flight can't fool it).
-    function ReadOriginal()
+    function Has(o, prop) { try { return Property.Possessed(o, prop); } catch (e) { return false; } }
+    // The game's rope arrow test (ShouldStick in gen.dll), with stone, tile and metal added: the surface must take
+    // ropes (CanAttach, which walls get from their material) or be one of SURFACES; then a wall, floor or ceiling
+    // holds, and an object only if it's fixed in place and not a door or a moving platform. (The game also rolls
+    // the object's scriptTiming there; left at its default it always holds, and nothing in the missions sets it.)
+    function Holds(c)
     {
-        if (orig != null) return;
-        orig = {};
-        foreach (m in SURFACES) { local mat = Object.Named(m); if (mat != 0) orig[m] <- Flags(mat); }
+        if (c == 0) return false;
+        local ok = Flags(c) != 0;
+        if (!ok) foreach (m in SURFACES) { local mat = Object.Named(m); if (mat != 0 && Object.InheritsFrom(c, mat)) { ok = true; break; } }
+        if (!ok) return false;
+        local tex = Object.Named("Texture");
+        if (tex != 0 && Object.InheritsFrom(c, tex)) return true;
+        local fixed = false;
+        try { fixed = Property.Get(c, "Immobile") ? true : false; } catch (e) {}
+        return fixed && !Has(c, "RotDoor") && !Has(c, "TransDoor") && !Has(c, "MovingTerrain");
     }
-    function SetSurfaces(on)
+    // Hang the vine from an arrow that holds, as the game's rope script does: made by the arrow, owned by it (so
+    // frobbing the vine gives the arrow back), a foot behind its tip.
+    function Deploy(arrow)
     {
-        ReadOriginal();
-        foreach (m in SURFACES) {
-            local mat = Object.Named(m);
-            if (mat == 0) { Dbg("no material " + m); continue; }
-            local o = (m in orig) ? orig[m] : 0;
-            if (o != 0) continue;                       // ropes already catch there: leave it alone
-            local v = on ? 1 : o;                       // 1 = "Rope"
-            try { Property.Set(mat, "CanAttach", "Flags", v); }
-            catch (e) { try { Property.SetSimple(mat, "CanAttach", v); } catch (e2) {} }
-        }
+        local a = Object.Named(VINE_LOOK ? VINE_ARCH : "RopeArrowRope");
+        if (a == 0) return 0;
+        local r = Object.BeginCreate(a);
+        if (!r) return 0;
+        Link.Create("Owns", arrow, r);
+        Object.Teleport(r, vector(-1, 0, 0), vector(0, 0, 0), arrow);
+        Object.EndCreate(r);
+        return r;
     }
-    // Every rope in the mission (run when a vine arrow is fired and again when it lands). After the
-    // first look it only goes a little past the highest object id in use, not to MAX_OBJ: a shot
-    // creates a handful of objects, and freed ids that get reused are below that anyway.
-    topId = 0
-    topMap = ""
-    function Ropes()
+    // the vine an arrow hangs (0 = none)
+    function RopeOf(arrow)
     {
-        local ra = Object.Named("RopeArrowRope"), out = {};
-        if (ra == 0) return out;
-        local map = MapName();
-        local hi = (topMap == map && topId > 0) ? topId + 512 : MAX_OBJ, top = 0;
-        if (hi > MAX_OBJ) hi = MAX_OBJ;
-        for (local o = 1; o <= hi; o++) {
-            if (!Object.Exists(o)) continue;
-            top = o;
-            if (top + 512 > hi) hi = (top + 512 > MAX_OBJ) ? MAX_OBJ : top + 512;   // more objects than last time
-            if (Object.InheritsFrom(o, ra)) out[o] <- true;
-        }
-        topId = top; topMap = map;
-        return out;
-    }
-    function Grip()
-    {
-        flying++;
-        if (flying == 1) SetSurfaces(true);
-        Dbg("vine arrow away (" + flying + " in flight): ropes catch on " + SURFACES.len() + " more surfaces");
-    }
-    function Release()
-    {
-        if (flying > 0) flying--;
-        if (flying == 0) SetSurfaces(false);
-        Dbg("vine arrow done (" + flying + " in flight)");
-    }
-
-    // The rope a vine arrow just dropped: a RopeArrowRope near it that didn't exist when it was fired.
-    // Dress the arrow's new rope as a vine. false = no rope yet (look again next frame), unless last.
-    // (ropesBefore is only kept with the vine look on, or in co-op, where the rope found is kept in ropeOf.)
-    function MakeVine(arrow, last = true)
-    {
-        local before = (arrow in ropesBefore) ? ropesBefore[arrow] : null;
         local ra = Object.Named("RopeArrowRope");
-        if (before == null || ra == 0 || !Object.Exists(arrow)) { if (arrow in ropesBefore) delete ropesBefore[arrow]; return true; }
-        local p = Object.Position(arrow), best = 0;
-        foreach (o, _ in Ropes()) {
-            if (o in before) continue;
-            local q = Object.Position(o), dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z;
-            if (dx * dx + dy * dy + dz * dz < 9.0) best = o;
-        }
-        if (best == 0) {
-            if (!last) return false;
-            delete ropesBefore[arrow];
-            Dbg("no new rope by arrow " + arrow);
-            return true;
-        }
-        delete ropesBefore[arrow];
-        if (::TPNet.On()) ropeOf[arrow] <- best;
-        if (!VINE_LOOK) return true;
-        Property.SetSimple(best, "ModelName", VINE_MODEL);
-        Dbg("rope " + best + " is a vine");
-        return true;
+        if (ra == 0 || !Object.Exists(arrow)) return 0;
+        foreach (l in Link.GetAll("Owns", arrow)) { local r = sLink(l).dest; if (Object.Exists(r) && Object.InheritsFrom(r, ra)) return r; }
+        return 0;
     }
 
     // ---- Co-op (Taffer's Co-op) ----------------------------------------------------------------
     // Each copy flies its own twin of a shot, so a vine could hang on one copy only. The shooter's
-    // copy decides: once its arrow has landed and dressed its rope it sends where the arrow is and
-    // whether a rope hangs (TPVineDeploy). The other copy keeps its twin's rope if it hangs there too;
-    // otherwise it removes it and, if the shooter's rope hangs, fires a fresh twin into the same spot.
-    ropeOf = {}              // arrow -> the rope it dropped (co-op)
+    // copy decides: once its arrow has landed it sends where the arrow is and whether a vine hangs
+    // (TPVineDeploy). The other copy keeps its twin's vine if it hangs there too; otherwise it
+    // removes it and, if the shooter's vine hangs, fires a fresh twin into the same spot.
+    gripped = {}             // arrow -> sim time (ms) it was set up as a shot
     refired = {}             // fresh twins fired by Refire (they never refire again)
-    function Hung(o) { return (o in ropeOf) && Object.Exists(ropeOf[o]); }   // for the co-op script's rest rule
-    function RopeOf(o)
-    {
-        local r = (o in ropeOf) ? ropeOf[o] : 0, ra = Object.Named("RopeArrowRope");
-        return (r != 0 && ra != 0 && Object.Exists(r) && Object.InheritsFrom(r, ra)) ? r : 0;
-    }
+    function Hung(o) { return RopeOf(o) != 0; }   // for the co-op script's rest rule
     // our own arrow: "<id> <time> <rope 1/0> <pos> <forward> <facing>"
-    function SendDeploy(script, arrow)
+    function SendDeploy(script, arrow, hung)
     {
         local p = Object.Position(arrow), f = Object.Facing(arrow);
         local d = Object.ObjectToWorld(arrow, vector(1, 0, 0)) - p;
-        ::TPNet.SendEvent(script, "TPVineDeploy", arrow + " " + Engine.SimTime() + " " + (RopeOf(arrow) ? 1 : 0) + " "
+        ::TPNet.SendEvent(script, "TPVineDeploy", arrow + " " + Engine.SimTime() + " " + (hung ? 1 : 0) + " "
                           + ::TPNet.VecText(p) + " " + ::TPNet.VecText(d) + " " + ::TPNet.VecText(f));
     }
     // the other copy (receiver on the avatar)
@@ -229,8 +177,8 @@
         if (twin != 0) { script.SendMessage(twin, "TPVineWant", rest); return; }
         if (want) Refire(id, ::TPNet.Vec(p, 3), ::TPNet.Vec(p, 6), ::TPNet.Vec(p, 9));   // no twin here: fire one
     }
-    // A fresh twin, fired from just short of the spot straight into it, so the game's own rope script
-    // hangs the rope there. Registered with the co-op script as the partner's shot (not sent back).
+    // A fresh twin, fired from just short of the spot straight into it, so it hangs its vine there.
+    // Registered with the co-op script as the partner's shot (not sent back).
     function Refire(id, pos, fwd, fac)
     {
         local a = Object.Named(ARCH), n = sqrt(fwd.x * fwd.x + fwd.y * fwd.y + fwd.z * fwd.z);
@@ -289,7 +237,7 @@ if (::TPVine.ENABLED) ::TPWheelRegistry["tp_vinearrow"] <- {
 };
 
 // On every Vine Arrow (set by tp_vinearrows.dml).
-//   data: vineShot (fired, surfaces gripped), vineHit (landed)
+//   data: vineShot (fired), vineHit (landed), vineWant (co-op twin: how the shooter's arrow landed)
 class TPVineArrowScript extends SqRootScript
 {
     function Carried() { return Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, self); }
@@ -297,64 +245,79 @@ class TPVineArrowScript extends SqRootScript
     function OnBeginScript()
     {
         // a newly fired arrow: not in anyone's inventory, not fired before
-        if (Carried() || IsDataSet("vineShot") || ::TPVine.IsPlaced(self)) return;   // (placed = left lying in the mission)
-        SetData("vineShot", 1);
-        ::TPVine.Grip();
-        if (::TPVine.VINE_LOOK || ::TPNet.On()) ::TPVine.ropesBefore[self] <- ::TPVine.Ropes();
-        try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
-        SetOneShotTimer("TPVineGiveUp", ::TPVine.GIVE_UP);
-        SetOneShotTimer("TPVineCheck", 0.1);          // really flying? (one placed in the world isn't)
+        if (Carried() || IsDataSet("vineShot") || ::TPVine.IsPlaced(self)) {   // (placed = left lying in the mission)
+            ::TPVine.Dbg("arrow " + self + " starts: not a new shot (carried " + Carried() + ", shot before " + IsDataSet("vineShot")
+                         + ", placed " + ::TPVine.IsPlaced(self) + " [" + ::TPVine.Q(::TPVine.PlacedVar(self)) + "])");
+            return;
+        }
+        StartShot();
     }
+    // Taffer's Co-op: our player fired this arrow (its shot watcher saw it leave the bow). On a co-op client the
+    // fired arrow never gets OnBeginScript - it arrives as a copy of the inventory stack, with that stack's data
+    // (run m16) - so the setup runs from here; data copied from the stack is cleared first.
+    function OnTfcOwnShot()
+    {
+        if (IsDataSet("vineHit") || Carried() || ::TPVine.IsPlaced(self) || JustSetUp()) return;   // (ids are reused and data comes with the stack: only a setup in this flight counts)
+        foreach (k in ["vineShot", "vineWant"]) if (IsDataSet(k)) ClearData(k);
+        ::TPVine.Dbg("arrow " + self + " fired by us (co-op shot watcher) - setting it up as a shot");
+        StartShot();
+    }
+    function JustSetUp()   // set up as a shot within the last second
+    {
+        if (!(self in ::TPVine.gripped)) return false;
+        local t = ::TPVine.gripped[self], now = Engine.SimTime();
+        return now >= t && now - t < 1000;
+    }
+    function StartShot()
+    {
+        ::TPVine.gripped[self] <- Engine.SimTime();
+        SetData("vineShot", 1);
+        try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
+        ::TPVine.Dbg("vine arrow " + self + " away");
+    }
+
+    // The arrow hits something: it holds there and hangs its vine, or it breaks (the reply tells the game which).
     function OnPhysCollision()
     {
         if (!IsDataSet("vineShot") || IsDataSet("vineHit") || Carried() || ::TPVine.IsPlaced(self)) return;
+        local T = ::TPVine, c = message().collObj;
+        if (c != 0 && c == T.player) return;                       // leaving the bow
         SetData("vineHit", 1);
         try { Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
-        // the game's rope script (Script 0, so it gets this collision first) has decided by now:
-        // put the surfaces back at once, then dress the rope as a vine a moment later
-        if (::TPVine.RELEASE_AFTER <= 0) {
-            if (!IsDataSet("vineReleased")) { SetData("vineReleased", 1); ::TPVine.Release(); }
-            Dress(0);                                   // as soon as the rope is there (no brown rope showing first)
-        } else SetOneShotTimer("TPVineRelease", ::TPVine.RELEASE_AFTER);
+        local holds = false;
+        try { holds = T.Holds(c); } catch (e) { T.Log("ERROR: " + e); }
+        if (T.DEBUG) try { T.Dbg("arrow " + self + " hit " + c + " (" + Object.GetName(Object.Archetype(c)) + "): " + (holds ? "holds" : "breaks")); } catch (e) {}
+        local net = ::TPNet.On() && !::TPNet.IsTwin(self);
+        if (!holds) {
+            // co-op twin: the shooter's vine hangs, so ours must too - fire a fresh twin into that spot
+            if (IsDataSet("vineWant")) { local p = ::TPNet.Words(GetData("vineWant")); if (p.len() >= 11 && p[1] == "1") T.Refire(p[0].tointeger(), ::TPNet.Vec(p, 2), ::TPNet.Vec(p, 5), ::TPNet.Vec(p, 8)); }
+            if (net) try { T.SendDeploy(this, self, false); } catch (e) { T.Log("ERROR (co-op): " + e); }
+            Reply(ePhysMessageResult.kPM_Slay);
+            return;
+        }
+        // one arrow comes back when the vine is taken down, even if this one left the bow as a copy of the stack
+        try { if (Property.Get(self, "StackCount") != 1) Property.SetSimple(self, "StackCount", 1); } catch (e) {}
+        local r = 0;
+        try { r = T.Deploy(self); } catch (e) { T.Log("ERROR: " + e); }
+        Reply(ePhysMessageResult.kPM_NonPhys);                      // stops where it hit
+        T.Dbg("vine " + r + " hangs from arrow " + self);
+        if (net) try { T.SendDeploy(this, self, r != 0); } catch (e) { T.Log("ERROR (co-op): " + e); }
+    }
+    // the arrow itself taken out of the wall: its vine goes (the game's rope script does the same)
+    function OnFrobWorldEnd()
+    {
+        local r = ::TPVine.RopeOf(self);
+        if (r != 0) try { Damage.Slay(r, self); } catch (e) { try { Object.Destroy(r); } catch (e2) {} }
     }
     function OnTimer()
     {
         local n = message().name;
-        if (n == "TPVineCheck") {
-            if (IsDataSet("vineHit") || IsDataSet("vineReleased")) return;
-            local v = vector();
-            try { Physics.GetVelocity(self, v); } catch (e) { return; }
-            if (v.x * v.x + v.y * v.y + v.z * v.z < 25.0) {          // under 5 ft/s: not a shot
-                SetData("vineReleased", 1);
-                ::TPVine.Release();
-                ::TPVine.Dbg("arrow " + self + " isn't flying - not a shot");
-            }
-            return;
-        }
-        if (n == "TPVineLook") { Dress(message().data); return; }
         if (n == "TPVineDeploy") { ::TPNet.Send(n, message().data); return; }   // co-op repeat
         if (n == "TPVineSync") { Sync(message().data); return; }
-        if (n == "TPVineRelease" || n == "TPVineGiveUp") {
-            if (IsDataSet("vineShot") && !IsDataSet("vineReleased")) {
-                SetData("vineReleased", 1);
-                ::TPVine.Release();
-                if (n == "TPVineRelease") try { ::TPVine.MakeVine(self); } catch (e) { ::TPVine.Log("ERROR: " + e); }
-            }
-        }
-    }
-    // the rope appears within a frame or two of the hit: look for it each frame, for up to half a second
-    function Dress(k)
-    {
-        local done = true;
-        try { done = ::TPVine.MakeVine(self, k >= 25); } catch (e) { ::TPVine.Log("ERROR: " + e); }
-        if (!done) { SetOneShotTimer("TPVineLook", 0.02, k + 1); return; }
-        SetData("vineDressed", 1);
-        // co-op: our own arrow tells the other copy where it landed and whether its vine hangs
-        if (::TPNet.On() && !::TPNet.IsTwin(self)) try { ::TPVine.SendDeploy(this, self); } catch (e) { ::TPVine.Log("ERROR (co-op): " + e); }
     }
 
     // co-op, on a twin: the shooter's copy says how its arrow landed ("<id> <rope 1/0> <pos> <forward> <facing>").
-    // Wait until this twin has landed and looked for its own rope (up to 4 s), then match it.
+    // Wait until this twin has landed (up to 4 s), then match it.
     function OnTPVineWant()
     {
         if (IsDataSet("vineWant") || (self in ::TPVine.refired)) return;
@@ -363,22 +326,21 @@ class TPVineArrowScript extends SqRootScript
     }
     function Sync(k)
     {
-        if (k < 20 && !(IsDataSet("vineHit") && IsDataSet("vineDressed")) && !Carried()) { SetOneShotTimer("TPVineSync", 0.2, k + 1); return; }
+        if (k < 20 && !IsDataSet("vineHit") && !Carried()) { SetOneShotTimer("TPVineSync", 0.2, k + 1); return; }
         local T = ::TPVine, p = ::TPNet.Words(GetData("vineWant"));
         if (p.len() < 11) return;
         local want = p[1] == "1", pos = ::TPNet.Vec(p, 2), rope = T.RopeOf(self);
         local q = Object.Position(self), dx = q.x - pos.x, dy = q.y - pos.y, dz = q.z - pos.z;
         local same = dx * dx + dy * dy + dz * dz < 9.0;
         if (rope != 0 && want && same) return;                       // hangs where the shooter's does
-        if (rope != 0) { Object.Destroy(rope); delete T.ropeOf[self]; T.Dbg("co-op: twin " + self + "'s rope removed (" + (want ? "elsewhere" : "none on the shooter's copy") + ")"); }
+        if (rope != 0) { Object.Destroy(rope); T.Dbg("co-op: twin " + self + "'s vine removed (" + (want ? "elsewhere" : "none on the shooter's copy") + ")"); }
         if (!want || Carried()) return;
         if (T.Refire(p[0].tointeger(), pos, ::TPNet.Vec(p, 5), ::TPNet.Vec(p, 8)) != 0) Object.Destroy(self);
     }
-    // destroyed in flight (an arrow that hits a creature is deleted): don't leave the surfaces gripped
     function OnEndScript()
     {
-        if (IsDataSet("vineShot") && !IsDataSet("vineReleased")) { SetData("vineReleased", 1); ::TPVine.Release(); }
         if (self in ::TPVine.refired) delete ::TPVine.refired[self];
+        if (self in ::TPVine.gripped) delete ::TPVine.gripped[self];
     }
     function OnCombine() { try { ::TPVine.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
     function OnDestroy() { ::TPVine.Forget(self); }   // gone without being picked up
@@ -386,8 +348,8 @@ class TPVineArrowScript extends SqRootScript
     function OnContained()
     {
         ::TPVine.ContainedMsg(self, message());
-        foreach (k in ["vineShot", "vineHit", "vineReleased", "vineDressed", "vineWant"]) if (IsDataSet(k)) ClearData(k);
-        if (self in ::TPVine.ropeOf) delete ::TPVine.ropeOf[self];
+        if (self in ::TPVine.gripped) delete ::TPVine.gripped[self];
+        foreach (k in ["vineShot", "vineHit", "vineWant"]) if (IsDataSet(k)) ClearData(k);
     }
 }
 
@@ -402,14 +364,7 @@ class TPVineCtl extends SqRootScript
             ::TPVine.StockRegular();
         } catch (e) { ::TPVine.Log("ERROR: " + e); }
     }
-    function OnBeginScript()
-    {
-        // after a load nothing is in flight: the surfaces are back to normal (a game saved
-        // while a vine arrow flew would otherwise keep ropes catching everywhere)
-        ::TPVine.player = self;
-        ::TPVine.flying = 0;
-        try { ::TPVine.SetSurfaces(false); } catch (e) {}
-    }
+    function OnBeginScript() { ::TPVine.player = self; }
 }
 
 // On every avatar (tp_vinearrows.dml puts it on the "Avatar" archetype): in a co-op game the other
@@ -420,6 +375,5 @@ class TPVineNet extends SqRootScript
 }
 
 try { ::TPVine.EnsureArchetype(); } catch (e) {}
-try { ::TPVine.ReadOriginal(); } catch (e) {}
 ::TPVine.Log("Vine Arrows v" + ::TPVine.VERSION + " loaded");
 if (!::TPVine.ENABLED) ::TPVine.Log("switched off in the settings file");
