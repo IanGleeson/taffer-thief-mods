@@ -2,15 +2,14 @@
 // ::TPMarks draws small markers on the HUD where chosen creatures are, through walls,
 // coloured by how alert they are: pale blue calm, yellow uneasy, orange searching, red
 // hunting. Off-screen ones get a pointer at the edge of the view.
-//   ::TPMarks.Set(source, obj, seconds[, h]) show obj for that long (replaces source's earlier time);
-//                                          h = ft above its origin (default HEAD; the origin is its middle)
+//   ::TPMarks.Set(source, obj, seconds)   show obj for that long (replaces source's earlier time)
 //   ::TPMarks.Clear(source, obj) / ClearSource(source)
 //   ::TPMarks.Remaining(source)           [[obj, ms left], ...] (for saving)
 // Several mods can include this: the first one to load creates it, the rest share it.
 if (!("TPMarks" in getroottable())) {
     ::TPMarks <- {
         marks = {}          // "source:obj" -> { obj, src, until (ms of game time), start }
-        HEAD = 2.4          // ft above a creature's origin to put its marker
+        HEIGHT = 0.7        // ft above a creature's origin (its middle) to put its marker: on the chest
         FADE = 1500.0       // ms over which a marker fades out at the end
         EDGE = 34           // canvas units from the edge for off-screen pointers...
         EDGE_BOTTOM = 72    // ...and from the bottom (clear of the HUD)
@@ -18,12 +17,12 @@ if (!("TPMarks" in getroottable())) {
         function Now() { return Engine.SimTime(); }
         function Key(src, obj) { return src + ":" + obj; }
 
-        function Set(src, obj, seconds, h = null)
+        function Set(src, obj, seconds)
         {
             local k = Key(src, obj);
             local now = Now();
             if (k in marks) marks[k].until = now + (seconds * 1000).tointeger();
-            else marks[k] <- { obj = obj, src = src, until = now + (seconds * 1000).tointeger(), start = now, h = (h != null) ? h : HEAD };
+            else marks[k] <- { obj = obj, src = src, until = now + (seconds * 1000).tointeger(), start = now };
         }
         function Clear(src, obj) { local k = Key(src, obj); if (k in marks) delete marks[k]; }
         function ClearSource(src)
@@ -89,7 +88,7 @@ if (!("TPMarks" in getroottable())) {
                 if (now - m.start < 250) f = f * (now - m.start) / 250.0;       // fade in
                 DarkOverlay.SetTextColor((col[0] * f).tointeger(), (col[1] * f).tointeger(), (col[2] * f).tointeger());
                 local p = Object.Position(m.obj);
-                local w = vector(p.x, p.y, p.z + m.h);
+                local w = vector(p.x, p.y, p.z + HEIGHT);
                 local x = int_ref(), y = int_ref(), on = false;
                 try { on = DarkOverlay.WorldToScreen(w, x, y); } catch (e) {}
                 if (on) { Diamond(x.tointeger(), y.tointeger(), 9); continue; }

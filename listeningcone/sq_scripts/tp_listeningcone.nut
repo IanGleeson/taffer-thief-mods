@@ -1,5 +1,5 @@
 // ============================================================================
-//  Listening Cone  v1.1.2
+//  Listening Cone  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ear-trumpet. Put it to a wall or door and hold the item key (right
@@ -18,7 +18,7 @@
 
 ::TPCone <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "ListeningCone"   // log prefix
     ENABLED = false           // OFF unless switched on in the settings file (it lets you hear through walls)
 
