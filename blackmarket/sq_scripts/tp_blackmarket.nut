@@ -16,7 +16,7 @@
 
 ::TPMarket <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "BlackMarket"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -174,6 +174,17 @@
         return pool;
     }
 
+    // Co-op New Game: both players start the same new campaign on their own copies, before the network game
+    // runs, so the host's seed can't come by message yet. The co-op proxy picks one for the session and leaves
+    // it in Saved Games (tfcoop_bmseed.txt) on both computers; no file outside co-op.
+    function CoopSeed()
+    {
+        local v = 0;
+        try { v = strip(::TPConfig.ReadText("user:tfcoop_bmseed.txt")).tointeger(); } catch (e) { return 0; }
+        if (v > 0) Log("co-op: using the session's black market seed");
+        return v;
+    }
+
     function StockBlackMarket()
     {
         if (!ENABLED) return;
@@ -185,8 +196,8 @@
         // that mission makes a new one (new offers there; every later shop is fixed). It's
         // made in missions without a shop too, so playing Training fixes Bafford's as well.
         if (!Quest.Exists(QV_SEED)) {
-            local s = 12345;
-            try { s = Data.RandInt(1, 0x7FFFFFF0); } catch (e) { s = (Engine.SimTime() + 7777) & 0x7FFFFFFF; }
+            local s = CoopSeed();
+            if (s <= 0) try { s = Data.RandInt(1, 0x7FFFFFF0); } catch (e) { s = (Engine.SimTime() + 7777) & 0x7FFFFFFF; }
             SetCampaign(QV_SEED, s);
         }
 
