@@ -337,6 +337,20 @@ def tnotes():
     return bg
 
 
+def nightsky():
+    shot = Image.open(os.path.join(SRC, 'nightsky', 'art_src', 'modimage_shot.png')).convert('RGBA')
+    sw, sh = shot.size                                   # in-game: Cragscleft's cleft, moon and clouds
+    ch = int(sh * 0.86); cw = int(ch * W / H)
+    left = min(sw - cw, max(0, int(sw * 0.42) - cw // 2)); top = 0
+    bg = shot.crop((left, top, left + cw, top + ch)).resize((W, H), Image.LANCZOS)
+    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
+    for y in range(110):
+        ImageDraw.Draw(shade).line([(0, y), (W, y)], fill=(0, 0, 0, int(215 * y / 110)))
+    bg.alpha_composite(shade, (0, H - 110))
+    caption(bg, "Taffer's Visuals", 'a moon and stars over the missions')
+    return bg
+
+
 def coop():
     shot = Image.open(os.path.join(SRC, '_coop', 'tfcoop', 'art_src', 'modimage_shot.png')).convert('RGBA')
     sw, sh = shot.size                                   # in-game: the other player's thief, Bafford's street
@@ -356,7 +370,7 @@ IMAGES = {'thiefpurse': purse, 'blackmarket': market, 'sleepdarts': darts,
           'markingdarts': markdart, 'listeningcone': cone, 'glasseye': glasseye,
           'tpupgrades': lambda: ropes("Taffer's Upgrades", 'permanent upgrades, bought once'),
           'tptools': tools, 'tpeconomy': economy, 'mapfragments': mapfrags, 'treasurenotes': tnotes,
-          '_coop/tfcoop': coop}
+          'tpvisuals': nightsky, '_coop/tfcoop': coop}
 
 
 def main():

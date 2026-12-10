@@ -6,7 +6,7 @@ usage (from anywhere):
     python -I mods-src/build.py dist [pkg ...] # build <game>/mods/<name>.kpf for release packages (names: kpf_names.json)
     python -I mods-src/build.py clean          # remove <game>/res
 
-Each package folder contains: modinfo.json, README.txt, modimage.png (Mods menu picture), sq_scripts/*.nut, dbmods/*.dml, bitmap/*, menu/*, intrface/*, obj/* and snd/* (optional)
+Each package folder contains: modinfo.json, README.txt, modimage.png (Mods menu picture), sq_scripts/*.nut, dbmods/*.dml, bitmap/*, menu/*, intrface/*, obj/*, snd/* and fam/* (optional)
 Folders starting with "_" (e.g. _devtools) are dev-only and never packaged.
 
 BUNDLES: the game keeps only the first 255 characters of its enabled-mods list (cam_mod.ini
@@ -94,7 +94,7 @@ def payload(pkg):
                 done.add(rel)
                 yield rel, os.path.join(SRC, src)
         root = os.path.join(SRC, part)
-        for sub in ('sq_scripts', 'dbmods', 'bitmap', 'menu', 'intrface', 'obj', 'mesh', 'snd', 'config', 'schema', 'books', 'localization', 'guide'):
+        for sub in ('sq_scripts', 'dbmods', 'bitmap', 'menu', 'intrface', 'obj', 'mesh', 'snd', 'config', 'schema', 'books', 'localization', 'guide', 'fam'):
             d = os.path.join(root, sub)
             if not os.path.isdir(d):
                 continue

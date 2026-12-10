@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.1.1
+TAFFER'S ECONOMY  1.1.2
 =======================
 
   Three changes to the shop between missions:
@@ -104,7 +104,7 @@ INSTALLING
   inventory.
 
 THE FAMILY OF MODS
-  Eight mods that work alone or together:
+  Nine mods that work alone or together:
     Taffer's Tools     - new tools for a thief: Sleep Darts, Vine Arrows,
                          Smoke Bombs, Flare Arrows, the Decoy Bell, Marking
                          Darts, the Listening Cone, the Glass Eye and the
@@ -117,6 +117,8 @@ THE FAMILY OF MODS
     Map Fragments      - hand-drawn map pages for the areas the maps leave out
     Treasure Notes     - notes, found or bought, that point at hidden loot
     Climbing Routes    - new rope and ladder routes up to loot caches
+    Taffer's Visuals   - a night sky with moon, clouds and stars over the
+                         missions that have open sky
   Together: the Black Market can offer the new tools early, and Weapon
   Wheel+ gives them all proper wheel slots.
   (The tools, upgrades and shop changes come as packs, not one mod per item,
@@ -131,4 +133,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket].
 
-by Taffer - version 1.1.1
+by Taffer - version 1.1.2

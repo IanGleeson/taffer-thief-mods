@@ -1,0 +1,16 @@
+DML1
+
+// Night Skies (Taffer's Visuals)
+#script "Squirrel"
+
+// Controller on the player: sets the sky on every mission and saved-game load.
+CreateArch "MetaProperty" "TP_NightSkyMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPNightSkyCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_NightSkyMP"

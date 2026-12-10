@@ -12,19 +12,14 @@ Status words used below:
 
 | What | Status | Notes |
 |---|---|---|
-| Thief 2 "new sky" (gradient, cloud deck, moon, stars) | Tested | A mission DML such as `dbmods/miss2.mis/sky.dml` with `TagBlock "SKYOBJVAR"`, `STAROBJVAR`, `CLOUDOBJVAR` and `CELOBJVAR1` blocks. Textures go in `fam/skyhw/`. It replaces the painted sky completely and only applies when a mission starts fresh, not when a save loads. Working values were copied from The Tarnished Mirror's miss23 (decoder: `scratchpad qt/skydec.py`, re-create it if the scratchpad is gone). |
+| Thief 2 "new sky" (gradient, cloud deck, moon, stars) | Built (Night Skies) | A mission DML such as `dbmods/miss2.mis/sky.dml` with `TagBlock "SKYOBJVAR"`, `STAROBJVAR`, `CLOUDOBJVAR` and `CELOBJVAR1` blocks. Textures go in `fam/skyhw/`. It replaces the painted sky completely and only applies when a mission starts fresh, not when a save loads. Working values were copied from The Tarnished Mirror's miss23 (decoder: `scratchpad qt/skydec.py`, re-create it if the scratchpad is gone). |
 | Tilting the view from a script | Tested | `Camera.StaticAttach` to a marker teleported with facing `(0, -60, heading)` points the view up; `Camera.CameraReturn` gives it back. Useful for keyhole peeks or short scripted looks. |
 | Thief 2 zoom commands (`zoominsome` etc.) | Tested, not there | "Unknown command". A spyglass would need another route. |
 | `Engine.SetFog` and `Engine.SetWeather` from Squirrel | Tested, no effect | Rain and fog need DromEd room flags (see Rain below). |
 
-## Night Skies (first pick)
+## Night Skies (built 2026-12-10)
 
-An optional pack of per-mission sky files: moon, stars and slow clouds for the outdoor missions (Bafford, Assassins, Thieves' Guild, Return to the Cathedral and others). Effort is small. Open points:
-
-- Choose sky colours per mission and decide whether it ships as one pack or per mission.
-- The moon and cloud textures used in the test belong to The Tarnished Mirror. Make our own before release.
-- Stars may not draw (no star catalogue file ships with the game). In the test only a few showed.
-- The user prefers native fidelity, so this should stay optional.
+Built as the first part of Taffer's Visuals (tfvis.kpf, source tpvisuals + nightsky). It doesn't use a mission DML: `Engine.SetTagBlock(block, field, value)` writes the sky blocks from a script on every load, so a settings file can switch it per mission. Colours must be passed as text ("r, g, b"); a vector keeps only its first number. Our own moon, cloud and star files (nightsky/make_sky_textures.py). The remaster ships no `fam/skyhw/stars.bin`, which is why no stars showed in the first test.
 
 ## Guard evidence (biggest gameplay idea)
 

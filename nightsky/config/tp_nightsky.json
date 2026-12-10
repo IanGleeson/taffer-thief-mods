@@ -1,0 +1,121 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"clouds\": false } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches Night Skies off: every mission shows its own sky again.",
+    "missions": "Which sky each mission gets, by mission name or campaign position (1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos). false keeps the mission's own sky. Training has no open sky.",
+    "skies": "The skies by name. Each lists only what differs from the base night sky (a full moon high in the south-west, thin clouds, stars). \"moon\": [latitude, longitude] places the moon and the glow around it (a latitude of 90 is straight up). Anything else by block and field: SKYOBJVAR is the sky's gradient and glow, CELOBJVAR1 the moon, CLOUDOBJVAR the clouds, STAROBJVAR the stars. Colours are [red, green, blue] from 0 to 1. Moon textures: tpsky_moon.png (full), tpsky_moon_gibbous.png, tpsky_moon_half.png, tpsky_moon_crescent.png, tpsky_orb.png. Cloud textures: tpsky_clouds.png, tpsky_clouds_heavy.png. A field name the game doesn't know is reported in darkscript.log.",
+    "skies: change": "How the sky changes while you play: \"minutes\" of mission time, and the colours it moves towards over that time, by block and field. Clouds whose colour comes close to the sky's fade away, so clouds can gather or clear this way, and the moon dims as its \"Color\" darkens. Only colours can change during a mission: the moon's place, sizes and the clouds' opacity stay as the mission starts. After the time is up the sky stays as it is.",
+    "skies: lightning": "Now and then the sky and clouds flash and thunder follows a few seconds later. \"seconds\": [shortest, longest] between flashes, \"flash\": the colour of the flash, \"thunder\": false for silent lightning. It lights the sky only, not the level, so it doesn't make you easier to see.",
+    "moon": "false hides the moon in every sky.",
+    "clouds": "false hides the clouds in every sky.",
+    "stars": "false hides the stars in every sky.",
+    "lightning": "false turns off the lightning in every sky.",
+    "change": "false keeps every sky as it starts.",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "missions": {
+      "Training": false,
+      "Bafford": "city",
+      "Cragscleft": "coast",
+      "Bonehoard": "graveyard",
+      "Assassins": "waning",
+      "Thieves' Guild": "waning",
+      "Sword": "clear",
+      "Haunted Cathedral": "haunted",
+      "Mage Towers": "arcane",
+      "Lost City": false,
+      "Song of the Caverns": false,
+      "Undercover": "forges",
+      "Return to the Cathedral": "haunted",
+      "Escape": "forest",
+      "Strange Bedfellows": "forges",
+      "Maw of Chaos": "maw"
+    },
+    "skies": {
+      "city": {
+        "_note": "The base night: a full moon high in the south-west, thin clouds, stars. Over an hour and a half the glow of the city's lamps on the horizon fades.",
+        "change": { "minutes": 90, "SKYOBJVAR": { "Horizon color": [0.032, 0.038, 0.068] } }
+      },
+      "waning": {
+        "_note": "A waning moon low over the rooftops and heavy cloud that slowly clears.",
+        "moon": [26, 150],
+        "CELOBJVAR1": { "Texture": "tpsky_moon_gibbous.png" },
+        "CLOUDOBJVAR": { "Texture": "tpsky_clouds_heavy.png", "Alpha": 0.7 },
+        "change": { "minutes": 75, "CLOUDOBJVAR": { "Overall color": [0.025, 0.035, 0.07], "East color": [0.03, 0.04, 0.075], "West color": [0.025, 0.035, 0.07] } }
+      },
+      "coast": {
+        "_note": "Sea haze along the horizon, a low full moon, and clouds blown in fast that gather over the hour.",
+        "moon": [22, 70],
+        "SKYOBJVAR": { "45 degree color": [0.025, 0.035, 0.06], "Horizon color": [0.07, 0.08, 0.10] },
+        "CLOUDOBJVAR": { "Alpha": 0.85, "Wind velocity": [5, 9, 0], "Overall color": [0.03, 0.04, 0.065], "East color": [0.04, 0.05, 0.075], "West color": [0.035, 0.045, 0.07] },
+        "change": { "minutes": 60, "CLOUDOBJVAR": { "Overall color": [0.075, 0.08, 0.095], "East color": [0.12, 0.125, 0.145], "West color": [0.09, 0.095, 0.115] } }
+      },
+      "graveyard": {
+        "_note": "A thin crescent low in the sky, fading into a grey-green haze that thickens; many stars.",
+        "moon": [20, 230],
+        "SKYOBJVAR": { "Horizon color": [0.045, 0.055, 0.05], "Glow color": [0.05, 0.06, 0.06] },
+        "CELOBJVAR1": { "Texture": "tpsky_moon_crescent.png", "Angular Size": 7 },
+        "CLOUDOBJVAR": { "Alpha": 0.5 },
+        "STAROBJVAR": { "Max Sky Intensity": 0.8 },
+        "change": { "minutes": 60, "SKYOBJVAR": { "Horizon color": [0.06, 0.075, 0.065] }, "CELOBJVAR1": { "Color": [0.55, 0.57, 0.52] } }
+      },
+      "clear": {
+        "_note": "A clear night: a half moon high up, few clouds, many stars.",
+        "moon": [55, 100],
+        "CELOBJVAR1": { "Texture": "tpsky_moon_half.png" },
+        "CLOUDOBJVAR": { "Alpha": 0.35 },
+        "STAROBJVAR": { "Max Sky Intensity": 0.8 }
+      },
+      "arcane": {
+        "_note": "The Mage Towers: a violet night and a pale, cold moon.",
+        "moon": [45, -60],
+        "SKYOBJVAR": { "Pole color": [0.008, 0.004, 0.02], "70 degree color": [0.02, 0.012, 0.045], "45 degree color": [0.035, 0.022, 0.07], "Horizon color": [0.06, 0.045, 0.10], "Glow color": [0.10, 0.09, 0.15] },
+        "CELOBJVAR1": { "Texture": "tpsky_moon_gibbous.png", "Color": [0.82, 0.80, 0.95] },
+        "CLOUDOBJVAR": { "Alpha": 0.4, "Overall color": [0.07, 0.06, 0.10], "East color": [0.11, 0.09, 0.15], "West color": [0.08, 0.07, 0.12] }
+      },
+      "haunted": {
+        "_note": "The Old Quarter: a sickly green-grey overcast with the moon dim behind it, no stars, lightning now and then. The overcast darkens and the moon fades as the night goes on.",
+        "moon": [30, 200],
+        "SKYOBJVAR": { "Pole color": [0.006, 0.009, 0.007], "70 degree color": [0.014, 0.02, 0.016], "45 degree color": [0.022, 0.03, 0.024], "Horizon color": [0.05, 0.065, 0.05], "Horizon dip color": [0.012, 0.015, 0.012], "Glow color": [0.07, 0.09, 0.06] },
+        "CELOBJVAR1": { "Alpha": 0.7, "Color": [0.60, 0.68, 0.55] },
+        "CLOUDOBJVAR": { "Texture": "tpsky_clouds_heavy.png", "Alpha": 0.9, "Overall color": [0.05, 0.06, 0.05], "East color": [0.08, 0.095, 0.075], "West color": [0.06, 0.07, 0.06], "Glow color": [0.25, 0.30, 0.22] },
+        "STAROBJVAR": { "Enable Stars": 0 },
+        "change": { "minutes": 60, "CELOBJVAR1": { "Color": [0.32, 0.36, 0.30] }, "CLOUDOBJVAR": { "Overall color": [0.035, 0.042, 0.035], "East color": [0.055, 0.065, 0.052], "West color": [0.042, 0.05, 0.042] } },
+        "lightning": { "seconds": [35, 110], "flash": [0.50, 0.56, 0.62], "thunder": true }
+      },
+      "forges": {
+        "_note": "Hammerite ground: a warm glow from the forges along the horizon, growing stronger; a half moon.",
+        "moon": [40, 250],
+        "SKYOBJVAR": { "45 degree color": [0.025, 0.025, 0.045], "Horizon color": [0.09, 0.06, 0.04], "Horizon dip color": [0.03, 0.015, 0.01] },
+        "CELOBJVAR1": { "Texture": "tpsky_moon_half.png" },
+        "CLOUDOBJVAR": { "Alpha": 0.6, "East color": [0.13, 0.10, 0.08] },
+        "change": { "minutes": 60, "SKYOBJVAR": { "Horizon color": [0.12, 0.075, 0.045] } }
+      },
+      "forest": {
+        "_note": "Out in the woods: a darker sky, a crescent moon, more stars.",
+        "moon": [32, 20],
+        "SKYOBJVAR": { "Pole color": [0.003, 0.004, 0.01], "70 degree color": [0.008, 0.011, 0.025] },
+        "CELOBJVAR1": { "Texture": "tpsky_moon_crescent.png" },
+        "CLOUDOBJVAR": { "Alpha": 0.4 },
+        "STAROBJVAR": { "Max Sky Intensity": 0.8 }
+      },
+      "maw": {
+        "_note": "The Trickster's realm: a blood-red horizon that burns brighter, a swollen green orb, red clouds racing past, no stars.",
+        "moon": [35, 60],
+        "SKYOBJVAR": { "Pole color": [0.03, 0.0, 0.02], "70 degree color": [0.08, 0.01, 0.03], "45 degree color": [0.15, 0.03, 0.04], "Horizon color": [0.30, 0.08, 0.03], "Horizon dip color": [0.05, 0.0, 0.0], "Glow color": [0.12, 0.20, 0.05], "Glow angle": 35 },
+        "CELOBJVAR1": { "Texture": "tpsky_orb.png", "Angular Size": 18, "Alpha": 1.0, "Color": [0.9, 1.0, 0.85] },
+        "CLOUDOBJVAR": { "Texture": "tpsky_clouds_heavy.png", "Alpha": 0.8, "Wind velocity": [9, 3, 0], "Overall color": [0.12, 0.03, 0.03], "East color": [0.22, 0.06, 0.04], "West color": [0.15, 0.04, 0.05], "Glow color": [0.50, 0.60, 0.20] },
+        "STAROBJVAR": { "Enable Stars": 0 },
+        "change": { "minutes": 45, "SKYOBJVAR": { "Horizon color": [0.42, 0.10, 0.03], "45 degree color": [0.20, 0.04, 0.05] }, "CLOUDOBJVAR": { "East color": [0.30, 0.08, 0.05] } }
+      }
+    },
+    "moon": true,
+    "clouds": true,
+    "stars": true,
+    "lightning": true,
+    "change": true,
+    "debug": false
+  }
+}
