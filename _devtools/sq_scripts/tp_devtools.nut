@@ -73,13 +73,14 @@
     // decoy bell throw test: 3 s after load, find the longest open line, put this AI 15 ft beside
     // the far end of it (facing away), throw a bell along it and log the roll and the AI (null = off)
     bellThrow      = null
+    throwInPath    = 0        // bell throw test: the guard stands this far down the throw line (0 = beside the far end)
     // camera probe (glass eye research): attach the view to a marker 15 ft ahead - static at 3 s,
     // dynamic at 7 s, back at 13.5 s - logging camera/player state (false = off)
     camProbe       = false
     camControl     = false    // true = no attach: just log camera/player each step (input control run)
     giveBells      = 3
     // variants thrown one after another, each at a fresh guard
-    throwVariants  = [{ name = "thrown, FULL: ring + lure", full = true }]
+    throwVariants  = [{ name = "thrown, FULL: ring + lure", full = true }]   // also: blind; gdist = N: a real mission guard N ft ahead, facing away (Garrett turned to open floor first; bellThrow just switches the test on)
     throwDelay     = 3.0    // seconds after load before the test starts
     throwFace      = true    // turn the player to face the throw (for screenshots)
     bellVariants   = [["noisemaker", "halt0"], ["noisemaker", "halt1"], ["noisemaker", "halt1all"]]
@@ -854,7 +855,7 @@
             + " facing " + format("%.0f", Object.Facing(g).z));
     }
     throwT = null
-    function ThrowSetup()
+    function ThrowSetup(va = {})
     {
         local cp = Camera.GetPosition(), h0 = Camera.GetFacing().z, hit = vector(), best = null, bestLen = 0.0;
         for (local dh = 0; dh < 360; dh += 15) {
@@ -864,19 +865,64 @@
                 len = sqrt((hit.x - cp.x) * (hit.x - cp.x) + (hit.y - cp.y) * (hit.y - cp.y));
             if (len > bestLen) { bestLen = len; best = h; }
         }
+        local gd0 = ("gdist" in va) ? va.gdist : (("throwInPath" in ::TP_DEV) ? ::TP_DEV.throwInPath : 0);
+        if (gd0 > 0) {   // guard in the path: straight ahead of the camera, as the player sees it right now
+            // turn Garrett to the longest stretch of open floor first (the Bafford Quick Save faces a wall)
+            local fz0 = Floor(cp.x, cp.y, cp.z) + 0.6, bh = h0, bl = 0.0;
+            for (local dh = 0; dh < 360; dh += 10) {
+                local h = h0 + dh, r2 = h * PI / 180.0, len = 30.0;
+                foreach (zz in [fz0, fz0 + 2.5, cp.z])
+                    if (Engine.PortalRaycast(vector(cp.x, cp.y, zz), vector(cp.x + cos(r2) * 30.0, cp.y + sin(r2) * 30.0, zz), hit)) {
+                        local l = sqrt((hit.x - cp.x) * (hit.x - cp.x) + (hit.y - cp.y) * (hit.y - cp.y));
+                        if (l < len) len = l;
+                    }
+                if (len > bl) { bl = len; bh = h; }
+            }
+            local pl = Object.Named("Player");
+            if (pl == 0) pl = ::TPBell.player;
+            try { Object.Teleport(pl, Object.Position(pl), vector(0, 0, bh)); } catch (e) { Log("turn: " + e); }
+            Log("bell throw: turned to heading " + bh + " (open floor " + format("%.1f", bl) + " ft)");
+            h0 = bh;
+            best = h0; bestLen = gd0 + 2.5;
+            local rr = h0 * PI / 180.0, fz = Floor(cp.x, cp.y, cp.z) + 0.6, wall = "clear";
+            foreach (zz in [fz, cp.z])
+                if (Engine.PortalRaycast(vector(cp.x, cp.y, zz), vector(cp.x + cos(rr) * (gd0 + 1.0), cp.y + sin(rr) * (gd0 + 1.0), zz), hit))
+                    wall = format("WALL at %.1f ft (height %.1f)", sqrt((hit.x - cp.x) * (hit.x - cp.x) + (hit.y - cp.y) * (hit.y - cp.y)), zz - fz + 0.6);
+            Log("bell throw: guard " + gd0 + " ft ahead at heading " + format("%.0f", h0) + ": " + wall);
+        }
         local r = best * PI / 180.0, far = bestLen - 6.0;
         if (far > 48.0) far = 48.0;
         local ex = cp.x + cos(r) * far, ey = cp.y + sin(r) * far;
         // the guard 15 ft to one side of the far end (whichever side is open), facing away
         local gx = ex - sin(r) * 15.0, gy = ey + cos(r) * 15.0;
         if (Engine.PortalRaycast(vector(ex, ey, cp.z), vector(gx, gy, cp.z), hit)) { gx = ex + sin(r) * 15.0; gy = ey - cos(r) * 15.0; }
-        local g = 0;
-        if (::TP_DEV.bellThrow != "") {
+        local gd = gd0;
+        if (gd > bestLen - 2.5) gd = bestLen - 2.5;   // he must stand on the clear line
+        if (gd > 0) {   // the guard right in the bell's path, facing away
+            gx = cp.x + cos(r) * gd; gy = cp.y + sin(r) * gd; ex = gx - cos(r); ey = gy - sin(r);   // ex/ey behind him: he faces away
+        }
+        local g = 0, home = null;
+        if (gd > 0) {   // borrow the nearest real mission guard (the "Guard" archetype itself has no model: invisible)
+            local bd = 1e9;
+            for (local o = 1; o < 4000; o++) {
+                if (!Object.Exists(o) || !Object.InheritsFrom(o, Object.Named("Guard"))) continue;
+                try { if (Property.Get(o, "AI_Mode") == 5) continue; } catch (e) {}   // not a dead one
+                local q = Object.Position(o), d = (q.x - cp.x) * (q.x - cp.x) + (q.y - cp.y) * (q.y - cp.y);
+                if (d < bd) { bd = d; g = o; }
+            }
+            if (g != 0) {
+                home = [Object.Position(g), Object.Facing(g)];
+                if ("blind" in va) Property.SetSimple(g, "AI_Vision", 0);
+                Object.Teleport(g, vector(gx, gy, Floor(gx, gy, cp.z) + 3.2), vector(0, 0, atan2(gy - ey, gx - ex) * 180.0 / PI));
+                Log("bell throw: borrowed mission guard [" + g + "] " + Object.GetName(Object.Archetype(g)) + " from " + format("%.0f", sqrt(bd)) + " ft away");
+            }
+        } else if (::TP_DEV.bellThrow != "") {
             g = Object.BeginCreate(Object.Named(::TP_DEV.bellThrow));
             Object.Teleport(g, vector(gx, gy, Floor(gx, gy, cp.z) + 3.2), vector(0, 0, atan2(gy - ey, gx - ex) * 180.0 / PI));
+            if ("blind" in va) Property.SetSimple(g, "AI_Vision", 0);   // before he can see Garrett
             Object.EndCreate(g);
         }
-        throwT = { h = best, len = bestLen, g = g, ex = ex, ey = ey, bell = 0 };
+        throwT = { h = best, len = bestLen, g = g, ex = ex, ey = ey, bell = 0, home = home };
         if (("throwFace" in ::TP_DEV) && ::TP_DEV.throwFace) {
             local pl = Object.Named("Player");
             if (pl == 0) pl = ::TPBell.player;
@@ -906,7 +952,7 @@
             local gp = Object.Position(throwT.g), x = (gp.x + throwT.ex) / 2, y = (gp.y + throwT.ey) / 2;
             Object.Teleport(o, vector(x, y, Floor(x, y, cp.z) + 0.22 + va.drop), vector(0, 0, 0));
         } else if ("floor" in va) {
-            local x = cp.x + cos(r) * 10.0, y = cp.y + sin(r) * 10.0;
+            local st = ("gdist" in va) ? 2.5 : 10.0, x = cp.x + cos(r) * st, y = cp.y + sin(r) * st;   // guard in the path: start before him
             Object.Teleport(o, vector(x, y, Floor(x, y, cp.z) + 0.25), vector(0, 0, throwT.h));
         } else Object.Teleport(o, vector(cp.x + cos(r) * 1.5, cp.y + sin(r) * 1.5, cp.z - 0.5), vector(0, 0, throwT.h));
         if ("tags" in va) Property.SetSimple(o, "Class Tags", va.tags);
@@ -917,7 +963,7 @@
         local ct = "?", tg = "?";
         try { ct = Property.Get(o, "CollisionType"); } catch (e) {}
         try { tg = Property.Get(o, "Class Tags"); } catch (e) {}
-        Log("bell throw: variant '" + va.name + "' CollisionType " + ct + " Class Tags '" + tg + "'");
+        Log("bell throw: variant '" + va.name + "' CollisionType " + ct + " Class Tags '" + tg + "', camera heading now " + format("%.0f", Camera.GetFacing().z));
         throwT.bell = o;
         throwT.from <- cp;
         Log("bell throw: thrown [" + o + "]");
@@ -936,6 +982,7 @@
     }
     function ThrowClear()
     {
+        if (throwT.home != null && Object.Exists(throwT.g)) { Object.Teleport(throwT.g, throwT.home[0], throwT.home[1]); throwT.g = 0; }   // borrowed: put him back
         foreach (o in [throwT.g, throwT.bell]) if (o != 0 && Object.Exists(o)) Object.Destroy(o);
         throwT = null;
     }
@@ -952,13 +999,15 @@
             local st = "?";
             try { st = "state " + (Property.Possessed(b, "Scripts") ? "" : "") ; } catch (e) {}
             local f = Object.Facing(b);
-            info = "bell at " + format("%.1f", sqrt(dx * dx + dy * dy)) + " ft from the throw, z " + format("%.1f", p.z)
+            local r = throwT.h * PI / 180.0, along = dx * cos(r) + dy * sin(r), side = -dx * sin(r) + dy * cos(r);
+            info = "bell at " + format("%.1f", sqrt(dx * dx + dy * dy)) + " ft from the throw (along " + format("%.1f", along) + ", side " + format("%.1f", side) + "), z " + format("%.1f", p.z)
                  + " facing " + format("%.0f %.0f %.0f", f.x, f.y, f.z);
         } else info = "bell gone";
         local g = throwT.g;
         if (g != 0 && Object.Exists(g) && b != 0 && Object.Exists(b)) {
             local gp = Object.Position(g), bp = Object.Position(b), dx = gp.x - bp.x, dy = gp.y - bp.y;
-            info += "; guard " + Alert(g) + " " + format("%.1f", sqrt(dx * dx + dy * dy)) + " ft from the bell, aware:" + Aware(g);
+            local r = throwT.h * PI / 180.0, ox = gp.x - throwT.from.x, oy = gp.y - throwT.from.y;
+            info += "; guard " + Alert(g) + " " + format("%.1f", sqrt(dx * dx + dy * dy)) + " ft from the bell (guard along " + format("%.1f", ox * cos(r) + oy * sin(r)) + ", side " + format("%.1f", -ox * sin(r) + oy * cos(r)) + "), aware:" + Aware(g);
         }
         if (!("other" in throwT)) {
             local best = 0, bd = 1e9, me = Object.Position(throwT.g);
@@ -1600,7 +1649,7 @@ class TPDevCtl extends SqRootScript
                 // per variant v (k = v * 20 + ph): ph 0 setup, 1..3 wait, 4 throw, 5..16 watch (6 s)
                 local v = k / 20, ph = k % 20;
                 if (v >= ::TP_DEV.throwVariants.len()) { ::TPDev.Log("bell throw: done"); ::TPBell.BUMP_SOUND = "tpbell_bump"; ::TPBell.LURE_SCHEMA = "noisemaker"; ::TPBell.RING_SOUND = "tpbell_ring"; ::TPBell.ROLL_SPEED = 14.0; ::TPBell.ROLL_DISTANCE = 40.0; return; }
-                if (ph == 0) { ::TPDev.ThrowSetup(); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }
+                if (ph == 0) { local va = ::TP_DEV.throwVariants[v]; ::TPDev.ThrowSetup(va); SetOneShotTimer("TPDevThrow", ("gdist" in va) ? 0.3 : 0.5, ("gdist" in va) ? k + 4 : k + 1); }
                 else if (ph < 4) { ::TPDev.GuardOnly(ph * 0.5); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }
                 else if (ph == 4) { ::TPDev.ThrowBell(self, ::TP_DEV.throwVariants[v]); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }
                 else if (ph < 17) { ::TPDev.ThrowWatch((ph - 4) * 0.5); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }

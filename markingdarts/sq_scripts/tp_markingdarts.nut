@@ -1,5 +1,5 @@
 // ============================================================================
-//  Marking Darts  v1.0.2
+//  Marking Darts  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A dart tipped with phosphor paste. Hit a guard (or any creature) and for
@@ -17,7 +17,7 @@
 
 ::TPMarkDart <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "MarkingDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -53,6 +53,7 @@
     NAME  = "Marking Dart"
     DESC  = "A pen-nib dart dipped in purple phosphor paste. Hit a guard and for three minutes you can see where he is, even through walls. He feels the sting, though."
     SOURCE = "markdart"       // our marks in ::TPMarks
+    MARK_HEIGHT = 0.7         // ft above a guard's middle: on his chest (where a dart lands), not over his head
 
     QV_STOCKED = "tp_mark_stocked"   // mission: regular shop stocked
 
@@ -120,7 +121,7 @@
     {
         if (hit <= 0 || !Object.Exists(hit)) return;
         if (!Property.Possessed(hit, "AI")) { Dbg("dart hit non-AI " + hit); return; }
-        ::TPMarks.Set(SOURCE, hit, MARK_SECONDS);
+        ::TPMarks.Set(SOURCE, hit, MARK_SECONDS, MARK_HEIGHT);
         if (player > 0) try { SendMessage(player, "TPMarkPersist"); } catch (e) {}
         local before = -1, sting = "off";
         try { before = Property.Get(hit, "AI_Alertness", "Level"); } catch (e) {}
@@ -242,7 +243,7 @@ class TPMarkCtl extends SqRootScript
             foreach (part in ::TPMarkDart.Split(GetData("marks"), ";")) {
                 local f = ::TPMarkDart.Split(part, ",");
                 if (f.len() == 2 && Object.Exists(f[0].tointeger()))
-                    ::TPMarks.Set(::TPMarkDart.SOURCE, f[0].tointeger(), f[1].tointeger() / 1000.0);
+                    ::TPMarks.Set(::TPMarkDart.SOURCE, f[0].tointeger(), f[1].tointeger() / 1000.0, ::TPMarkDart.MARK_HEIGHT);
             }
             ::TPMarkDart.Dbg("restored marks: " + GetData("marks"));
         }

@@ -1,5 +1,5 @@
 // ============================================================================
-//  Decoy Bell  v1.0.2
+//  Decoy Bell  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ball like a sleigh bell, with a little clockwork striker inside.
@@ -22,7 +22,7 @@
 
 ::TPBell <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "DecoyBell"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -123,6 +123,46 @@
         Property.SetSimple(o, "StackCount", REGULAR_STACK);
         PutIn(o, store);
         Log("Shop stocked: " + REGULAR_STACK + " decoy bells @ " + PRICE + "g");
+    }
+
+    // ---- Creatures in its way ----------------------------------------------------
+    // The engine gives a creature collision spheres at its body and head only, so a ball rolling
+    // on the floor passes through a guard's legs. While it rolls, the bell checks the creatures
+    // near its next step itself and bounces off them like off a wall (silently, like its other bumps).
+    CREATURE_R  = 1.2      // ft: a creature's reach around its middle, at floor level
+    creatures   = []       // ids, listed when a bell lands (creatures come and go: co-op avatars, spawns)
+
+    function ListCreatures()
+    {
+        creatures = [];
+        local arch = Object.Named("Creature");
+        if (arch == 0) return;
+        for (local o = 1; o < 8192; o++)
+            if (Object.Exists(o) && o != player && Object.InheritsFrom(o, arch)) creatures.append(o);
+        Dbg("creatures in the mission: " + creatures.len());
+    }
+
+    // The creature the bell runs into during its next step (from p, moving at v for one tick), or null:
+    // [id, nx, ny] with n the flat direction from the creature to the bell.
+    function CreatureAhead(bell, p, v)
+    {
+        local sx = v.x * TICK, sy = v.y * TICK, sl = sx * sx + sy * sy, reach = CREATURE_R + RADIUS;
+        foreach (c in creatures) {
+            if (c == bell || !Object.Exists(c)) continue;
+            local q = Object.Position(c), dz = p.z - q.z;
+            if (dz < -4.5 || dz > 2.5) continue;               // its middle is about 3 ft above its feet
+            local qx = q.x - p.x, qy = q.y - p.y;
+            if (qx * qx + qy * qy > 100.0) continue;
+            if (qx * v.x + qy * v.y <= 0) continue;            // moving away from it
+            local t = (sl > 0.0001) ? (qx * sx + qy * sy) / sl : 0.0;
+            if (t < 0) t = 0.0; else if (t > 1) t = 1.0;
+            local ex = qx - sx * t, ey = qy - sy * t;
+            if (ex * ex + ey * ey > reach * reach) continue;
+            local nx = -qx, ny = -qy, nl = sqrt(nx * nx + ny * ny);
+            if (nl < 0.01) { local vl = sqrt(v.x * v.x + v.y * v.y); nx = -v.x / vl; ny = -v.y / vl; } else { nx /= nl; ny /= nl; }
+            return [c, nx, ny];
+        }
+        return null;
     }
 
     // ---- Calling the guards ----------------------------------------------------
@@ -259,6 +299,7 @@ class TPDecoyBellScript extends SqRootScript
         SetData("dx", dx); SetData("dy", dy);
         SetData("still", 0); SetData("stuck", 0);
         SetData("landed", Engine.SimTime());
+        ::TPBell.ListCreatures();
         local g = Get("gen", 0) + 1;
         SetData("gen", g);
         SetOneShotTimer("TPBellTick", ::TPBell.TICK, g);
@@ -316,6 +357,20 @@ class TPDecoyBellScript extends SqRootScript
         SetData("dist", dist); SetData("lx", p.x); SetData("ly", p.y);
         local hs = sqrt(v.x * v.x + v.y * v.y);
         local secs = (Engine.SimTime() - GetData("landed")) / 1000.0;
+        if (hs > 0.5) {   // a creature in the way: bounce off it (half the speed, like its walls)
+            local hit = T.CreatureAhead(self, p, v);
+            if (hit != null) {
+                local vn = v.x * hit[1] + v.y * hit[2], rx = (v.x - 2 * vn * hit[1]) * 0.5, ry = (v.y - 2 * vn * hit[2]) * 0.5;
+                local rl = sqrt(rx * rx + ry * ry);
+                if (rl > 0.01) { SetData("dx", rx / rl); SetData("dy", ry / rl); }
+                Bump();
+                Physics.SetVelocity(self, vector(rx, ry, v.z));
+                Spin(rx, ry);
+                SetData("stuck", 0);
+                T.Dbg("bell " + self + " bounced off creature " + hit[0]);
+                return true;
+            }
+        }
         if (dist < T.ROLL_DISTANCE && GetData("stuck") < T.STUCK_CHECKS) {
             // follow its actual direction (it changes when it bounces off a wall)
             local dx = GetData("dx"), dy = GetData("dy");
