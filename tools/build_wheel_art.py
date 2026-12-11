@@ -29,29 +29,33 @@ ARCHIVES = [os.path.join(GAME, 'mods', 'thiefee.kpf'), os.path.join(GAME, 'mods'
 
 # key: wheel id; model: .bin name; name/desc: localization keys (or literal text)
 # pose: degrees - yaw flips the model, tilt turns it in the screen plane
+# ARROW (arrows and darts): drawn diagonally like the sword and 2.5x thicker, framed tighter -
+# side-on at full length they were 1-2 pixel lines on the wheel. rope: a rope coil on the shaft
+# (from, to: fractions of the length from the fletching end; the Rope Arrow uses the plain arrow model).
+ARROW = {'yaw': 180, 'tilt': 45, 'thick': 2.5, 'zoom': 1.2}
 ITEMS = [
     {'key': 'sword',      'model': 'swords',   'name': 'Name_Swords',     'desc': 'use_sword',      'tilt': 135},
     {'key': 'blackjack',  'model': 'blacjack', 'name': 'Name_Blackjack',  'desc': 'use_blackjack',  'tilt': 30},
-    {'key': 'broadhead',  'model': 'arrow',    'name': 'Name_broadhead',  'desc': 'use_broadhead',  'yaw': 180},
-    {'key': 'water',      'model': 'arrowwat', 'name': 'Name_water',      'desc': 'use_water',      'yaw': 180},
-    {'key': 'firearr',    'model': 'arrowfir', 'name': 'Name_firearr',    'desc': 'use_fire',       'yaw': 180},
-    {'key': 'eartharrow', 'model': 'ertharo',  'name': 'Name_EarthArrow', 'desc': 'use_moss',       'yaw': 180},
-    {'key': 'gasarrow',   'model': 'arrowgas', 'name': 'Name_GasArrow',   'desc': 'use_gasarrow',   'yaw': 180},
-    {'key': 'ropearrow',  'model': 'arrow',    'name': 'Name_RopeArrow',  'desc': 'use_rope',       'yaw': 180},
-    {'key': 'noise',      'model': 'noisearr', 'name': 'Name_noise',      'desc': 'use_noisemaker', 'yaw': 180},
+    {'key': 'broadhead',  'model': 'arrow',    'name': 'Name_broadhead',  'desc': 'use_broadhead',  **ARROW},
+    {'key': 'water',      'model': 'arrowwat', 'name': 'Name_water',      'desc': 'use_water',      **ARROW},
+    {'key': 'firearr',    'model': 'arrowfir', 'name': 'Name_firearr',    'desc': 'use_fire',       **ARROW},
+    {'key': 'eartharrow', 'model': 'ertharo',  'name': 'Name_EarthArrow', 'desc': 'use_moss',       **ARROW},
+    {'key': 'gasarrow',   'model': 'arrowgas', 'name': 'Name_GasArrow',   'desc': 'use_gasarrow',   **ARROW},
+    {'key': 'ropearrow',  'model': 'arrow',    'name': 'Name_RopeArrow',  'desc': 'use_rope',       **ARROW, 'rope': (0.55, 0.78)},
+    {'key': 'noise',      'model': 'noisearr', 'name': 'Name_noise',      'desc': 'use_noisemaker', **ARROW},
     # our own models (tools/make_item_models.py writes them to _work/ - run that first)
     {'key': 'tp_sleepdart', 'model': 'tpdart', 'own_tex': 'TPdart.png', 'name': '=Sleep Dart',
      'desc': "=A needle dart carrying a vial of sleeping draught. Silently knocks out anyone who hasn't noticed something is wrong.",
-     'yaw': 180},
+     **ARROW, 'thick': 4.0},
     {'key': 'tp_markdart', 'model': 'tpmdart', 'own_tex': 'TPmdart.png', 'name': '=Marking Dart',
      'desc': '=Tipped with phosphor paste. Hit a guard and for three minutes you can see where he is, even through walls.',
-     'yaw': 180, 'pitch': 80},
+     **ARROW, 'thick': 4.0, 'pitch': 80},
     {'key': 'tp_flarearrow', 'model': 'tpflare', 'own_tex': 'TPflare.png', 'name': '=Flare Arrow',
      'desc': '=Ignites where it lands and burns blinding white for ten seconds, lighting up everything around it - you included. The undead in its light burn away.',
-     'yaw': 180},
+     **ARROW},
     {'key': 'tp_vinearrow', 'model': 'tpvine', 'own_tex': 'TPvine.png', 'name': '=Vine Arrow',
      'desc': '=Its vine catches on stone, tile and metal as well as wood, and hangs down to climb.',
-     'yaw': 180},
+     **ARROW},
     # ---- tools wheel (X)
     {'key': 'flashbomb',     'model': 'flashbom', 'name': 'Name_Flashbomb',     'desc': 'use_flash'},
     {'key': 'holyh2o',       'model': 'hwflask',  'name': 'Name_HolyH2O',       'desc': 'use_holywater'},

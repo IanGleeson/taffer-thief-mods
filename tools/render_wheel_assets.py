@@ -132,6 +132,47 @@ def textured_material(tex_path, tint=None, tint_x=None, gold=False):
     return mat
 
 
+def add_rope_coil(scene, mdl, holder, ax, thick, span):
+    """A few turns of rope wound round the shaft (the Rope Arrow uses the plain arrow model, so its
+    wheel picture needs something of its own). span = (from, to): fractions of the length, from the
+    model's lowest end along its length axis. Parented to the holder, so it poses and turns with it."""
+    lo = min(c[ax] for c in mdl.bound_box); hi = max(c[ax] for c in mdl.bound_box)
+    others = [i for i in range(3) if i != ax]
+    # the shaft's radius: the widest point of the model's middle half (head and fletching are at the ends)
+    mids = [math.hypot(v.co[others[0]], v.co[others[1]]) for v in mdl.data.vertices
+            if lo + (hi - lo) * 0.25 < v.co[ax] < lo + (hi - lo) * 0.75]
+    shaft = (max(mids) if mids else 0.04) * thick
+    rr = shaft * 0.55                                       # the rope's own thickness
+    R = shaft + rr * 0.9                                    # wound tight against the shaft
+    x0, x1 = lo + (hi - lo) * span[0], lo + (hi - lo) * span[1]
+    turns = max(3, int((x1 - x0) / (rr * 2.1)))
+    cu = bpy.data.curves.new('rope', 'CURVE'); cu.dimensions = '3D'
+    cu.bevel_depth = rr; cu.bevel_resolution = 4
+    sp = cu.splines.new('POLY'); steps = turns * 24
+    sp.points.add(steps)
+    for i in range(steps + 1):
+        t = i / steps; a = 2 * math.pi * turns * t
+        p = [0.0, 0.0, 0.0]
+        p[ax] = x0 + (x1 - x0) * t
+        p[others[0]] = R * math.cos(a); p[others[1]] = R * math.sin(a)
+        sp.points[i].co = (p[0], p[1], p[2], 1.0)
+    ob = bpy.data.objects.new('rope', cu); scene.collection.objects.link(ob)
+    ob.parent = holder                                      # holder space = the model's own, scaled
+    mat = bpy.data.materials.new('rope'); mat.use_nodes = True
+    nt = mat.node_tree; b = nt.nodes['Principled BSDF']
+    # hemp: tan, with a twist of darker strands along the rope
+    wave = nt.nodes.new('ShaderNodeTexWave'); wave.inputs['Scale'].default_value = 40.0
+    wave.inputs['Distortion'].default_value = 2.0
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (0.22, 0.14, 0.07, 1.0)
+    ramp.color_ramp.elements[1].color = (0.46, 0.33, 0.18, 1.0)
+    nt.links.new(wave.outputs['Fac'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.85
+    cu.materials.append(mat)
+    return ob
+
+
 def render(scene, path, w, h):
     scene.render.resolution_x = w; scene.render.resolution_y = h
     scene.render.filepath = path
@@ -163,11 +204,20 @@ for it in man['items']:
     pivot = bpy.data.objects.new('pivot', None); scene.collection.objects.link(pivot)
     holder = bpy.data.objects.new('pose', None); scene.collection.objects.link(holder)
     holder.parent = pivot; mdl.parent = holder
+    # thick: widen the model across its length (thin arrows and darts read as lines at wheel size)
+    thick = it.get('thick', 1.0)
+    dims = mdl.dimensions
+    ax = max(range(3), key=lambda i: dims[i])           # the length axis
+    if thick != 1.0:
+        sc = [thick] * 3; sc[ax] = 1.0; mdl.scale = sc
+    if it.get('rope'):
+        add_rope_coil(scene, mdl, holder, ax, thick, it['rope'])
     # pose: yaw about Z (flip), tilt in the screen plane (about Y), pitch tips the top towards the camera (about X)
     holder.rotation_euler = (math.radians(it.get('pitch', 0)), math.radians(it.get('tilt', 0)), math.radians(it.get('yaw', 0)))
     bpy.context.view_layer.update()
     radius = max((mdl.matrix_world @ Vector(c)).length for c in mdl.bound_box)
-    add_camera(scene, radius * 2.05)
+    # zoom > 1 frames tighter: fine for a diagonal pose, whose turning never reaches the corners
+    add_camera(scene, radius * 2.05 / it.get('zoom', 1.0))
     standard_lights(scene)
     base = os.path.join(OUT, 'items', it['key'])
     render(scene, base + '_still.png', ITEM_SIZE, ITEM_SIZE)
