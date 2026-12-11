@@ -234,10 +234,11 @@ KNOWN LIMITATIONS
   - A rope needs room to hang: on the tallest climbs the end of the rope
     hangs a few feet above the floor, so jump to catch it."""),
 'blackmarket': ("BlackMarket", """WHAT IT DOES
-  Before each mission a fence slips a few extra items into the shop: 2 to 4
+  Before each mission a fence slips a few extra items into the shop: 3
   Black Market offers, marked "(Black Market)" with their price compared to
   the normal one. Prices swing from 20% below to 40% above normal, and now
-  and then one offer is a half-price "Black Market Deal".
+  and then one offer is a half-price "Black Market Deal". The minOffers and
+  maxOffers settings change how many (a range, or always the same number).
 
   - Anything can be offered from the first shop on, and every item is as
     likely as any other: a gas arrow can turn up in Lord Bafford's Manor,
@@ -247,15 +248,19 @@ KNOWN LIMITATIONS
     holy water, fire arrows and mines (tier 2); gas arrows, speed potions
     and gas mines (tier 3). The tierFrom and tierWeights settings can hold
     the better tiers back to later missions or make them rarer.
-  - Only items the regular shop isn't already selling are offered.
+  - Something the regular shop already sells can be offered too, but only
+    cheaper: 50% to 90% of its normal price, in a "(Black Market)" row of
+    its own beside the shop's. What you buy there is in your pack as the
+    ordinary item once the mission starts. Things you can only have one
+    of, like the Glass Eye, are left out. (The discountRegular setting
+    switches this off.)
   - Offers are rolled once per campaign and mission: reloading or
     restarting the mission doesn't reroll them. (One exception: if you
     skipped Training, restarting Lord Bafford's Manor rolls new offers
     there.)
   - With Taffer's Tools: offers the new tools (Sleep Darts, Smoke Bombs,
-    Vine Arrows and the rest) a few missions before they reach the regular
-    shop. Marking Darts are sold from the first shop, so they're never
-    offered."""),
+    Vine Arrows and the rest) before they reach the regular shop, and
+    cheaper once the shop sells them."""),
 
 'sleepdarts': ("SleepDarts", """WHAT IT DOES
   A new arrow: a needle dart with a small vial of sleeping draught. Shoot an

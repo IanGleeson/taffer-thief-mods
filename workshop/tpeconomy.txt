@@ -6,7 +6,7 @@ Three changes to the shop between missions.
 [list]
 [*][b]Persistent Purse[/b]: gold you don't spend in the shop is kept and added to the next mission's shop.
 [*][b]Persistent Equipment[/b]: the arrows, potions and tools you finish a mission with are in the next mission's starting gear, in place of the arrows, potions and tools the mission gives you (keys, quest items and loot never carry over). The settings can keep each mission's own gear as well, and set a limit for each item.
-[*][b]Black Market[/b]: 2 to 4 extra, randomly rolled offers in the shop each mission, at prices that change from mission to mission. Now and then one is half price.
+[*][b]Black Market[/b]: 3 extra, randomly rolled offers in the shop each mission, at prices that change from mission to mission. Some make something the shop already sells cheaper, and now and then one is half price.
 [/list]
 Each can be switched off in its settings file.
 

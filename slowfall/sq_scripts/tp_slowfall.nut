@@ -212,7 +212,7 @@
     T.ApplyMarket();
 }
 
-// The family's lists: Black Market offers (before the regular shop sells it), carried to the next
+// The family's lists: Black Market offers (cheaper once the regular shop sells it), carried to the next
 // mission by Persistent Equipment (at most 2), found in the levels (weight 2, one at a time), and on
 // Weapon Wheel+'s tools wheel next to the Speed Potion.
 ::TPSlow.RegisterTool(2, [2, 1, 1], { wheel = "tools", after = "speedpotion", key = "tp_slowfall",

@@ -3,10 +3,10 @@ Title: Black Market
 Before each mission, a fence slips a few extra items into the shop.
 
 [h2]What it does[/h2]
-Every shop gets [b]2-4 Black Market offers[/b], marked "(Black Market)" with their price compared to the normal one. Prices swing from 20% below to 40% above normal, and now and then one offer is a half-price [b]Black Market Deal[/b].
+Every shop gets [b]3 Black Market offers[/b], marked "(Black Market)" with their price compared to the normal one. Prices swing from 20% below to 40% above normal, and now and then one offer is a half-price [b]Black Market Deal[/b].
 [list]
 [*]Anything can be offered from the first shop on, and every item is as likely as any other. Settings can hold the better gear back to later missions or make it rarer.
-[*]Only items the regular shop isn't already selling are offered.
+[*]Something the regular shop already sells can be offered too, but only cheaper, in a row of its own.
 [*]Offers are fixed per campaign and mission - reloading or restarting doesn't reroll them. (One exception: if you skipped Training, restarting Lord Bafford's Manor rolls new offers there.)
 [*]Bought items lose the "(Black Market)" tag once the mission starts.
 [/list]

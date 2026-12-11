@@ -210,7 +210,7 @@
     T.ApplyMarket();
 }
 
-// The family's lists: Black Market offers (before the regular shop sells them), carried to the next
+// The family's lists: Black Market offers (cheaper once the regular shop sells them), carried to the next
 // mission by Persistent Equipment (at most 4), found in the levels (weight 2, one or two), and on
 // Weapon Wheel+'s weapons wheel next to the Rope Arrow.
 ::TPVine.RegisterTool(4, [2, 1, 2], { key = "tp_vinearrow", angle = 150,

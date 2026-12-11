@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.3.6
+TAFFER'S TOOLS  1.3.7
 =====================
 
   Twelve new tools for a thief, each sold in the shop with its own model:
@@ -401,4 +401,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [LevelFinds].
 
-by Taffer - version 1.3.6
+by Taffer - version 1.3.7

@@ -12,7 +12,7 @@
     "guardSpeaks": "He says one of his own \"What's this?\" lines when he notices it. Drunk guards never notice it.",
     "name": "Name shown in the shop and on the HUD.",
     "description": "Shop description.",
-    "blackMarket": "With the Black Market mod: tier and count per offer (offered only before the regular shop sells it).",
+    "blackMarket": "With the Black Market mod: tier and count per offer (only before the regular shop sells it: the market never sells a second one beside the shop's).",
     "debug": "Log details to darkscript.log."
   },
   "settings": {

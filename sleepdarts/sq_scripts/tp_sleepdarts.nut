@@ -205,7 +205,7 @@
     T.ApplyMarket();
 }
 
-// The family's lists: Black Market offers (a mission before the regular shop sells them), carried to
+// The family's lists: Black Market offers (early, then cheaper beside the shop's own), carried to
 // the next mission by Persistent Equipment (at most 6), found in the levels (weight 3, two or three),
 // and the free bottom slot of Weapon Wheel+'s weapons wheel.
 ::TPDarts.RegisterTool(6, [3, 2, 3], { key = "tp_sleepdart", angle = 180 });

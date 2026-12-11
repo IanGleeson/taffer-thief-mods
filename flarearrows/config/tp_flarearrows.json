@@ -17,7 +17,7 @@
     "igniteSound": "Sound when it ignites.",
     "name": "Name shown in the shop and on the HUD.",
     "description": "Shop description.",
-    "blackMarket": "With the Black Market mod: tier and arrows per offer (offered only before the regular shop sells them).",
+    "blackMarket": "With the Black Market mod: tier and arrows per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own).",
     "debug": "Log details to darkscript.log."
   },
   "settings": {

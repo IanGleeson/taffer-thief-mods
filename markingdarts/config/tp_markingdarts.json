@@ -19,7 +19,7 @@
     "maxRange": "Marks of guards further away than this many feet fade out until they come closer (0 = no limit).",
     "name": "Name shown in the shop and on the HUD.",
     "description": "Shop description.",
-    "blackMarket": "With the Black Market mod: tier and darts per offer. Offered only before the regular shop sells them, so with shopFrom at Bafford (the first shop) the market never offers them.",
+    "blackMarket": "With the Black Market mod: tier and darts per offer. Sold from the first shop, so the market only offers them cheaper, in a row of their own.",
     "debug": "Log details to darkscript.log."
   },
   "settings": {

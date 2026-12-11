@@ -219,7 +219,7 @@
     T.ApplyMarket();
 }
 
-// The family's lists: Black Market offers (before the regular shop sells them), carried to the next
+// The family's lists: Black Market offers (cheaper once the regular shop sells them), carried to the next
 // mission by Persistent Equipment (at most 3), found in the levels (weight 2, one at a time), and
 // on Weapon Wheel+'s tools wheel after the Smoke Bomb (or the Flash Bomb).
 ::TPBell.RegisterTool(3, [2, 1, 1], { wheel = "tools", after = ["tp_smokebomb", "flashbomb"], key = "tp_decoybell" });

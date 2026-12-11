@@ -1,5 +1,5 @@
 // ============================================================================
-//  Black Market  v1.1.3
+//  Black Market  v1.3.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Each mission's shop gets a few extra, randomly rolled offers with
@@ -7,16 +7,18 @@
 //  campaign + mission, so reloading never rerolls them.
 //
 //  Other mods can add offers by registering in ::TPMarketRegistry (see the
-//  bottom of this file for the format). Registered items that a mod also
-//  sells in the regular shop are only offered BEFORE they reach the regular
-//  shop (early access).
+//  bottom of this file for the format). An item the regular shop already sells
+//  is only offered below its normal price (discountRegular; off = never offered
+//  then). The shop shows one row per kind of item, so such an offer is sold as a
+//  stand-in of its own kind (TP_BMSlot1..10, made to look like the item) and
+//  turned into the real item when the mission starts.
 //
 //  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 // ============================================================================
 
 ::TPMarket <- {
 
-    VERSION = "1.1.3"
+    VERSION = "1.3.0"
     TAG     = "BlackMarket"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -29,6 +31,9 @@
         priceMinPercent  = ["BM_PRICE_MIN_PCT", "int", 1, 1000]
         priceMaxPercent  = ["BM_PRICE_MAX_PCT", "int", 1, 1000]
         luckyDealPercent = ["BM_LUCKY_PCT", "int", 0, 100]
+        discountRegular  = ["DISCOUNT_REGULAR", "bool"]
+        discountMinPercent = ["DISC_MIN_PCT", "int", 1, 99]
+        discountMaxPercent = ["DISC_MAX_PCT", "int", 1, 99]
         label            = ["BM_LABEL", "text"]
         dealLabel        = ["BM_LABEL_DEAL", "text"]
         tierFrom         = ["CFG_TIER_FROM", "list"]
@@ -39,11 +44,14 @@
 
     // ---- Settings ----------------------------------------------------------
     BM_CHANCE_PCT    = 100   // chance the black market shows up in a mission
-    BM_MIN_OFFERS    = 2
-    BM_MAX_OFFERS    = 4
+    BM_MIN_OFFERS    = 3     // offers per shop: from...
+    BM_MAX_OFFERS    = 3     // ...to
     BM_PRICE_MIN_PCT = 80    // offer price range, as % of the item's normal price
     BM_PRICE_MAX_PCT = 140
     BM_LUCKY_PCT     = 10    // chance that one offer is a half-price deal
+    DISCOUNT_REGULAR = true  // items the regular shop sells too can be offered, only cheaper...
+    DISC_MIN_PCT     = 50    // ...at this % of the normal price...
+    DISC_MAX_PCT     = 90    // ...to this
     DEBUG            = false
 
     // Tier N unlocks at campaign position BM_TIER_FROM[N] and is drawn with weight
@@ -74,6 +82,9 @@
 
     QV_SEED = "tp_seed"   // campaign: black market seed
     QV_BM   = "tp_bm"     // mission:  already stocked
+    QV_SLOT = "tp_bm_s"   // mission:  tp_bm_s<N> = the archetype stand-in slot N is sold for
+    SLOT    = "TP_BMSlot" // the stand-ins' archetypes: TP_BMSlot1..SLOTS
+    SLOTS   = 10
 
     rngState = 1
 
@@ -151,6 +162,26 @@
         return v;
     }
 
+    // Mission start: each stand-in Garrett bought becomes the real item, as many as it counted.
+    function SwapStandIns(player)
+    {
+        foreach (o in Contents(player)) {
+            local an = ArchName(o);
+            if (an.find(SLOT) != 0) continue;
+            local n = 1, a = Q(QV_SLOT + an.slice(SLOT.len()));
+            try { if (Property.Possessed(o, "StackCount")) n = Property.Get(o, "StackCount"); } catch (e) {}
+            Object.Destroy(o);
+            if (a >= 0 || Object.GetName(a) == "") { Log("ERROR: bought " + an + " but don't know what it stood for"); continue; }
+            local stacks = Property.Possessed(a, "StackCount");
+            for (local k = 0; k < (stacks ? 1 : n); k++) {
+                local x = Object.Create(a);
+                if (stacks) Property.SetSimple(x, "StackCount", n);
+                try { Container.Add(x, player, 0, 1); } catch (e) { PutIn(x, player); }
+            }
+            Log("bought: " + n + " x " + Object.GetName(a) + " (" + an + ")");
+        }
+    }
+
     function StockBlackMarket()
     {
         if (!ENABLED) return;
@@ -189,13 +220,17 @@
         foreach (e in Pool()) {
             if (Weight(e) <= 0) { Dbg("'" + (("arch" in e) ? e.arch : "?") + "' has tier " + (("tier" in e) ? e.tier : "none") + " with no weight - skipped"); continue; }
             if (e.tier > maxTier) continue;
-            if (e.arch.tolower() in regular) continue;
-            if (("regularFrom" in e) && pos >= e.regularFrom) continue;   // sold normally now
-            if (("regularFrom" in e) && e.tier < BM_TIER_FROM.len() && BM_TIER_FROM[e.tier] >= e.regularFrom)
-                Dbg("'" + e.arch + "': tier " + e.tier + " opens when the regular shop already sells it - never offered early");
+            // sold in the regular shop here (or from now on): only cheaper, as a stand-in of its own
+            local sold = (e.arch.tolower() in regular) || (("regularFrom" in e) && pos >= e.regularFrom);
+            if (sold && !DISCOUNT_REGULAR) continue;
+            // an item you may only have one of (a one-time upgrade, the Glass Eye) never gets a
+            // second row beside the shop's own: you could buy it twice
+            if (sold && ("canOffer" in e)) continue;
             if (("canOffer" in e) && !e.canOffer()) continue;
             if (Object.Named(e.arch) == 0) { Dbg("'" + e.arch + "' has no archetype - skipped"); continue; }
-            cand.append(e);
+            local c = clone e;
+            c.cheaper <- sold;
+            cand.append(c);
         }
 
         local n = RandRange(BM_MIN_OFFERS, BM_MAX_OFFERS);
@@ -213,13 +248,14 @@
             }
         }
 
-        local lucky = -1;
+        local lucky = -1, slot = 0;
         if (picks.len() > 0 && RandRange(1, 100) <= BM_LUCKY_PCT) lucky = RandRange(0, picks.len() - 1);
 
         Log("Mission " + pos + " (" + MapName() + "), tier<=" + maxTier + ": " + picks.len() + " offer(s)");
         foreach (i, e in picks) {
             // Roll every number first so one failed offer doesn't shift the others.
-            local pct = (i == lucky) ? 50 : RandRange(BM_PRICE_MIN_PCT, BM_PRICE_MAX_PCT);
+            local pct = (i == lucky) ? 50 : e.cheaper ? RandRange(DISC_MIN_PCT, DISC_MAX_PCT)
+                                                     : RandRange(BM_PRICE_MIN_PCT, BM_PRICE_MAX_PCT);
             local stack = RandRange(e.smin, e.smax);
             local obj = 0;
             try {
@@ -228,7 +264,27 @@
                 try { if (Property.Possessed(arch, "SalePrice")) normal = Property.Get(arch, "SalePrice"); } catch (ex) {}
                 local price = ((normal * pct / 100) + 2) / 5 * 5;
                 if (price < 5) price = 5;
+                if (e.cheaper && price >= normal) price = (normal - 1) / 5 * 5;   // rounding mustn't undo the discount
+                if (price < 5) { Log("  '" + e.arch + "' is too cheap to offer for less - skipped"); continue; }
 
+                if (e.cheaper) {
+                    // a stand-in of its own kind, so the shop gives it a row of its own
+                    if (slot >= SLOTS) { Log("  '" + e.arch + "': no stand-in left (" + SLOTS + " at most) - skipped"); continue; }
+                    slot++;
+                    if (!Property.Possessed(arch, "StackCount")) stack = 1;   // the real item doesn't stack
+                    obj = Object.Create(Object.Named(SLOT + slot));
+                    Object.SetName(obj, "TP_BM_" + (i + 1));
+                    try { Property.SetSimple(obj, "ModelName", Property.Get(arch, "ModelName")); } catch (ex) {}
+                    // the shop draws weapons (arrows, darts) lying flat and items standing: copy the kind
+                    try { Property.SetSimple(obj, "InvType", Property.Get(arch, "InvType")); } catch (ex) {}
+                    Property.SetSimple(obj, "StackCount", stack);
+                    Property.SetSimple(obj, "SalePrice", price);
+                    local shown = LabelOffer(obj, arch, e, price, normal, i == lucky);
+                    PutIn(obj, store);
+                    SetMission(QV_SLOT + slot, arch);
+                    Log("  '" + shown + "' x" + stack + " @ " + price + "g (normally " + normal + "g): also in the shop, sold as " + SLOT + slot);
+                    continue;
+                }
                 obj = Object.Create(arch);
                 Object.SetName(obj, "TP_BM_" + (i + 1));
                 if (Property.Possessed(arch, "StackCount")) Property.SetSimple(obj, "StackCount", stack);
@@ -255,6 +311,7 @@
     local T = ::TPMarket, tag = "[BlackMarket]";
     if (T.BM_MAX_OFFERS < T.BM_MIN_OFFERS) T.BM_MAX_OFFERS = T.BM_MIN_OFFERS;
     if (T.BM_PRICE_MAX_PCT < T.BM_PRICE_MIN_PCT) T.BM_PRICE_MAX_PCT = T.BM_PRICE_MIN_PCT;
+    if (T.DISC_MAX_PCT < T.DISC_MIN_PCT) T.DISC_MAX_PCT = T.DISC_MIN_PCT;
     if ("CFG_TIER_FROM" in T) {                // [tier 1, tier 2, tier 3] -> missions
         local a = [0];
         foreach (m in T.CFG_TIER_FROM) { local n = ::TPConfig.Mission(m); a.append(n > 0 ? n : 99); }
@@ -288,7 +345,8 @@
 // Shared registry other mods add offers to. Entry format:
 //   ::TPMarketRegistry["MyArch"] <- { arch = "MyArch", tier = 1, smin = 1, smax = 2,
 //       price = 100, name = "Shown Name", desc = "Description.",
-//       regularFrom = 4,                       // optional: only offered before campaign position 4
+//       regularFrom = 4,                       // optional: sold in the regular shop from campaign position 4
+//                                              // (from then on only offered cheaper, if discountRegular)
 //       canOffer = function() { return true; } // optional extra condition
 //   };
 if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
@@ -303,9 +361,12 @@ class TPMarketCtl extends SqRootScript
         catch (e) { ::TPMarket.Log("ERROR: " + e); }
     }
 
-    // Gameplay starts (after the shop): bought offers lose their "(Black Market)" label.
+    // Gameplay starts (after the shop): bought offers lose their "(Black Market)" label, and
+    // bought stand-ins become the real items (on a timer: creating scripted items while the
+    // player's own scripts are starting re-enters them).
     function OnBeginScript()
     {
+        SetOneShotTimer("TPMarketSwap", 0.05);
         // co-op: the host sends its campaign seed every 10 s (see TPMarketNet)
         if (::TPNet.On() && ::TPNet.Host()) {
             local chain = (IsDataSet("seedChain") ? GetData("seedChain") : 0) + 1;
@@ -328,6 +389,10 @@ class TPMarketCtl extends SqRootScript
 
     function OnTimer()
     {
+        if (message().name == "TPMarketSwap") {
+            try { ::TPMarket.SwapStandIns(self); } catch (e) { ::TPMarket.Log("ERROR swapping stand-ins: " + e); }
+            return;
+        }
         if (message().name != "TPMarketSeed" || message().data != GetData("seedChain")) return;
         if (Quest.Exists(::TPMarket.QV_SEED)) ::TPNet.Send("TPMarketSeed", ::TPMarket.Q(::TPMarket.QV_SEED) + "");
         SetOneShotTimer("TPMarketSeed", 10.0, message().data);

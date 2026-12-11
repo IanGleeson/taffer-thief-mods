@@ -14,6 +14,7 @@
     findsTest      = false   // Found in the Levels: always the most finds
     findsLoose     = false   // Found in the Levels: every find lies beside loose loot (while any is left)
     findsVisit     = false   // 4 s after a mission start, stand 5 ft from the first find left lying (screenshot)
+    storeDump      = false   // log the shop's objects in link order (link id, object id, archetype, shown name)
     // finds loose test: 3 s after load, lay every findable tool on the floor ahead (as finds are
     // laid), log what they do, pick them all up at 8 s
     findsLooseTest = false
@@ -1288,6 +1289,14 @@ class TPDevCtl extends SqRootScript
     constructor()
     {
         try { ::TPDev.GearDump(); ::TPDev.Report(); ::TPDev.StockTests(); } catch (e) { ::TPDev.Log("ERROR: " + e); }
+        if (("storeDump" in ::TP_DEV) && ::TP_DEV.storeDump) try {
+            local store = ::TPDev.FindStore(), i = 0;
+            foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), store, 0)) {
+                local o = sLink(l).dest, n = "";
+                try { n = Property.Get(o, "GameName"); } catch (e) {}
+                ::TPDev.Log("store " + (i++) + ": link " + l + " obj " + o + " arch " + Object.Archetype(o) + " " + Object.GetName(Object.Archetype(o)) + " '" + n + "'");
+            }
+        } catch (e) { ::TPDev.Log("store dump ERROR: " + e); }
     }
 
     function OnBeginScript()

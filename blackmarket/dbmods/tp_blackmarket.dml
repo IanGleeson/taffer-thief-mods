@@ -27,3 +27,48 @@ CreateArch "MetaProperty" "TP_MarketNetMP"
 }
 
 +MetaProp "Avatar" "TP_MarketNetMP"
+
+// Stand-ins for Black Market offers of something the regular shop sells too. The shop shows one
+// row per kind of item, so the offer needs a kind of its own to get its own row. Each slot is
+// dressed as the real item (model, name, count, price) when the shop is stocked, and turned into
+// the real item when the mission starts (sq_scripts/tp_blackmarket.nut).
+CreateArch "Scroll" "TP_BMSlot1"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot2"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot3"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot4"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot5"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot6"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot7"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot8"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot9"
+{
+	+ObjProp "SalePrice" = 1
+}
+CreateArch "Scroll" "TP_BMSlot10"
+{
+	+ObjProp "SalePrice" = 1
+}
