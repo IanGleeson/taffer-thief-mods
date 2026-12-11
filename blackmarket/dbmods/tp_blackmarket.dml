@@ -32,43 +32,66 @@ CreateArch "MetaProperty" "TP_MarketNetMP"
 // row per kind of item, so the offer needs a kind of its own to get its own row. Each slot is
 // dressed as the real item (model, name, count, price) when the shop is stocked, and turned into
 // the real item when the mission starts (sq_scripts/tp_blackmarket.nut).
+// Each slot stacks and has a combine type of its own, so buying several of one offer makes one
+// row in the shop's purchased list (and different offers never merge with each other or with
+// the shop's own rows).
 CreateArch "Scroll" "TP_BMSlot1"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot1"
 }
 CreateArch "Scroll" "TP_BMSlot2"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot2"
 }
 CreateArch "Scroll" "TP_BMSlot3"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot3"
 }
 CreateArch "Scroll" "TP_BMSlot4"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot4"
 }
 CreateArch "Scroll" "TP_BMSlot5"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot5"
 }
 CreateArch "Scroll" "TP_BMSlot6"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot6"
 }
 CreateArch "Scroll" "TP_BMSlot7"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot7"
 }
 CreateArch "Scroll" "TP_BMSlot8"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot8"
 }
 CreateArch "Scroll" "TP_BMSlot9"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot9"
 }
 CreateArch "Scroll" "TP_BMSlot10"
 {
 	+ObjProp "SalePrice" = 1
+	+ObjProp "StackCount" = 1
+	+ObjProp "CombineType" = "TPBMSlot10"
 }
