@@ -22,6 +22,7 @@ OUT = os.path.join(SRC, 'weaponwheel', 'intrface')
 STILL_PX, SPIN_PX, PTR_PX = 207, 256, 96          # stills: 46 canvas units x 4.5 px (4K), drawn 1:1 into the ring
 DIM = 0.32                                          # unowned items: darkened + greyed (the ring layer drops see-through pixels)
 RING_PX = 1692                                      # blank canvas for the ring layer (376 canvas units x 4.5)
+BG_PX = 512                                         # the background disc (drawn scaled up: a smooth gradient)
 FALLBACK_STILL, FALLBACK_PTR = 44, 22               # canvas-sized (fallback has no revolve)
 SPIN_FRAMES, PTR_STEPS = 48, 36
 
@@ -39,6 +40,24 @@ def convert(job):
                     row[i + c] = int((row[i + c] * 0.4 + g * 0.6) * k)
     pngtool.save(dst, size, size, out)
     return dst
+
+
+def background():
+    """The wheel's background: a soft dark disc, darkest in a band under the ring of items
+    (0.73 of its radius, as the wheel draws it 444 canvas units across), lighter in the middle,
+    fading out just past the item names. Full strength here; the wheel sets how see-through."""
+    import math
+    rows, c = [], (BG_PX - 1) / 2
+    for y in range(BG_PX):
+        row = bytearray(BG_PX * 4)
+        for x in range(BG_PX):
+            r = math.hypot(x - c, y - c) / (BG_PX / 2)
+            band = math.exp(-((r - 0.73) / 0.2) ** 2)
+            t = min(1.0, max(0.0, (0.99 - r) / 0.15)); edge = t * t * (3 - 2 * t)
+            a = int(round(255 * edge * (0.5 + 0.5 * band)))
+            row[x * 4:x * 4 + 4] = bytes((6, 5, 4, a))
+        rows.append(row)
+    return rows
 
 
 def main():
@@ -73,6 +92,7 @@ def main():
             src = os.path.join(ART, 'pointer', 'ptr%02d.png' % i)
             jobs.append((src, os.path.join(OUT, 'TPww_ptr%02d.png' % i), PTR_PX))
             jobs.append((src, os.path.join(OUT, 'TPwf_ptr%02d.png' % i), FALLBACK_PTR))
+    pngtool.save(os.path.join(OUT, 'TPww_bg.png'), BG_PX, BG_PX, background())
     ring = os.path.join(OUT, 'TPww_ring.png')
     if not os.path.exists(ring):
         pngtool.save(ring, RING_PX, RING_PX, [bytearray(RING_PX * 4) for _ in range(RING_PX)])

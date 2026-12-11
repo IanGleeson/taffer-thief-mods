@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.0.8
+//  Weapon Wheel+  v1.0.9
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -23,7 +23,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.0.8"
+    VERSION = "1.0.9"
     TAG     = "WeaponWheel"   // log prefix
 
     // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
@@ -35,6 +35,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         lookDeadZone      = ["STICK_DEAD", "num", 0, 0.95]
         spinMsPerFrame    = ["SPIN_MS", "int", 10, 1000]
         namesUpTo         = ["CROWDED", "int", 1, 60]
+        backgroundOpacity = ["BG_ALPHA", "int", 0, 255]
         showPointer       = ["SHOW_POINTER", "bool"]
         keys              = ["CFG_KEYS", "list"]
         labelColour       = ["COL_LABEL", "list"]
@@ -62,7 +63,9 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     PTR_SIZE    = 22
     DESC_Y      = 438     // description line (canvas y) - below the bottom slot's label
     DESC_W      = 600     // longer descriptions wrap onto more lines
-    CROWDED     = 12      // with more items than this, only the highlighted item's name is shown
+    CROWDED     = 13      // with more items than this, only the highlighted item's name is shown
+    BG_ALPHA    = 150     // the dark disc behind the wheel: 0 (none) to 255 (its full darkness)
+    BG_UNITS    = 444     // its size in canvas units (intrface/TPww_bg.png, a smooth gradient drawn scaled up)
     CURSOR_DEAD = 40      // cursor mode: no pick while the cursor is this close to the centre (canvas units)
     SHOW_POINTER = false  // the gold arrowhead (the cursor does that job in cursor mode)
     INPUT       = "cursor" // "cursor": cursor mode (view stays still; cursor visible)
@@ -133,6 +136,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     // So the wheel uses 3 layers: the ring (all item pictures, drawn into one big layer
     // when the wheel opens or the highlight moves), the revolving item and the pointer.
     // Everything exists only while the wheel is open and is freed on close.
+    bgLayer = -1
     ringLayer = -1
     ringSel = -2        // highlight the ring was last drawn for
     spinLayer = -1
@@ -388,8 +392,8 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
     function DestroyAll()
     {
-        Free(ringLayer); Free(spinLayer); Free(ptrLayer);
-        ringLayer = -1; spinLayer = -1; ptrLayer = -1; ringSel = -2;
+        Free(bgLayer); Free(ringLayer); Free(spinLayer); Free(ptrLayer);
+        bgLayer = -1; ringLayer = -1; spinLayer = -1; ptrLayer = -1; ringSel = -2;
         foreach (bm in stillBms) Flush(bm);
         foreach (st, bm in ptrBms) Flush(bm);
         stillBms = []; ptrBms = {};
@@ -462,6 +466,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         }
         // three layers, each made from a picture file of the right pixel size
         if (slots.len() > 0) {                                 // (tried again every open)
+            if (BG_ALPHA > 0) bgLayer = MakeLayer("TPww_bg");
             ringLayer = MakeLayer("TPww_ring");
             spinLayer = MakeLayer("TPww_blackjack_s00");      // any revolve frame
             if (SHOW_POINTER) ptrLayer = MakeLayer("TPww_ptr00");
@@ -623,6 +628,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         // Every layer is drawn every frame - when there's nothing to show, invisibly and
         // off to the side. A layer that skipped frames and is then redrawn and shown again
         // gets drawn once at its raw size (a big stray picture), so never let one rest.
+        if (bgLayer >= 0) Place(bgLayer, c[0] / 2, c[1] / 2 - ICON_ABOVE / 2, BG_UNITS, (ringSel > -2) ? BG_ALPHA : 0);   // first: under everything
         if (ringLayer >= 0) Place(ringLayer, c[0] / 2, c[1] / 2 - ICON_ABOVE, RING_UNITS, (ringSel > -2) ? 255 : 0);
         if (spinLayer >= 0) {
             if (spinning) Place(spinLayer, slots[sel].x, slots[sel].y - ICON_ABOVE, ICON_HI, 255);
