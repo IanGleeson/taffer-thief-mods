@@ -1,5 +1,5 @@
 // ============================================================================
-//  Smoke Bombs  v1.0.3
+//  Smoke Bombs  v1.0.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A thrown bomb that rolls to a stop and bursts into a smoke cloud for 10
@@ -16,7 +16,7 @@
 
 ::TPSmoke <- {
 
-    VERSION = "1.0.3"
+    VERSION = "1.0.4"
     TAG     = "SmokeBombs"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -47,6 +47,7 @@
     REGULAR_FROM  = 4      // campaign position where the regular shop starts selling them
     REGULAR_STACK = 2
     DURATION      = 10.0   // seconds the cloud lasts
+    FADE_OUT      = 4.0    // seconds the smoke takes to thin away, centred on the end (it used to vanish at once)
     BM_TIER = 1, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, bombs per offer
     RADIUS        = 4.0    // feet: the cloud is a cylinder ~8 ft across...
     HEIGHT        = 7.0    // ...from the floor to 7 ft up
@@ -63,19 +64,22 @@
 
     // The cloud is a few big emitters of large, soft smoke particles (our own
     // texture, bitmap/TPsmk*.png) - a centre one and four around it, each
-    // filling a box EMIT_HALF ft either side and from the floor to EMIT_TOP ft.
+    // filling a ball EMIT_TOP/2 ft across its middle, centred EMIT_TOP/2 ft up
+    // (a ball thins out towards its edge; the boxes used before showed flat sides).
+    // EMIT_HALF: the box the engine falls back to (unused while the ball works).
     EMITTERS  = [ [0.0, 0.0, 0.1, 0], [1.5, 1.5, 0.1, 0], [-1.5, 1.5, 0.1, 0], [1.5, -1.5, 0.1, 0], [-1.5, -1.5, 0.1, 0] ]
     EMIT_HALF = 1.8
     EMIT_TOP  = 4.8
     // Look of the particles
     FX_BITMAP     = "TPsmk"
-    FX_COUNT      = 180     // particles per emitter
+    FX_COUNT      = 180     // particles per emitter position (shared by its LAYERS emitters)
+    LAYERS        = 8       // emitters per position: one layer of them goes at a time while the cloud thins away
     FX_SIZE       = 2.2     // feet
     FX_GROW       = 0.25    // growth per second
-    FX_ALPHA      = 110     // 0-255
     FX_LIFE_MIN   = 3.0
     FX_LIFE_MAX   = 4.0
-    FX_FRAME_TIME = 0.5     // seconds per animation frame
+    FX_ALPHA      = 110     // 0-255
+    FX_FRAME_TIME = 0.3     // seconds per animation frame (16 frames in a loop)
     FX_RISE       = 0.2     // gentle upward drift
     FX_LIT        = false   // true = lit by the level (darker in dark places)
 
@@ -90,6 +94,7 @@
     // Runtime state (also saved on the player via SetData, see TPSmokeCtl)
     player  = 0
     clouds  = []    // { x, y, z, t0 (ms), puff (archetype name), objs [emitter ids] }
+    fading  = []    // clouds whose time is up: smoke still thinning away, no longer hiding anyone
     blinded = {}    // AI -> { had = bool (owned an AI_Vision setting), v = original value }
     ais     = []    // candidate AIs near active clouds
     hidden  = null  // while the player stands in smoke: { had = bool, v = { field: value } } (original AI_VisCtrl)
@@ -158,7 +163,9 @@
         SetP(o, "RenderType", "", 0);
         SetP(o, "BlendMode", "", 0);                       // normal alpha: smoke hides what's behind it
         local h = EMIT_HALF;
-        SetP(o, "PGLaunchInfo", "Launch Type", 0);         // bounding box
+        SetP(o, "PGLaunchInfo", "Launch Type", 1);         // sphere
+        SetP(o, "PGLaunchInfo", "Min Radius", 0.0);
+        SetP(o, "PGLaunchInfo", "Max Radius", EMIT_TOP / 2.0);
         SetP(o, "PGLaunchInfo", "Box Min", vector(-h, -h, 0.0));
         SetP(o, "PGLaunchInfo", "Box Max", vector(h, h, EMIT_TOP));
         SetP(o, "PGLaunchInfo", "Velocity Min", vector(-0.25, -0.25, 0.0));
@@ -181,14 +188,14 @@
             "ignore attachment refs" : false,
             "force matching unrefs" : false,
             "bitmap name" : FX_BITMAP,
-            // 0x01 use lighting, 0x02 fade-in at birth, 0x08 random start frame, 0x10 play animation once
-            "bm-disk flags" : ((FX_LIT ? 0x01 : 0) | 0x02 | 0x08 | 0x10),
+            // 0x01 use lighting, 0x02 fade-in at birth, 0x08 random start frame (the frames loop: 0x10 play once is off)
+            "bm-disk flags" : ((FX_LIT ? 0x01 : 0) | 0x02 | 0x08),
             "bm-disk ani frame time" : SFloat(FX_FRAME_TIME),
             "size of particle" : FX_SIZE,
             "bm-disk grow speed" : FX_GROW,
             "alpha" : FX_ALPHA,
             "color (palettized)" : 213,                     // white: don't tint the texture
-            "number of particles" : FX_COUNT,
+            "number of particles" : (FX_COUNT + LAYERS - 1) / LAYERS,
             "launch period" : 1000,
             "particle fade time" : SFloat(1.0),
             "bm-disk birth time" : SFloat(0.5),
@@ -198,7 +205,7 @@
             try { SetP(o, "ParticleGroup", k, v); }
             catch (e) { Log("ERROR setting smoke field '" + k + "': " + e); }
         }
-        Dbg("smoke effect configured: " + FX_COUNT + " particles x " + EMITTERS.len() + " emitters");
+        Dbg("smoke effect configured: " + FX_COUNT + " particles x " + EMITTERS.len() + " positions, " + LAYERS + " emitters each");
     }
 
     // ---- Regular shop --------------------------------------------------------
@@ -263,23 +270,41 @@
             try { Sound.PlaySchemaAtLocation(player, Object.Named(BURST_SOUND), vector(pos.x, pos.y, fz)); }
             catch (e) { Dbg("burst sound failed: " + e); }
         }
-        foreach (e in EMITTERS) c.objs.append(0);
+        for (local i = 0; i < EMITTERS.len() * LAYERS; i++) c.objs.append(0);
         clouds.append(c);
         KeepEmitters(c);
         RefreshAIs();
         Log("Smoke cloud (" + puff + ") at (" + pos.x + ", " + pos.y + ", floor " + fz + ", bomb " + pos.z + "), " + ais.len() + " guard(s) in range");
     }
 
-    // (Re)create any emitter that has burned out.
+    // Make the cloud's emitters: LAYERS at each position (EMITTERS), each with its share of the particles. A layer
+    // that has gone (FadeLayers) stays gone (-1); one that burned out is made again.
     function KeepEmitters(c)
     {
         local arch = Object.Named(c.puff);
         if (arch == 0) return;
-        foreach (i, e in EMITTERS) {
-            if (IsOurs(c.objs[i], arch)) continue;
+        local n = EMITTERS.len();
+        for (local j = 0; j < n * LAYERS; j++) {
+            if (c.objs[j] < 0 || IsOurs(c.objs[j], arch)) continue;
+            local e = EMITTERS[j % n];
             local o = Object.Create(arch);
-            Object.Teleport(o, vector(c.x + e[0], c.y + e[1], c.z + e[2]), vector(0, 0, 0));
-            c.objs[i] = o;
+            Object.Teleport(o, vector(c.x + e[0], c.y + e[1], c.z + EMIT_TOP / 2.0), vector(0, 0, 0));   // the ball's middle
+            c.objs[j] = o;
+        }
+    }
+
+    // The smoke thins away over FADE_OUT seconds around the end: one layer of emitters goes at a time, evenly spread
+    // (removing an emitter takes its particles at once, and changing a running emitter's alpha showed nothing: the
+    // whole cloud used to vanish together). Layer k goes FADE_OUT/2 before the end + k steps, the last at the end
+    // of the fade, when EndCloud clears the rest.
+    function FadeLayers(c, age)
+    {
+        local arch = Object.Named(c.puff), n = EMITTERS.len();
+        local from = DURATION * 1000.0 - FADE_OUT * 500.0, step = FADE_OUT * 1000.0 / LAYERS;
+        for (local j = 0; j < n * LAYERS; j++) {
+            if (c.objs[j] < 0 || age < from + (j / n) * step) continue;
+            if (IsOurs(c.objs[j], arch)) Object.Destroy(c.objs[j]);
+            c.objs[j] = -1;
         }
     }
 
@@ -444,16 +469,24 @@
     // Called every TICK seconds by the player's controller.
     function Tick()
     {
-        if (clouds.len() == 0 && blinded.len() == 0 && hidden == null) return;
+        if (clouds.len() == 0 && fading.len() == 0 && blinded.len() == 0 && hidden == null) return;
         local t = Now();
 
         local live = [];
         foreach (c in clouds) {
-            if (t - c.t0 >= DURATION * 1000.0) { EndCloud(c); continue; }
+            if (t - c.t0 >= DURATION * 1000.0) { fading.append(c); continue; }   // time's up: it only thins away now
             KeepEmitters(c);
+            FadeLayers(c, t - c.t0);
             live.append(c);
         }
         clouds = live;
+        local still = [];
+        foreach (c in fading) {
+            if (t - c.t0 >= (DURATION + FADE_OUT / 2) * 1000.0) { EndCloud(c); continue; }
+            FadeLayers(c, t - c.t0);
+            still.append(c);
+        }
+        fading = still;
         RefreshAIs();
 
         local pp = Object.Position(player);
@@ -489,7 +522,9 @@
     function Serialize()
     {
         local cs = "";
-        foreach (c in clouds) {
+        local all = clouds.slice(0);
+        all.extend(fading);   // a thinning cloud is saved too (its time is up, so it goes on thinning after a load)
+        foreach (c in all) {
             local ids = "";
             foreach (o in c.objs) ids += o + "|";
             cs += c.x + "," + c.y + "," + c.z + "," + c.t0 + "," + c.puff + "," + ids + "," + c.bomb + ";";
@@ -507,7 +542,7 @@
     // (cs, bs, hs: as Serialize wrote them; null when nothing was saved yet)
     function Deserialize(cs, bs, hs)
     {
-        clouds = []; blinded = {}; ais = []; hidden = null;
+        clouds = []; fading = []; blinded = {}; ais = []; hidden = null;
         if (hs != null && hs.len() > 0) {
             local parts = Split(hs, ';');
             hidden = { had = parts[0] == "1", v = {} };
@@ -522,7 +557,7 @@
             local c = { x = f[0].tofloat(), y = f[1].tofloat(), z = f[2].tofloat(), t0 = f[3].tofloat(), puff = f[4], objs = [],
                         bomb = f[6].tointeger() };
             local ids = Split(f[5], '|');
-            foreach (i, e in EMITTERS) c.objs.append(i < ids.len() ? ids[i].tointeger() : 0);
+            for (local i = 0; i < EMITTERS.len() * LAYERS; i++) c.objs.append(i < ids.len() ? ids[i].tointeger() : 0);
             clouds.append(c);
         }
         if (bs != null) foreach (part in Split(bs, ';')) {

@@ -1,106 +1,100 @@
-"""Generate the Smoke Bombs particle texture (no image libraries needed).
+"""Generate the Smoke Bombs particle texture (needs numpy + Pillow: run WITHOUT -I).
 
 Writes, next to this script:
     bitmap/TPsmk.png              256x256 RGBA  - base image
-    bitmap/txt16/TPsmk00..07.png  64x64  RGBA  - animation frames (a puff
-                                                  billowing out and thinning)
+    bitmap/txt16/TPsmk00..15.png  128x128 RGBA  - animation frames (a puff
+                                                  billowing, in a loop)
 Same layout as ThiefEE's NDsmk smoke. Re-run after tweaking the settings below.
+The frames loop (FX_FRAME_TIME each in the script).
 
-usage: python -I make_smoke_texture.py
+Smoothness (2026-12-11): the first version had 8 frames of 64 pixels with fine, high-contrast
+detail that jumped between frames. Now every frame is a soft round puff with broad, low-contrast
+billows, the noise drifts a little per frame, and the edge fades over the outer half.
+
+usage: python make_smoke_texture.py
 """
-import math
 import os
-import random
-import struct
-import zlib
 
-GREY_DARK = 70        # darkest smoke shade (0-255)
+import numpy as np
+from PIL import Image
+
+GREY_DARK = 78        # darkest smoke shade (0-255)
 GREY_LIGHT = 150      # lightest smoke shade
 MAX_ALPHA = 235       # opacity at the densest point
-FRAMES = 8
+FRAMES = 16
+FRAME_PX = 128
 SEED = 1987
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def write_png(path, w, h, rgba_rows):
-    raw = b''.join(b'\x00' + bytes(row) for row in rgba_rows)
-    def chunk(tag, data):
-        return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
-    png = (b'\x89PNG\r\n\x1a\n'
-           + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0))
-           + chunk(b'IDAT', zlib.compress(raw, 9))
-           + chunk(b'IEND', b''))
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'wb') as f:
-        f.write(png)
+def value_noise(rng, cells):
+    """A smooth periodic noise field: random values on a cells x cells grid, smoothstep-interpolated."""
+    grid = rng.random((cells, cells))
 
-
-class ValueNoise:
-    """Tileable-enough smooth value noise, several octaves."""
-    def __init__(self, seed, size=64):
-        rnd = random.Random(seed)
-        self.size = size
-        self.grid = [[rnd.random() for _ in range(size)] for _ in range(size)]
-
-    def _smooth(self, t):
-        return t * t * (3 - 2 * t)
-
-    def sample(self, x, y):
-        s = self.size
-        x0, y0 = int(math.floor(x)) % s, int(math.floor(y)) % s
-        x1, y1 = (x0 + 1) % s, (y0 + 1) % s
-        fx, fy = self._smooth(x - math.floor(x)), self._smooth(y - math.floor(y))
-        g = self.grid
-        a = g[y0][x0] * (1 - fx) + g[y0][x1] * fx
-        b = g[y1][x0] * (1 - fx) + g[y1][x1] * fx
+    def sample(x, y):
+        x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+        fx, fy = x - x0, y - y0
+        fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+        x0, y0 = x0 % cells, y0 % cells
+        x1, y1 = (x0 + 1) % cells, (y0 + 1) % cells
+        a = grid[y0, x0] * (1 - fx) + grid[y0, x1] * fx
+        b = grid[y1, x0] * (1 - fx) + grid[y1, x1] * fx
         return a * (1 - fy) + b * fy
-
-    def fractal(self, x, y, octaves=5):
-        total, amp, freq, norm = 0.0, 1.0, 1.0, 0.0
-        for _ in range(octaves):
-            total += self.sample(x * freq, y * freq) * amp
-            norm += amp
-            amp *= 0.5
-            freq *= 2.0
-        return total / norm
+    return sample
 
 
-def puff(size, noise_a, noise_b, t):
-    """One frame. t in 0..1: 0 = fresh dense puff, 1 = spread out and thin."""
-    rows = []
-    spread = 0.62 + 0.28 * t           # how far the puff reaches (fraction of half-size)
-    density = 1.0 - 0.55 * t           # thins out as it ages
-    drift = 3.0 * t                    # noise drifts, so frames billow
-    for py in range(size):
-        row = []
-        for px in range(size):
-            u = (px + 0.5) / size * 2 - 1
-            v = (py + 0.5) / size * 2 - 1
-            # lumpy outline: warp the radius with low-frequency noise
-            warp = noise_b.fractal(u * 1.8 + 7 + drift * 0.3, v * 1.8 + 3, 3) - 0.5
-            r = math.sqrt(u * u + v * v) / (spread * (1 + 0.9 * warp))
-            falloff = max(0.0, 1.0 - r)
-            falloff = falloff * falloff * (3 - 2 * falloff)          # soft edge
-            # wispy detail: higher-frequency noise with a contrast curve
-            detail = noise_a.fractal(u * 5.0 + drift, v * 5.0 - drift * 0.5, 5)
-            d = max(0.0, min(1.0, (detail - 0.32) * 2.4))
-            a = (falloff ** 0.8) * (0.15 + 0.95 * d) * density
-            a = max(0.0, min(1.0, a))
-            shade = GREY_DARK + (GREY_LIGHT - GREY_DARK) * d
-            g = int(max(0, min(255, shade)))
-            row += [g, g, g, int(a * MAX_ALPHA)]
-        rows.append(row)
-    return rows
+def fractal(noise, x, y, octaves, gain=0.5):
+    total, amp, freq, norm = 0.0, 1.0, 1.0, 0.0
+    for _ in range(octaves):
+        total = total + noise(x * freq, y * freq) * amp
+        norm += amp
+        amp *= gain
+        freq *= 2.0
+    return total / norm
+
+
+def puff(size, na, nb, t):
+    """One frame. t in 0..1 around a loop: the billows drift round a small circle in the noise, so the last frame
+    leads back into the first (the particles live as long as the cloud and play the frames over and over)."""
+    c = (np.arange(size) + 0.5) / size * 2 - 1
+    u, v = np.meshgrid(c, c)
+    spread = 0.80                      # how far the puff reaches (fraction of half-size)
+    density = 0.85
+    a2 = 2 * np.pi * t
+    dx, dy = 0.45 * np.cos(a2), 0.45 * np.sin(a2)
+    # a gently lumpy outline (low-frequency warp, small amplitude)
+    warp = fractal(nb, u * 1.2 + 7 + dx * 0.4, v * 1.2 + 3 + dy * 0.4, 2) - 0.5
+    r = np.sqrt(u * u + v * v) / (spread * (1 + 0.35 * warp))
+    edge = np.clip(1.0 - r, 0.0, 1.0)
+    edge = edge * edge * (3 - 2 * edge)                         # smooth fall-off over the whole radius
+    # broad billows: few octaves, low frequency, soft contrast
+    detail = fractal(na, u * 2.6 + 5 + dx, v * 2.6 + 5 + dy, 3, 0.45)
+    d = np.clip((detail - 0.28) * 2.0, 0.0, 1.0)
+    a = (edge ** 0.8) * (0.30 + 0.85 * d) * density
+    shade = GREY_DARK + (GREY_LIGHT - GREY_DARK) * d
+    g = np.clip(shade, 0, 255).astype(np.uint8)
+    rgba = np.dstack([g, g, g, (np.clip(a, 0, 1) * MAX_ALPHA).astype(np.uint8)])
+    return Image.fromarray(rgba, 'RGBA')
+
+
+def render(size, na, nb, t, ss=2):
+    """Supersampled, then reduced: no stair steps on the soft edge."""
+    return puff(size * ss, na, nb, t).resize((size, size), Image.LANCZOS)
 
 
 def main():
-    na, nb = ValueNoise(SEED), ValueNoise(SEED + 1)
-    write_png(os.path.join(HERE, 'bitmap', 'TPsmk.png'), 256, 256, puff(256, na, nb, 0.15))
+    rng = np.random.default_rng(SEED)
+    na, nb = value_noise(rng, 32), value_noise(rng, 32)
+    out = os.path.join(HERE, 'bitmap', 'txt16')
+    os.makedirs(out, exist_ok=True)
+    render(256, na, nb, 0.0).save(os.path.join(HERE, 'bitmap', 'TPsmk.png'), optimize=True)
+    for f in os.listdir(out):   # frames from an earlier run (the count may have changed)
+        if f.startswith('TPsmk') and f.endswith('.png'):
+            os.remove(os.path.join(out, f))
     for i in range(FRAMES):
-        t = i / (FRAMES - 1)
-        write_png(os.path.join(HERE, 'bitmap', 'txt16', 'TPsmk%02d.png' % i), 64, 64, puff(64, na, nb, t))
-    print('wrote bitmap/TPsmk.png and %d frames in bitmap/txt16/' % FRAMES)
+        render(FRAME_PX, na, nb, i / FRAMES).save(os.path.join(out, 'TPsmk%02d.png' % i), optimize=True)
+    print('wrote bitmap/TPsmk.png and %d frames (%d px) in bitmap/txt16/' % (FRAMES, FRAME_PX))
 
 
 if __name__ == '__main__':

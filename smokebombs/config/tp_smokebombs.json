@@ -11,7 +11,7 @@
     "blindsFrom": "A guard closer than this many feet to you isn't blinded by the smoke between you.",
     "rollTimeout": "Seconds after landing before the bomb bursts even if it's still rolling.",
     "burstSound": "Sound played when it bursts (a game sound name, or \"\" for none).",
-    "particles": "Smoke particles per emitter (5 emitters) - fewer is lighter on slow PCs.",
+    "particles": "Smoke particles in each of the cloud's 5 parts - fewer is lighter on slow PCs.",
     "particleSize": "Size of each smoke puff, in feet.",
     "particleAlpha": "How opaque each puff is, 0-255.",
     "particlesLit": "true = the smoke takes the level's lighting (darker in dark places).",
