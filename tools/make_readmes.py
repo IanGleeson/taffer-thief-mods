@@ -114,7 +114,7 @@ CONFIG = {
     'smokebombs':   ('tp_smokebombs.json', "price, stock, when they're sold, the cloud's size and duration, the\n  burst sound and the smoke's look", '"seconds": 15'),
     'flarearrows':  ('tp_flarearrows.json', "price, stock, when they're sold, how long and how bright a flare\n  burns, how it treats the undead, its sparks and sounds", '"seconds": 15'),
     'decoybell':    ('tp_decoybell.json', "price, stock, when they're sold, how far and fast it rolls, how long\n  it rings, the sound guards are told about and its own sounds", '"rollDistance": 60'),
-    'markingdarts': ('tp_markingdarts.json', "price, stock, when they're sold, how long a mark lasts and the sting", '"markSeconds": 300'),
+    'markingdarts': ('tp_markingdarts.json', "price, stock, when they're sold, how long a mark lasts, the sting,\n  and the markers: size, how solid, the fade, the pulse, edge arrows,\n  distances and a range limit", '"showDistance": true'),
     'glasseye':     ('tp_glasseye.json', "price, when it's sold, the view's height, how much you can move,\n  whether guards take it and how much light they need to see it", '"guardsTakeIt": false'),
     'vinearrows':   ('tp_vinearrows.json', "price, stock, when they're sold, which surfaces a vine catches on,\n  and the vine look", '"price": 250'),
     'levelfinds':   ('tp_levelfinds.json', "how many finds a mission has, from which mission, and how often\n  each tool is the one found", '"perMission": 0.5'),
@@ -546,10 +546,20 @@ SELECTING IT
     the next/previous item keys (Tab, [ or the mouse wheel by default)."""),
 'markingdarts': ("MarkingDarts", """WHAT IT DOES
   A dart with a broad pen-nib head dipped in purple phosphor paste. Hit a
-  guard (or any creature) and for three minutes a small marker shows where
-  he is, even through walls, coloured by how alert he is:
-  pale blue calm, yellow uneasy, orange searching, red hunting. When he's
-  out of view, a pointer at the edge of the screen shows which way he is.
+  guard (or any creature) and for three minutes a glowing ring shows where
+  he is, even through walls, coloured by how alert he is: pale blue calm,
+  yellow uneasy, orange searching, red hunting, grey once he's down.
+
+  - The ring is solid while you have a clear view of him and dashed when
+    something is in between, so you know when he could see you too.
+  - It's bigger and brighter when he's near, smaller and fainter far off.
+  - It pulses once when he grows more alert.
+  - Over its last 30 seconds the mark slowly fades, so you can see it
+    running out.
+  - When he's out of view, an arrow at the edge of the screen points his
+    way (arrows for guards in the same direction stack up).
+  - Optional (settings file): his distance in feet under the marker, and a
+    range beyond which marks fade out.
 
   - He feels the sting and becomes briefly suspicious: he looks round, but
     doesn't search.

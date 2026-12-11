@@ -1,5 +1,5 @@
 // ============================================================================
-//  Marking Darts  v1.0.4
+//  Marking Darts  v1.1.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A dart tipped with phosphor paste. Hit a guard (or any creature) and for
@@ -17,7 +17,7 @@
 
 ::TPMarkDart <- {
 
-    VERSION = "1.0.4"
+    VERSION = "1.1.0"
     TAG     = "MarkingDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -31,6 +31,14 @@
         sting          = ["STING", "bool"]
         stingSound     = ["STING_SCHEMA", "text"]
         stingAudible   = ["STING_AUDIBLE", "bool"]
+        markerSize     = ["MK_SIZE", "num", 4, 120]
+        markerSizeFar  = ["MK_SIZE_FAR", "num", 4, 120]
+        markerOpacity  = ["MK_OPACITY", "num", 0.05, 1]
+        fadeSeconds    = ["MK_FADE", "num", 0, 3600]
+        alertPulse     = ["MK_PULSE", "bool"]
+        edgePointers   = ["MK_POINTERS", "bool"]
+        showDistance   = ["MK_DISTANCE", "bool"]
+        maxRange       = ["MK_RANGE", "num", 0, 1000]
         name           = ["NAME", "text"]
         description    = ["DESC", "text"]
         blackMarket    = ["CFG_BM", "table"]
@@ -45,6 +53,14 @@
     STING         = true     // the hit makes him briefly suspicious
     STING_SCHEMA  = "arrow_body"   // the game sound he "hears" (a minor anomaly: suspicious, no search)
     STING_AUDIBLE = true     // you hear it too (a soft thud); false = only he does
+    MK_SIZE       = 28.0     // marker size near (HUD units: the HUD is 480 tall) ...
+    MK_SIZE_FAR   = 13.0     // ... and far off
+    MK_OPACITY    = 1.0      // 0..1
+    MK_FADE       = 30.0     // seconds: over a mark's last this many seconds it fades
+    MK_PULSE      = true     // the marker pulses when he grows more alert
+    MK_POINTERS   = true     // pointers at the edge of the view for marked guards off screen
+    MK_DISTANCE   = false    // his distance in feet under the marker
+    MK_RANGE      = 0.0      // ft: marks further away than this fade out (0 = no limit)
     BM_TIER = 1, BM_MIN = 2, BM_MAX = 4   // Black Market offer: tier, darts per offer
     DEBUG         = false
 
@@ -177,6 +193,10 @@
     if ("settings" in cfg) ::TPConfig.Apply("[MarkingDarts]", ::TPMarkDart, ::TPMarkDart.SETTINGS, cfg.settings);
     local T = ::TPMarkDart;
     T.ApplyMarket();
+    // the markers' look
+    local M = ::TPMarks;
+    M.SIZE = T.MK_SIZE; M.SIZE_FAR = T.MK_SIZE_FAR; M.OPACITY = T.MK_OPACITY; M.FADE_LAST = T.MK_FADE;
+    M.PULSE = T.MK_PULSE; M.POINTERS = T.MK_POINTERS; M.DISTANCE = T.MK_DISTANCE; M.RANGE = T.MK_RANGE;
 }
 
 // The family's lists: Black Market offers (before the regular shop sells them), carried to the next
@@ -236,6 +256,7 @@ class TPMarkCtl extends SqRootScript
         SetData("markChain", chain);
         SetOneShotTimer("TPMarkSave", 2.0, chain);
     }
+    function OnEndScript() { try { ::TPMarks.Free(); } catch (e) {} }   // (overlay pictures outlive the scripts)
     function Persist()
     {
         local s = "";

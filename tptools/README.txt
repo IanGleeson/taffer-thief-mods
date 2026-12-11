@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.3.2
+TAFFER'S TOOLS  1.3.3
 =====================
 
   Twelve new tools for a thief, each sold in the shop with its own model:
@@ -135,10 +135,20 @@ MARKING DARTS
 --------------------------------------------------------------------------
   WHAT IT DOES
     A dart with a broad pen-nib head dipped in purple phosphor paste. Hit a
-    guard (or any creature) and for three minutes a small marker shows where
-    he is, even through walls, coloured by how alert he is:
-    pale blue calm, yellow uneasy, orange searching, red hunting. When he's
-    out of view, a pointer at the edge of the screen shows which way he is.
+    guard (or any creature) and for three minutes a glowing ring shows where
+    he is, even through walls, coloured by how alert he is: pale blue calm,
+    yellow uneasy, orange searching, red hunting, grey once he's down.
+
+    - The ring is solid while you have a clear view of him and dashed when
+      something is in between, so you know when he could see you too.
+    - It's bigger and brighter when he's near, smaller and fainter far off.
+    - It pulses once when he grows more alert.
+    - Over its last 30 seconds the mark slowly fades, so you can see it
+      running out.
+    - When he's out of view, an arrow at the edge of the screen points his
+      way (arrows for guards in the same direction stack up).
+    - Optional (settings file): his distance in feet under the marker, and a
+      range beyond which marks fade out.
 
     - He feels the sting and becomes briefly suspicious: he looks round, but
       doesn't search.
@@ -322,7 +332,9 @@ SETTINGS
       burns, how it treats the undead, its sparks and sounds
     tp_decoybell.json - price, stock, when they're sold, how far and fast it rolls, how long
       it rings, the sound guards are told about and its own sounds
-    tp_markingdarts.json - price, stock, when they're sold, how long a mark lasts and the sting
+    tp_markingdarts.json - price, stock, when they're sold, how long a mark lasts, the sting,
+      and the markers: size, how solid, the fade, the pulse, edge arrows,
+      distances and a range limit
     tp_glasseye.json - price, when it's sold, the view's height, how much you can move,
       whether guards take it and how much light they need to see it
     tp_slowfall.json - price, stock, when it's sold, how long it lasts, the gravity, how
@@ -387,4 +399,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [LevelFinds].
 
-by Taffer - version 1.3.2
+by Taffer - version 1.3.3
