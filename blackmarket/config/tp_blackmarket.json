@@ -15,7 +15,7 @@
     "dealLabel": "Tag on a half-price deal.",
     "tierFrom": "Missions from which tier 1, 2 and 3 items can be offered (by default all from the first shop). For better gear that unlocks as the campaign goes on, try [\"Bafford\", \"Bonehoard\", \"Thieves' Guild\"]. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
     "tierWeights": "How likely tier 1, 2 and 3 items are, relative to each other (by default all the same). [6, 3, 1] makes tier 3 six times rarer than tier 1.",
-    "items": "The game's own items the Black Market can offer: item = the game's archetype name; tier; min/max = how many per offer; price = normal price (offers swing around it); name/desc are used if the game's own text can't be read. Items from the other mods (the Taffer's Tools items and Longer Ropes) are added by those mods, with their own settings.",
+    "items": "The game's own items the Black Market can offer: item = the game's archetype name; tier; min/max = how many per offer; price = normal price (offers swing around it); name/desc are used if the game's own text can't be read. Items from the other mods (the Taffer's Tools items) are added by those mods, with their own settings.",
     "debug": "Log details to darkscript.log."
   },
   "settings": {

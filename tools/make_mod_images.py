@@ -84,16 +84,6 @@ def caption(bg, text, sub=None):
         d.text(((W - ws) / 2, y + 48), sub, font=fs, fill=(190, 176, 140, 255))
 
 
-def purse():
-    bg = background((30, 26, 18))
-    place(bg, item('m_coinssil', 120, 10), 180, 175)
-    place(bg, item('m_coinsgol', 130, -8), 380, 180)
-    place(bg, item('m_lotpouc2', 210, -90), 278, 150, glow=(255, 200, 90))   # upright: neck up
-    place(bg, item('m_coinbig', 70, 20), 410, 250)
-    caption(bg, 'Persistent Purse', 'unspent gold carries over')
-    return bg
-
-
 def merchant(height):
     """The game's own Merchant (an in-game shot, blackmarket/art_src/merchant_shot.png),
     darkened toward the edges."""
@@ -105,26 +95,6 @@ def merchant(height):
     a = np.asarray(shot, np.float32)
     a[..., 3] = 255 * np.clip(1.25 - r, 0, 1) ** 1.2
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
-
-
-def market():
-    bg = background((24, 22, 30))
-    m = merchant(300)
-    bg.alpha_composite(m, (W - m.width + 40, 0))
-    # his wares, laid out in front
-    place(bg, item('speedpotion', 96), 92, 175, glow=(140, 170, 255))
-    place(bg, item('flashbomb', 84), 190, 200)
-    place(bg, item('gasarrow', 250, 20), 165, 120)
-    place(bg, item('m_coinsgol', 80, 12), 290, 232, glow=(255, 200, 90))
-    caption(bg, 'Black Market', 'rare gear, shifting prices')
-    return bg
-
-
-def darts():
-    bg = background((20, 20, 34))
-    place(bg, item('tp_sleepdart', 470, 22), 278, 150, glow=(150, 110, 255))
-    caption(bg, 'Sleep Darts', 'silent knockouts')
-    return bg
 
 
 def ropes(title='Rope Upgrades', sub='longer ropes for your rope arrows'):
@@ -156,19 +126,6 @@ def ropes(title='Rope Upgrades', sub='longer ropes for your rope arrows'):
     return bg
 
 
-def smoke():
-    bg = background((22, 22, 24))
-    puff = Image.open(os.path.join(SRC, 'smokebombs', 'bitmap', 'TPsmk.png')).convert('RGBA').resize((420, 420), Image.LANCZOS)
-    a = np.asarray(puff, np.float32); a[..., :3] = a[..., :3] * 0.85; a[..., 3] *= 0.8
-    puff = Image.fromarray(a.astype(np.uint8), 'RGBA')
-    for dx, dy, s in [(-120, -20, 1.0), (120, -10, 0.9), (0, -60, 1.1)]:
-        p = puff.resize((int(420 * s), int(420 * s)))
-        bg.alpha_composite(p, (int(278 + dx - p.width / 2), int(150 + dy - p.height / 2)))
-    place(bg, item('tp_smokebomb', 200), 278, 165)
-    caption(bg, 'Smoke Bombs', 'hide in plain sight')
-    return bg
-
-
 def wheel():
     shot = Image.open(os.path.join(ART, 'wheel_shot.png')).convert('RGBA')
     sw, sh = shot.size
@@ -196,68 +153,6 @@ def musicbox():
     return bg
 
 
-def flares():
-    shot = Image.open(os.path.join(SRC, 'flarearrows', 'art_src', 'modimage_shot.png')).convert('RGBA')
-    sw, sh = shot.size                                   # in-game: a zombie with a flare stuck in it
-    ch = int(sh * 0.72); cw = int(ch * W / H)
-    left = min(sw - cw, max(0, int(sw * 0.54) - cw // 2)); top = int(sh * 0.10)
-    bg = shot.crop((left, top, left + cw, top + ch)).resize((W, H), Image.LANCZOS)
-    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
-    for y in range(110):
-        ImageDraw.Draw(shade).line([(0, y), (W, y)], fill=(0, 0, 0, int(215 * y / 110)))
-    bg.alpha_composite(shade, (0, H - 110))
-    caption(bg, 'Flare Arrows', 'light the dark - burn the dead')
-    return bg
-
-
-def bell():
-    bg = background((24, 22, 20))
-    cx, cy = 278, 150
-    # sound rings spreading from the bell, brighter near it
-    rings = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(rings)
-    for k, r in enumerate([92, 122, 152, 182]):
-        a = int(150 * (0.62 ** k))
-        for side in (-1, 1):                       # arcs to the left and right, like a ring of sound
-            start = 180 - 38 if side < 0 else -38
-            d.arc([cx - r, cy - r, cx + r, cy + r], start, start + 76, fill=(232, 196, 120, a), width=4)
-    bg.alpha_composite(rings.filter(ImageFilter.GaussianBlur(1.2)))
-    # its roll: a faint trail along the floor
-    trail = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    td = ImageDraw.Draw(trail)
-    for i in range(9):
-        x = cx - 95 - i * 20
-        td.ellipse([x - 5, cy + 62, x + 5, cy + 66], fill=(200, 170, 110, int(70 * (1 - i / 9))))
-    bg.alpha_composite(trail.filter(ImageFilter.GaussianBlur(2)))
-    place(bg, item('tp_decoybell', 150), cx, cy, glow=(150, 110, 50))
-    caption(bg, 'Decoy Bell', 'roll it away - let them go and look')
-    return bg
-
-
-def marker(bg, cx, cy, r, col):
-    d = ImageDraw.Draw(bg)
-    for k in range(3):
-        s = r - k
-        d.polygon([(cx, cy - s), (cx + s, cy), (cx, cy + s), (cx - s, cy)], outline=col + (255,))
-    d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=col + (255,))
-
-
-def markdart():
-    bg = background((22, 20, 26))
-    for (x, y, c) in [(150, 110, (150, 200, 235)), (420, 95, (235, 210, 90)), (470, 175, (240, 150, 50))]:
-        marker(bg, x, y, 16, c)
-    place(bg, item('tp_markdart', 470, -12), 270, 205, glow=(120, 60, 170))
-    caption(bg, 'Marking Darts', 'know where he is - through walls')
-    return bg
-
-
-def glasseye():
-    bg = background((20, 24, 24))
-    place(bg, item('tp_glasseye', 200), 278, 150, glow=(60, 130, 100))
-    caption(bg, 'Glass Eye', 'see round the corner')
-    return bg
-
-
 def tools():
     bg = background((24, 22, 22))
     # the tools laid out: long ones across the top, the rest in a row below
@@ -281,48 +176,6 @@ def economy():
     place(bg, item('m_coinsgol', 95, -8), 265, 200)
     place(bg, item('m_coinbig', 56, 20), 290, 255)
     caption(bg, "Taffer's Economy", 'A persistent economy and a Black Market')
-    return bg
-
-
-def mapfrags():
-    bg = background((26, 22, 18))
-    pages = os.path.join(SRC, 'mapfragments', 'art_src', 'pages')
-    for name, w, ang, x, y in [('m5_frag', 300, 9, 150, 160), ('m7_frag_A', 300, -6, 400, 150), ('m15_frag', 320, 2, 278, 190)]:
-        im = Image.open(os.path.join(pages, name + '.png')).convert('RGBA')
-        im = im.resize((w, int(w * im.height / im.width)), Image.LANCZOS)
-        sh = Image.new('RGBA', (im.width + 30, im.height + 30), (0, 0, 0, 0))
-        ImageDraw.Draw(sh).rectangle([15, 15, im.width + 15, im.height + 15], fill=(0, 0, 0, 150))
-        sh = sh.filter(ImageFilter.GaussianBlur(8))
-        sh.alpha_composite(im, (15, 15))
-        sh = sh.rotate(ang, Image.BICUBIC, expand=True)
-        bg.alpha_composite(sh, (int(x - sh.width / 2), int(y - sh.height / 2)))
-    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
-    for yy in range(110):
-        ImageDraw.Draw(shade).line([(0, yy), (W, yy)], fill=(0, 0, 0, int(215 * yy / 110)))
-    bg.alpha_composite(shade, (0, H - 110))
-    caption(bg, 'Map Fragments', 'the parts the maps leave out')
-    return bg
-
-
-def tnotes():
-    bg = background((24, 20, 16))
-    src = os.path.join(SRC, 'treasurenotes', 'books')
-    for name, w, ang, x, y in [('4b', 300, 8, 150, 165), ('6a', 300, -7, 400, 150), ('2a', 250, 3, 280, 190)]:
-        im = Image.open(os.path.join(src, 'tpn' + name, 'BOOK.dds')).convert('RGBA')
-        lum = im.convert('L').point(lambda v: 255 if v > 28 else 0).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(2))
-        im.putalpha(lum)
-        im = im.resize((w, int(w * im.height / im.width)), Image.LANCZOS)
-        sh = Image.new('RGBA', (im.width + 30, im.height + 30), (0, 0, 0, 0))
-        ImageDraw.Draw(sh).rectangle([15, 15, im.width + 15, im.height + 15], fill=(0, 0, 0, 150))
-        sh = sh.filter(ImageFilter.GaussianBlur(8))
-        sh.alpha_composite(im, (15, 15))
-        sh = sh.rotate(ang, Image.BICUBIC, expand=True)
-        bg.alpha_composite(sh, (int(x - sh.width / 2), int(y - sh.height / 2)))
-    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
-    for yy in range(110):
-        ImageDraw.Draw(shade).line([(0, yy), (W, yy)], fill=(0, 0, 0, int(215 * yy / 110)))
-    bg.alpha_composite(shade, (0, H - 110))
-    caption(bg, 'Treasure Notes', 'notes that point at hidden loot')
     return bg
 
 
@@ -386,9 +239,7 @@ def coop():
     return bg
 
 
-IMAGES = {'thiefpurse': purse, 'blackmarket': market, 'sleepdarts': darts,
-          'ropeupgrades': ropes, 'smokebombs': smoke, 'weaponwheel': wheel, 'musicbox': musicbox, 'flarearrows': flares, 'decoybell': bell,
-          'markingdarts': markdart, 'glasseye': glasseye,
+IMAGES = {'weaponwheel': wheel, 'musicbox': musicbox,
           'tpupgrades': lambda: ropes("Taffer's Upgrades", 'permanent upgrades, bought once'),
           'tptools': tools, 'tpeconomy': economy, 'tpmapsnotes': mapsnotes,
           'tpvisuals': nightsky, '_coop/tfcoop': coop}
