@@ -371,29 +371,11 @@ INSTALLING
   off in the middle of a campaign, anything it added may vanish from your
   inventory.
 
-THE FAMILY OF MODS
-  Seven mods that work alone or together:
-    Taffer's Tools     - new tools for a thief: Sleep Darts, Vine Arrows,
-                         Smoke Bombs, Flare Arrows, the Decoy Bell, Marking
-                         Darts, the Glass Eye, the Slow-Fall Potion,
-                         Flares, Flash Mines, the Invisibility Potion and
-                         the Scouting Orb
-    Taffer's Economy   - Persistent Purse, Persistent Equipment and the
-                         Black Market
-    Weapon Wheel+      - the action wheels, able to show the new items
-    Music Boxes        - antique music boxes in the grand houses
-    Maps and Notes     - Map Fragments: hand-drawn map pages for the areas
-                         the maps leave out; Treasure Notes: notes, found
-                         or bought, that point at hidden loot
-    Climbing Routes    - new rope and ladder routes up to loot caches
-    Taffer's Visuals   - a night sky with moon, clouds and stars over the
-                         missions that have open sky
-  Together: the Black Market can offer the new tools early, and Weapon
-  Wheel+ gives them all proper wheel slots.
-  (The tools and shop changes come as packs, not one mod per item,
-  because the remaster only keeps the first 255 characters of its list of
-  enabled mods. With a mod per item the list overflows and missions fail
-  to load.)
+MORE MODS
+  One of a set of mods by Taffer. Each works on its own.
+  (Some come as packs rather than one mod per change, because the remaster
+  only keeps the first 255 characters of its list of enabled mods. With a
+  mod per change the list overflows and missions fail to load.)
 
 --------------------------------------------------------------------------
 For Thief: The Dark Project Remastered (Nightdive Studios), original
