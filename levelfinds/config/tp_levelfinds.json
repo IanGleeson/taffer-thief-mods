@@ -6,6 +6,7 @@
     "maxPerMission": "The most finds in one mission.",
     "fromMission": "First mission with finds. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
     "routeCaches": "With Climbing Routes on: the share of finds left at the top of one of its climbs, beside the loot there, instead of in a chest (0 = never, 1 = always while there are climbs left).",
+    "looseShare": "Of the finds not left at a climb: the share left lying on the floor beside loot that's lying about, instead of in a chest (0 = always in a chest while the mission has any, 1 = always on the floor). Missions without chests always have theirs on the floor.",
     "items": "Per tool: weight = how often it's the one found, compared with the others (0 = never); min/max = how many. Only tools that are switched on are ever found.",
     "debug": "Log details to darkscript.log."
   },
@@ -15,6 +16,7 @@
     "maxPerMission": 2,
     "fromMission": "Bafford",
     "routeCaches": 0.4,
+    "looseShare": 0.4,
     "items": {"TP_SleepDart": {"weight": 3, "min": 2, "max": 3}, "TP_MarkDart": {"weight": 2, "min": 2, "max": 3}, "TP_FlareArrow": {"weight": 2, "min": 1, "max": 2}, "TP_VineArrow": {"weight": 2, "min": 1, "max": 2}, "TP_SmokeBomb": {"weight": 2, "min": 1, "max": 1}, "TP_DecoyBell": {"weight": 2, "min": 1, "max": 1}, "TP_SlowFall": {"weight": 2, "min": 1, "max": 1}, "TP_GlassEye": {"weight": 1, "min": 1, "max": 1}},
     "debug": false
   }

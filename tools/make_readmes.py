@@ -86,7 +86,8 @@ BUNDLE_INTRO = {
     Invisibility Potion - no one can see you for 10 s
     Scouting Orb        - throw it and see from where it lands
   Now and then one of them turns up in a mission, in a chest or footlocker,
-  or with Climbing Routes at the top of a climb (Found in the Levels).
+  on the floor beside some loot, or with Climbing Routes at the top of a
+  climb (Found in the Levels).
   Each is bought in the shop, like the game's own equipment, and can be
   switched off on its own (see SETTINGS). With Taffer's Economy, the ones
   you don't use carry over to the next mission.""",
@@ -598,13 +599,15 @@ SELECTING IT
   - Without it: cycle to it with the next/previous item keys."""),
 'levelfinds': ("LevelFinds", """WHAT IT DOES
   Now and then one of the tools turns up in a mission: a few Sleep Darts in
-  a footlocker, a Slow-Fall Potion in a cabinet. About one find per mission
-  on average (none in some, two in others), from Lord Bafford's Manor on.
+  a footlocker, a Slow-Fall Potion on the floor beside a candlestick. About
+  one find per mission on average (none in some, two in others), from Lord
+  Bafford's Manor on.
 
   - Only tools that are switched on are found.
   - Finds go into chests, footlockers, cabinets and money boxes, mostly
-    ones that already hold something. The two missions without any have
-    theirs lying beside loot instead.
+    ones that already hold something, or lie on the floor beside loot
+    that's lying about (about 4 in 10; the looseShare setting changes that).
+    The two missions without chests have all theirs beside loot.
   - With Climbing Routes on, some finds are left at the top of a climb or
     the end of a crawlspace, beside the loot there (about 4 in 10; the
     routeCaches setting changes that).

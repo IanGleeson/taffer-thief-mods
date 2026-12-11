@@ -13,6 +13,7 @@
     unlockAll      = true
     findsTest      = false   // Found in the Levels: always the most finds
     findsRoute     = false   // Found in the Levels: every find goes to a Climbing Routes cache (while any are left)
+    findsLoose     = false   // Found in the Levels: every find lies beside loose loot (while any is left)
     findsVisit     = false   // 4 s after a mission start, stand 5 ft from the first find left lying (screenshot)
     // route slots test: 3 s after a mission start, lay a Vine Arrow at every Climbing Routes cache
     // (logs how many fit, and the cache count with floor crawlspaces on/off), then from 5 s show
