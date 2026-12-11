@@ -1,5 +1,5 @@
 // ============================================================================
-//  Vine Arrows  v1.1.1
+//  Vine Arrows  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A rope arrow whose head is a coil of tough green vine behind an iron hook.
@@ -23,7 +23,7 @@
 
 ::TPVine <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "VineArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -42,7 +42,7 @@
     }
 
     // ---- Settings (defaults) -----------------------------------------------
-    PRICE         = 300
+    PRICE         = 200
     REGULAR_FROM  = 4        // campaign position: Down in the Bonehoard
     REGULAR_STACK = 3
     SURFACES      = ["MatStone", "MatTile", "MatMetal"]   // where vines catch, besides wood and earth

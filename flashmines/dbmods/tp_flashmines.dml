@@ -1,0 +1,44 @@
+DML1
+
+// Flash Mines
+#script "Squirrel"
+
+// The mine: a grenade (Grenadz child, like the game's Mine and Gas Mine), thrown by the engine.
+// Its look, physics and name are set by sq_scripts/tp_flashmines.nut (copied from the Mine).
+//  - "Don't Inherit" keeps the Mine's own scripts off it: ours arms it and sets it off;
+//  - CollisionType 1 (bounce only) stops the engine destroying it on impact.
+CreateArch "Grenadz" "TP_FlashMine"
+{
+	+ObjProp "SalePrice" = 175
+	+ObjProp "CollisionType" = 1
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPFlashMineScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop.
+CreateArch "MetaProperty" "TP_FMineMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPFlashMineCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_FMineMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_FMineNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPFMineNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_FMineNetMP"

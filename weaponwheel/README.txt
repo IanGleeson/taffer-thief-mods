@@ -1,4 +1,4 @@
-WEAPON WHEEL+  1.0.6
+WEAPON WHEEL+  1.0.7
 ====================
 
 WHAT IT DOES
@@ -6,9 +6,11 @@ WHAT IT DOES
   show items added by mods:
     Z  weapons - Taffer's Tools' Sleep Darts, Flare Arrows and Marking Darts
                  join at the bottom, Vine Arrows beside the Rope Arrow
-    X  tools   - its Smoke Bombs and Decoy Bells sit beside the Flash Bomb,
-                 the Listening Cone and Glass Eye beside the Compass,
-                 the Slow-Fall Potion beside the Speed Potion
+    X  tools   - its Smoke Bombs, Decoy Bells and Flares sit beside the
+                 Flash Bomb, Flash Mines beside the Mine, the Glass Eye
+                 and Scouting Orb beside the Compass, and
+                 the Slow-Fall and Invisibility Potions beside the Speed
+                 Potion
     V  items   - keys, scrolls, loot and everything else you carry
 
   Same layout and behaviour as the original: hold the key, point the cursor
@@ -54,12 +56,12 @@ INSTALLING
   inventory.
 
 THE FAMILY OF MODS
-  Nine mods that work alone or together:
+  Eight mods that work alone or together:
     Taffer's Tools     - new tools for a thief: Sleep Darts, Vine Arrows,
                          Smoke Bombs, Flare Arrows, the Decoy Bell, Marking
-                         Darts, the Listening Cone, the Glass Eye and the
-                         Slow-Fall Potion
-    Taffer's Upgrades  - permanent upgrades, bought once: Longer Ropes
+                         Darts, the Glass Eye, the Slow-Fall Potion,
+                         Flares, Flash Mines, the Invisibility Potion and
+                         the Scouting Orb
     Taffer's Economy   - Persistent Purse, Persistent Equipment and the
                          Black Market
     Weapon Wheel+      - the action wheels, able to show the new items
@@ -71,7 +73,7 @@ THE FAMILY OF MODS
                          missions that have open sky
   Together: the Black Market can offer the new tools early, and Weapon
   Wheel+ gives them all proper wheel slots.
-  (The tools, upgrades and shop changes come as packs, not one mod per item,
+  (The tools and shop changes come as packs, not one mod per item,
   because the remaster only keeps the first 255 characters of its list of
   enabled mods. With a mod per item the list overflows and missions fail
   to load.)
@@ -83,4 +85,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [WeaponWheel].
 
-by Taffer - version 1.0.6
+by Taffer - version 1.0.7

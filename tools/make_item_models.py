@@ -1,5 +1,5 @@
-"""Build the custom models: the Sleep Dart, the Smoke Bomb, the parlour Music Box, the Flare Arrow
-and the Decoy Bell.
+"""Build the custom models: the Sleep Dart, the Smoke Bomb, the parlour Music Box, the Flare Arrow,
+the Decoy Bell and the other tools (see MODELS).
 
 usage: python mods-src/tools/make_item_models.py      (needs numpy + Pillow: run WITHOUT -I)
 
@@ -1074,72 +1074,6 @@ def bell_spec():
     return spec_map([(B_BODY, 150, 230, 12), (B_SEAM, 190, 250, 4)])
 
 
-# ---------------------------------------------------------------------------- Listening Cone
-# A brass ear-trumpet lying along x: the flared bell at +x (dark inside), a leather grip band
-# round the narrow tube, a bone earpiece at -x. Centred on its bounding box.
-CONE_TEX = 'TPcone'
-C_BELL = (0.0, 0.0, 1.0, 0.5)          # outside of the horn (u around, v from the earpiece to the rim)
-C_INNER = (0.0, 0.5, 1.0, 0.75)        # inside of the bell
-C_BAND = (0.0, 0.75, 0.5, 1.0)         # leather grip
-C_EAR = (0.5, 0.75, 1.0, 1.0)          # bone earpiece
-
-
-def cone_mesh():
-    m = Mesh([CONE_TEX + '.png'])
-    S = 20
-    # horn: thin tube flaring into the bell (an exponential horn)
-    prof = []
-    for i in range(16):
-        t = i / 15
-        x = -0.50 + 1.10 * t
-        r = 0.028 + 0.20 * (math.exp(4.2 * t) - 1) / (math.exp(4.2) - 1)
-        prof.append((x, r))
-    rim = prof[-1]
-    prof.append((rim[0] + 0.010, rim[1] + 0.012))            # rolled rim
-    m.lathe(prof, C_BELL, S)
-    # inside of the bell (profile walked back from the rim: its faces point inward)
-    inner = [(x, r - 0.006) for x, r in prof[-8:-1]][::-1]
-    m.lathe([(rim[0] + 0.010, rim[1] + 0.006)] + inner[:0:-1][::-1] + [(prof[-8][0] + 0.02, 0.0)], C_INNER, S)
-    # leather grip band round the tube
-    m.lathe([(-0.30, 0.030), (-0.30, 0.036), (-0.12, 0.040), (-0.12, 0.034)], C_BAND, 12, smooth=False)
-    # earpiece: a short neck and a rounded bone knob
-    m.lathe([(-0.50, 0.028), (-0.56, 0.022), (-0.60, 0.030), (-0.66, 0.036), (-0.70, 0.030), (-0.72, 0.016), (-0.725, 0.0)], C_EAR, 12)
-    xs = [v[0] for v in m.verts]
-    xc = (max(xs) + min(xs)) / 2
-    m.verts = [(x - xc, y, z) for x, y, z in m.verts]
-    return m
-
-
-def cone_texture(W=512, H=512):
-    tex = np.zeros((H, W, 3), np.float32)
-    h, w = size(C_BELL, W, H)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    v = yy / h
-    brass = lerp((104, 72, 26), (214, 170, 84), noise(h, w, 14, 4) ** 0.9)
-    tarn = np.clip(noise(h, w, 10, 3, seed=41) - 0.5, 0, 1) * 1.2
-    brass = brass * (1 - 0.5 * tarn[..., None]) + np.array([60, 58, 34]) * (0.5 * tarn[..., None])
-    rings = np.zeros_like(v)
-    for c in (0.62, 0.70, 0.93, 0.965):
-        rings = np.maximum(rings, np.clip(1 - np.abs(v - c) * h / 1.6, 0, 1))
-    brass = brass * (1 - 0.45 * rings[..., None])
-    put(tex, C_BELL, brass)
-    h, w = size(C_INNER, W, H)
-    yy = np.mgrid[0:h, 0:w][0].astype(np.float32) / h
-    put(tex, C_INNER, lerp((40, 28, 12), (120, 88, 40), np.clip(yy * 0.9 + noise(h, w, 8, 2) * 0.2, 0, 1)))
-    h, w = size(C_BAND, W, H)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    stitch = ((np.abs((yy % 12) - 6) < 1.0) & (np.abs(xx - w * 0.5) < 3)).astype(np.float32)
-    leather = lerp((48, 28, 18), (96, 60, 36), noise(h, w, 5, 3, seed=42))
-    put(tex, C_BAND, leather * (1 - stitch[..., None] * 0.6))
-    h, w = size(C_EAR, W, H)
-    put(tex, C_EAR, lerp((170, 158, 130), (222, 210, 184), noise(h, w, 6, 3, seed=43)))
-    return tex
-
-
-def cone_spec():
-    return spec_map([(C_BELL, 160, 235, 10), (C_INNER, 40, 90, 8), (C_BAND, 6, 18, 4), (C_EAR, 40, 70, 4)])
-
-
 # ---------------------------------------------------------------------------- Glass Eye
 # A riveted copper ball with a glass lens at +x (where it looks) in a brass bezel.
 EYE_TEX = 'TPeye'
@@ -1367,6 +1301,259 @@ def slow_spec():
     return sp
 
 
+# ---------------------------------------------------------------------------- Invisibility Potion
+# A tall, slim vial of clear glass, the draught inside almost as clear (a faint blue-silver
+# shimmer that seems to move), sealed with a ground-glass stopper and a dark purple wax ring.
+# Z up, centred (vanilla potions are ~0.34 x 0.84 ft).
+INVIS_TEX = 'TPinvis'
+I_BODY = (0.03, 0.0, 0.47, 1.0)        # u around, v from the base centre up to the neck top
+I_WAX = (0.5, 0.0, 1.0, 0.25)
+I_LIP = (0.5, 0.25, 1.0, 0.5)
+I_STOP = (0.5, 0.5, 1.0, 1.0)          # the glass stopper
+INVIS_PROF = [(-0.40, 0.0), (-0.40, 0.05), (-0.395, 0.078), (-0.38, 0.092), (-0.34, 0.098), (-0.05, 0.098),
+              (-0.01, 0.094), (0.03, 0.080), (0.07, 0.056), (0.10, 0.040), (0.13, 0.034), (0.21, 0.033)]
+INVIS_LEVEL = 0.0                       # liquid surface (z, before centring)
+
+
+def invis_mesh():
+    m = Mesh([INVIS_TEX + '.png'])
+    S = 18
+    m.lathe(INVIS_PROF, I_BODY, S, axis='z')
+    m.lathe([(0.21, 0.033), (0.215, 0.043), (0.245, 0.044), (0.255, 0.036)], I_LIP, S, axis='z')
+    m.lathe([(0.12, 0.035), (0.125, 0.043), (0.150, 0.045), (0.175, 0.043), (0.18, 0.035)], I_WAX, S, axis='z', phase=0.2)
+    # stopper: a ground-glass plug with a flattened ball for a grip
+    m.lathe([(0.25, 0.028), (0.27, 0.030), (0.28, 0.022), (0.30, 0.040), (0.33, 0.052), (0.37, 0.050),
+             (0.40, 0.034), (0.415, 0.0)], I_STOP, 14, axis='z')
+    zc = (max(v[2] for v in m.verts) + min(v[2] for v in m.verts)) / 2
+    m.verts = [(x, y, z - zc) for x, y, z in m.verts]
+    return m
+
+
+def invis_level_v():
+    L = [0.0]
+    for i in range(1, len(INVIS_PROF)):
+        L.append(L[-1] + math.hypot(INVIS_PROF[i][0] - INVIS_PROF[i - 1][0], INVIS_PROF[i][1] - INVIS_PROF[i - 1][1]))
+    for i in range(1, len(INVIS_PROF)):
+        a0, a1 = INVIS_PROF[i - 1][0], INVIS_PROF[i][0]
+        if a0 <= INVIS_LEVEL <= a1 and a1 > a0:
+            return (L[i - 1] + (L[i] - L[i - 1]) * (INVIS_LEVEL - a0) / (a1 - a0)) / L[-1]
+    return 0.6
+
+
+def invis_texture(W=512, H=512):
+    tex = np.zeros((H, W, 3), np.float32)
+    BODY_PAINT = (0.0, 0.0, 0.5, 1.0)
+    h, w = size(I_BODY, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h
+    lv = invis_level_v()
+    # the draught: nearly clear, a cold blue-silver shimmer in thin bright threads
+    swirl = noise(h, w, 22, 4, seed=71)
+    threads = np.sin(xx / w * 2 * math.pi * 4 + v * 14 + swirl * 7) * 0.5 + 0.5
+    threads = threads ** 6
+    liquid = lerp((34, 44, 58), (92, 112, 140), swirl) + np.array([150, 170, 200]) * (threads * 0.55)[..., None]
+    liquid = liquid * (1 - np.clip((0.10 - v) / 0.10, 0, 1)[..., None] * 0.4)
+    glass = lerp((22, 26, 30), (50, 56, 60), noise(h, w, 10, 3, seed=72))
+    hl = np.exp(-((xx / w - 0.20) / 0.022) ** 2) * 0.9 + np.exp(-((xx / w - 0.70) / 0.014) ** 2) * 0.45
+    glass = glass + np.array([160, 170, 176]) * hl[..., None]
+    liquid = liquid + np.array([120, 140, 160]) * (hl * 0.6)[..., None]
+    t = np.clip((v - lv) * h / 2.0 + 0.5, 0, 1)
+    col = liquid * (1 - t[..., None]) + glass * t[..., None]
+    men = np.exp(-(((v - lv) * h) / 1.6) ** 2) * 0.7
+    col = col * (1 - men[..., None]) + np.array([220, 236, 250]) * men[..., None]
+    f = (np.abs(xx / w - 0.5) * 2) ** 2
+    col = col * (1 - f[..., None]) + np.roll(col, w // 2, axis=1) * f[..., None]
+    left = int(I_BODY[0] * W); right = int(BODY_PAINT[2] * W) - int(I_BODY[2] * W)
+    col = np.concatenate([col[:, w - left:], col, col[:, :right]], axis=1)
+    put(tex, BODY_PAINT, col)
+    h, w = size(I_WAX, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    wax = lerp((36, 12, 40), (104, 46, 110), noise(h, w, 5, 3, seed=73))
+    drip = (np.sin(xx / w * 2 * math.pi * 5) > 0.7) * np.clip(yy / h - 0.4, 0, 1)
+    put(tex, I_WAX, wax * (1 + 0.4 * drip[..., None]))
+    h, w = size(I_LIP, W, H)
+    put(tex, I_LIP, lerp((40, 46, 50), (104, 116, 120), noise(h, w, 4, 2, seed=74)))
+    h, w = size(I_STOP, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    frost = lerp((70, 80, 92), (170, 182, 196), noise(h, w, 3, 3, seed=75))
+    facets = (np.sin(xx / w * 2 * math.pi * 7) * 0.5 + 0.5) * 0.25
+    put(tex, I_STOP, frost * (1 + facets[..., None]))
+    return tex
+
+
+def invis_spec():
+    sp = spec_map([(I_WAX, 40, 80, 4), (I_LIP, 190, 240, 4), (I_STOP, 120, 170, 4)])
+    h, w = size((0.0, 0.0, 0.5, 1.0), 512, 512)
+    v = np.mgrid[0:h, 0:w][0] / h
+    sp[:h, :w] = np.where(v > invis_level_v(), 230.0, 200.0)
+    return sp
+
+
+# ---------------------------------------------------------------------------- Flash Mine
+# A squat brass drum with a riveted rim, a domed lid of frosted white glass over the flash
+# powder (a pale star of wire under the glass), and a short steel trigger pin on top.
+# Z up, centred; about the size of the game's own mine.
+FMINE_TEX = 'TPfmine'
+M_BODY = (0.0, 0.0, 1.0, 0.5)           # u around, v from the base centre up the side to the rim
+M_DOME = (0.0, 0.5, 1.0, 0.875)         # v from the dome's edge to its top
+M_PIN = (0.0, 0.875, 1.0, 1.0)
+
+
+def fmine_mesh():
+    m = Mesh([FMINE_TEX + '.png'])
+    S = 20
+    m.lathe([(-0.09, 0.0), (-0.09, 0.17), (-0.085, 0.20), (-0.07, 0.215), (0.02, 0.215), (0.03, 0.205),
+             (0.035, 0.19), (0.035, 0.15)], M_BODY, S, axis='z')
+    N = 8
+    m.lathe([(0.035 + 0.075 * math.sin(math.pi / 2 * i / N), 0.15 * math.cos(math.pi / 2 * i / N)) for i in range(N + 1)],
+            M_DOME, S, axis='z')
+    m.lathe([(0.105, 0.016), (0.13, 0.016), (0.135, 0.022), (0.145, 0.022), (0.15, 0.0)], M_PIN, 8, axis='z', smooth=False)
+    zc = (max(v[2] for v in m.verts) + min(v[2] for v in m.verts)) / 2
+    m.verts = [(x, y, z - zc) for x, y, z in m.verts]
+    return m
+
+
+def fmine_texture(W=512, H=512):
+    tex = np.zeros((H, W, 3), np.float32)
+    h, w = size(M_BODY, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h; u = xx / w
+    brass = lerp((84, 58, 22), (196, 152, 72), noise(h, w, 10, 4, seed=81) ** 0.85)
+    tarnish = np.clip(noise(h, w, 6, 3, seed=82) - 0.55, 0, 1) * 1.6
+    brass = brass * (1 - 0.5 * tarnish[..., None])
+    # base plate darker; a band of rivets round the side; a dark seam below the rim
+    brass = brass * (1 - 0.45 * (v < 0.30)[..., None])
+    riv = np.zeros_like(v)
+    for k in range(16):
+        riv = np.maximum(riv, np.exp(-(((u - (k + 0.5) / 16) * w) ** 2 + ((v - 0.55) * h) ** 2) / 14.0))
+    brass = brass * (1 + 0.6 * riv[..., None])
+    seam = np.exp(-((v - 0.80) / 0.012) ** 2)
+    brass = brass * (1 - 0.6 * seam[..., None])
+    # stamped warning chevrons, dull red, on the side
+    chev = (np.abs(((u * 8) % 1.0) - 0.5) * 2 - (v - 0.38) * 6)
+    red = (np.abs(chev) < 0.18) & (v > 0.34) & (v < 0.48)
+    brass[red] = brass[red] * 0.4 + np.array([120, 24, 18], np.float32) * 0.6
+    put(tex, M_BODY, brass)
+    h, w = size(M_DOME, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h; u = xx / w
+    frost = lerp((150, 156, 164), (232, 236, 242), noise(h, w, 4, 3, seed=83))
+    star = np.abs(np.sin(u * math.pi * 6)) < 0.08 + 0.15 * v            # wire spokes meeting at the top
+    frost[star] *= 0.55
+    put(tex, M_DOME, frost * (0.85 + 0.15 * v)[..., None])
+    h, w = size(M_PIN, W, H)
+    put(tex, M_PIN, lerp((70, 72, 76), (168, 172, 178), noise(h, w, 3, 2, seed=84)))
+    return tex
+
+
+def fmine_spec():
+    return spec_map([(M_BODY, 150, 220, 8), (M_DOME, 90, 140, 4), (M_PIN, 200, 245, 4)])
+
+
+# ---------------------------------------------------------------------------- Hand Flare
+# A stubby flare: a waxed red paper tube with a white band, a turned wooden grip at one end and
+# a dark striker cap at the other. Along x (striker at +x), centred.
+HFLARE_TEX = 'TPhflare'
+H_TUBE = (0.0, 0.0, 1.0, 0.5)
+H_GRIP = (0.0, 0.5, 0.5, 1.0)
+H_CAP = (0.5, 0.5, 1.0, 1.0)
+
+
+def hflare_mesh():
+    m = Mesh([HFLARE_TEX + '.png'])
+    S = 12
+    m.lathe([(-0.36, 0.0), (-0.36, 0.030), (-0.35, 0.038), (-0.30, 0.040), (-0.26, 0.036), (-0.24, 0.044)], H_GRIP, S)
+    m.lathe([(-0.24, 0.044), (-0.23, 0.048), (0.22, 0.048), (0.23, 0.046)], H_TUBE, S)
+    m.lathe([(0.23, 0.046), (0.24, 0.052), (0.30, 0.052), (0.32, 0.044), (0.34, 0.026), (0.345, 0.0)], H_CAP, S, smooth=False)
+    return m
+
+
+def hflare_texture(W=512, H=512):
+    tex = np.zeros((H, W, 3), np.float32)
+    h, w = size(H_TUBE, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    t = yy / h
+    paper = lerp((116, 20, 16), (190, 44, 32), noise(h, w, 10, 3, seed=91))
+    wax = np.exp(-((xx / w - 0.25) / 0.07) ** 2) * 0.3
+    paper = paper * (1 + wax[..., None])
+    band = np.abs(t - 0.62) < 0.07
+    paper[band] = np.array([224, 216, 196], np.float32) * (0.9 + 0.1 * noise(h, w, 3, 1, seed=92)[band][:, None])
+    twine = (np.abs(t - 0.18) < 0.03) | (np.abs(t - 0.86) < 0.03)
+    paper[twine] = np.array([150, 120, 80], np.float32) * (0.8 + 0.4 * (np.sin(xx[twine] * 0.9) * 0.5 + 0.5))[:, None]
+    put(tex, H_TUBE, paper)
+    h, w = size(H_GRIP, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    put(tex, H_GRIP, lerp((60, 36, 20), (128, 84, 50), noise(h, w, 3, 3, seed=93) * 0.5 + (np.sin(yy * 0.6) * 0.5 + 0.5) * 0.5))
+    h, w = size(H_CAP, W, H)
+    cap = lerp((24, 22, 20), (70, 64, 58), noise(h, w, 3, 3, seed=94))
+    grit = noise(h, w, 1.5, 1, seed=95) > 0.72
+    cap[grit] = cap[grit] * 0.6 + np.array([120, 100, 60], np.float32) * 0.4
+    put(tex, H_CAP, cap)
+    return tex
+
+
+def hflare_spec():
+    return spec_map([(H_TUBE, 60, 110, 8), (H_GRIP, 20, 40, 4), (H_CAP, 10, 30, 4)])
+
+
+# ---------------------------------------------------------------------------- Scouting Orb
+# A ball of smoky violet glass in a brass cage (four meridian bands and an equator), with a small
+# brass crown at the top and a lens set in the front. Z up, centred.
+ORB_TEX = 'TPorb'
+O_BALL = (0.0, 0.0, 1.0, 0.75)          # u around, v from the bottom pole to the top pole
+O_CROWN = (0.0, 0.75, 1.0, 1.0)
+ORB_R = 0.12
+
+
+def orb_mesh():
+    m = Mesh([ORB_TEX + '.png'])
+    N = 14
+    prof = [(-ORB_R * math.cos(math.pi * i / N), ORB_R * math.sin(math.pi * i / N)) for i in range(N + 1)]
+    m.lathe(prof, O_BALL, 20, axis='z')
+    m.lathe([(ORB_R - 0.004, 0.034), (ORB_R + 0.010, 0.036), (ORB_R + 0.018, 0.026), (ORB_R + 0.022, 0.0)], O_CROWN, 12, axis='z', smooth=False)
+    m.lathe([(-ORB_R - 0.010, 0.0), (-ORB_R - 0.008, 0.026), (-ORB_R + 0.004, 0.034)], O_CROWN, 12, axis='z', smooth=False)
+    return m
+
+
+def orb_texture(W=512, H=512):
+    tex = np.zeros((H, W, 3), np.float32)
+    h, w = size(O_BALL, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h; u = xx / w
+    swirl = noise(h, w, 16, 4, seed=101)
+    wisps = (np.sin(u * 2 * math.pi * 3 + v * 10 + swirl * 6) * 0.5 + 0.5) ** 4
+    glass = lerp((22, 14, 36), (74, 50, 112), swirl) + np.array([120, 100, 170]) * (wisps * 0.35)[..., None]
+    hl = np.exp(-(((u - 0.3) / 0.05) ** 2 + ((v - 0.68) / 0.06) ** 2)) * 0.9
+    glass = glass + np.array([200, 190, 230]) * hl[..., None]
+    band = np.zeros_like(v)
+    for k in range(4):
+        du = np.minimum(np.abs(u - k / 4), 1 - np.abs(u - k / 4))
+        band = np.maximum(band, (du * w < 5.0).astype(np.float32))
+    band = np.maximum(band, (np.abs(v - 0.5) * h < 5.0).astype(np.float32))
+    brass = lerp((92, 64, 24), (206, 160, 80), noise(h, w, 6, 3, seed=102) ** 0.8)
+    col = glass * (1 - band[..., None]) + brass * band[..., None]
+    # the lens: a brass-ringed disc of clear green-tinted glass on the equator at the front
+    d = np.sqrt(((u - 0.125) * w * 0.5) ** 2 + ((v - 0.5) * h * 0.75) ** 2)
+    lens = d < 34
+    ring = (d >= 34) & (d < 44)
+    col[lens] = lerp((10, 30, 24), (60, 120, 96), noise(h, w, 4, 2, seed=103)[lens] * 0.5 + np.clip(1 - d[lens] / 34, 0, 1) * 0.3)
+    col[ring] = brass[ring] * 1.1
+    put(tex, O_BALL, col)
+    h, w = size(O_CROWN, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    knurl = (np.sin(xx / w * 2 * math.pi * 24) * 0.5 + 0.5) * 0.3
+    put(tex, O_CROWN, lerp((100, 70, 28), (220, 176, 96), noise(h, w, 4, 3, seed=104) * 0.7 + knurl))
+    return tex
+
+
+def orb_spec():
+    sp = spec_map([(O_CROWN, 180, 240, 4)])
+    h, w = size(O_BALL, 512, 512)
+    sp[:h, :w] = 215.0
+    return sp
+
+
+
 # ---------------------------------------------------------------------------- main
 MODELS = [
     # (package, model file name (<= 8 chars), mesh builder, texture name, painter)
@@ -1376,10 +1563,13 @@ MODELS = [
     ('flarearrows', 'tpflare', flare_mesh, FLARE_TEX, flare_texture, flare_spec),
     ('decoybell', 'tpbell', bell_mesh, BELL_TEX, bell_texture, bell_spec),
     ('markingdarts', 'tpmdart', mdart_mesh, MDART_TEX, mdart_texture, dart_spec),
-    ('listeningcone', 'tpcone', cone_mesh, CONE_TEX, cone_texture, cone_spec),
     ('glasseye', 'tpeye', eye_mesh, EYE_TEX, eye_texture, eye_spec),
     ('slowfall', 'tpslowf', slow_mesh, SLOW_TEX, slow_texture, slow_spec),
     ('vinearrows', 'tpvine', vine_mesh, VINE_TEX, vine_texture, vine_spec),
+    ('invisibility', 'tpinvis', invis_mesh, INVIS_TEX, invis_texture, invis_spec),
+    ('flashmines', 'tpfmine', fmine_mesh, FMINE_TEX, fmine_texture, fmine_spec),
+    ('flares', 'tphflare', hflare_mesh, HFLARE_TEX, hflare_texture, hflare_spec),
+    ('scoutorb', 'tporb', orb_mesh, ORB_TEX, orb_texture, orb_spec),
 ]
 
 

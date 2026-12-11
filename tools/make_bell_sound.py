@@ -2,7 +2,9 @@
 
 usage: python mods-src/tools/make_bell_sound.py        (needs numpy + ffmpeg; run WITHOUT -I)
 
-Writes decoybell/snd/SFX/tpbell_ring.ogg (the ring once it stops) and tpbell_bump.ogg (knocks).
+Writes decoybell/snd/SFX/tpbell_ring.ogg (the ring once it stops), tpbell_bump.ogg (knocks),
+tpbell_land.ogg (the thud as it lands) and tpbell_roll.ogg (a short stretch of rolling, played again and
+again while it rolls). Only the player hears them: the game's guards never hear raw sound files.
 """
 import os, subprocess, wave
 import numpy as np
@@ -69,6 +71,43 @@ def bump():
     return body
 
 
+def land():
+    """The landing: a heavier, duller thud of the brass ball on the floor, a short ring of the shell
+    and the pellet bouncing about inside."""
+    n = int(SR * 0.7)
+    t = np.arange(n) / SR
+    body = np.zeros(n)
+    for f, a, d in [(180, 1.0, 0.05), (410, 0.7, 0.04), (880, 0.45, 0.03), (1620, 0.3, 0.05), (2950, 0.12, 0.08)]:
+        body += a * np.exp(-t / d) * np.sin(2 * np.pi * f * t)
+    body += np.convolve(rng.normal(0, 1, n), np.ones(4) / 4, 'same') * np.exp(-t / 0.012) * 0.9
+    for k, at in enumerate([0.05, 0.11, 0.17, 0.22, 0.27, 0.31, 0.35]):
+        i = int(at * SR)
+        s = strike(3100 * rng.uniform(0.9, 1.12), 0.25, 0.22 * (0.8 ** k), bright=0.6)
+        body[i:i + len(s)] += s[:n - i]
+    body /= np.max(np.abs(body)) * 1.15
+    return body
+
+
+def roll(seconds=0.5):
+    """Rolling on stone: a low grinding rumble with the pellet ticking round inside. Played back to
+    back while the bell rolls, so both ends fade softly."""
+    n = int(SR * seconds)
+    t = np.arange(n) / SR
+    grit = rng.normal(0, 1, n)
+    rumble = np.convolve(grit, np.ones(40) / 40, 'same') * 2.2              # low, gravelly
+    rumble += np.convolve(grit, np.ones(8) / 8, 'same') * 0.35
+    rumble *= 0.75 + 0.25 * np.sin(2 * np.pi * 9.0 * t + rng.uniform(0, 6))   # the ball turning over
+    for at in np.arange(0.03, seconds - 0.05, 0.085):
+        i = int((at + rng.uniform(-0.01, 0.01)) * SR)
+        s = strike(3300 * rng.uniform(0.85, 1.15), 0.12, rng.uniform(0.06, 0.12), bright=0.55)
+        rumble[i:i + len(s)] += s[:n - i]
+    edge = int(SR * 0.04)
+    rumble[:edge] *= np.linspace(0, 1, edge)
+    rumble[-edge:] *= np.linspace(1, 0, edge)
+    rumble /= np.max(np.abs(rumble)) * 3.0                                  # quiet
+    return rumble
+
+
 def write(name, data, ogg=True):
     os.makedirs(OUT, exist_ok=True)
     wav = os.path.join(OUT, name + '.wav')
@@ -85,3 +124,5 @@ def write(name, data, ogg=True):
 if __name__ == '__main__':
     write('tpbell_ring', ring())
     write('tpbell_bump', bump())
+    write('tpbell_land', land())
+    write('tpbell_roll', roll())

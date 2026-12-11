@@ -1,10 +1,9 @@
 Title: Taffer's Thief Tweaks
 
-Nine mods for Thief: The Dark Project Remastered: new tools, permanent upgrades, changes to the shop, action wheels that can show the new items, music boxes, extra map pages, treasure notes, new climbing routes and night skies. Each works on its own, and they also work together.
+Eight mods for Thief: The Dark Project Remastered: new tools, changes to the shop, action wheels that can show the new items, music boxes, extra map pages, treasure notes, new climbing routes and night skies. Each works on its own, and they also work together.
 
 [list]
-[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion.
-[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes.
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Glass Eye, the Slow-Fall Potion, Flares, Flash Mines, the Invisibility Potion and the Scouting Orb.
 [*][b]Taffer's Economy[/b]: Persistent Purse (unspent gold carries over), Persistent Equipment (unused items carry over) and the Black Market (extra, randomly rolled offers).
 [*][b]Weapon Wheel+[/b]: look-alike action wheels that give the new items their own slots.
 [*][b]Music Boxes[/b]: fourteen antique music boxes in the grand houses, each with its own old tune.

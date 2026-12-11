@@ -1,5 +1,5 @@
 // ============================================================================
-//  Glass Eye  v1.1.4
+//  Glass Eye  v1.1.5
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A copper-cased scrying eye with a glass lens. Throw it (like a Flash Bomb) round a corner or into
@@ -22,7 +22,7 @@
 
 ::TPEye <- {
 
-    VERSION = "1.1.4"
+    VERSION = "1.1.5"
     TAG     = "GlassEye"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -44,7 +44,7 @@
     }
 
     // ---- Settings (defaults) -----------------------------------------------
-    PRICE        = 350
+    PRICE        = 500
     REGULAR_FROM = 4         // campaign position: Down in the Bonehoard
     EYE_HEIGHT   = 0.6       // ft above where the eye rests that the view is taken from
     MOVE_LIMIT   = 0.3       // ft you can drift before the view comes back to you
@@ -561,7 +561,7 @@
 // The Black Market and Found in the Levels (neither while you bring one from your last mission),
 // Persistent Equipment (carries 1) and Weapon Wheel+ (the eye and its Look on the tools wheel).
 ::TPEye.RegisterTool(1, [1, 1, 1],
-    { wheel = "tools", after = ["tp_listencone", "compass"], key = "tp_glasseye", arch = [::TPEye.ARCH, ::TPEye.LOOK_ARCH] },
+    { wheel = "tools", after = "compass", key = "tp_glasseye", arch = [::TPEye.ARCH, ::TPEye.LOOK_ARCH] },
     { canOffer = function() { return !::TPEye.Owned(); }, canFind = function() { return !::TPEye.Owned(); } });
 
 // On the eye (set by tp_glasseye.dml).

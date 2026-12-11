@@ -1,0 +1,29 @@
+DML1
+
+// Scouting Orb
+#script "Squirrel"
+
+// The orb: a tool (like the Compass). Using it throws one, and your view goes with it:
+// sq_scripts/tp_scoutorb.nut makes "use" run TPScoutOrbScript, which throws it itself (so using
+// another while you look through one brings your view back instead of throwing it).
+CreateArch "Tulz" "TP_ScoutOrb"
+{
+	+ObjProp "SalePrice" = 300
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPScoutOrbScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop and runs the view.
+CreateArch "MetaProperty" "TP_OrbMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPOrbCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_OrbMP"

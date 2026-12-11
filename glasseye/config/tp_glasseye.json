@@ -17,7 +17,7 @@
   },
   "settings": {
     "enabled": true,
-    "price": 350,
+    "price": 500,
     "shopFrom": "Bonehoard",
     "eyeHeight": 0.6,
     "moveLimit": 0.3,

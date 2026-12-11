@@ -9,7 +9,7 @@ DML1
 // pick-up behaviour are copied from the Rope Arrow by sq_scripts/tp_vinearrows.nut.
 CreateArch "Projectile" "TP_VineArrow"
 {
-	+ObjProp "SalePrice" = 300
+	+ObjProp "SalePrice" = 200
 	+ObjProp "StackCount" = 1
 	+ObjProp "Scripts"
 	{

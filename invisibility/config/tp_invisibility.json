@@ -1,0 +1,37 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price per potion.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopStack": "Potions for sale in each shop.",
+    "seconds": "How long one potion lasts, in seconds. Drinking another while one works starts the time again.",
+    "warnSeconds": "For this many seconds before it wears off, the HUD eye flickers and fades.",
+    "drinkSound": "Game sound played when you drink it (\"\" for none).",
+    "showIcon": "true: a small eye by the light gem shows while it works. false: no HUD eye.",
+    "iconX": "HUD eye position: right of the screen's centre, in HUD units (the HUD is 480 units tall; negative is left).",
+    "iconY": "HUD eye position: up from the bottom of the screen.",
+    "iconSize": "HUD eye size.",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and potions per offer (offered only before the regular shop sells them).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 600,
+    "shopFrom": "Bonehoard",
+    "shopStack": 1,
+    "seconds": 10.0,
+    "warnSeconds": 3.0,
+    "drinkSound": "potion_air",
+    "showIcon": true,
+    "iconX": -52.0,
+    "iconY": 16.0,
+    "iconSize": 26.0,
+    "name": "Invisibility Potion",
+    "description": "A draught so clear you can hardly see it in the vial. For ten seconds after you drink it no one can see you, though they can still hear you. The eye by the light gem fades as it wears off.",
+    "blackMarket": {"tier": 2, "min": 1, "max": 1},
+    "debug": false
+  }
+}

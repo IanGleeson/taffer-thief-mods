@@ -1,0 +1,57 @@
+DML1
+
+// Flares
+#script "Squirrel"
+
+// A flare in your pack: a tool (like the Compass). Using it lights one: sq_scripts/tp_flares.nut
+// makes "use" run TPFlareScript, which takes one from the stack and hands you a burning one.
+CreateArch "Tulz" "TP_Flare"
+{
+	+ObjProp "SalePrice" = 25
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPFlareScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// A burning flare: held, it lights you and the room round you; used, it's thrown like a Flash
+// Bomb (a grenade), and lights wherever it lands until it burns out. You can pick it up again.
+//  - CollisionType 1 (bounce only) stops the engine destroying it on impact.
+CreateArch "Grenadz" "TP_LitFlare"
+{
+	+ObjProp "CollisionType" = 1
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPLitFlareScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// The light of a flare in your hand: a light with no body, carried along with you.
+CreateArch "Physical" "TP_FlareGlow"
+
+// Controller on the player: stocks the shop.
+CreateArch "MetaProperty" "TP_HFlareMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPHFlareCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_HFlareMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_HFlareNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPHFlareNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_HFlareNetMP"

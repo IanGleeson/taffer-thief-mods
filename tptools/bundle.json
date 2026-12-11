@@ -6,9 +6,12 @@
 		"flarearrows",
 		"decoybell",
 		"markingdarts",
-		"listeningcone",
 		"glasseye",
 		"slowfall",
+		"flares",
+		"flashmines",
+		"invisibility",
+		"scoutorb",
 		"levelfinds"
 	]
 }

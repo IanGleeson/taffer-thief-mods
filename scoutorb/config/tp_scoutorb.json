@@ -1,0 +1,29 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price per orb.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopStack": "Orbs for sale in each shop.",
+    "throwSpeed": "How hard you throw it, in feet per second.",
+    "eyeHeight": "Once the orb stops, the view is taken from this far above it (feet).",
+    "lens": "true: the view is framed by the orb's frosted glass. false: a clear view.",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and orbs per offer (offered only before the regular shop sells them).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 300,
+    "shopFrom": "Bonehoard",
+    "shopStack": 2,
+    "throwSpeed": 28.0,
+    "eyeHeight": 0.35,
+    "lens": true,
+    "name": "Scouting Orb",
+    "description": "A ball of smoky glass in a brass cage. Use it to throw it and see from wherever it goes. Move, or press use again, to bring your view back, then pick the orb up again.",
+    "blackMarket": {"tier": 1, "min": 1, "max": 1},
+    "debug": false
+  }
+}

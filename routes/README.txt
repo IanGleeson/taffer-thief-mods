@@ -66,9 +66,8 @@ KNOWN LIMITATIONS
     the mod list, and it doesn't combine with other mods that replace the
     same missions. If Nightdive update T1 Fixed's missions, this mod's
     copies stay as they were until it is rebuilt.
-  - A rope needs room to hang: on the tallest climbs the end of a vanilla
-    rope hangs a few feet above the floor, so jump to catch it. With the
-    Longer Ropes upgrade it reaches the ground.
+  - A rope needs room to hang: on the tallest climbs the end of the rope
+    hangs a few feet above the floor, so jump to catch it.
 
 SETTINGS
   config/tp_routes.json inside the mod holds the settings, each one explained:
@@ -91,12 +90,12 @@ INSTALLING
   To turn it off, select it there and click Disable (or Remove), then Apply.
 
 THE FAMILY OF MODS
-  Nine mods that work alone or together:
+  Eight mods that work alone or together:
     Taffer's Tools     - new tools for a thief: Sleep Darts, Vine Arrows,
                          Smoke Bombs, Flare Arrows, the Decoy Bell, Marking
-                         Darts, the Listening Cone, the Glass Eye and the
-                         Slow-Fall Potion
-    Taffer's Upgrades  - permanent upgrades, bought once: Longer Ropes
+                         Darts, the Glass Eye, the Slow-Fall Potion,
+                         Flares, Flash Mines, the Invisibility Potion and
+                         the Scouting Orb
     Taffer's Economy   - Persistent Purse, Persistent Equipment and the
                          Black Market
     Weapon Wheel+      - the action wheels, able to show the new items
@@ -108,7 +107,7 @@ THE FAMILY OF MODS
                          missions that have open sky
   Together: the Black Market can offer the new tools early, and Weapon
   Wheel+ gives them all proper wheel slots.
-  (The tools, upgrades and shop changes come as packs, not one mod per item,
+  (The tools and shop changes come as packs, not one mod per item,
   because the remaster only keeps the first 255 characters of its list of
   enabled mods. With a mod per item the list overflows and missions fail
   to load.)

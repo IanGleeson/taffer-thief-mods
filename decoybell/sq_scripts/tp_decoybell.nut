@@ -1,13 +1,14 @@
 // ============================================================================
-//  Decoy Bell  v1.0.4
+//  Decoy Bell  v1.1.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ball like a sleigh bell, with a little clockwork striker inside.
 //  Throw it (like a Flash Bomb) and it rolls a long way - about 40 ft on a flat
-//  floor, bouncing off walls - without a sound a guard would notice. Once it
-//  comes to rest, the clockwork rings it for a few seconds: guards who hear it
-//  come to investigate the spot, the way they do for a Noisemaker arrow. It's
-//  spent after ringing and can't be picked up again.
+//  floor, bouncing off walls - without a sound a guard would notice (you hear
+//  it land, roll and knock, from our own sound files, which guards never
+//  hear). Once it comes to rest, the clockwork rings it for a few seconds:
+//  guards who hear it come to investigate the spot, the way they do for a
+//  Noisemaker arrow. It's spent after ringing and can't be picked up again.
 //
 //  How the guards hear it: the game's guards only react to its own sound
 //  "schemas". The bell rings with its own sound for you, and at the same moment
@@ -22,7 +23,7 @@
 
 ::TPBell <- {
 
-    VERSION = "1.0.4"
+    VERSION = "1.1.0"
     TAG     = "DecoyBell"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -39,6 +40,8 @@
         lureSchema     = ["LURE_SCHEMA", "text"]
         ringSound      = ["RING_SOUND", "text"]
         bumpSound      = ["BUMP_SOUND", "text"]
+        landSound      = ["LAND_SOUND", "text"]
+        rollSound      = ["ROLL_SOUND", "text"]
         name           = ["NAME", "text"]
         description    = ["DESC", "text"]
         blackMarket    = ["CFG_BM", "table"]
@@ -56,6 +59,8 @@
     LURE_SCHEMA   = "noisemaker"   // the game sound guards react to (started and silenced at once)
     RING_SOUND    = "tpbell_ring"  // what you hear (snd/SFX/tpbell_ring.ogg); "" = none
     BUMP_SOUND    = "tpbell_bump"  // soft knock when it hits something (you only); "" = none
+    LAND_SOUND    = "tpbell_land"  // thud as it lands (you only); "" = none
+    ROLL_SOUND    = "tpbell_roll"  // quiet rumble and rattle while it rolls (you only); "" = none
     BM_TIER = 1, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, bells per offer
     DEBUG         = false
 
@@ -73,6 +78,8 @@
     ROLL_TIMEOUT = 20.0                // seconds after landing it rings anyway
     BUMP_MIN_SPEED = 3.0               // ft/s change needed for a knock
     BUMP_GAP     = 250                 // ms between knocks
+    ROLL_GAP     = 460                 // ms: the rolling sound is played again this often (it's 0.5 s long)
+    ROLL_MIN_SPEED = 2.0               // ft/s: slower than this it rolls without a sound
     RADIUS       = 0.21                // ft: the ball (its spin matches its speed)
 
     player = 0
@@ -252,8 +259,8 @@ class TPDecoyBellScript extends ::TPItemScript
         if (InInventory() || ::TPBell.IsPlaced(self)) return;   // carried, or left lying in the mission
         local other = message().collObj;
         if (other != 0 && other == ::TPBell.player) return;            // leaving the thrower's hand
-        Bump();
-        if (Get("state", 0) != 0) return;
+        if (Get("state", 0) != 0) { Bump(); return; }
+        Land();
         if (::TPNet.IsTwin(self)) return;      // co-op: the other player's bell rings where theirs stops (TPBellRingAt)
         // Landed: start rolling, away from the thrower
         local p = Object.Position(self), v = vector();
@@ -275,6 +282,22 @@ class TPDecoyBellScript extends ::TPItemScript
         SetData("gen", g);
         SetOneShotTimer("TPBellTick", ::TPBell.TICK, g);
         ::TPBell.Dbg("bell " + self + " landed, rolling " + format("%.2f %.2f", dx, dy) + " at " + format("%.1f", hs) + " ft/s");
+    }
+
+    // The thud as it lands, for the player (guards never hear our own sound files).
+    function Land()
+    {
+        SetData("bumpAt", Engine.SimTime());          // (no knock on top of it)
+        if (::TPBell.LAND_SOUND != "") try { Sound.PlayAtObject(self, ::TPBell.LAND_SOUND, self); } catch (e) {}
+    }
+    // The rolling sound, played again as each one runs out while it still rolls fast enough.
+    function RollSound(hs)
+    {
+        if (::TPBell.ROLL_SOUND == "" || hs < ::TPBell.ROLL_MIN_SPEED) return;
+        local now = Engine.SimTime();
+        if (now - Get("rollAt", -100000) < ::TPBell.ROLL_GAP) return;
+        SetData("rollAt", now);
+        try { Sound.PlayAtObject(self, ::TPBell.ROLL_SOUND, self); } catch (e) {}
     }
 
     // A soft knock for the player when it hits something (guards don't hear it).
@@ -328,6 +351,7 @@ class TPDecoyBellScript extends ::TPItemScript
         SetData("dist", dist); SetData("lx", p.x); SetData("ly", p.y);
         local hs = sqrt(v.x * v.x + v.y * v.y);
         local secs = (Engine.SimTime() - GetData("landed")) / 1000.0;
+        RollSound(hs);
         if (hs > 0.5) {   // a creature in the way: bounce off it (half the speed, like its walls)
             local hit = T.CreatureAhead(self, p, v);
             if (hit != null) {

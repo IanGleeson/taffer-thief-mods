@@ -8,7 +8,7 @@ DML1
 //  - CollisionType 9: bounce, no self-destruction.
 CreateArch "Grenadz" "TP_GlassEye"
 {
-	+ObjProp "SalePrice" = 350
+	+ObjProp "SalePrice" = 500
 	+ObjProp "CollisionType" = 9
 	+ObjProp "Scripts"
 	{

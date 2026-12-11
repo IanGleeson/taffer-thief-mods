@@ -16,12 +16,12 @@ INSTALL = """INSTALLING
   inventory."""
 
 FAMILY = """THE FAMILY OF MODS
-  Nine mods that work alone or together:
+  Eight mods that work alone or together:
     Taffer's Tools     - new tools for a thief: Sleep Darts, Vine Arrows,
                          Smoke Bombs, Flare Arrows, the Decoy Bell, Marking
-                         Darts, the Listening Cone, the Glass Eye and the
-                         Slow-Fall Potion
-    Taffer's Upgrades  - permanent upgrades, bought once: Longer Ropes
+                         Darts, the Glass Eye, the Slow-Fall Potion,
+                         Flares, Flash Mines, the Invisibility Potion and
+                         the Scouting Orb
     Taffer's Economy   - Persistent Purse, Persistent Equipment and the
                          Black Market
     Weapon Wheel+      - the action wheels, able to show the new items
@@ -33,7 +33,7 @@ FAMILY = """THE FAMILY OF MODS
                          missions that have open sky
   Together: the Black Market can offer the new tools early, and Weapon
   Wheel+ gives them all proper wheel slots.
-  (The tools, upgrades and shop changes come as packs, not one mod per item,
+  (The tools and shop changes come as packs, not one mod per item,
   because the remaster only keeps the first 255 characters of its list of
   enabled mods. With a mod per item the list overflows and missions fail
   to load.)"""
@@ -71,16 +71,20 @@ BUNDLE_SETTINGS = """SETTINGS
   reported in darkscript.log and skipped."""
 
 BUNDLE_INTRO = {
-    'tptools': """  Nine new tools for a thief, each sold in the shop with its own model:
-    Sleep Darts      - knock out guards who haven't noticed anything
-    Vine Arrows      - a rope arrow that catches on stone, tile and metal
-    Smoke Bombs      - a thrown cloud guards can't see through
-    Flare Arrows     - light up the dark and burn the undead
-    Decoy Bell       - rolls away in silence, then rings to draw guards
-    Marking Darts    - tag a guard and see where he is, through walls
-    Listening Cone   - hear who's beyond a wall, and where (off by default)
-    Glass Eye        - throw it, then look through it (guards may take it)
-    Slow-Fall Potion - fall slowly, land softly and jump higher for 30 s
+    'tptools': """  Twelve new tools for a thief, each sold in the shop with its own model:
+    Sleep Darts         - knock out guards who haven't noticed anything
+    Vine Arrows         - a rope arrow that catches on stone, tile and metal
+    Smoke Bombs         - a thrown cloud guards can't see through
+    Flare Arrows        - light up the dark and burn the undead
+    Decoy Bell          - rolls away unheard by guards, then rings to draw them
+    Marking Darts       - tag a guard and see where he is, through walls
+    Glass Eye           - throw it, then look through it (guards may take it)
+    Slow-Fall Potion    - fall slowly (and walk slowly) for 5 s
+  and four from Thief II:
+    Flares              - light one to see by, then throw it
+    Flash Mines         - a mine that goes off as a Flash Bomb
+    Invisibility Potion - no one can see you for 10 s
+    Scouting Orb        - throw it and see from where it lands
   Now and then one of them turns up in a mission, in a chest or footlocker,
   or with Climbing Routes at the top of a climb (Found in the Levels).
   Each is bought in the shop, like the game's own equipment, and can be
@@ -111,11 +115,14 @@ CONFIG = {
     'flarearrows':  ('tp_flarearrows.json', "price, stock, when they're sold, how long and how bright a flare\n  burns, how it treats the undead, its sparks and sounds", '"seconds": 15'),
     'decoybell':    ('tp_decoybell.json', "price, stock, when they're sold, how far and fast it rolls, how long\n  it rings, the sound guards are told about and its own sounds", '"rollDistance": 60'),
     'markingdarts': ('tp_markingdarts.json', "price, stock, when they're sold, how long a mark lasts and the sting", '"markSeconds": 300'),
-    'listeningcone': ('tp_listeningcone.json', "price, when it's sold, reach, how far you hear, how long markers\n  linger", '"hearing": 60'),
     'glasseye':     ('tp_glasseye.json', "price, when it's sold, the view's height, how much you can move,\n  whether guards take it and how much light they need to see it", '"guardsTakeIt": false'),
     'vinearrows':   ('tp_vinearrows.json', "price, stock, when they're sold, which surfaces a vine catches on,\n  and the vine look", '"price": 250'),
     'levelfinds':   ('tp_levelfinds.json', "how many finds a mission has, from which mission, and how often\n  each tool is the one found", '"perMission": 0.5'),
-    'slowfall':     ('tp_slowfall.json', "price, stock, when it's sold, how long it lasts, the gravity, the\n  fall speed limit and the HUD feather", '"seconds": 45'),
+    'slowfall':     ('tp_slowfall.json', "price, stock, when it's sold, how long it lasts, the gravity, how\n  much a fall is checked, walking speed, a fall speed limit and the HUD\n  feather", '"moveSpeed": 1'),
+    'flares':       ('tp_flares.json', "price, stock, when they're sold, how long they burn, how bright they\n  are in your hand and thrown, the light's colour, the sparks and sounds", '"seconds": 30'),
+    'flashmines':   ('tp_flashmines.json', "price, stock, when they're sold, how long they take to arm, how close\n  someone must come, and whether they go off for you", '"triggersOnYou": false'),
+    'invisibility': ('tp_invisibility.json', "price, stock, when it's sold, how long it lasts and the HUD eye", '"seconds": 15'),
+    'scoutorb':     ('tp_scoutorb.json', "price, stock, when they're sold, how hard you throw it, the view's\n  height and the frosted lens", '"lens": false'),
     'treasurenotes': ('tp_treasurenotes.json', "whether notes are sold in the shop and put in the levels, and the\n  shop prices", '"priceScale": 50'),
     'mapfragments': ('tp_mapfragments.json', "the price, whether the fragment is sold in the shop and whether the\n  scrap is put in the level", '"price": 40'),
     'routes':       ('tp_routes.json', "whether the floor-level crawlspaces can be opened and whether the\n  caches get the extra gold and tools", '"floorShortcuts": false'),
@@ -224,9 +231,8 @@ KNOWN LIMITATIONS
     the mod list, and it doesn't combine with other mods that replace the
     same missions. If Nightdive update T1 Fixed's missions, this mod's
     copies stay as they were until it is rebuilt.
-  - A rope needs room to hang: on the tallest climbs the end of a vanilla
-    rope hangs a few feet above the floor, so jump to catch it. With the
-    Longer Ropes upgrade it reaches the ground."""),
+  - A rope needs room to hang: on the tallest climbs the end of the rope
+    hangs a few feet above the floor, so jump to catch it."""),
 'blackmarket': ("BlackMarket", """WHAT IT DOES
   Before each mission a fence slips a few extra items into the shop: 2 to 4
   Black Market offers, marked "(Black Market)" with their price compared to
@@ -243,11 +249,10 @@ KNOWN LIMITATIONS
     restarting the mission doesn't reroll them. (One exception: if you
     skipped Training, restarting Lord Bafford's Manor rolls new offers
     there.)
-  - With the other mods: offers the new tools (Sleep Darts, Smoke Bombs,
-    Vine Arrows, Longer Ropes and the rest) a few missions before they
-    reach the regular shop. Marking Darts are sold from the first shop,
-    so they're never offered. One-time upgrades are never offered once you
-    own them, and never in both shops."""),
+  - With Taffer's Tools: offers the new tools (Sleep Darts, Smoke Bombs,
+    Vine Arrows and the rest) a few missions before they reach the regular
+    shop. Marking Darts are sold from the first shop, so they're never
+    offered."""),
 
 'sleepdarts': ("SleepDarts", """WHAT IT DOES
   A new arrow: a needle dart with a small vial of sleeping draught. Shoot an
@@ -370,9 +375,11 @@ SELECTING IT
   show items added by mods:
     Z  weapons - Taffer's Tools' Sleep Darts, Flare Arrows and Marking Darts
                  join at the bottom, Vine Arrows beside the Rope Arrow
-    X  tools   - its Smoke Bombs and Decoy Bells sit beside the Flash Bomb,
-                 the Listening Cone and Glass Eye beside the Compass,
-                 the Slow-Fall Potion beside the Speed Potion
+    X  tools   - its Smoke Bombs, Decoy Bells and Flares sit beside the
+                 Flash Bomb, Flash Mines beside the Mine, the Glass Eye
+                 and Scouting Orb beside the Compass, and
+                 the Slow-Fall and Invisibility Potions beside the Speed
+                 Potion
     V  items   - keys, scrolls, loot and everything else you carry
 
   Same layout and behaviour as the original: hold the key, point the cursor
@@ -526,7 +533,8 @@ SELECTING IT
 
   - Roll it down a corridor or across a courtyard to draw guards away from
     where you want to go.
-  - You hear a soft knock when it lands or hits something; the guards don't.
+  - You hear it land with a thud, rumble and rattle as it rolls, and knock
+    when it hits something. The guards hear none of that, only the ring.
   - Single use: once it has rung it's spent, and can't be picked up again.
     (Pick it up before it stops and you can throw it again.)
   - Sold in the regular shop from Cragscleft Prison: 3 per mission, {price} gold
@@ -553,24 +561,6 @@ SELECTING IT
 SELECTING IT
   - With Weapon Wheel+: hold Z. It sits at the bottom of the weapons wheel.
   - Without it: cycle to it with the next/previous weapon keys."""),
-'listeningcone': ("ListeningCone", """WHAT IT DOES
-  A brass ear-trumpet. Put it to a wall or door and hold the item key (right
-  mouse button by default), or click it once to start and again to stop. After a
-  moment you can tell where the creatures beyond are: a small marker shows
-  each one within earshot (about 45 ft), through the wall, coloured by how
-  alert it is. Keep still: moving ends it. The markers fade a few seconds
-  after you stop listening.
-
-  - OFF BY DEFAULT: hearing guards through walls makes the game a lot
-    easier, so the cone isn't sold unless you switch it on. Create
-    tp_listeningcone.json in the Saved Games folder (see SETTINGS) holding
-      { "settings": { "enabled": true } }
-  - Bought for each mission, like other equipment. Sold in the regular shop
-    from Cragscleft Prison: {price} gold.
-
-SELECTING IT
-  - With Weapon Wheel+: hold X. It sits beside the Compass.
-  - Without it: cycle to it with the next/previous item keys."""),
 'glasseye': ("GlassEye", """WHAT IT DOES
   A copper-cased scrying eye with a glass lens. Throw it (like a flash bomb)
   round a corner or into a room. It lands without a sound guards notice.
@@ -594,15 +584,14 @@ SELECTING IT
 
 SELECTING IT
   - With Weapon Wheel+: hold X. The eye and its Look sit beside the
-    Listening Cone.
+    Compass.
   - Without it: cycle to it with the next/previous item keys."""),
 'levelfinds': ("LevelFinds", """WHAT IT DOES
   Now and then one of the tools turns up in a mission: a few Sleep Darts in
   a footlocker, a Slow-Fall Potion in a cabinet. About one find per mission
   on average (none in some, two in others), from Lord Bafford's Manor on.
 
-  - Only tools that are switched on are found (so no Listening Cone unless
-    you've switched it on).
+  - Only tools that are switched on are found.
   - Finds go into chests, footlockers, cabinets and money boxes, mostly
     ones that already hold something. The two missions without any have
     theirs lying beside loot instead.
@@ -614,19 +603,91 @@ SELECTING IT
   - They're chosen when a mission starts. Loading a saved game keeps them;
     restarting the mission chooses again."""),
 'slowfall': ("SlowFall", """WHAT IT DOES
-  A flask of pale, cloudy draught with a grey feather tied at the neck.
-  Drink it (use it from your inventory) and for 30 seconds you are lighter.
-  Gravity is halved, so your jumps go about twice as high, and you can't
-  fall faster than a slow drift, so no drop hurts you, however high.
+  A flask of pale, cloudy draught with a grey feather tied at the neck. It
+  works as Thief II's does. Drink it (use it from your inventory) and for 5
+  seconds gravity is halved and you walk and run at half speed. Drunk in
+  mid-fall, it halves the speed you're already falling at. A long drop
+  can still hurt, only less.
 
   - A small feather beside the light gem shows while it works. Over the
-    last 5 seconds it flickers and fades.
-  - Drinking another while one is working starts the 30 seconds again.
+    last 2 seconds it flickers and fades.
+  - Drinking another while one is working starts the 5 seconds again.
+  - Everything about it is in its settings file: how long it lasts, the
+    gravity, how much a fall is checked, your walking speed, and a limit
+    on how fast you can fall (with "seconds": 30, "moveSpeed": 1 and
+    "maxFallSpeed": 8 you float for half a minute and no fall hurts).
   - Sold in the regular shop from Cragscleft Prison: 2 per mission,
     {price} gold each.
 
 SELECTING IT
   - With Weapon Wheel+: hold X. It sits beside the Speed Potion.
+  - Without it: cycle to it with the next/previous item keys."""),
+'flares': ("Flares", """WHAT IT DOES
+  A short red flare, as in Thief II. Use one from your inventory and it
+  lights in your hand: the room round you is lit red-orange, and so are
+  you, so the light gem shows it. Use the burning flare and you throw it; it lights
+  wherever it lands, with sparks and a hiss, until it burns out.
+
+  - A flare burns for 20 seconds from when you light it, in your hand or
+    thrown. It dims over its last moments and goes out.
+  - A thrown flare can be picked up again while it burns.
+  - Guards see you by its light just as they would by a torch's.
+  - Sold in the regular shop from Lord Bafford's Manor: 4 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Flash Bomb. While you
+    hold a burning one, that slot picks it, ready to throw.
+  - Without it: cycle to it with the next/previous item keys."""),
+'flashmines': ("FlashMine", """WHAT IT DOES
+  A squat brass mine with a frosted glass dome over a charge of flash
+  powder, as in Thief II. Throw it like the game's own mine. Once it has
+  come to rest it ticks while it arms (2 seconds); after that, anyone who
+  comes within about 4 feet of it sets it off. It goes up as a Flash Bomb,
+  blinding everyone looking at it.
+
+  - It goes off for you too, the same as the game's mines, but only once
+    you've stepped clear of it after it armed. A mine that lands at your
+    feet waits for you to walk away.
+  - Once armed it can't be picked up again.
+  - Guards, beasts and the undead all set it off.
+  - Sold in the regular shop from Cragscleft Prison: 2 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Mine.
+  - Without it: cycle to it with the next/previous item keys."""),
+'invisibility': ("Invisibility", """WHAT IT DOES
+  A slim vial of a draught so clear you can hardly see it, as in Thief II.
+  Drink it (use it from your inventory) and for 10 seconds no one can see
+  you, however bright the light. The light gem goes dark.
+
+  - They can still hear you, and a guard who walks into you knows you're
+    there. A guard who is already hunting you keeps searching.
+  - A small eye beside the light gem shows while it works. Over the last
+    3 seconds it flickers and fades.
+  - Drinking another while one is working starts the 10 seconds again.
+  - Sold in the regular shop from Down in the Bonehoard: 1 per mission,
+    {price} gold.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Slow-Fall Potion.
+  - Without it: cycle to it with the next/previous item keys."""),
+'scoutorb': ("ScoutOrb", """WHAT IT DOES
+  A ball of smoky violet glass in a brass cage, as in Thief II. Use it and
+  you throw it, and your view goes with it: you see from the orb as it
+  flies and rolls, and from just above it once it stops. The view is
+  framed by the orb's frosted glass.
+
+  - Move, or press use again, and your view comes back.
+  - The orb stays where it landed. Walk over and pick it up to use it
+    again.
+  - Guards pay it no mind, and it lands without a sound they notice.
+  - Sold in the regular shop from Down in the Bonehoard: 2 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Glass Eye.
   - Without it: cycle to it with the next/previous item keys."""),
 }
 

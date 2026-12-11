@@ -42,9 +42,9 @@ New guard speech is not possible without a rebuilt gamesys.
 | Idea | Source | Notes | Effort |
 |---|---|---|---|
 | Pinch out candles | The Dark Mod | Frob a lit candle to put it out. Pairs with guards relighting. | S |
-| Hand-thrown flare | Thief 2 | The `LightFlare` and `IllumeBearer` scripts are in the remaster's DLL. Needs archetypes and a model. | S |
-| Flash mine | Thief 2, The Dark Mod | Child of the mine that fires the flash bomb effect. | S |
-| Invisibility or Shadow Draught | Thief 2, The Dark Mod | Reuse the smoke bomb's light-gem trick. The Dark Mod uses 8 s, Thief 2 10 s. | S |
+| Hand-thrown flare | Thief 2 | BUILT 2026-12-11 as Flares (tftools 1.3.0). The native `LightFlare` works (tested) but ours is Squirrel: lit in hand (bodiless light attached to Garrett), thrown as a grenade. | S |
+| Flash mine | Thief 2, The Dark Mod | BUILT 2026-12-11 as Flash Mines (tftools 1.3.0): drops a real Flash Bomb on the spot (native blinding, tested). | S |
+| Invisibility Potion (the Shadow Draught idea, dropped 2026-12-11 as the same thing) | Thief 2, The Dark Mod | BUILT 2026-12-11 as the Invisibility Potion (tftools 1.3.0), with Thief 2's own trick: AI_Visibility held at 0 and its "Last update time" kept ahead of now. | S |
 | Magpie's Eye draught | System Shock 2 (psi radar) | Loot within about 40 ft glints on screen for 20 s (`DarkOverlay.WorldToScreen`). | S |
 | Hooded lantern | The Dark Mod | Carried light that also raises the light gem. Reuse the flare-arrow light. | S-M |
 | Disarm mines with lockpicks | The Dark Mod | Gives the mine back as an item. | S |
@@ -72,7 +72,7 @@ New guard speech is not possible without a rebuilt gamesys.
 
 - Slow-Fall: a warning sound 1.5 s before it ends and more steering in the air (The Dark Mod does both).
 - Vine arrows: a water arrow on a vine makes it longer (The Dark Mod).
-- Glass Eye: the Thief 2 scouting-orb frosted-lens overlay (`RES/camera.crf`); the engine seems to have the code for it.
+- Glass Eye: the Thief 2 scouting-orb frosted-lens overlay (`RES/camera.crf`); the engine seems to have the code for it. (The Scouting Orb, built 2026-12-11, draws its own lens as an overlay picture.)
 - Music boxes: Thief 2's `Victrola` script is in the remaster's DLL; Thief 2 and The Dark Mod both have phonograph or music-box models and tunes.
 
 ## Rain, snow and fog

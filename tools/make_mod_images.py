@@ -251,17 +251,6 @@ def markdart():
     return bg
 
 
-def cone():
-    bg = background((24, 22, 20))
-    d = ImageDraw.Draw(bg)
-    d.rectangle([396, 40, 412, 290], fill=(46, 42, 40, 255))          # the wall
-    for (x, y, c) in [(470, 110, (150, 200, 235)), (500, 210, (150, 200, 235)), (452, 250, (235, 210, 90))]:
-        marker(bg, x, y, 14, c)
-    place(bg, item('tp_listencone', 300, 10), 225, 165, glow=(150, 110, 50))
-    caption(bg, 'Listening Cone', 'hear who is beyond the wall')
-    return bg
-
-
 def glasseye():
     bg = background((20, 24, 24))
     place(bg, item('tp_glasseye', 200), 278, 150, glow=(60, 130, 100))
@@ -276,9 +265,9 @@ def tools():
     place(bg, item('tp_markdart', 250, -8), 410, 62)
     place(bg, item('tp_flarearrow', 250, 8), 146, 118)
     place(bg, item('tp_vinearrow', 250, 8), 410, 118)
-    for i, (k, sz) in enumerate([('tp_smokebomb', 86), ('tp_decoybell', 70), ('tp_slowfall', 92), ('tp_listencone', 104), ('tp_glasseye', 70)]):
+    for i, (k, sz) in enumerate([('tp_smokebomb', 86), ('tp_decoybell', 70), ('tp_slowfall', 92), ('tp_scoutorb', 80), ('tp_glasseye', 70)]):
         place(bg, item(k, sz), 78 + i * 100, 205)
-    caption(bg, "Taffer's Tools", 'nine new tools for a thief')
+    caption(bg, "Taffer's Tools", 'twelve new tools for a thief')
     return bg
 
 
@@ -367,7 +356,7 @@ def coop():
 
 IMAGES = {'thiefpurse': purse, 'blackmarket': market, 'sleepdarts': darts,
           'ropeupgrades': ropes, 'smokebombs': smoke, 'weaponwheel': wheel, 'musicbox': musicbox, 'flarearrows': flares, 'decoybell': bell,
-          'markingdarts': markdart, 'listeningcone': cone, 'glasseye': glasseye,
+          'markingdarts': markdart, 'glasseye': glasseye,
           'tpupgrades': lambda: ropes("Taffer's Upgrades", 'permanent upgrades, bought once'),
           'tptools': tools, 'tpeconomy': economy, 'mapfragments': mapfrags, 'treasurenotes': tnotes,
           'tpvisuals': nightsky, '_coop/tfcoop': coop}

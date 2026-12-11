@@ -1,0 +1,42 @@
+DML1
+
+// Invisibility Potion
+#script "Squirrel"
+
+// The potion: a child of the game's Potions (like the Speed and Breath Potions). Drunk with the
+// item key: sq_scripts/tp_invisibility.nut sets its look and makes "use" run TPInvisPotion
+// (which drinks one from the stack).
+CreateArch "Potions" "TP_InvisPotion"
+{
+	+ObjProp "SalePrice" = 600
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPInvisPotion"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop, runs the effect and its HUD eye.
+CreateArch "MetaProperty" "TP_InvisMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPInvisCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_InvisMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_InvisNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPInvisNet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_InvisNetMP"

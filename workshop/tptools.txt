@@ -1,6 +1,6 @@
 Title: Taffer's Tools
 
-Nine new tools for a thief, sold in the shop between missions.
+Twelve new tools for a thief, sold in the shop between missions. Four of them come from Thief II.
 
 [h2]What's in it[/h2]
 [list]
@@ -8,11 +8,14 @@ Nine new tools for a thief, sold in the shop between missions.
 [*][b]Vine Arrows[/b]: a rope arrow whose vine catches on stone, tile and metal as well as wood.
 [*][b]Smoke Bombs[/b]: a thrown cloud that guards can't see into, out of or through.
 [*][b]Flare Arrows[/b]: burn bright white for ten seconds. Undead caught in the light burn away.
-[*][b]Decoy Bell[/b]: rolls a long way without a sound, then rings, and guards come to look.
+[*][b]Decoy Bell[/b]: rolls a long way without a sound guards notice, then rings, and they come to look. You hear it land and roll.
 [*][b]Marking Darts[/b]: hit a guard and you can see where he is, through walls, for three minutes.
-[*][b]Listening Cone[/b]: put it to a wall and you can tell where the guards on the other side are. Off by default; switch it on in its settings file.
 [*][b]Glass Eye[/b]: throw it round a corner, then look through it. A guard who sees it in the light says "Huh?" and takes it, and you can pick his pocket for it. Drunks don't notice it.
-[*][b]Slow-Fall Potion[/b]: for thirty seconds you jump higher, fall slowly and land without harm.
+[*][b]Slow-Fall Potion[/b]: as in Thief II, five seconds of half gravity and half walking speed, and a fall under way is checked.
+[*][b]Flares[/b]: light one and it lights the room round you (and you). Use it again to throw it.
+[*][b]Flash Mines[/b]: a mine that goes off as a Flash Bomb when someone comes near.
+[*][b]Invisibility Potion[/b]: for ten seconds no one can see you, in any light. They can still hear you.
+[*][b]Scouting Orb[/b]: throw it and your view goes with it. Move or press use to come back, then pick it up.
 [/list]
 Each is bought in the shop, like the game's own equipment, and some are only sold from later missions. With Taffer's Economy (Persistent Equipment), the ones you don't use carry over to the next mission. Now and then one turns up in a mission too, in a chest or footlocker, or with Climbing Routes at the top of a climb (only the ones switched on). Every tool has its own model and HUD picture, and a settings file with a switch to turn it off.
 
@@ -24,10 +27,9 @@ Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]
 Best added at the start of a campaign or between missions.
 
 [h2]Part of a set[/h2]
-Nine mods that work alone or together. None needs any of the others.
+Eight mods that work alone or together. None needs any of the others.
 [list]
-[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion
-[*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Glass Eye, the Slow-Fall Potion, Flares, Flash Mines, the Invisibility Potion and the Scouting Orb
 [*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
 [*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
 [*][b]Music Boxes[/b]: antique music boxes in the grand houses
