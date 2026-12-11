@@ -1,5 +1,5 @@
 // ============================================================================
-//  Sleep Darts  v1.0.2
+//  Sleep Darts  v1.0.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow: a needle dart carrying sleeping draught. It silently knocks
@@ -18,7 +18,7 @@
 
 ::TPDarts <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.4"
     TAG     = "SleepDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -54,7 +54,13 @@
 
     QV_STOCKED = "tp_darts_stocked"   // mission: regular shop stocked
 
-    configured = false
+    // A dart that hits a guard on alert glances off his armour: it drops from where it struck and
+    // breaks when it lands (the game's own sounds), and he flinches as if stung.
+    GLANCE_SOUND = "arrow_armor"
+    BREAK_SOUND  = "broken_arrow"
+    GLANCE_NAME  = "TP_DartGlance"   // the dropping dart (by name, so a saved game knows it too)
+    GLANCE_SPEED = 4.0               // ft/s away from the guard as it drops
+    GLANCE_LIFT  = 2.0               // ft/s upward at first
 
     // ---- Utilities (the shared ones are in tp_common.nut) ----
 
@@ -79,7 +85,6 @@
         Property.SetSimple(a, "CombineType", "TPSleepDart");
         Property.SetSimple(a, "StackCount", 1);
         Property.SetSimple(a, "SalePrice", PRICE);
-        configured = true;
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
@@ -89,7 +94,7 @@
     {
         if (!ENABLED) return;
         Dbg("controller running");
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Darts_Shop") > 0) return;   // save load
+        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -103,17 +108,17 @@
     }
 
     // ---- The dart hits something ------------------------------------------
+    // (where the guards think: single player, or the co-op host)
     function OnHit(dart, hit)
     {
         if (hit <= 0 || !Object.Exists(hit)) return;
         if (!Property.Possessed(hit, "AI")) { Dbg("dart hit non-AI " + hit); return; }
 
-        local level = 0, mode = -1;
-        try { level = Property.Get(hit, "AI_Alertness", "Level"); } catch (e) {}
+        local level = Alert(hit), mode = -1;
         try { mode  = Property.Get(hit, "AI_Mode"); } catch (e) {}
 
         if (level > MAX_ALERT) {
-            Log("Dart hit " + Object.GetName(Object.Archetype(hit)) + " [" + hit + "] - on alert (" + level + "), no effect");
+            Log("Dart hit " + Object.GetName(Object.Archetype(hit)) + " [" + hit + "] - on alert (" + level + "), no effect: " + Sting(dart, hit));
             return;
         }
         ActReact.Stimulate(hit, Object.Named("Knockout"), KO_INTENSITY, dart);
@@ -121,6 +126,54 @@
         try { after = Property.Get(hit, "AI_Mode"); } catch (e) {}
         Log("Dart hit " + Object.GetName(Object.Archetype(hit)) + " [" + hit + "] alert=" + level
             + " -> Knockout x" + KO_INTENSITY + " (AI_Mode " + mode + " -> " + after + ")");
+    }
+    function Alert(ai)
+    {
+        local level = 0;
+        try { level = Property.Get(ai, "AI_Alertness", "Level"); } catch (e) {}
+        return level;
+    }
+
+    // An alert guard flinches and cries out as if stung (the game's own reaction to a hit): one
+    // point of damage, given straight back, so the dart still never wounds. Not at his last point.
+    function Sting(dart, guard)
+    {
+        local hp = 0;
+        try { hp = Property.Get(guard, "HitPoints"); } catch (e) { return "no hit points"; }
+        if (hp <= 1) return "no flinch (hp " + hp + ")";
+        try { Damage.Damage(guard, dart, 1, 0); } catch (e) { return "flinch failed: " + e; }   // no stimulus: an arrow's poke would bleed
+        local after = hp;
+        try { after = Property.Get(guard, "HitPoints"); } catch (e) {}
+        Property.SetSimple(guard, "HitPoints", hp);
+        return "flinch (hp " + hp + " -> " + after + " -> " + hp + ")";
+    }
+
+    // The dart glances off an alert guard (the shooter's copy; the game has already taken the dart
+    // that struck him): one drops from where it struck, away from him, and breaks when it lands.
+    function Glance(dart, guard)
+    {
+        local at = Object.Position(dart), g = Object.Position(guard);
+        local dx = at.x - g.x, dy = at.y - g.y, d = sqrt(dx * dx + dy * dy);
+        if (d < 0.01) { dx = 1.0; dy = 0.0; d = 1.0; }
+        local s = Object.Named(GLANCE_SOUND);
+        if (s != 0) try { Sound.PlaySchemaAtLocation(::TPNet.Me(), s, at); } catch (e) {}
+        local o = Object.BeginCreate(Object.Named(ARCH));
+        Object.SetName(o, GLANCE_NAME + "_" + o);
+        Object.Teleport(o, vector(at.x + dx / d * 0.6, at.y + dy / d * 0.6, at.z), Object.Facing(dart));
+        try { Property.Set(o, "FrobInfo", "World Action", 8); } catch (e) {}   // can't be picked up on its way down
+        Object.EndCreate(o);
+        Physics.SetVelocity(o, vector(dx / d * GLANCE_SPEED, dy / d * GLANCE_SPEED, GLANCE_LIFT));
+        Dbg("dart glanced off [" + guard + "]: dropping dart [" + o + "]");
+    }
+    function IsGlance(o)
+    {
+        local n = Object.GetName(o);
+        return typeof n == "string" && n.find(GLANCE_NAME) == 0;
+    }
+    function BreakSound(o)
+    {
+        local s = Object.Named(BREAK_SOUND);
+        if (s != 0) try { Sound.PlaySchemaAtLocation(::TPNet.Me(), s, Object.Position(o)); } catch (e) {}
     }
 
     // ---- Co-op (Taffer's Co-op) ----------------------------------------------------------------
@@ -152,48 +205,38 @@
     T.ApplyMarket();
 }
 
-// Offer them on the Black Market too (only before they reach the regular shop).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPDarts.ENABLED) ::TPMarketRegistry[::TPDarts.ARCH] <- {
-    arch = ::TPDarts.ARCH, tier = ::TPDarts.BM_TIER, smin = ::TPDarts.BM_MIN, smax = ::TPDarts.BM_MAX, price = ::TPDarts.PRICE,
-    name = ::TPDarts.NAME, desc = ::TPDarts.DESC, regularFrom = ::TPDarts.REGULAR_FROM
-};
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): at most 6 with its limit on.
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPDarts.ARCH] <- { arch = ::TPDarts.ARCH, enabled = ::TPDarts.ENABLED, carry = 6 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPDarts.ENABLED) ::TPFindRegistry[::TPDarts.ARCH] <- { arch = ::TPDarts.ARCH, name = ::TPDarts.NAME, weight = 3, smin = 2, smax = 3 };
-
-// Show them in the Weapon Wheel+ mod's wheel (the free bottom slot), if installed.
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPDarts.ENABLED) ::TPWheelRegistry["tp_sleepdart"] <- {
-    key = "tp_sleepdart", arch = ::TPDarts.ARCH, angle = 180,
-    label = ::TPDarts.NAME, desc = ::TPDarts.DESC
-};
+// The family's lists: Black Market offers (a mission before the regular shop sells them), carried to
+// the next mission by Persistent Equipment (at most 6), found in the levels (weight 3, two or three),
+// and the free bottom slot of Weapon Wheel+'s weapons wheel.
+::TPDarts.RegisterTool(6, [3, 2, 3], { key = "tp_sleepdart", angle = 180 });
 
 // On the dart itself (set by tp_sleepdarts.dml).
-class TPSleepDartScript extends SqRootScript
+class TPSleepDartScript extends ::TPItemScript
 {
     function OnBeginScript()
     {
-        try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
+        HearCollisions(true);
+        if (::TPDarts.IsGlance(self)) SetOneShotTimer("TPGlanceGone", 4.0);   // gone even if it never lands
     }
-    function OnEndScript()
+    function OnEndScript() { HearCollisions(false); }
+    function OnTimer()
     {
-        try { Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
+        if (message().name == "TPGlanceGone" && ::TPDarts.IsGlance(self)) Object.Destroy(self);
     }
     function OnPhysCollision()
     {
+        if (::TPDarts.IsGlance(self)) {                // one that glanced off a guard, landing: it breaks
+            if (!IsDataSet("broken")) { SetData("broken", 1); ::TPDarts.BreakSound(self); SetOneShotTimer("TPGlanceGone", 0.05); }
+            return;
+        }
         if (IsDataSet("hit") || ::TPDarts.IsPlaced(self)) return;   // one effect per dart (and none for one left lying in the mission)
         local other = message().collObj;
         if (other > 0 && Object.InheritsFrom(other, Object.Named("Garrett"))) return;   // brushing Garrett as it leaves the bow
         SetData("hit", 1);                      // a dart that missed is spent - it can't KO someone later
         if (::TPNet.IsTwin(self)) return;       // co-op: the other player's dart; their own copy decides
+        // a guard on alert (as this copy sees him): the shooter sees the dart glance off
+        if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI") && ::TPDarts.Alert(other) > ::TPDarts.MAX_ALERT)
+            try { ::TPDarts.Glance(self, other); } catch (e) { ::TPDarts.Log("ERROR (glance): " + e); }
         if (!::TPNet.Host()) {                  // co-op client: the host knocks the guard out
             if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI")) try {
                 local d = self + " " + Engine.SimTime() + " " + other;
@@ -205,9 +248,7 @@ class TPSleepDartScript extends SqRootScript
         catch (e) { ::TPDarts.Log("ERROR in OnHit: " + e); }
     }
     // Picked back up (or fired again from the stack): a fresh dart.
-    function OnContained() { ::TPDarts.ContainedMsg(self, message()); if (IsDataSet("hit")) ClearData("hit"); }
-    function OnDestroy() { ::TPDarts.Forget(self); }   // gone without being picked up
-    function OnCombine() { try { ::TPDarts.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
+    function OnContained() { ::TPCommon.ContainedMsg(self, message()); if (IsDataSet("hit")) ClearData("hit"); }
 }
 
 // On the player (set by tp_sleepdarts.dml via metaproperty TP_DartsMP).

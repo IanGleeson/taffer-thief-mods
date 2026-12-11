@@ -1,5 +1,5 @@
 {
-  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"sellInShop\": false } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"sellInShop\": false } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
   "_help": {
     "enabled": "false switches the mod off (no notes sold or placed) without removing it.",
     "sellInShop": "Sell some of the notes in the shop before the mission.",

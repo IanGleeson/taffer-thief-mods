@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flare Arrows  v1.0.2
+//  Flare Arrows  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow tipped with a magnesium flare. It ignites where it lands and
@@ -20,7 +20,7 @@
 
 ::TPFlare <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "FlareArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -71,12 +71,9 @@
 
     QV_STOCKED = "tp_flares_stocked"   // mission: regular shop stocked
     TICK = 0.1
-    UNDEAD_DMG_PER_STIM = 0.02          // the game's undead take LightBright x 0.02 damage...
-    UNDEAD_MIN_STIM = 200.0             // ...from a stimulus of at least 200
+    UNDEAD_MIN_STIM = 200.0             // the game's undead smoke in a LightBright stimulus of at least 200
 
-    configured = false
-    allAIs = null
-    burns = {}                          // flare -> { undead -> { t, dealt, max } }
+    burns = {}                          // flare -> { undead -> { t, dealt, max } } (also in the flare's saved data)
     pending = {}                        // new TP_FlareLit -> where to ride (picked up by its script)
 
     // ---- Utilities (the shared ones are in tp_common.nut) ----
@@ -104,7 +101,6 @@
         Property.SetSimple(a, "CombineType", "TPFlareArrow");
         Property.SetSimple(a, "StackCount", 1);
         Property.SetSimple(a, "SalePrice", PRICE);
-        configured = true;
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
@@ -113,7 +109,7 @@
     function StockRegular()
     {
         if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Flares_Shop") > 0) return;   // save load
+        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -147,43 +143,27 @@
     }
 
     // ---- Burning the undead ------------------------------------------------
-    function ScanAIs()
-    {
-        allAIs = [];
-        local und = Object.Named("Undead");
-        for (local o = 1; o <= MAX_OBJ; o++) {
-            if (!Object.Exists(o) || !Property.Possessed(o, "AI")) continue;
-            if (und != 0 && !Object.InheritsFrom(o, und)) continue;
-            allAIs.append(o);
-        }
-        Dbg("undead in this mission: " + allAIs.len());
-    }
-
     // Damage an undead creature, as light (the flash bomb's kind); the light stimulus also
     // makes it smoke the way the game's flash makes the undead smoke.
     function Hurt(ai, amount, flare, stim)
     {
-        try { Damage.Damage(ai, flare, amount, stim); }
-        catch (e) {
-            Dbg("Damage.Damage failed (" + e + "), using the light stimulus");
-            ActReact.Stimulate(ai, stim, (amount / UNDEAD_DMG_PER_STIM).tofloat(), flare);
-            return;
-        }
+        Damage.Damage(ai, flare, amount, stim);
         try { ActReact.Stimulate(ai, stim, UNDEAD_MIN_STIM, flare); } catch (e) {}
     }
 
+    // Every half second while a flare burns: the undead in its light take their share of damage.
+    // Returns true if any burn changed (the flare then saves them, see BurnsText).
     function Burn(flare, step)
     {
-        if (!BURN_UNDEAD) return;
-        if (!::TPNet.Host()) return;              // co-op: only the host's copy hurts the AIs (once, its flare)
-        if (allAIs == null) ScanAIs();
-        if (allAIs.len() == 0) return;
+        if (!BURN_UNDEAD) return false;
+        if (!::TPNet.Host()) return false;        // co-op: only the host's copy hurts the AIs (once, its flare)
+        local und = Object.Named("Undead");
         local fp = Object.Position(flare), eye = vector(fp.x, fp.y, fp.z + 0.5);
         local key = flare.tointeger();
         if (!(key in burns)) burns[key] <- {};
-        local seen = burns[key], stim = Object.Named("LightBright"), r2 = BURN_RANGE * BURN_RANGE;
-        foreach (ai in allAIs) {
-            if (!Object.Exists(ai)) continue;
+        local seen = burns[key], stim = Object.Named("LightBright"), r2 = BURN_RANGE * BURN_RANGE, changed = false;
+        foreach (ai in Objects("AI")) {
+            if (!Object.Exists(ai) || (und != 0 && !Object.InheritsFrom(ai, und))) continue;
             local p = Object.Position(ai);
             local dx = p.x - fp.x, dy = p.y - fp.y, dz = p.z - fp.z;
             if (dx * dx + dy * dy + dz * dz > r2) continue;
@@ -201,6 +181,7 @@
             }
             local v = seen[id];
             v.t += step;
+            changed = true;
             // damage so far should be its share of max health for the time in the light
             local owed = (v.max * (v.t / BURN_SECONDS) - v.dealt).tointeger();
             if (v.t >= BURN_SECONDS && owed < hp) owed = hp;            // the last of it
@@ -212,6 +193,25 @@
             Dbg("flare " + flare + " burns " + Object.GetName(Object.Archetype(ai)) + " [" + ai + "] "
                 + owed + " (" + format("%.1f", v.t) + " s in the light) hp " + hp + " -> " + after);
         }
+        return changed;
+    }
+
+    // A flare's burns as text for its saved data ("undead:seconds:dealt:max;..."), and back
+    // (a game loaded mid-burn carries on, so the undead still die at the end).
+    function BurnsText(flare)
+    {
+        local key = flare.tointeger(), s = "";
+        if (key in burns) foreach (id, v in burns[key]) s += id + ":" + v.t + ":" + v.dealt + ":" + v.max + ";";
+        return s;
+    }
+    function BurnsFrom(flare, s)
+    {
+        local seen = {};
+        foreach (part in split(s, ";")) {
+            local f = split(part, ":");
+            if (f.len() == 4) seen[f[0].tointeger()] <- { t = f[1].tofloat(), dealt = f[2].tofloat(), max = f[3].tointeger() };
+        }
+        burns[flare.tointeger()] <- seen;
     }
 
     // ---- Co-op (Taffer's Co-op) ----------------------------------------------------------------
@@ -255,42 +255,23 @@
     T.ApplyMarket();
 }
 
-// Offer them on the Black Market too (only before they reach the regular shop).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPFlare.ENABLED) ::TPMarketRegistry[::TPFlare.ARCH] <- {
-    arch = ::TPFlare.ARCH, tier = ::TPFlare.BM_TIER, smin = ::TPFlare.BM_MIN, smax = ::TPFlare.BM_MAX, price = ::TPFlare.PRICE,
-    name = ::TPFlare.NAME, desc = ::TPFlare.DESC, regularFrom = ::TPFlare.REGULAR_FROM
-};
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): at most 4 with its limit on.
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPFlare.ARCH] <- { arch = ::TPFlare.ARCH, enabled = ::TPFlare.ENABLED, carry = 4 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPFlare.ENABLED) ::TPFindRegistry[::TPFlare.ARCH] <- { arch = ::TPFlare.ARCH, name = ::TPFlare.NAME, weight = 2, smin = 1, smax = 2 };
-
-// A slot on the Weapon Wheel+ mod's weapons wheel, if installed (after the Sleep Dart).
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPFlare.ENABLED) ::TPWheelRegistry["tp_flarearrow"] <- {
-    key = "tp_flarearrow", arch = ::TPFlare.ARCH, angle = 198,
-    label = ::TPFlare.NAME, desc = ::TPFlare.DESC
-};
+// The family's lists: Black Market offers (before the regular shop sells them), carried to the next
+// mission by Persistent Equipment (at most 4), found in the levels (weight 2, one or two), and a slot
+// on Weapon Wheel+'s weapons wheel after the Sleep Dart.
+::TPFlare.RegisterTool(4, [2, 1, 2], { key = "tp_flarearrow", angle = 198 });
 
 // On the arrow itself (set by tp_flarearrows.dml).
-//   data: lit (burning), t (seconds burnt), sparks (the spark effect object), out (burnt out)
-class TPFlareArrowScript extends SqRootScript
+//   data: lit (burning), n (ticks burnt), sparks (the spark effect object), burns (see BurnsText)
+class TPFlareArrowScript extends ::TPItemScript
 {
-    function Get(k, d) { return IsDataSet(k) ? GetData(k) : d; }
-
     function OnBeginScript()
     {
-        try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
+        HearCollisions(true);
         SetOneShotTimer("TPFlareInit", 0.02);    // a new burning flare? (registered after this runs)
-        // a saved game with this flare burning: sounds aren't saved, timers are - restart both
+        // a saved game with this flare burning: sounds and the burns kept in memory aren't saved,
+        // timers and data are - restart them
         if (IsDataSet("lit")) {
+            if (IsDataSet("burns")) ::TPFlare.BurnsFrom(self, GetData("burns"));
             StartSound(false);
             local g = Get("gen", 0) + 1;
             SetData("gen", g);
@@ -298,13 +279,7 @@ class TPFlareArrowScript extends SqRootScript
         }
     }
 
-    function OnEndScript()
-    {
-        try { Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
-    }
-    function OnContained() { ::TPFlare.ContainedMsg(self, message()); }   // picked up: from now on it's an arrow to shoot
-    function OnDestroy() { ::TPFlare.Forget(self); }   // gone without being picked up
-    function OnCombine() { try { ::TPFlare.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
+    function OnEndScript() { HearCollisions(false); }
 
     function OnPhysCollision()
     {
@@ -439,10 +414,8 @@ class TPFlareArrowScript extends SqRootScript
     function Tick()
     {
         local T = ::TPFlare;
-        // ticks counted as a whole number (adding 0.1 up drifts, and the half-second burns with it);
-        // a flare from an older save carries on from its time
-        local n = IsDataSet("n") ? GetData("n") : (Get("t", 0.0) / T.TICK + 0.5).tointeger();
-        n++;
+        // ticks counted as a whole number (adding 0.1 up drifts, and the half-second burns with it)
+        local n = Get("n", 0) + 1;
         SetData("n", n);
         local t = n * T.TICK;
         Ride();
@@ -454,7 +427,7 @@ class TPFlareArrowScript extends SqRootScript
             Property.SetSimple(self, "SelfLit", (T.BRIGHTNESS * k).tointeger());
             // the undead: every half second
             if ((n % 5) == 0) {
-                try { T.Burn(self, 0.5); } catch (e) { T.Log("ERROR burning: " + e); }
+                try { if (T.Burn(self, 0.5)) SetData("burns", T.BurnsText(self)); } catch (e) { T.Log("ERROR burning: " + e); }
             }
             return true;
         }
@@ -462,7 +435,7 @@ class TPFlareArrowScript extends SqRootScript
             local k = 1.0 - (t - T.SECONDS);
             Property.SetSimple(self, "SelfLit", (T.BRIGHTNESS * k * k).tointeger());
             if (T.BURN_UNDEAD && (t - T.SECONDS) < T.TICK * 1.5) {
-                try { T.Burn(self, 0.5); } catch (e) {}          // the last of the burn
+                try { if (T.Burn(self, 0.5)) SetData("burns", T.BurnsText(self)); } catch (e) { T.Log("ERROR burning: " + e); }   // the last of the burn
             }
             return true;
         }

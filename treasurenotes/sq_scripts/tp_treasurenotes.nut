@@ -1,5 +1,5 @@
 // ============================================================================
-//  Treasure Notes  v1.0.1
+//  Treasure Notes  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Notes that point at loot nobody tells you about: a guard's grumble, a dead
@@ -18,7 +18,7 @@
 
 ::TPTNotes <- {
 
-    VERSION = "1.0.1"
+    VERSION = "1.0.3"
     TAG     = "TreasureNotes"   // log prefix
     ENABLED = true
 
@@ -124,28 +124,19 @@
 
     // ---- utilities -----------------------------------------------------------
 
-    function Key()
+    function IsFanMission()
     {
-        try {
-            local s = string(); Version.GetMap(s);
-            local m = s.tostring().tolower();
-            local i = m.find("miss");
-            if (i == null) return "";
-            local j = i + 4, d = "";
-            while (j < m.len() && m[j] >= '0' && m[j] <= '9') { d += m[j].tochar(); j++; }
-            return d.len() ? "miss" + d.tointeger() : "";
-        } catch (e) { return ""; }
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        return false;
     }
-    function Notes() { local k = Key(); return (k in NOTES) ? NOTES[k] : []; }
+    // This mission's notes (none in a fan mission: its missN files aren't the original missions).
+    function Notes()
+    {
+        local k = MissionKey();
+        return ((k in NOTES) && !IsFanMission()) ? NOTES[k] : [];
+    }
     function Price(n) { return (n.price * PRICE_PCT + 50) / 100; }
 
-    function Contents(container)
-    {
-        local out = [];
-        if (container == 0) return out;
-        foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), container, 0)) out.append(sLink(l).dest);
-        return out;
-    }
     function Carries(container, arch)
     {
         local a = Object.Named(arch);

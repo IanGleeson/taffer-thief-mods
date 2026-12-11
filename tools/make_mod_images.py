@@ -333,7 +333,7 @@ def tnotes():
     for yy in range(110):
         ImageDraw.Draw(shade).line([(0, yy), (W, yy)], fill=(0, 0, 0, int(215 * yy / 110)))
     bg.alpha_composite(shade, (0, H - 110))
-    caption(bg, 'Treasure Notes', 'loot nobody tells you about')
+    caption(bg, 'Treasure Notes', 'notes that point at hidden loot')
     return bg
 
 

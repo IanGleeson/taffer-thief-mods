@@ -1,6 +1,6 @@
 {
 	"title": "Persistent Purse",
 	"author": "Taffer",
-	"version": "1.2.1",
+	"version": "1.2.2",
 	"description": "Unspent shop gold is no longer lost: whatever you don't spend is added to your next mission's starting cash, and the shop's starting gear shows how much of it you saved."
 }

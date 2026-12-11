@@ -4,6 +4,9 @@ usage (from anywhere):
     python -I mods-src/build.py dev [pkg ...]  # copy packages (all, or the ones named) + devtools into <game>/res for testing
                                                # (name only packages that are NOT enabled as .kpf, or scripts load twice)
     python -I mods-src/build.py dist [pkg ...] # build <game>/mods/<name>.kpf for release packages (names: kpf_names.json)
+    python -I mods-src/build.py check [pkg ...] # compile every script (shared code pasted in) with Squirrel 3.1: syntax
+                                               # errors only; and config "price" = script PRICE (dist runs this first
+                                               # and stops on an error)
     python -I mods-src/build.py clean          # remove <game>/res
 
 Each package folder contains: modinfo.json, README.txt, modimage.png (Mods menu picture), sq_scripts/*.nut, dbmods/*.dml, bitmap/*, menu/*, intrface/*, obj/*, snd/* and fam/* (optional)
@@ -15,7 +18,7 @@ modimage.png and bundle.json ({"parts": [...]}); its .kpf holds all its parts' f
 a folder with part.json (its title/description) instead of modinfo.json; it isn't shipped on its
 own. "dev" accepts bundle or part names.
 """
-import json, os, shutil, sys, zipfile
+import json, os, shutil, subprocess, sys, zipfile
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.dirname(SRC)
@@ -66,6 +69,29 @@ INCLUDE = '//@include '
 DEFLATE_MIS = True     # rebuilt .mis files compress ~6:1; the game reads deflated kpf entries (tested before release)
 
 
+_versions = {}
+
+
+def shared_version(sp):
+    """A shared file's version, in minutes: when it last changed. That's its last commit when it
+    has no uncommitted changes (so checking out or restoring older code doesn't make it look
+    new), otherwise the file's own time. The newest copy loaded in the game wins."""
+    if sp not in _versions:
+        v = None
+        try:
+            rel = os.path.relpath(sp, SRC)
+            git = ['git', '-C', SRC]
+            dirty = subprocess.run(git + ['status', '--porcelain', '--', rel], capture_output=True, text=True, check=True).stdout.strip()
+            if not dirty:
+                t = subprocess.run(git + ['log', '-1', '--format=%ct', '--', rel], capture_output=True, text=True, check=True).stdout.strip()
+                if t:
+                    v = int(t) // 60
+        except (OSError, subprocess.CalledProcessError):
+            pass
+        _versions[sp] = v if v is not None else int(os.path.getmtime(sp)) // 60
+    return _versions[sp]
+
+
 def content(ap):
     """A file's bytes; in .nut scripts, a line '//@include <name>' is replaced by
     _shared/sq/<name> (shared code pasted into every mod that uses it)."""
@@ -78,8 +104,7 @@ def content(ap):
             name = line.strip()[len(INCLUDE):].strip()
             sp = os.path.join(SRC, '_shared', 'sq', name)
             text = open(sp, encoding='utf-8').read().rstrip('\n')
-            # the shared file's version: its last change (minutes), so the newest copy loaded wins
-            out.append(text.replace('__SHARED_VERSION__', str(int(os.path.getmtime(sp)) // 60)))
+            out.append(text.replace('__SHARED_VERSION__', str(shared_version(sp))))
         else:
             out.append(line)
     return '\n'.join(out).encode('utf-8')
@@ -155,7 +180,59 @@ def stage(pkg, dest):
         print(f'  {rel:40} <- {pkg}')
 
 
+SQ = os.environ.get('TP_SQ', r'C:\Users\Ian_G\tools\squirrel31\sq.exe')   # stock Squirrel 3.1 (the game's version)
+
+
+def check(names=None):
+    """Compiles every script of the packages (all, or the ones named) as the game gets it, shared
+    code pasted in, with the stock Squirrel 3.1 compiler: catches syntax errors without starting
+    the game (not wrong engine calls); then the prices below. Returns the number of errors."""
+    import tempfile
+    bad = 0
+    if not os.path.exists(SQ):
+        print(f'  syntax check skipped: no Squirrel compiler at {SQ} (set TP_SQ)')
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            for pkg in names or packages():
+                for rel, ap in payload(pkg):
+                    if not rel.endswith('.nut'):
+                        continue
+                    src = os.path.join(tmp, 'check.nut')
+                    with open(src, 'wb') as f:
+                        f.write(content(ap))
+                    r = subprocess.run([SQ, '-c', '-o', os.path.join(tmp, 'check.cnut'), src], capture_output=True, text=True)
+                    msg = (r.stdout + r.stderr).strip()
+                    if r.returncode != 0 or 'error' in msg.lower():
+                        bad += 1
+                        print(f'  ERROR {pkg}: {os.path.relpath(ap, SRC)} (line numbers are with shared code pasted in)\n    {msg}')
+    # a part's default price lives twice: PRICE in its script and "price" in its config file
+    # (the config wins in the game, the README shows the config's): they must agree
+    import re
+    for pkg in names or packages():
+        for part in parts(pkg):
+            cfg_dir, sq_dir = os.path.join(SRC, part, 'config'), os.path.join(SRC, part, 'sq_scripts')
+            if not os.path.isdir(cfg_dir) or not os.path.isdir(sq_dir):
+                continue
+            prices = set()
+            for f in os.listdir(sq_dir):
+                if f.endswith('.nut'):
+                    prices.update(int(m) for m in re.findall(r'^\s*PRICE\s*=\s*(\d+)', open(os.path.join(sq_dir, f), encoding='utf-8').read(), re.M))
+            for f in os.listdir(cfg_dir):
+                try:
+                    cfg = json.load(open(os.path.join(cfg_dir, f), encoding='utf-8'))
+                except ValueError:
+                    continue
+                p = cfg.get('settings', {}).get('price') if isinstance(cfg, dict) else None
+                if isinstance(p, int) and prices and p not in prices:
+                    bad += 1
+                    print(f'  ERROR {part}: config/{f} price {p} but the script says PRICE = {sorted(prices)}')
+    print(f'  check: {"no errors" if bad == 0 else str(bad) + " error(s)"}')
+    return bad
+
+
 def dist(names):
+    if check(names):
+        sys.exit('dist stopped: fix the script errors first')
     for pkg in names or packages():
         root = os.path.join(SRC, pkg)
         out = os.path.join(MODS, kpf_name(pkg) + '.kpf')
@@ -188,6 +265,8 @@ if __name__ == '__main__':
         dev(sys.argv[2:])
     elif cmd == 'dist':
         dist(sys.argv[2:])
+    elif cmd == 'check':
+        sys.exit(1 if check(sys.argv[2:]) else 0)
     elif cmd == 'stage':                      # stage <package> <folder>
         stage(sys.argv[2], sys.argv[3])
     elif cmd == 'clean':

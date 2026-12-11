@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Purse  v1.2.1
+//  Persistent Purse  v1.2.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Shop cash you don't spend is carried into the next mission's shop, added
@@ -12,7 +12,7 @@
 
 ::TPPurse <- {
 
-    VERSION = "1.2.1"
+    VERSION = "1.2.2"
     TAG     = "ThiefPurse"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -40,9 +40,17 @@
     // ---- Mission load (before the shop) and again when gameplay starts ------
     function PreShop(player)
     {
-        if (!ENABLED) return;
-        Dbg("controller running on " + player);
         local store = FindStore();
+        if (!ENABLED) {
+            // switched off: unspent gold is lost at a shop, as in the original game (so none
+            // turns up later if it's switched back on)
+            if (store != 0 && Q(QV_PURSE) != 0) {
+                Log("switched off: saved gold (" + Q(QV_PURSE) + "g) dropped");
+                SetCampaign(QV_PURSE, 0);
+            }
+            return;
+        }
+        Dbg("controller running on " + player);
         if (store != 0) SetMission(QV_HASSHOP, 1);
         GiveCarryOver(store, player);
         // The player script is re-created when gameplay starts (after the shop):
@@ -51,7 +59,7 @@
 
     function GiveCarryOver(store, player)
     {
-        if (Q(QV_PAID) == 1 || Object.Named("TP_Purse") > 0) return;   // save load
+        if (Q(QV_PAID) == 1) return;                   // given already (or a save load)
         if (store == 0) {
             if (Q("tp_noshop") != 1) {
                 SetMission("tp_noshop", 1);
@@ -67,10 +75,11 @@
         local arch = Object.Named("Purse");
         if (arch == 0) { Log("ERROR: no 'Purse' archetype"); return; }
 
-        // Vanilla puts starting cash in the start point's inventory; if that's
-        // already been handed to the player, give it to the player directly.
+        // Vanilla puts starting cash in the start point's inventory (even an empty one: another
+        // part may have taken the mission's own gear out). Only once the shop is over (the game
+        // has set DrSMoneyStart and handed the start point's things to Garrett) does it go to him.
         local target = FindStartPoint();
-        if (target == 0 || Contents(target).len() == 0) target = player;
+        if (target == 0 || Quest.Exists("DrSMoneyStart")) target = player;
 
         local p = Object.Create(arch);
         Object.SetName(p, "TP_Purse");

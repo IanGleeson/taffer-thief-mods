@@ -1,4 +1,4 @@
-WEAPON WHEEL+  1.0.5
+WEAPON WHEEL+  1.0.6
 ====================
 
 WHAT IT DOES
@@ -14,8 +14,8 @@ WHAT IT DOES
   Same layout and behaviour as the original: hold the key, point the cursor
   at an item and release the key to select it; Esc cancels. Items you don't
   carry are dimmed and the highlighted one slowly revolves, with its
-  description underneath. If you've rebound the "Action Wheel" keys, set
-  the same keys in the settings (keys).
+  description underneath. The wheels open on the keys the Action Wheels
+  have in the game's Controls; the keys setting can set others.
 
 KNOWN LIMITATIONS
   - The mouse cursor stays visible while a wheel is open.
@@ -33,7 +33,7 @@ FOR MOD AUTHORS
 SETTINGS
   config/tp_weaponwheel.json inside the mod holds the settings, each one explained:
   the keys, how you pick items (cursor or mouse-look), the dead zone,
-  spin speed, dimming and colours.
+  spin speed and colours.
   To change any, create a text file called tp_weaponwheel.json in
     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
   holding only what you want to change, for example
@@ -83,4 +83,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [WeaponWheel].
 
-by Taffer - version 1.0.5
+by Taffer - version 1.0.6

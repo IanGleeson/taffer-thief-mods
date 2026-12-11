@@ -1,5 +1,5 @@
 // ============================================================================
-//  Rope Upgrades  v1.1.1
+//  Rope Upgrades  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A one-time upgrade, bought in the shop and kept for the campaign:
@@ -12,7 +12,7 @@
 
 ::TPRopes <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "RopeUpgrades"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -35,18 +35,20 @@
           msg  = "Longer Ropes: your rope arrows now drop 45 ft of rope" }
     ]
 
+    // longerRopes settings: { "price": 600, "shopFrom": "Bonehoard", "blackMarketTier": 1 }
+    UPGRADE_SETTINGS = {
+        price           = ["price", "int", 0, 100000]
+        shopFrom        = ["regularFrom", "mission"]
+        blackMarketTier = ["bmTier", "int", 1, 99]
+    }
+
+    VANILLA_LENGTH = 30.0    // the game's own rope arrow rope
     QV_STOCKED = "tp_ropes_stocked"   // mission: regular shop stocked
 
-    configured = false
     watching = false         // co-op: the rope watch timer runs
 
     // ---- Utilities (the shared ones are in tp_common.nut) ----
-    function Owned(u)    { return Q(u.qv) == 1; }
-    function CanBuy(u)   { return !Owned(u) && (!("needs" in u) || Q(u.needs) == 1); }
-
-
-
-
+    function Owned(u) { return Q(u.qv) == 1; }
 
     // ---- Archetype setup (created by tp_ropeupgrades.dml) --------------------
     function EnsureArchetypes()
@@ -61,20 +63,24 @@
             Property.SetSimple(a, "GameName", "@tp: \"" + u.name + "\"");
             Property.SetSimple(a, "GameDesc", "@tp: \"" + u.desc + "  Cost: " + u.price + "\"");
         }
-        configured = true;
         return true;
     }
 
-    // ---- Apply owned upgrades (every mission load; the gamesys is reloaded each time)
+    // ---- Apply owned upgrades (every load: a saved game restores the rope as it was) ----
+    // Switched off, ropes are the game's own length again, even in a save made with Longer Ropes.
+    function SetRopeLength(len)
+    {
+        local rope = Object.Named("RopeArrowRope");
+        if (rope == 0) return;
+        local now = null;
+        try { now = Property.Get(rope, "PhysRope", "Desired Length").tofloat(); } catch (e) {}
+        if (now != null && fabs(now - len) < 0.01) return;
+        Property.Set(rope, "PhysRope", "Desired Length", len);
+        Dbg("RopeArrowRope desired length -> " + len);
+    }
     function ApplyUpgrades()
     {
-        if (Q("tp_rope_long") == 1) {
-            local rope = Object.Named("RopeArrowRope");
-            if (rope != 0) {
-                Property.Set(rope, "PhysRope", "Desired Length", LONG_LENGTH);
-                Dbg("RopeArrowRope desired length -> " + LONG_LENGTH);
-            }
-        }
+        if (Owned(UPGRADES[0])) SetRopeLength(LONG_LENGTH);   // Longer Ropes
     }
 
     // ---- Bought upgrades arrive in the player's inventory; use them up ------
@@ -97,7 +103,7 @@
     // ---- Regular shop --------------------------------------------------------
     function StockRegular()
     {
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Ropes_Shop_long") > 0) return;
+        if (Q(QV_STOCKED) == 1) return;
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -109,7 +115,7 @@
 
         foreach (u in UPGRADES) {
             if (Owned(u) || (u.arch in onSale)) continue;
-            if (!all && (pos < u.regularFrom || !CanBuy(u))) continue;
+            if (!all && pos < u.regularFrom) continue;
             local o = Object.Create(Object.Named(u.arch));
             Object.SetName(o, "TP_Ropes_Shop_" + u.key);
             PutIn(o, store);
@@ -177,7 +183,7 @@
 
     function Update(player, stock)
     {
-        if (!ENABLED) return;
+        if (!ENABLED) { SetRopeLength(VANILLA_LENGTH); return; }
         Dbg("controller running (stock=" + stock + ")");
         if (!EnsureArchetypes()) { Log("ERROR: upgrade archetypes missing - is tp_ropeupgrades.dml loaded?"); return; }
         ConsumeTokens(player);
@@ -193,18 +199,13 @@
 {
     local cfg = ::TPConfig.Load("[RopeUpgrades]", ::TPConfig.Root(), "tp_ropeupgrades.json");
     if ("settings" in cfg) ::TPConfig.Apply("[RopeUpgrades]", ::TPRopes, ::TPRopes.SETTINGS, cfg.settings);
-    local T = ::TPRopes;
-    foreach (u in T.UPGRADES) {
-        local c = (u.key == "long" && ("CFG_LONG" in T)) ? T.CFG_LONG : null;
-        if (c == null) continue;
-        if ("price" in c) u.price = c.price.tointeger();
-        if ("shopFrom" in c) { local n = ::TPConfig.Mission(c.shopFrom); if (n > 0) u.regularFrom = n; }
-        if ("blackMarketTier" in c) u.bmTier = c.blackMarketTier.tointeger();
-    }
-    // the Longer Ropes texts quote the rope length
+    local T = ::TPRopes, L = T.UPGRADES[0];        // Longer Ropes
+    // bad values are reported and the defaults kept (the shared reader checks kind and range)
+    if ("CFG_LONG" in T) ::TPConfig.Apply("[RopeUpgrades] longerRopes", L, T.UPGRADE_SETTINGS, T.CFG_LONG);
+    // its texts quote the rope length
     local ft = format("%d", T.LONG_LENGTH.tointeger());
-    T.UPGRADES[0].desc = "Longer, lighter rope for your rope arrows: they drop " + ft + " feet of rope instead of 30. Bought once, kept for the rest of the campaign.";
-    T.UPGRADES[0].msg  = "Longer Ropes: your rope arrows now drop " + ft + " ft of rope";
+    L.desc = "Longer, lighter rope for your rope arrows: they drop " + ft + " feet of rope instead of 30. Bought once, kept for the rest of the campaign.";
+    L.msg  = "Longer Ropes: your rope arrows now drop " + ft + " ft of rope";
 }
 
 // Offer the upgrades on the Black Market too (only before they reach the regular shop).
@@ -214,7 +215,7 @@ if (::TPRopes.ENABLED) foreach (u in ::TPRopes.UPGRADES) {
     ::TPMarketRegistry[up.arch] <- {
         arch = up.arch, tier = up.bmTier, smin = 1, smax = 1, price = up.price,
         name = up.name, desc = up.desc, regularFrom = up.regularFrom,
-        canOffer = function() { return ::TPRopes.CanBuy(up); }
+        canOffer = function() { return !::TPRopes.Owned(up); }
     };
 }
 

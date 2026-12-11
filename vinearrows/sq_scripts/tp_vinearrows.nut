@@ -1,5 +1,5 @@
 // ============================================================================
-//  Vine Arrows  v1.1.0
+//  Vine Arrows  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A rope arrow whose head is a coil of tough green vine behind an iron hook.
@@ -23,7 +23,7 @@
 
 ::TPVine <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "VineArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -58,7 +58,6 @@
 
     QV_STOCKED = "tp_vine_stocked"     // mission: regular shop stocked
 
-    configured = false
     player = 0
 
     // ---- Utilities (the shared ones are in tp_common.nut) ----
@@ -82,7 +81,6 @@
         Property.SetSimple(a, "CombineType", "TPVineArrow");
         Property.SetSimple(a, "StackCount", 1);
         Property.SetSimple(a, "SalePrice", PRICE);
-        configured = true;
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
@@ -91,7 +89,7 @@
     function StockRegular()
     {
         if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Vine_Shop") > 0) return;   // save load
+        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -212,41 +210,21 @@
     T.ApplyMarket();
 }
 
-// Offer them on the Black Market too (only before they reach the regular shop).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPVine.ENABLED) ::TPMarketRegistry[::TPVine.ARCH] <- {
-    arch = ::TPVine.ARCH, tier = ::TPVine.BM_TIER, smin = ::TPVine.BM_MIN, smax = ::TPVine.BM_MAX, price = ::TPVine.PRICE,
-    name = ::TPVine.NAME, desc = ::TPVine.DESC, regularFrom = ::TPVine.REGULAR_FROM
-};
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): at most 4 with its limit on.
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPVine.ARCH] <- { arch = ::TPVine.ARCH, enabled = ::TPVine.ENABLED, carry = 4 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPVine.ENABLED) ::TPFindRegistry[::TPVine.ARCH] <- { arch = ::TPVine.ARCH, name = ::TPVine.NAME, weight = 2, smin = 1, smax = 2 };
-
-// Weapon Wheel+ (optional): on the weapons wheel, next to the Rope Arrow.
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPVine.ENABLED) ::TPWheelRegistry["tp_vinearrow"] <- {
-    key = "tp_vinearrow", arch = ::TPVine.ARCH, angle = 150,
-    label = ::TPVine.NAME, desc = "Its vine catches on stone, tile and metal as well as wood, and hangs down to climb."
-};
+// The family's lists: Black Market offers (before the regular shop sells them), carried to the next
+// mission by Persistent Equipment (at most 4), found in the levels (weight 2, one or two), and on
+// Weapon Wheel+'s weapons wheel next to the Rope Arrow.
+::TPVine.RegisterTool(4, [2, 1, 2], { key = "tp_vinearrow", angle = 150,
+    desc = "Its vine catches on stone, tile and metal as well as wood, and hangs down to climb." });
 
 // On every Vine Arrow (set by tp_vinearrows.dml).
 //   data: vineShot (fired), vineHit (landed), vineWant (co-op twin: how the shooter's arrow landed)
-class TPVineArrowScript extends SqRootScript
+class TPVineArrowScript extends ::TPItemScript
 {
-    function Carried() { return Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, self); }
-
     function OnBeginScript()
     {
         // a newly fired arrow: not in anyone's inventory, not fired before
-        if (Carried() || IsDataSet("vineShot") || ::TPVine.IsPlaced(self)) {   // (placed = left lying in the mission)
-            ::TPVine.Dbg("arrow " + self + " starts: not a new shot (carried " + Carried() + ", shot before " + IsDataSet("vineShot")
+        if (InInventory() || IsDataSet("vineShot") || ::TPVine.IsPlaced(self)) {   // (placed = left lying in the mission)
+            ::TPVine.Dbg("arrow " + self + " starts: not a new shot (carried " + InInventory() + ", shot before " + IsDataSet("vineShot")
                          + ", placed " + ::TPVine.IsPlaced(self) + " [" + ::TPVine.Q(::TPVine.PlacedVar(self)) + "])");
             return;
         }
@@ -257,7 +235,7 @@ class TPVineArrowScript extends SqRootScript
     // (run m16) - so the setup runs from here; data copied from the stack is cleared first.
     function OnTfcOwnShot()
     {
-        if (IsDataSet("vineHit") || Carried() || ::TPVine.IsPlaced(self) || JustSetUp()) return;   // (ids are reused and data comes with the stack: only a setup in this flight counts)
+        if (IsDataSet("vineHit") || InInventory() || ::TPVine.IsPlaced(self) || JustSetUp()) return;   // (ids are reused and data comes with the stack: only a setup in this flight counts)
         foreach (k in ["vineShot", "vineWant"]) if (IsDataSet(k)) ClearData(k);
         ::TPVine.Dbg("arrow " + self + " fired by us (co-op shot watcher) - setting it up as a shot");
         StartShot();
@@ -272,18 +250,18 @@ class TPVineArrowScript extends SqRootScript
     {
         ::TPVine.gripped[self] <- Engine.SimTime();
         SetData("vineShot", 1);
-        try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
+        HearCollisions(true);
         ::TPVine.Dbg("vine arrow " + self + " away");
     }
 
     // The arrow hits something: it holds there and hangs its vine, or it breaks (the reply tells the game which).
     function OnPhysCollision()
     {
-        if (!IsDataSet("vineShot") || IsDataSet("vineHit") || Carried() || ::TPVine.IsPlaced(self)) return;
+        if (!IsDataSet("vineShot") || IsDataSet("vineHit") || InInventory() || ::TPVine.IsPlaced(self)) return;
         local T = ::TPVine, c = message().collObj;
         if (c != 0 && c == T.player) return;                       // leaving the bow
         SetData("vineHit", 1);
-        try { Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
+        HearCollisions(false);
         local holds = false;
         try { holds = T.Holds(c); } catch (e) { T.Log("ERROR: " + e); }
         if (T.DEBUG) try { T.Dbg("arrow " + self + " hit " + c + " (" + Object.GetName(Object.Archetype(c)) + "): " + (holds ? "holds" : "breaks")); } catch (e) {}
@@ -326,7 +304,7 @@ class TPVineArrowScript extends SqRootScript
     }
     function Sync(k)
     {
-        if (k < 20 && !IsDataSet("vineHit") && !Carried()) { SetOneShotTimer("TPVineSync", 0.2, k + 1); return; }
+        if (k < 20 && !IsDataSet("vineHit") && !InInventory()) { SetOneShotTimer("TPVineSync", 0.2, k + 1); return; }
         local T = ::TPVine, p = ::TPNet.Words(GetData("vineWant"));
         if (p.len() < 11) return;
         local want = p[1] == "1", pos = ::TPNet.Vec(p, 2), rope = T.RopeOf(self);
@@ -334,7 +312,7 @@ class TPVineArrowScript extends SqRootScript
         local same = dx * dx + dy * dy + dz * dz < 9.0;
         if (rope != 0 && want && same) return;                       // hangs where the shooter's does
         if (rope != 0) { Object.Destroy(rope); T.Dbg("co-op: twin " + self + "'s vine removed (" + (want ? "elsewhere" : "none on the shooter's copy") + ")"); }
-        if (!want || Carried()) return;
+        if (!want || InInventory()) return;
         if (T.Refire(p[0].tointeger(), pos, ::TPNet.Vec(p, 5), ::TPNet.Vec(p, 8)) != 0) Object.Destroy(self);
     }
     function OnEndScript()
@@ -342,12 +320,10 @@ class TPVineArrowScript extends SqRootScript
         if (self in ::TPVine.refired) delete ::TPVine.refired[self];
         if (self in ::TPVine.gripped) delete ::TPVine.gripped[self];
     }
-    function OnCombine() { try { ::TPVine.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
-    function OnDestroy() { ::TPVine.Forget(self); }   // gone without being picked up
     // picked back up: it can be fired again
     function OnContained()
     {
-        ::TPVine.ContainedMsg(self, message());
+        ::TPCommon.ContainedMsg(self, message());
         if (self in ::TPVine.gripped) delete ::TPVine.gripped[self];
         foreach (k in ["vineShot", "vineHit", "vineWant"]) if (IsDataSet(k)) ClearData(k);
     }

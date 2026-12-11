@@ -7,7 +7,12 @@
 // (Saved Games/Nightdive Studios/Thief Remastered) is laid over it key by key, so it only
 // needs the settings you want to change, e.g. { "settings": { "price": 50 } }.
 // (Scripts can read that folder but not write to it.)
-if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) ::TPConfig <- {
+if (!("TPShare" in getroottable())) ::TPShare <- function(name, t) {   // a newer copy fills in the table already there
+    local rt = getroottable();
+    if (name in rt) foreach (k, v in t) rt[name][k] <- v;
+    else rt[name] <- t;
+};
+if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) ::TPShare("TPConfig", {
     VERSION = __SHARED_VERSION__
 
     // campaign position (as used by the shops) -> names a player might write
@@ -215,5 +220,5 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
         foreach (i, m in MISSIONS) if (s.find(m) != null) return i + 1;
         return 0;
     }
-};
+});
 // ---- end of shared settings reader ------------------------------------------------------------

@@ -18,7 +18,7 @@ Every box (mission, spot, tune, playing or not) and the lid and cylinder speeds 
 Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
 
 [h2]Part of a set[/h2]
-Eight mods that work alone or together. None needs any of the others.
+Nine mods that work alone or together. None needs any of the others.
 [list]
 [*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Listening Cone, the Glass Eye and the Slow-Fall Potion
 [*][b]Taffer's Upgrades[/b]: permanent upgrades, bought once: Longer Ropes
@@ -28,6 +28,7 @@ Eight mods that work alone or together. None needs any of the others.
 [*][b]Map Fragments[/b]: hand-drawn map pages for the areas the maps leave out
 [*][b]Treasure Notes[/b]: notes, found or bought, that point at hidden loot
 [*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
+[*][b]Taffer's Visuals[/b]: night skies over the missions with open sky, smoke from the torches and mist over the water
 [/list]
 With all of them, the Black Market can offer the new tools early, and Weapon Wheel+ gives them their own wheel slots.
 

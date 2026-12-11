@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Equipment  v1.0.1
+//  Persistent Equipment  v1.0.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The arrows, potions and tools you finish a mission with are in the next
@@ -11,7 +11,7 @@
 
 ::TPEquip <- {
 
-    VERSION = "1.0.1"
+    VERSION = "1.0.2"
     TAG     = "PersistEquip"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -48,8 +48,6 @@
     // Missions whose leftovers aren't carried (Training's practice kit).
     SKIP_POS = [1]       // A Keeper's Training
 
-    // Map number -> campaign position (the order the campaign plays them in).
-
     QV_ITEMS = "tp_ic_"     // campaign: + archetype = how many carry to the next mission
     QV_BASE  = "tp_ib_"     // mission:  + archetype = held over from before (HOLD missions)
     QV_GIVEN = "tp_igiven"  // mission:  carried items handled (given or held)
@@ -80,8 +78,6 @@
         return best;
     }
 
-    // A Taffer's Tools item whose part is switched off in its settings file (its script table,
-    // the one with ARCH = the item, has ENABLED = false). Its count is kept, as for a missing mod.
     // The items that carry over: ITEM_CAPS (defaults + settings) plus any tool that registers
     // itself in ::TPItemRegistry with a carry limit (so a new tool needs no change here).
     // Names set to 0 in itemCaps (NO_CARRY) never carry.
@@ -102,28 +98,11 @@
     }
 
     // A tool whose part is switched off in its settings file: its count is kept, as for a
-    // missing mod. Tools say so in ::TPItemRegistry (older ones: their script table's ENABLED).
-    offParts = null
+    // missing mod. Every tool says so in ::TPItemRegistry (it registers even when off).
     function SwitchedOff(a)
     {
-        if (("TPItemRegistry" in getroottable()) && (a in ::TPItemRegistry) && ("enabled" in ::TPItemRegistry[a]))
-            return !::TPItemRegistry[a].enabled;
-        if (offParts == null) {
-            offParts = {};
-            foreach (k, v in getroottable())
-                if (typeof v == "table" && ("ARCH" in v) && typeof v.ARCH == "string" && ("ENABLED" in v) && !v.ENABLED)
-                    offParts[v.ARCH] <- true;
-        }
-        return (a in offParts);
-    }
-
-    // Counts from a mission played with this part (tp_irec), or from a version before tp_irec.
-    function Recorded()
-    {
-        if (Q(QV_REC) == 1) return true;
-        Caps();                                       // (adds registered tools to KNOWN)
-        foreach (a in KNOWN) if (Q(QV_ITEMS + a) > 0) return true;
-        return false;
+        return ("TPItemRegistry" in getroottable()) && (a in ::TPItemRegistry)
+            && ("enabled" in ::TPItemRegistry[a]) && !::TPItemRegistry[a].enabled;
     }
 
     function ZeroAll()
@@ -157,16 +136,17 @@
             return;
         }
 
-        // Into the start point, beside the mission's own gear, so the shop shows them.
+        // Into the start point, beside the mission's own gear, so the shop shows them. Only once
+        // the shop is over (the game has set DrSMoneyStart and handed the start point's things to
+        // Garrett) do they go to him.
         local target = FindStartPoint();
-        if (target == 0 || Contents(target).len() == 0) target = player;
+        if (target == 0 || Quest.Exists("DrSMoneyStart")) target = player;
 
         // missionGear off: the mission's own arrows, potions and tools go, so you have only what
         // you brought (and what you buy). Not when nothing was brought from a mission played with
         // this part (a new campaign's first mission, or after Training / a noItemsFrom mission),
-        // and only from the start point: if it's empty the gear is already in Garrett's hands
-        // (a saved game loaded mid-mission), and that is never touched.
-        if (!MISSION_GEAR && target != player && Recorded()) {
+        // and only from the start point: gear already in Garrett's hands is never touched.
+        if (!MISSION_GEAR && target != player && Q(QV_REC) == 1) {
             local removed = "";
             foreach (o in Contents(target)) {
                 local a = ItemOf(o);

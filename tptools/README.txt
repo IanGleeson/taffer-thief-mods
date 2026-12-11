@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.2.4
+TAFFER'S TOOLS  1.2.5
 =====================
 
   Nine new tools for a thief, each sold in the shop with its own model:
@@ -25,7 +25,8 @@ SLEEP DARTS
     unsuspecting guard and he drops silently, as if blackjacked.
 
     - It only works on someone who hasn't noticed anything is wrong (at most
-      heard a noise). A guard who is searching or hunting you shrugs it off.
+      heard a noise). On a guard who is searching or hunting you, the dart
+      glances off his armour and breaks; he flinches, but stays awake.
     - It never wounds or kills. Undead and most beasts are immune, just as
       they are to the blackjack.
     - Sold in the regular shop from Break from Cragscleft Prison: 4 per
@@ -310,4 +311,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [ListeningCone], [GlassEye], [SlowFall], [LevelFinds].
 
-by Taffer - version 1.2.4
+by Taffer - version 1.2.5

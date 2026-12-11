@@ -1,5 +1,5 @@
 // ============================================================================
-//  Found in the Levels  v1.1.0
+//  Found in the Levels  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Now and then one of Taffer's Tools turns up in a mission: a couple of Sleep
@@ -18,7 +18,7 @@
 
 ::TPFinds <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "LevelFinds"   // log prefix
     ENABLED = true
 
@@ -37,6 +37,14 @@
     FROM    = 2              // campaign position of the first mission with finds: Lord Bafford's Manor
     ROUTE_SHARE = 0.4        // with Climbing Routes on: the share of finds left at one of its caches
     DEBUG   = false
+
+    // per-tool settings in "items": { "TP_SleepDart": { "weight": 3, "min": 2, "max": 3 } }
+    ITEM_SETTINGS = {
+        weight = ["weight", "int", 0, 1000]
+        min    = ["smin", "int", 0, 99]
+        max    = ["smax", "int", 0, 99]
+    }
+    itemSettings = {}                  // tool -> its checked settings (made from CFG_ITEMS on load)
 
     QV_DONE = "tp_finds_done"          // mission: finds placed
     SLOT_PREFIX = "TPSlot_"            // Climbing Routes' invisible markers: TPSlot_<mission>_<route>
@@ -64,12 +72,7 @@
                 if (!ok) { Dbg(k + " can't be found in this mission (its own rule)"); continue; }
             }
             local e = { arch = r.arch, name = r.name, weight = r.weight, smin = r.smin, smax = r.smax };
-            if (("CFG_ITEMS" in this) && (k in CFG_ITEMS)) {
-                local c = CFG_ITEMS[k];
-                if ("weight" in c) e.weight = c.weight.tointeger();
-                if ("min" in c) e.smin = c.min.tointeger();
-                if ("max" in c) e.smax = c.max.tointeger();
-            }
+            if (k in itemSettings) foreach (f, v in itemSettings[k]) e[f] = v;
             if (e.smax < e.smin) e.smax = e.smin;
             if (e.weight > 0 && e.smin > 0 && Object.Named(e.arch) != 0) out.append(e);
         }
@@ -290,9 +293,9 @@
     function Run()
     {
         if (!ENABLED || Q(QV_DONE) == 1) return;
+        if (MissionPos() < FROM && !Dev("unlockAll")) { SetMission(QV_DONE, 1); Dbg("no finds before mission " + FROM); return; }
+        local pool = Pool();                     // (before marking the mission done: if this failed, the next try runs it again)
         SetMission(QV_DONE, 1);
-        if (MissionPos() < FROM && !Dev("unlockAll")) { Dbg("no finds before mission " + FROM); return; }
-        local pool = Pool();
         if (pool.len() == 0) { Dbg("nothing to find (no tools switched on)"); return; }
         local count = 0;
         if (MAX > 0) for (local i = 0; i < MAX; i++) if (Chance(AVERAGE / MAX)) count++;
@@ -302,7 +305,11 @@
         local cs = Containers(), slots = (ROUTE_SHARE > 0 || Dev("findsRoute")) ? RouteSlots() : [];
         local loot = (cs[0].len() + cs[1].len() == 0) ? LooseLoot() : [];
         if (slots.len() > 0) Dbg(slots.len() + " Climbing Routes caches in this mission");
-        for (local i = 0; i < count; i++) Place(Pick(pool), cs[0], cs[1], slots, loot);
+        for (local i = 0; i < count; i++) {
+            local e = Pick(pool);
+            try { Place(e, cs[0], cs[1], slots, loot); }          // one failed find doesn't stop the others
+            catch (ex) { ::TPCommon.placingNow = false; Log("ERROR placing " + e.name + ": " + ex); }
+        }
     }
 }
 
@@ -312,6 +319,13 @@
 {
     local cfg = ::TPConfig.Load("[LevelFinds]", ::TPConfig.Root(), "tp_levelfinds.json");
     if ("settings" in cfg) ::TPConfig.Apply("[LevelFinds]", ::TPFinds, ::TPFinds.SETTINGS, cfg.settings);
+    local T = ::TPFinds;
+    if ("CFG_ITEMS" in T) foreach (k, c in T.CFG_ITEMS) {   // bad entries are reported and skipped
+        if (typeof c != "table") { print("[LevelFinds] settings: items \"" + k + "\" needs { \"weight\": 1, \"min\": 1, \"max\": 1 } - ignored"); continue; }
+        local t = {};
+        ::TPConfig.Apply("[LevelFinds] items \"" + k + "\"", t, T.ITEM_SETTINGS, c);
+        T.itemSettings[k] <- t;
+    }
 }
 
 // On the player (set by tp_levelfinds.dml): places the finds when a mission starts (before

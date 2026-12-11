@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.1.2
+TAFFER'S ECONOMY  1.1.3
 =======================
 
   Three changes to the shop between missions:
@@ -133,4 +133,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket].
 
-by Taffer - version 1.1.2
+by Taffer - version 1.1.3

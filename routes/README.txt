@@ -7,9 +7,9 @@ WHAT IT DOES
   A short wooden beam now sticks out under the edge of some roofs and high
   ledges. Shoot a rope arrow into its underside, climb up, and pull yourself
   onto the beam and over the edge (vine arrows work too). Some ladders lead
-  up from alleys, yards and halls and need no tools. A few places a rope
-  arrow could always reach, such as wooden rafters, had nothing up there;
-  now they do.
+  up from alleys, yards and halls and need no tools. Some places a rope
+  arrow could always reach, such as wooden rafters, now have something at
+  the top.
 
   Version 1.1 adds high routes. In most missions a rope or ladder now takes
   you up onto rafters, wall tops or a high ledge, and from there you can

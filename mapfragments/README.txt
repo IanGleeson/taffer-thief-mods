@@ -1,4 +1,4 @@
-MAP FRAGMENTS  1.0.1
+MAP FRAGMENTS  1.0.3
 ====================
 
 WHAT IT DOES
@@ -13,17 +13,17 @@ WHAT IT DOES
     Break from Cragscleft       the barracks and the officers' quarters
     Down in the Bonehoard       the burrick tunnels under the vaults
     Assassins                   Ramirez's mansion from the inside
+    The Thieves' Guild          Reuben's and Donal's houses from the inside
     The Sword                   Constantine's mansion from the inside
     The Haunted Cathedral       the cathedral and its grounds
+    The Mage Towers             the gardens, and the Water Tower
     The Lost City               the way down, and the library at the bottom
+    Song of the Caverns         the caves on the way to Giry's
     Undercover                  the crypts under the temple
     Return to the Cathedral     the winter tunnels under the cloister
     Escape!                     the caves under the mansion
     Strange Bedfellows          the streets west of the temple
     Into the Maw of Chaos       sketches of the places down there
-    The Thieves' Guild          Reuben's and Donal's houses from the inside
-    The Mage Towers             the gardens, and the Water Tower
-    Song of the Caverns         the caves on the way to Giry's
 
   Two ways to get one:
   - Buy it from your fence: each mission's shop sells "Map Fragment: ..."
@@ -98,4 +98,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [MapFragments].
 
-by Taffer - version 1.0.1
+by Taffer - version 1.0.3

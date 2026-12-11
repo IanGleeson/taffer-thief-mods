@@ -1,5 +1,5 @@
 // ============================================================================
-//  Slow-Fall Potion  v1.0.2
+//  Slow-Fall Potion  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A flask of pale, cloudy draught with a grey feather tied at the neck. Drink
@@ -20,7 +20,7 @@
 
 ::TPSlow <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "SlowFall"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -68,7 +68,6 @@
     QV_STOCKED = "tp_slow_stocked"     // mission: regular shop stocked
     TICK       = 0.05                  // seconds between checks while it works
 
-    configured = false
     player = 0
 
     // ---- Utilities (the shared ones are in tp_common.nut) ----
@@ -88,7 +87,6 @@
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
         Property.SetSimple(a, "SalePrice", PRICE);
-        configured = true;
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
@@ -97,7 +95,7 @@
     function StockRegular()
     {
         if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Slow_Shop") > 0) return;   // save load
+        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -192,36 +190,15 @@
     T.ApplyMarket();
 }
 
-// Offer it on the Black Market too (only before it reaches the regular shop).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPSlow.ENABLED) ::TPMarketRegistry[::TPSlow.ARCH] <- {
-    arch = ::TPSlow.ARCH, tier = ::TPSlow.BM_TIER, smin = ::TPSlow.BM_MIN, smax = ::TPSlow.BM_MAX, price = ::TPSlow.PRICE,
-    name = ::TPSlow.NAME, desc = ::TPSlow.DESC, regularFrom = ::TPSlow.REGULAR_FROM
-};
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): at most 2 with its limit on.
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPSlow.ARCH] <- { arch = ::TPSlow.ARCH, enabled = ::TPSlow.ENABLED, carry = 2 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPSlow.ENABLED) ::TPFindRegistry[::TPSlow.ARCH] <- { arch = ::TPSlow.ARCH, name = ::TPSlow.NAME, weight = 2, smin = 1, smax = 1 };
-
-// Weapon Wheel+ (optional): put it on the tools wheel, next to the Speed Potion.
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPSlow.ENABLED) ::TPWheelRegistry["tp_slowfall"] <- {
-    wheel = "tools", after = "speedpotion", key = "tp_slowfall", arch = ::TPSlow.ARCH,
-    label = ::TPSlow.NAME, desc = "For thirty seconds you fall slowly and land without harm, and your jumps carry higher."
-};
+// The family's lists: Black Market offers (before the regular shop sells it), carried to the next
+// mission by Persistent Equipment (at most 2), found in the levels (weight 2, one at a time), and on
+// Weapon Wheel+'s tools wheel next to the Speed Potion.
+::TPSlow.RegisterTool(2, [2, 1, 1], { wheel = "tools", after = "speedpotion", key = "tp_slowfall",
+    desc = "For thirty seconds you fall slowly and land without harm, and your jumps carry higher." });
 
 // On the potion (set by tp_slowfall.dml): using it from the inventory drinks one.
-class TPSlowFallPotion extends SqRootScript
+class TPSlowFallPotion extends ::TPItemScript
 {
-    function OnContained() { ::TPSlow.ContainedMsg(self, message()); }   // a found one picked up
-    function OnDestroy() { ::TPSlow.Forget(self); }   // gone without being picked up
-    function OnCombine() { try { ::TPSlow.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
     function OnFrobInvEnd()
     {
         try {

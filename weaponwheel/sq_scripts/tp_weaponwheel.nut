@@ -1,9 +1,9 @@
 // ============================================================================
-//  Weapon Wheel+  v1.0.5
+//  Weapon Wheel+  v1.0.6
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
-//  (V) - with look-alikes that can also show items added by mods (Sleep
+//  (V), or whichever keys they're bound to in the game's controls - with look-alikes that can also show items added by mods (Sleep
 //  Darts in the weapon wheel's free bottom slot, Smoke Bombs beside the Flash
 //  Bomb). Same layout as the original: point the cursor at an item, release
 //  the key to select it, Esc to cancel; items you don't carry are dimmed; the
@@ -23,7 +23,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.0.5"
+    VERSION = "1.0.6"
     TAG     = "WeaponWheel"   // log prefix
 
     // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
@@ -34,7 +34,6 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         lookGain          = ["LOOK_GAIN", "num", 0.01, 10]
         lookDeadZone      = ["STICK_DEAD", "num", 0, 0.95]
         spinMsPerFrame    = ["SPIN_MS", "int", 10, 1000]
-        dimAlpha          = ["DIM_ALPHA", "int", 0, 255]
         namesUpTo         = ["CROWDED", "int", 1, 60]
         showPointer       = ["SHOW_POINTER", "bool"]
         keys              = ["CFG_KEYS", "list"]
@@ -46,8 +45,12 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     }
 
     // ---- Settings ----------------------------------------------------------
-    // keys that open each wheel (your "Action Wheel" keys): weapons, tools, items
+    // keys that open each wheel: weapons, tools, items (null: left to the game's own wheel).
+    // Set by SetKeys from the game's own Action Wheel keys, or the "keys" setting.
     WHEEL_KEYS  = [['z', "weapons"], ['x', "tools"], ['v', "items"]]
+    DEFAULT_KEYS = ['z', 'x', 'v']
+    WHEEL_BINDS  = ["+action_wheel_toggle_weapon", "+action_wheel_toggle_tool", "+action_wheel_toggle_item"]
+    KEYS_SET     = null     // the "keys" setting, checked: three key codes (null = follow the game)
     TOOLS_START = -18     // tools are spaced evenly round the wheel, the first this far from the top
     RING_UNITS  = 376     // the ring of pictures is one layer this many canvas units square...
     RING_PX     = 1692    // ...made from intrface/TPww_ring.png (blank, 4.5 px per unit = sharp at 4K)
@@ -71,7 +74,6 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     SNAP_DEG    = 30      // pick the nearest item within this many degrees
     SPIN_FRAMES = 48      // revolve frames per turn (intrface/TPww_<key>_s00.._s47)
     SPIN_MS     = 42      // ms per revolve frame (48 x 42 ms = one turn in 2 s)
-    DIM_ALPHA   = 70      // 0-255 for items you don't carry
     DEBUG       = false
 
     COL_LABEL   = [214, 208, 196]
@@ -532,12 +534,13 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local snap = (slots.len() > 0 && 180.0 / slots.len() > SNAP_DEG) ? 180.0 / slots.len() : SNAP_DEG;
         local best = 999.0, pick = -1;
         foreach (i, s in slots) {
-            if (s.obj <= 0) continue;                           // can't pick what you don't carry
             local d = fabs(ang - s.def.angle);
             if (d > 180.0) d = 360.0 - d;
-            if (d < best && d <= snap) { best = d; pick = i; }
+            if (d < best) { best = d; pick = i; }
         }
-        sel = pick;
+        // the slot pointed at; nothing if it's too far off or you don't carry its item
+        // (not its neighbour: pointing at a dimmed slot mustn't pick the one beside it)
+        sel = (pick >= 0 && best <= snap && slots[pick].obj > 0) ? pick : -1;
     }
 
     function Text(str, x, y, col)
@@ -646,7 +649,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local down = (keycode & 256) != 0;
         local c = (ch >= 'A' && ch <= 'Z') ? ch + 32 : ch;
         foreach (wk in WHEEL_KEYS) {
-            if (c != wk[0]) continue;
+            if (wk[0] == null || c != wk[0]) continue;
             if (down) {
                 if (cancelledKey == wk[0]) return true;
                 if (open && wheelKey != wk[0]) Close(false);    // another wheel's key: switch wheels
@@ -661,6 +664,48 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         }
         if (open && ch == 27) { if (down) { cancelledKey = wheelKey; Close(false); } return true; }   // Esc cancels
         return false;
+    }
+
+    // ---- Which keys open the wheels ---------------------------------------------------
+    // The "keys" setting if the player set one; otherwise the keys the game's own Action Wheels
+    // are bound to (Saved Games/.../user.bnd, read again whenever the scripts start). A wheel
+    // whose game key isn't a letter or digit (the wheel only sees those) opens on its usual
+    // letter, unless that letter does something else in the game: then it's left to the game's
+    // own wheel.
+    function KeyCode(k) { return (k.len() == 1 && ((k[0] >= 'a' && k[0] <= 'z') || (k[0] >= '0' && k[0] <= '9'))) ? k[0] : null; }
+    function SetKeys()
+    {
+        if (KEYS_SET != null) {
+            foreach (i, k in KEYS_SET) WHEEL_KEYS[i][0] = k;
+            return;
+        }
+        local binds = {};                                   // key -> what it does
+        try {
+            foreach (line in split(::TPConfig.ReadText("user:user.bnd"), "\n")) {
+                local w = split(line, " \t\r\"");
+                if (w.len() >= 3 && w[0].tolower() == "bind") binds[w[1].tolower()] <- w[2].tolower();
+            }
+        } catch (e) { Dbg("can't read user.bnd (" + e + "): the usual keys"); }
+        local used = [];
+        foreach (i, action in WHEEL_BINDS) {
+            local key = null, other = null;
+            foreach (k, a in binds) {
+                if (a != action) continue;
+                if (KeyCode(k) != null) { key = KeyCode(k); break; }
+                other = k;
+            }
+            if (key == null && binds.len() > 0 && other == null)
+                Dbg(WHEEL_KEYS[i][1] + " wheel: not bound in the game's controls");
+            if (key == null) {
+                local d = DEFAULT_KEYS[i], name = d.tochar();
+                if (!(name in binds) || binds[name] == action) key = d;
+                else Log("the " + WHEEL_KEYS[i][1] + " wheel's game key (" + (other != null ? other : "none") + ") can't be used and "
+                    + name + " is bound to " + binds[name] + ": that wheel is left to the game");
+            }
+            WHEEL_KEYS[i][0] = key;
+            used.append(key == null ? "game" : key.tochar());
+        }
+        Dbg("wheel keys: " + used[0] + " " + used[1] + " " + used[2]);
     }
 };
 
@@ -680,13 +725,14 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         if (c.len() != 3) { print("[WeaponWheel] settings: colours are [red, green, blue], 0-255"); T[k] = [214, 208, 196]; }
         else T[k] = [c[0].tointeger(), c[1].tointeger(), c[2].tointeger()];
     }
-    if ("CFG_KEYS" in ::TPWheel) {                    // ["z", "x", "v"]: weapons, tools, items
-        local k = ::TPWheel.CFG_KEYS, ok = (typeof k == "array" && k.len() == 3);
-        if (ok) foreach (c in k) if (typeof c != "string" || c.len() != 1 || !((c[0] >= 'a' && c[0] <= 'z') || (c[0] >= 'A' && c[0] <= 'Z') || (c[0] >= '0' && c[0] <= '9'))) ok = false;
-        if (ok && (k[0].tolower() == k[1].tolower() || k[0].tolower() == k[2].tolower() || k[1].tolower() == k[2].tolower())) ok = false;
-        if (!ok) print("[WeaponWheel] settings: \"keys\" needs three different single letters or digits, e.g. [\"z\", \"x\", \"v\"] - ignored");
-        else foreach (i, c in k) ::TPWheel.WHEEL_KEYS[i][0] = c.tolower()[0];
+    if (("CFG_KEYS" in T) && T.CFG_KEYS.len() > 0) {   // ["z", "x", "v"]: weapons, tools, items ([] = the game's keys)
+        local k = T.CFG_KEYS, codes = [];
+        if (k.len() == 3) foreach (c in k) if (typeof c == "string" && T.KeyCode(c.tolower()) != null) codes.append(T.KeyCode(c.tolower()));
+        if (codes.len() != 3 || codes[0] == codes[1] || codes[0] == codes[2] || codes[1] == codes[2])
+            print("[WeaponWheel] settings: \"keys\" needs three different single letters or digits, e.g. [\"z\", \"x\", \"v\"] - the game's own keys are used");
+        else T.KEYS_SET = codes;
     }
+    T.SetKeys();
 }
 
 // Mods add items here.
@@ -737,7 +783,11 @@ class TPWheelOverlay extends IDarkOverlayHandler
 class TPWheelCtl extends SqRootScript
 {
     constructor()        { ::TPWheel.player = self; }
-    function OnBeginScript() { ::TPWheel.player = self; }
+    function OnBeginScript()
+    {
+        ::TPWheel.player = self;
+        try { ::TPWheel.SetKeys(); } catch (e) { ::TPWheel.Log("ERROR reading the keys: " + e); }   // the controls may have changed
+    }
     // Mission ending or a save being loaded while a wheel is open: give back its
     // pictures and cursor mode now (bitmaps outlive the scripts).
     function OnEndScript()   { try { ::TPWheel.Close(false); } catch (e) {} }

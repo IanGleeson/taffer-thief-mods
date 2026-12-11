@@ -1,4 +1,4 @@
-TREASURE NOTES  1.0.1
+TREASURE NOTES  1.0.3
 =====================
 
 WHAT IT DOES
@@ -82,4 +82,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [TreasureNotes].
 
-by Taffer - version 1.0.1
+by Taffer - version 1.0.3

@@ -9,7 +9,12 @@
 // times (SendEvent) and the receiver drops repeats (Fresh); settings are re-sent every few seconds.
 // Shots: the co-op script gives each shot of the partner a local "twin" (::TfcNet.remote) and maps
 // the partner's object id of that shot to it (::TfcNet.twins[id] = [twin, archetype]).
-if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPNet <- {
+if (!("TPShare" in getroottable())) ::TPShare <- function(name, t) {   // a newer copy fills in the table already there
+    local rt = getroottable();
+    if (name in rt) foreach (k, v in t) rt[name][k] <- v;
+    else rt[name] <- t;
+};
+if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPShare("TPNet", {
     VERSION = __SHARED_VERSION__
 
     seen = {}             // event key -> game time it arrived (Fresh)
@@ -97,5 +102,5 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPNe
     function Words(d) { return split(d + "", " "); }
     function Vec(p, i) { return vector(p[i].tofloat(), p[i + 1].tofloat(), p[i + 2].tofloat()); }
     function VecText(v) { return format("%.3f %.3f %.3f", v.x, v.y, v.z); }
-};
+});
 // ---- end of co-op helpers ------------------------------------------------------------------------

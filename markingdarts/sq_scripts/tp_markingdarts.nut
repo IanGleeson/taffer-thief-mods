@@ -1,5 +1,5 @@
 // ============================================================================
-//  Marking Darts  v1.0.3
+//  Marking Darts  v1.0.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A dart tipped with phosphor paste. Hit a guard (or any creature) and for
@@ -17,7 +17,7 @@
 
 ::TPMarkDart <- {
 
-    VERSION = "1.0.3"
+    VERSION = "1.0.4"
     TAG     = "MarkingDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -56,7 +56,6 @@
 
     QV_STOCKED = "tp_mark_stocked"   // mission: regular shop stocked
 
-    configured = false
     player = 0
 
     // ---- Utilities ---------------------------------------------------------
@@ -93,7 +92,6 @@
         Property.SetSimple(a, "CombineType", "TPMarkDart");
         Property.SetSimple(a, "StackCount", 1);
         Property.SetSimple(a, "SalePrice", PRICE);
-        configured = true;
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
@@ -102,7 +100,7 @@
     function StockRegular()
     {
         if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Mark_Shop") > 0) return;   // save load
+        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -116,12 +114,12 @@
 
     // ---- The dart hits something ------------------------------------------
     // (at: where the dart struck. Co-op: called with the dart's spot from the shooter's copy.)
+    // Returns true if it marked him: the calling script then has the mark saved at once (Persist).
     function OnHit(dart, hit, at = null)
     {
-        if (hit <= 0 || !Object.Exists(hit)) return;
-        if (!Property.Possessed(hit, "AI")) { Dbg("dart hit non-AI " + hit); return; }
+        if (hit <= 0 || !Object.Exists(hit)) return false;
+        if (!Property.Possessed(hit, "AI")) { Dbg("dart hit non-AI " + hit); return false; }
         ::TPMarks.Set(SOURCE, hit, MARK_SECONDS);
-        if (player > 0) try { SendMessage(player, "TPMarkPersist"); } catch (e) {}
         local before = -1, sting = "off";
         try { before = Property.Get(hit, "AI_Alertness", "Level"); } catch (e) {}
         if (at == null) at = Object.Position(dart);
@@ -144,6 +142,7 @@
             } else sting = "schema " + STING_SCHEMA + " not found";
         }
         Log("Marked " + Object.GetName(Object.Archetype(hit)) + " [" + hit + "] for " + MARK_SECONDS + " s (alert " + before + ", sting " + sting + ")");
+        return true;
     }
 
     // ---- Co-op (Taffer's Co-op) ----------------------------------------------------------------
@@ -154,11 +153,17 @@
     function NetHit(d)
     {
         local p = ::TPNet.Words(d);
-        if (p.len() < 6 || !::TPNet.Fresh("mark " + p[0] + " " + p[1])) return;
+        if (p.len() < 6 || !::TPNet.Fresh("mark " + p[0] + " " + p[1])) return false;
         local hit = p[2].tointeger();
-        if (!Object.Exists(hit)) return;
+        if (!Object.Exists(hit)) return false;
         Log("co-op: the other player's dart marked [" + hit + "]");
-        OnHit(0, hit, ::TPNet.Vec(p, 3));
+        return OnHit(0, hit, ::TPNet.Vec(p, 3));
+    }
+    // A new mark into the saved game now, not at the next 2-second save (a quicksave in between
+    // would lose it). SendMessage only works from a script: script = the caller's.
+    function Persist(script)
+    {
+        if (player > 0) try { script.SendMessage(player, "TPMarkPersist"); } catch (e) { Dbg("persist: " + e); }
     }
 }
 
@@ -174,35 +179,16 @@
     T.ApplyMarket();
 }
 
-// Offer them on the Black Market too (only before they reach the regular shop).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPMarkDart.ENABLED) ::TPMarketRegistry[::TPMarkDart.ARCH] <- {
-    arch = ::TPMarkDart.ARCH, tier = ::TPMarkDart.BM_TIER, smin = ::TPMarkDart.BM_MIN, smax = ::TPMarkDart.BM_MAX, price = ::TPMarkDart.PRICE,
-    name = ::TPMarkDart.NAME, desc = ::TPMarkDart.DESC, regularFrom = ::TPMarkDart.REGULAR_FROM
-};
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): at most 8 with its limit on.
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPMarkDart.ARCH] <- { arch = ::TPMarkDart.ARCH, enabled = ::TPMarkDart.ENABLED, carry = 8 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPMarkDart.ENABLED) ::TPFindRegistry[::TPMarkDart.ARCH] <- { arch = ::TPMarkDart.ARCH, name = ::TPMarkDart.NAME, weight = 2, smin = 2, smax = 3 };
-
-// A slot on the Weapon Wheel+ mod's weapons wheel, if installed (beside the Sleep Dart).
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPMarkDart.ENABLED) ::TPWheelRegistry["tp_markdart"] <- {
-    key = "tp_markdart", arch = ::TPMarkDart.ARCH, angle = 162,
-    label = ::TPMarkDart.NAME, desc = ::TPMarkDart.DESC
-};
+// The family's lists: Black Market offers (before the regular shop sells them), carried to the next
+// mission by Persistent Equipment (at most 8), found in the levels (weight 2, two or three), and a slot
+// on Weapon Wheel+'s weapons wheel beside the Sleep Dart.
+::TPMarkDart.RegisterTool(8, [2, 2, 3], { key = "tp_markdart", angle = 162 });
 
 // On the dart itself (set by tp_markingdarts.dml).
-class TPMarkDartScript extends SqRootScript
+class TPMarkDartScript extends ::TPItemScript
 {
-    function OnBeginScript() { try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {} }
-    function OnEndScript() { try { Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {} }
+    function OnBeginScript() { HearCollisions(true); }
+    function OnEndScript() { HearCollisions(false); }
     function OnPhysCollision()
     {
         if (IsDataSet("hit") || ::TPMarkDart.IsPlaced(self)) return;   // one mark per dart (and none for one left lying in the mission)
@@ -211,15 +197,14 @@ class TPMarkDartScript extends SqRootScript
         SetData("hit", 1);
         if (::TPNet.IsTwin(self)) return;       // co-op: the other player's dart; their own copy decides
         local at = Object.Position(self);
-        try { ::TPMarkDart.OnHit(self, other); } catch (e) { ::TPMarkDart.Log("ERROR in OnHit: " + e); }
+        try { if (::TPMarkDart.OnHit(self, other)) ::TPMarkDart.Persist(this); } catch (e) { ::TPMarkDart.Log("ERROR in OnHit: " + e); }
         if (::TPNet.On() && other > 0 && Object.Exists(other) && Property.Possessed(other, "AI")) try {
             local d = self + " " + Engine.SimTime() + " " + other + " " + ::TPNet.VecText(at);
             if (::TPNet.Send("TPMarkHit", d)) SendMessage(::TPNet.Me(), "TPMarkNetRepeat", d);
         } catch (e) { ::TPMarkDart.Log("ERROR (co-op): " + e); }
     }
-    function OnContained() { ::TPMarkDart.ContainedMsg(self, message()); if (IsDataSet("hit")) ClearData("hit"); }
-    function OnDestroy() { ::TPMarkDart.Forget(self); }   // gone without being picked up
-    function OnCombine() { try { ::TPMarkDart.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
+    // Picked back up (or fired again from the stack): a fresh dart.
+    function OnContained() { ::TPCommon.ContainedMsg(self, message()); if (IsDataSet("hit")) ClearData("hit"); }
 }
 
 // On the player (set by tp_markingdarts.dml via metaproperty TP_MarkMP).
@@ -273,7 +258,7 @@ class TPMarkCtl extends SqRootScript
 // player's messages arrive at their avatar here.
 class TPMarkNet extends SqRootScript
 {
-    function OnTPMarkHit() { try { ::TPMarkDart.NetHit(message().data); } catch (e) { ::TPMarkDart.Log("ERROR (co-op mark): " + e); } }
+    function OnTPMarkHit() { try { if (::TPMarkDart.NetHit(message().data)) ::TPMarkDart.Persist(this); } catch (e) { ::TPMarkDart.Log("ERROR (co-op mark): " + e); } }
 }
 
 try { ::TPMarkDart.EnsureArchetype(); } catch (e) {}

@@ -1,4 +1,4 @@
-TAFFER'S UPGRADES  1.0.1
+TAFFER'S UPGRADES  1.0.2
 ========================
 
   Permanent upgrades: bought once in the shop and kept for the rest of
@@ -76,4 +76,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [RopeUpgrades].
 
-by Taffer - version 1.0.1
+by Taffer - version 1.0.2

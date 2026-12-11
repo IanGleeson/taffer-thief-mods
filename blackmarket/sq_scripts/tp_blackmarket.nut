@@ -1,5 +1,5 @@
 // ============================================================================
-//  Black Market  v1.1.1
+//  Black Market  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Each mission's shop gets a few extra, randomly rolled offers with
@@ -16,7 +16,7 @@
 
 ::TPMarket <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "BlackMarket"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -70,7 +70,6 @@
         { arch = "GasMine",       tier = 3, smin = 1, smax = 1, price = 650, name = "Gas Mine",         desc = "Releases knockout gas when something walks over it." }
     ]
 
-
     QV_SEED = "tp_seed"   // campaign: black market seed
     QV_BM   = "tp_bm"     // mission:  already stocked
 
@@ -79,45 +78,7 @@
     // ---- Utilities (the shared ones are in tp_common.nut) ----
     function ArchName(obj) { return Object.GetName((obj < 0) ? obj : Object.Archetype(obj)); }
 
-
-
-
-    function MissionInfo()
-    {
-        local num = -1, map = "";
-        try {
-            local s = string();
-            Version.GetMap(s);
-            map = s.tostring().tolower();
-            local i = map.find("miss");
-            if (i != null) {
-                local j = i + 4, digits = "";
-                while (j < map.len() && map[j] >= '0' && map[j] <= '9') { digits += map[j].tochar(); j++; }
-                if (digits.len() > 0) num = digits.tointeger();
-            }
-        } catch (e) { Log("Version.GetMap failed: " + e); }
-        local pos = -1;
-        foreach (idx, n in MISSION_ORDER) if (n == num) { pos = idx + 1; break; }
-        if (pos < 0) pos = Q("DrSCmMissions", 0) + 1;   // fan missions / unknown maps
-        return { map = map, num = num, pos = pos };
-    }
-
     // ---- Text --------------------------------------------------------------
-    function Trim(s)
-    {
-        local a = 0, b = s.len();
-        while (a < b && (s[a] == ' ' || s[a] == '\n' || s[a] == '\t' || s[a] == '\r')) a++;
-        while (b > a && (s[b-1] == ' ' || s[b-1] == '\n' || s[b-1] == '\t' || s[b-1] == '\r')) b--;
-        return s.slice(a, b);
-    }
-
-    function Sanitize(s)
-    {
-        local out = "";
-        foreach (ch in s) out += (ch == '"') ? "'" : ch.tochar();
-        return out;
-    }
-
     function LocString(table, key, fallback)
     {
         // Property.Get returns 0 (not text) when an item has no name/description set.
@@ -139,12 +100,12 @@
         local desc = LocString("objdescs", dkey, e.desc);
         local c = desc.find("Cost:");          // vanilla descriptions end in "Cost: N"
         if (c != null) desc = desc.slice(0, c);
-        desc = Trim(desc);
+        desc = strip(desc);
 
         local tag = lucky ? BM_LABEL_DEAL : BM_LABEL;
         local priceLine = (lucky ? "Black market deal: " : "Black market price: ") + price + " (normally " + normal + ")";
-        local shownName = Sanitize(name + " (" + tag + ")");
-        local shownDesc = Sanitize(desc + "  " + priceLine);
+        local shownName = Quote(name + " (" + tag + ")");
+        local shownDesc = Quote(desc + "  " + priceLine);
         try {
             Property.SetSimple(obj, "GameName", "@tpbm: \"" + shownName + "\"");
             Property.SetSimple(obj, "GameDesc", "@tpbm: \"" + shownDesc + "\"");
@@ -176,9 +137,12 @@
 
     // Co-op New Game: both players start the same new campaign on their own copies, before the network game
     // runs, so the host's seed can't come by message yet. The co-op proxy picks one for the session and leaves
-    // it in Saved Games (tfcoop_bmseed.txt) on both computers; no file outside co-op.
+    // it in Saved Games (tfcoop_bmseed.txt) on both computers. Only read with Taffer's Co-op loaded, so a
+    // file left behind (a crash, then co-op removed) can't give every new campaign the same offers; the
+    // co-op proxy itself clears old ones when the game starts.
     function CoopSeed()
     {
+        if (!("TfcNet" in getroottable())) return 0;
         local v = 0;
         try { v = strip(::TPConfig.ReadText("user:tfcoop_bmseed.txt")).tointeger(); } catch (e) { return 0; }
         if (v > 0) Log("co-op: using the session's black market seed");
@@ -189,7 +153,7 @@
     {
         if (!ENABLED) return;
         Dbg("controller running");
-        if (Q(QV_BM) == 1 || Object.Named("TP_BM_1") > 0) return;   // save load
+        if (Q(QV_BM) == 1) return;                     // stocked already (or a save load)
 
         // The campaign's random seed. Restarting a mission rolls campaign values back to
         // how they were when it began, so if the seed is made in a shop mission, restarting
@@ -205,14 +169,14 @@
         if (store == 0) return;
         SetMission(QV_BM, 1);
 
-        local mi = MissionInfo();
+        local num = MapNum(), pos = MissionPos();
         local unlockAll = Dev("unlockAll");
-        Seed(Q(QV_SEED) ^ ((mi.num + 1) * 2654435) ^ (mi.pos * 40503));
+        Seed(Q(QV_SEED) ^ ((num + 1) * 2654435) ^ (pos * 40503));
 
         if (RandRange(1, 100) > BM_CHANCE_PCT) { Log("No contact this mission"); return; }
 
         local maxTier = 0;
-        for (local t = 1; t < BM_TIER_FROM.len(); t++) if (mi.pos >= BM_TIER_FROM[t]) maxTier = t;
+        for (local t = 1; t < BM_TIER_FROM.len(); t++) if (pos >= BM_TIER_FROM[t]) maxTier = t;
         if (unlockAll) maxTier = BM_TIER_FROM.len() - 1;
         if (maxTier == 0) return;
 
@@ -224,7 +188,7 @@
             if (Weight(e) <= 0) { Dbg("'" + (("arch" in e) ? e.arch : "?") + "' has tier " + (("tier" in e) ? e.tier : "none") + " with no weight - skipped"); continue; }
             if (e.tier > maxTier) continue;
             if (e.arch.tolower() in regular) continue;
-            if (("regularFrom" in e) && mi.pos >= e.regularFrom) continue;   // sold normally now
+            if (("regularFrom" in e) && pos >= e.regularFrom) continue;   // sold normally now
             if (("regularFrom" in e) && e.tier < BM_TIER_FROM.len() && BM_TIER_FROM[e.tier] >= e.regularFrom)
                 Dbg("'" + e.arch + "': tier " + e.tier + " opens when the regular shop already sells it - never offered early");
             if (("canOffer" in e) && !e.canOffer()) continue;
@@ -250,7 +214,7 @@
         local lucky = -1;
         if (picks.len() > 0 && RandRange(1, 100) <= BM_LUCKY_PCT) lucky = RandRange(0, picks.len() - 1);
 
-        Log("Mission " + mi.pos + " (" + mi.map + "), tier<=" + maxTier + ": " + picks.len() + " offer(s)");
+        Log("Mission " + pos + " (" + MapName() + "), tier<=" + maxTier + ": " + picks.len() + " offer(s)");
         foreach (i, e in picks) {
             // Roll every number first so one failed offer doesn't shift the others.
             local pct = (i == lucky) ? 50 : RandRange(BM_PRICE_MIN_PCT, BM_PRICE_MAX_PCT);

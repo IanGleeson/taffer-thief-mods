@@ -1,5 +1,5 @@
 // ============================================================================
-//  Map Fragments  v1.0.1
+//  Map Fragments  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The maps you get before a job often leave whole areas out ("INSIDE ?",
@@ -17,7 +17,7 @@
 
 ::TPMapFrag <- {
 
-    VERSION = "1.0.1"
+    VERSION = "1.0.3"
     TAG     = "MapFragments"   // log prefix
     ENABLED = true
 
@@ -68,7 +68,7 @@
         miss13 = { title = "The West Streets", spot = [-137.5, -33.2, -32.43, 0],
                   desc = "The streets west of the temple and the brothers' graveyard, in the same neat hand as the temple maps." }
         miss14 = { title = "The Maw", spot = [-397.0, 154.0, 171.0, 0, "floor"],
-                  desc = "A few sketches of places in the Maw, from someone who came back." }
+                  desc = "A few sketches of places in the Maw, each on a different scrap of paper." }
         miss15 = { title = "Reuben's and Donal's", spot = [9.6, 8.6, -8.03, 0],
                   desc = "The insides of Reuben's and Donal's houses, as far as anyone in the Guild has seen them." }
         miss16 = { title = "The Gardens and the Water Tower", spot = [84.8, 0.6, -46.97, 90],
@@ -78,32 +78,21 @@
     }
 
     player = 0
-    configured = false
 
     // ---- utilities -----------------------------------------------------------
 
-    function Key()
+    function IsFanMission()
     {
-        try {
-            local s = string(); Version.GetMap(s);
-            local m = s.tostring().tolower();
-            local i = m.find("miss");
-            if (i == null) return "";
-            local j = i + 4, d = "";
-            while (j < m.len() && m[j] >= '0' && m[j] <= '9') { d += m[j].tochar(); j++; }
-            return d.len() ? "miss" + d.tointeger() : "";
-        } catch (e) { return ""; }
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        return false;
     }
-    function Frag() { local k = Key(); return (k in FRAGMENTS) ? FRAGMENTS[k] : null; }
-    function BookName() { local k = Key(); return "tpmf" + k.slice(4); }     // books/english/tpmfN.str
-
-    function Contents(container)
+    // This mission's fragment (null in a fan mission: its missN files aren't the original missions).
+    function Frag()
     {
-        local out = [];
-        if (container == 0) return out;
-        foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), container, 0)) out.append(sLink(l).dest);
-        return out;
+        local k = MissionKey();
+        return ((k in FRAGMENTS) && !IsFanMission()) ? FRAGMENTS[k] : null;
     }
+    function BookName() { return "tpmf" + MissionKey().slice(4); }     // books/english/tpmfN.str
     function HasScrap(container)
     {
         local a = Object.Named(ARCH);
@@ -133,8 +122,8 @@
         if (f == null) return;
         if (Q(QV_DONE) != 1) {
             SetMission(QV_DONE, 1);
-            DarkUI.TextMessage("Map fragment: " + f.title + " - added to your map.", 0, 6000);
-            Log("unlocked (" + why + ") " + Key());
+            DarkUI.TextMessage("Map fragment added to your map: " + f.title + ".", 0, 6000);
+            Log("unlocked (" + why + ") " + MissionKey());
         }
         Quest.Set("map_min_page", 0, eQuestDataType.kQuestDataMission);
     }
@@ -143,14 +132,14 @@
     function StockShop()
     {
         if (!ENABLED || !SHOP || Frag() == null) return;
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_MapScrap_Shop") > 0) return;
+        if (Q(QV_STOCKED) == 1) return;
         local store = FindStore();
         if (store == 0) return;                    // no shop before this mission
         SetMission(QV_STOCKED, 1);
         local o = Object.Create(Object.Named(ARCH));
         Object.SetName(o, "TP_MapScrap_Shop");
         PutIn(o, store);
-        Log("shop stocked: map fragment for " + Key() + " @ " + PRICE + "g");
+        Log("shop stocked: map fragment for " + MissionKey() + " @ " + PRICE + "g");
     }
 
     // ---- the scrap in the level ------------------------------------------------

@@ -119,7 +119,7 @@ CONFIG = {
     'mapfragments': ('tp_mapfragments.json', "the price, whether the fragment is sold in the shop and whether the\n  scrap is put in the level", '"price": 40'),
     'routes':       ('tp_routes.json', "whether the floor-level crawlspaces can be opened and whether the\n  caches get the extra gold and tools", '"floorShortcuts": false'),
     'nightsky':     ('tp_nightsky.json', "which sky each mission gets, the skies themselves (colours,\n  moon, clouds, stars, how they change, lightning), and each of those\n  on or off", '"clouds": false'),
-    'weaponwheel':  ('tp_weaponwheel.json', "the keys, how you pick items (cursor or mouse-look), the dead zone,\n  spin speed, dimming and colours", '"selectWith": "look"'),
+    'weaponwheel':  ('tp_weaponwheel.json', "the keys, how you pick items (cursor or mouse-look), the dead zone,\n  spin speed and colours", '"selectWith": "look"'),
 }
 
 BODY = {
@@ -163,9 +163,9 @@ BODY = {
   A short wooden beam now sticks out under the edge of some roofs and high
   ledges. Shoot a rope arrow into its underside, climb up, and pull yourself
   onto the beam and over the edge (vine arrows work too). Some ladders lead
-  up from alleys, yards and halls and need no tools. A few places a rope
-  arrow could always reach, such as wooden rafters, had nothing up there;
-  now they do.
+  up from alleys, yards and halls and need no tools. Some places a rope
+  arrow could always reach, such as wooden rafters, now have something at
+  the top.
 
   Version 1.1 adds high routes. In most missions a rope or ladder now takes
   you up onto rafters, wall tops or a high ledge, and from there you can
@@ -252,7 +252,8 @@ KNOWN LIMITATIONS
   unsuspecting guard and he drops silently, as if blackjacked.
 
   - It only works on someone who hasn't noticed anything is wrong (at most
-    heard a noise). A guard who is searching or hunting you shrugs it off.
+    heard a noise). On a guard who is searching or hunting you, the dart
+    glances off his armour and breaks; he flinches, but stays awake.
   - It never wounds or kills. Undead and most beasts are immune, just as
     they are to the blackjack.
   - Sold in the regular shop from Break from Cragscleft Prison: 4 per
@@ -357,8 +358,8 @@ SELECTING IT
   Same layout and behaviour as the original: hold the key, point the cursor
   at an item and release the key to select it; Esc cancels. Items you don't
   carry are dimmed and the highlighted one slowly revolves, with its
-  description underneath. If you've rebound the "Action Wheel" keys, set
-  the same keys in the settings (keys).
+  description underneath. The wheels open on the keys the Action Wheels
+  have in the game's Controls; the keys setting can set others.
 
 KNOWN LIMITATIONS
   - The mouse cursor stays visible while a wheel is open.
@@ -411,17 +412,17 @@ KNOWN LIMITATIONS
     Break from Cragscleft       the barracks and the officers' quarters
     Down in the Bonehoard       the burrick tunnels under the vaults
     Assassins                   Ramirez's mansion from the inside
+    The Thieves' Guild          Reuben's and Donal's houses from the inside
     The Sword                   Constantine's mansion from the inside
     The Haunted Cathedral       the cathedral and its grounds
+    The Mage Towers             the gardens, and the Water Tower
     The Lost City               the way down, and the library at the bottom
+    Song of the Caverns         the caves on the way to Giry's
     Undercover                  the crypts under the temple
     Return to the Cathedral     the winter tunnels under the cloister
     Escape!                     the caves under the mansion
     Strange Bedfellows          the streets west of the temple
     Into the Maw of Chaos       sketches of the places down there
-    The Thieves' Guild          Reuben's and Donal's houses from the inside
-    The Mage Towers             the gardens, and the Water Tower
-    Song of the Caverns         the caves on the way to Giry's
 
   Two ways to get one:
   - Buy it from your fence: each mission's shop sells "Map Fragment: ..."

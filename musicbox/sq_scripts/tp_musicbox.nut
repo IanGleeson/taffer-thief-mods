@@ -74,11 +74,10 @@
         Log("settings: " + n + " box(es), " + TUNES.len() + " tune(s)");
     }
 
-    function Tune(id)
+    function Tune(id)               // null: the settings have no tunes at all
     {
         if (id != null && id in TUNES) return TUNES[id];
-        if (FIRST_TUNE != null) return TUNES[FIRST_TUNE];
-        return { file = "tpmbox", seconds = 32.4 };
+        return (FIRST_TUNE != null) ? TUNES[FIRST_TUNE] : null;
     }
 
     // Saved games restore archetype properties -> (re)apply the look on every load.
@@ -103,6 +102,12 @@
     function MapName()
     {
         try { local s = string(); Version.GetMap(s); return s.tostring().tolower(); } catch (e) { return ""; }
+    }
+    // The spots are for the original missions: a fan mission can use the same map names.
+    function IsFanMission()
+    {
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        return false;
     }
 
     // Free distance from p along a horizontal heading (degrees), up to maxd.
@@ -141,7 +146,7 @@
     function PlaceMission()
     {
         local map = MapName();
-        if (!(map in SPOTS)) return 0;
+        if (!(map in SPOTS) || IsFanMission()) return 0;
         local n = 0;
         foreach (i, s in SPOTS[map])
             if (Place(s.pos.x, s.pos.y, s.pos.z, s.heading, s.playing ? 2 : 0, s.tune, "TPMusicBox" + i) != 0) n++;
@@ -236,6 +241,7 @@ class TPMusicBox extends SqRootScript
     function Start(kind)
     {
         local t = ::TPMBox.Tune(Get("tune", null));
+        if (t == null) { ::TPMBox.Warn("no tunes in the settings: the box stays silent"); SetData("state", 0); Animate(); return; }
         local ok = (kind == 2) ? Sound.PlayAtObject(self, t.file + "_loop", self, ::TPMBox.LoopFlag())
                                : Sound.PlayAtObject(self, t.file + "_play", self);
         ::TPMBox.Log((kind == 2 ? "loop " : "play ") + t.file + " on " + self + " -> " + ok);

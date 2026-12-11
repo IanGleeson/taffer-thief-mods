@@ -1,5 +1,5 @@
 // ============================================================================
-//  Decoy Bell  v1.0.3
+//  Decoy Bell  v1.0.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ball like a sleigh bell, with a little clockwork striker inside.
@@ -22,7 +22,7 @@
 
 ::TPBell <- {
 
-    VERSION = "1.0.3"
+    VERSION = "1.0.4"
     TAG     = "DecoyBell"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -75,7 +75,6 @@
     BUMP_GAP     = 250                 // ms between knocks
     RADIUS       = 0.21                // ft: the ball (its spin matches its speed)
 
-    configured = false
     player = 0
 
     // ---- Utilities (the shared ones are in tp_common.nut) ----
@@ -104,7 +103,6 @@
         // the bell lands and bounces unheard by guards (the player hears our own soft knock).
         Property.SetSimple(a, "Class Tags", "Material Flesh");
         Property.SetSimple(a, "SalePrice", PRICE);
-        configured = true;
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
@@ -113,7 +111,7 @@
     function StockRegular()
     {
         if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Bell_Shop") > 0) return;   // save load
+        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -130,15 +128,12 @@
     // on the floor passes through a guard's legs. While it rolls, the bell checks the creatures
     // near its next step itself and bounces off them like off a wall (silently, like its other bumps).
     CREATURE_R  = 1.2      // ft: a creature's reach around its middle, at floor level
-    creatures   = []       // ids, listed when a bell lands (creatures come and go: co-op avatars, spawns)
+    creatures   = []       // ids, listed when a bell lands or a save is loaded mid-roll (the shared
+                           // list, at most 10 s old: creatures come and go, co-op avatars, spawns)
 
     function ListCreatures()
     {
-        creatures = [];
-        local arch = Object.Named("Creature");
-        if (arch == 0) return;
-        for (local o = 1; o < 8192; o++)
-            if (Object.Exists(o) && o != player && Object.InheritsFrom(o, arch)) creatures.append(o);
+        creatures = Objects("Creature", 10.0);
         Dbg("creatures in the mission: " + creatures.len());
     }
 
@@ -148,7 +143,7 @@
     {
         local sx = v.x * TICK, sy = v.y * TICK, sl = sx * sx + sy * sy, reach = CREATURE_R + RADIUS;
         foreach (c in creatures) {
-            if (c == bell || !Object.Exists(c)) continue;
+            if (c == bell || c == player || !Object.Exists(c)) continue;
             local q = Object.Position(c), dz = p.z - q.z;
             if (dz < -4.5 || dz > 2.5) continue;               // its middle is about 3 ft above its feet
             local qx = q.x - p.x, qy = q.y - p.y;
@@ -217,38 +212,16 @@
     T.ApplyMarket();
 }
 
-// Offer them on the Black Market too (only before they reach the regular shop).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPBell.ENABLED) ::TPMarketRegistry[::TPBell.ARCH] <- {
-    arch = ::TPBell.ARCH, tier = ::TPBell.BM_TIER, smin = ::TPBell.BM_MIN, smax = ::TPBell.BM_MAX, price = ::TPBell.PRICE,
-    name = ::TPBell.NAME, desc = ::TPBell.DESC, regularFrom = ::TPBell.REGULAR_FROM
-};
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): at most 3 with its limit on.
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPBell.ARCH] <- { arch = ::TPBell.ARCH, enabled = ::TPBell.ENABLED, carry = 3 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPBell.ENABLED) ::TPFindRegistry[::TPBell.ARCH] <- { arch = ::TPBell.ARCH, name = ::TPBell.NAME, weight = 2, smin = 1, smax = 1 };
-
-// Weapon Wheel+ (optional): put it on the tools wheel, after the Smoke Bomb / Flash Bomb.
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPBell.ENABLED) ::TPWheelRegistry["tp_decoybell"] <- {
-    wheel = "tools", after = ["tp_smokebomb", "flashbomb"], key = "tp_decoybell", arch = ::TPBell.ARCH,
-    label = ::TPBell.NAME, desc = ::TPBell.DESC
-};
+// The family's lists: Black Market offers (before the regular shop sells them), carried to the next
+// mission by Persistent Equipment (at most 3), found in the levels (weight 2, one at a time), and
+// on Weapon Wheel+'s tools wheel after the Smoke Bomb (or the Flash Bomb).
+::TPBell.RegisterTool(3, [2, 1, 1], { wheel = "tools", after = ["tp_smokebomb", "flashbomb"], key = "tp_decoybell" });
 
 // On the bell itself (set by tp_decoybell.dml).
 //   data: state (1 rolling, 2 ringing, 3 spent), dist (ft rolled), lx/ly (last position),
 //         dx/dy (rolling direction), still, stuck, landed (ms), rung (ms), gen (timer chain)
-class TPDecoyBellScript extends SqRootScript
+class TPDecoyBellScript extends ::TPItemScript
 {
-    function Get(k, d) { return IsDataSet(k) ? GetData(k) : d; }
-    function InInventory() { return Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, self); }
-
     // The physics slides it (frictionless, like the Flash Bomb); spin it to match, so it rolls.
     function Spin(vx, vy)
     {
@@ -259,22 +232,20 @@ class TPDecoyBellScript extends SqRootScript
 
     function OnBeginScript()
     {
-        try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
-        // a saved game mid-roll or mid-ring: timers are saved, sounds aren't - restart the chain
+        HearCollisions(true);
+        // a saved game mid-roll or mid-ring: timers are saved, the creature list and sounds
+        // aren't - list the creatures again (or it rolls through guards' legs), ring again, and
+        // restart the chain
         local st = Get("state", 0);
+        if (st == 1) ::TPBell.ListCreatures();
+        if (st == 2) RingSound();
         if (st == 1 || st == 2) {
             local g = Get("gen", 0) + 1;
             SetData("gen", g);
             SetOneShotTimer("TPBellTick", ::TPBell.TICK, g);
         }
     }
-    function OnEndScript()
-    {
-        try { Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
-    }
-    function OnContained() { ::TPBell.ContainedMsg(self, message()); }   // picked up: from now on it's a bell to throw
-    function OnDestroy() { ::TPBell.Forget(self); }   // gone without being picked up
-    function OnCombine() { try { ::TPBell.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
+    function OnEndScript() { HearCollisions(false); }
 
     function OnPhysCollision()
     {
@@ -412,14 +383,20 @@ class TPDecoyBellScript extends SqRootScript
             Physics.ControlCurrentPosition(self);
             Physics.ControlCurrentRotation(self);
         } catch (e) { T.Dbg("couldn't settle the bell: " + e); }
-        if (T.RING_SOUND != "") {
-            local ok = false;
-            try { ok = Sound.PlayAtObject(self, T.RING_SOUND, self); } catch (e) {}
-            T.Dbg("bell " + self + " rings (" + T.RING_SOUND + " -> " + ok + ")");
-        }
+        RingSound();
         // co-op: our own bell - the other copy's twin rings here too
         if (::TPNet.On() && !::TPNet.IsTwin(self))
             ::TPNet.SendEvent(this, "TPBellRing", self + " " + Engine.SimTime() + " " + ::TPNet.VecText(Object.Position(self)));
+    }
+
+    // The ring the player hears (from the start: a sample can't be started part-way through).
+    function RingSound()
+    {
+        local T = ::TPBell;
+        if (T.RING_SOUND == "") return;
+        local ok = false;
+        try { ok = Sound.PlayAtObject(self, T.RING_SOUND, self); } catch (e) {}
+        T.Dbg("bell " + self + " rings (" + T.RING_SOUND + " -> " + ok + ")");
     }
 
     // While ringing: call the guards every LURE_EVERY seconds; spent at the end.

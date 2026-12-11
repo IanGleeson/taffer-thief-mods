@@ -147,7 +147,7 @@ dict(id='12a', model='tpcrump', hand='fuzzy', n=12, how='found', title='Scratche
      pieces=[('map', (200, 450, 1110, 925), dict(n=12, bbox=(30, 115, 140, 245), z=(-110, -60), ts=1.1,
               marks=[('q', 78, 221), ('label', 70, 192, 'BALCONY', (-120, -80)), ('label', 72, 160, 'from the shrine', (60, -90)),
                      ('warn', 62.9, 206.8, 'the green beast', (60, 110)), ('up', 87, 216, 'rope + swing', (150, -40))]))],
-     text="If you read this you got out of the cell too.\nAcross from this balcony, high up in the cave wall, the beasts keep a nook with a dead man's kit in it. Gold and arrows and the like. I couldn't reach it. A rope in the beams and a swing might do it.\nDon't fall in with the big green thing below."),
+     text="If you read this you got out of the cell too.\nAcross from this balcony, high up in the cave wall, the beasts keep a nook with a dead man's kit in it. Gold and arrows and the like. I couldn't reach it, and the big green beast lives right under it. A rope in the beams and a swing might do it."),
 dict(id='12b', model='tpfold', hand='hand', n=12, how='found', title='Scrap of Paper', spot=[142.0, 218.0, -106.25, 0, 'floor'], layout='parch3_full',
      pieces=[('doodle', 'up', (640, 840), 120, RED)],
      text="The spiders take shiny things up onto the ceiling. In the low red tunnel to the south, where it gets tall again, turn round and look up. There's silver up there.\n\nI could not reach it. My hands shake too much now."),

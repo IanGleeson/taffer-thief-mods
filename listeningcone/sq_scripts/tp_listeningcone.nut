@@ -1,5 +1,5 @@
 // ============================================================================
-//  Listening Cone  v1.1.3
+//  Listening Cone  v1.1.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ear-trumpet. Put it to a wall or door and hold the item key (right
@@ -18,7 +18,7 @@
 
 ::TPCone <- {
 
-    VERSION = "1.1.3"
+    VERSION = "1.1.4"
     TAG     = "ListeningCone"   // log prefix
     ENABLED = false           // OFF unless switched on in the settings file (it lets you hear through walls)
 
@@ -58,7 +58,6 @@
 
     QV_STOCKED = "tp_cone_stocked"   // mission: regular shop stocked
 
-    configured = false
     player = 0
     listening = null          // { cone, from (player pos), t0 (ms), held, ais }
 
@@ -85,7 +84,6 @@
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
         Property.SetSimple(a, "CombineType", "TPListenCone");
         Property.SetSimple(a, "SalePrice", PRICE);
-        configured = true;
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
@@ -93,7 +91,7 @@
     function StockRegular()
     {
         if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Cone_Shop") > 0) return;
+        if (Q(QV_STOCKED) == 1) return;
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -132,12 +130,8 @@
             DarkUI.TextMessage("Put the cone to a wall or door to listen.", 0, 2500);
             return;
         }
-        local ais = [];
-        local pp = Object.Position(player);
-        for (local o = 1; o <= MAX_OBJ; o++) {
-            if (o == player || !Object.Exists(o) || !Property.Possessed(o, "AI")) continue;
-            ais.append(o);
-        }
+        local ais = [], pp = Object.Position(player);
+        foreach (o in Objects("AI")) if (o != player) ais.append(o);
         listening = { cone = cone, from = pp, t0 = Engine.SimTime(), held = true, ais = ais, heard = 0, toggle = false };
         Dbg("listening (" + ais.len() + " creatures in the mission)");
     }
@@ -165,10 +159,7 @@
         if (Engine.SimTime() - L.t0 < SETTLE * 1000) return true;
         local n = 0;
         foreach (ai in L.ais) {
-            if (!Object.Exists(ai)) continue;
-            local mode = 0;
-            try { mode = Property.Get(ai, "AI_Mode"); } catch (e) {}
-            if (mode == 5) continue;                       // dead or out cold: nothing to hear
+            if (!Awake(ai)) continue;                      // dead, dying or out cold: nothing to hear
             local p = Object.Position(ai), ex = p.x - pp.x, ey = p.y - pp.y, ez = p.z - pp.z;
             if (ex * ex + ey * ey + ez * ez > RANGE * RANGE) continue;
             ::TPMarks.Set(SOURCE, ai, LINGER + TICK * 2);
@@ -191,36 +182,13 @@
     T.ApplyMarket();
 }
 
-// Offer it on the Black Market too (only before the regular shop sells it).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPCone.ENABLED) ::TPMarketRegistry[::TPCone.ARCH] <- {
-    arch = ::TPCone.ARCH, tier = ::TPCone.BM_TIER, smin = ::TPCone.BM_MIN, smax = ::TPCone.BM_MAX, price = ::TPCone.PRICE,
-    name = ::TPCone.NAME, desc = ::TPCone.DESC, regularFrom = ::TPCone.REGULAR_FROM
-};
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): not carried over (a one-time buy otherwise).
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPCone.ARCH] <- { arch = ::TPCone.ARCH, enabled = ::TPCone.ENABLED, carry = 0 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPCone.ENABLED) ::TPFindRegistry[::TPCone.ARCH] <- { arch = ::TPCone.ARCH, name = ::TPCone.NAME, weight = 1, smin = 1, smax = 1 };
-
-// Weapon Wheel+ (optional): on the tools wheel.
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPCone.ENABLED) ::TPWheelRegistry["tp_listencone"] <- {
-    wheel = "tools", after = "compass", key = "tp_listencone", arch = ::TPCone.ARCH,
-    label = ::TPCone.NAME, desc = ::TPCone.DESC
-};
+// The Black Market, Found in the Levels (one at a time, rarely) and Weapon Wheel+ (the tools
+// wheel). Persistent Equipment doesn't carry it over (carry 0).
+::TPCone.RegisterTool(0, [1, 1, 1], { wheel = "tools", after = "compass", key = "tp_listencone" });
 
 // On the cone (set by tp_listeningcone.dml): the item key pressed / released.
-class TPListenConeScript extends SqRootScript
+class TPListenConeScript extends ::TPItemScript
 {
-    function OnContained() { ::TPCone.ContainedMsg(self, message()); }   // a found one picked up
-    function OnDestroy() { ::TPCone.Forget(self); }   // gone without being picked up
-    function OnCombine() { try { ::TPCone.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
     function OnFrobInvBegin()
     {
         try { ::TPCone.Start(self); } catch (e) { ::TPCone.Log("ERROR: " + e); }

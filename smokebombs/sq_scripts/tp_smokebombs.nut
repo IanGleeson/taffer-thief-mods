@@ -1,5 +1,5 @@
 // ============================================================================
-//  Smoke Bombs  v1.0.2
+//  Smoke Bombs  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A thrown bomb that rolls to a stop and bursts into a smoke cloud for 10
@@ -16,7 +16,7 @@
 
 ::TPSmoke <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "SmokeBombs"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -87,8 +87,6 @@
 
     QV_STOCKED = "tp_smoke_stocked"   // mission: regular shop stocked
 
-    configured = false
-
     // Runtime state (also saved on the player via SetData, see TPSmokeCtl)
     player  = 0
     clouds  = []    // { x, y, z, t0 (ms), puff (archetype name), objs [emitter ids] }
@@ -143,7 +141,6 @@
         Property.SetSimple(a, "CombineType", "TPSmokeBomb");
         Property.SetSimple(a, "CollisionType", 1);   // bounce, don't self-destroy (= no flash)
         Property.SetSimple(a, "SalePrice", PRICE);
-        configured = true;
         return true;
     }
 
@@ -209,7 +206,7 @@
     {
         if (!ENABLED) return;
         Dbg("controller running");
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Smoke_Shop") > 0) return;   // save load
+        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -269,7 +266,6 @@
         foreach (e in EMITTERS) c.objs.append(0);
         clouds.append(c);
         KeepEmitters(c);
-        ScanAIs();
         RefreshAIs();
         Log("Smoke cloud (" + puff + ") at (" + pos.x + ", " + pos.y + ", floor " + fz + ", bomb " + pos.z + "), " + ais.len() + " guard(s) in range");
     }
@@ -298,23 +294,14 @@
         Log("Smoke cloud cleared");
     }
 
-    // Every guard in the mission, listed once when a cloud starts (or after a load)...
-    allAIs = null
-    function ScanAIs()
-    {
-        allAIs = [];
-        for (local o = 1; o <= MAX_OBJ; o++)
-            if (Object.Exists(o) && Property.Possessed(o, "AI")) allAIs.append(o);
-    }
-    // ...and each tick, the ones near enough to a cloud to matter (so guards who walk up
-    // while it lasts are covered too).
+    // Each tick, the guards near enough to a cloud to matter (so guards who walk up while it
+    // lasts are covered too), from the mission's list of everything with an AI (shared scan).
     function RefreshAIs()
     {
         ais = [];
         if (clouds.len() == 0) return;
-        if (allAIs == null) ScanAIs();
         local r2 = AI_RANGE * AI_RANGE;
-        foreach (o in allAIs) {
+        foreach (o in Objects("AI")) {
             if (!Object.Exists(o)) continue;
             local p = Object.Position(o);
             foreach (c in clouds) {
@@ -330,15 +317,30 @@
         return dx * dx + dy * dy <= RADIUS * RADIUS && z >= c.z - 1.0 && z <= c.z + HEIGHT;
     }
 
-    // Does cloud c block the line between a and b (or contain either end)?
+    // Does cloud c block the line between a and b (or contain either end)? Exact: the stretch of
+    // the line (t from 0 at a to 1 at b) inside the cloud's circle, seen from above, must overlap
+    // the stretch between the cloud's floor and its top.
     function Blocks(c, ax, ay, az, bx, by, bz)
     {
-        local steps = 16;
-        for (local i = 0; i <= steps; i++) {
-            local t = i.tofloat() / steps;
-            if (Inside(c, ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t)) return true;
+        local dx = bx - ax, dy = by - ay, fx = ax - c.x, fy = ay - c.y;
+        local qa = dx * dx + dy * dy, qb = 2.0 * (fx * dx + fy * dy), qc = fx * fx + fy * fy - RADIUS * RADIUS;
+        local t0 = 0.0, t1 = 1.0;
+        if (qa < 0.000001) {                       // straight up or down: in the circle or not
+            if (qc > 0) return false;
+        } else {
+            local disc = qb * qb - 4.0 * qa * qc;
+            if (disc < 0) return false;
+            local s = sqrt(disc);
+            local e0 = (-qb - s) / (2.0 * qa), e1 = (-qb + s) / (2.0 * qa);
+            if (e0 > t0) t0 = e0;
+            if (e1 < t1) t1 = e1;
+            if (t0 > t1) return false;
         }
-        return false;
+        local lo = c.z - 1.0, hi = c.z + HEIGHT, dz = bz - az;
+        if (fabs(dz) < 0.000001) return az >= lo && az <= hi;
+        local u0 = (lo - az) / dz, u1 = (hi - az) / dz;
+        if (u0 > u1) { local u = u0; u0 = u1; u1 = u; }
+        return (u0 > t0 ? u0 : t0) <= (u1 < t1 ? u1 : t1);
     }
 
     function Blind(ai)
@@ -502,7 +504,8 @@
         return { clouds = cs, blinded = bs, hidden = hs };
     }
 
-    function Deserialize(cs, bs, hs = null)
+    // (cs, bs, hs: as Serialize wrote them; null when nothing was saved yet)
+    function Deserialize(cs, bs, hs)
     {
         clouds = []; blinded = {}; ais = []; hidden = null;
         if (hs != null && hs.len() > 0) {
@@ -515,10 +518,10 @@
         }
         if (cs != null) foreach (part in Split(cs, ';')) {
             local f = Split(part, ',');
-            if (f.len() < 5) continue;
+            if (f.len() != 7) continue;
             local c = { x = f[0].tofloat(), y = f[1].tofloat(), z = f[2].tofloat(), t0 = f[3].tofloat(), puff = f[4], objs = [],
-                        bomb = (f.len() > 6) ? f[6].tointeger() : 0 };
-            local ids = (f.len() > 5) ? Split(f[5], '|') : [];
+                        bomb = f[6].tointeger() };
+            local ids = Split(f[5], '|');
             foreach (i, e in EMITTERS) c.objs.append(i < ids.len() ? ids[i].tointeger() : 0);
             clouds.append(c);
         }
@@ -549,24 +552,16 @@
     }
 }
 
-// Offer them on the Black Market too (only before they reach the regular shop).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPSmoke.ENABLED) ::TPMarketRegistry[::TPSmoke.ARCH] <- {
-    arch = ::TPSmoke.ARCH, tier = ::TPSmoke.BM_TIER, smin = ::TPSmoke.BM_MIN, smax = ::TPSmoke.BM_MAX, price = ::TPSmoke.PRICE,
-    name = ::TPSmoke.NAME, desc = ::TPSmoke.DESC, regularFrom = ::TPSmoke.REGULAR_FROM
-};
+// The family's lists: Black Market offers (before the regular shop sells them), carried to the next
+// mission by Persistent Equipment (at most 3), found in the levels (weight 2, one at a time), and
+// on Weapon Wheel+'s tools wheel next to the Flash Bomb.
+::TPSmoke.RegisterTool(3, [2, 1, 1], { wheel = "tools", after = "flashbomb", key = "tp_smokebomb" });
 
 // On the bomb itself (set by tp_smokebombs.dml).
-class TPSmokeBombScript extends SqRootScript
+class TPSmokeBombScript extends ::TPItemScript
 {
-    function OnBeginScript()
-    {
-        try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
-    }
-    function OnEndScript()
-    {
-        try { Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
-    }
+    function OnBeginScript() { HearCollisions(true); }
+    function OnEndScript() { HearCollisions(false); }
     function OnPhysCollision()
     {
         if (IsDataSet("boom") || IsDataSet("rolling") || ::TPSmoke.IsPlaced(self)) return;   // (placed = left lying in the mission)
@@ -581,10 +576,6 @@ class TPSmokeBombScript extends SqRootScript
         SetData("still", 0);
         SetOneShotTimer("TPSmokeCheck", 0.2);
     }
-    function InInventory() { return Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, self); }
-    function OnContained() { ::TPSmoke.ContainedMsg(self, message()); }   // picked up: from now on it's a bomb to throw
-    function OnDestroy() { ::TPSmoke.Forget(self); }   // gone without being picked up
-    function OnCombine() { try { ::TPSmoke.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
     function Burst(snap)
     {
         if (IsDataSet("boom") || InInventory()) return;
@@ -689,20 +680,3 @@ class TPSmokeNet extends SqRootScript
 try { ::TPSmoke.EnsureArchetypes(); } catch (e) {}
 ::TPSmoke.Log("Smoke Bombs v" + ::TPSmoke.VERSION + " loaded");
 if (!::TPSmoke.ENABLED) ::TPSmoke.Log("switched off in the settings file");
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): at most 3 with its limit on.
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPSmoke.ARCH] <- { arch = ::TPSmoke.ARCH, enabled = ::TPSmoke.ENABLED, carry = 3 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPSmoke.ENABLED) ::TPFindRegistry[::TPSmoke.ARCH] <- { arch = ::TPSmoke.ARCH, name = ::TPSmoke.NAME, weight = 2, smin = 1, smax = 1 };
-
-// Weapon Wheel+ (optional): put Smoke Bombs on the tools wheel, next to the Flash Bomb.
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPSmoke.ENABLED) ::TPWheelRegistry["tp_smokebomb"] <- {
-    wheel = "tools", after = "flashbomb", key = "tp_smokebomb", arch = "TP_SmokeBomb",
-    label = ::TPSmoke.NAME, desc = ::TPSmoke.DESC
-};

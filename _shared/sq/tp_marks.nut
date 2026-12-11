@@ -42,11 +42,9 @@ if (!("TPMarks" in getroottable())) {
         // colour for the creature's alertness (0 calm .. 3 hunting); dead or knocked out: grey
         function Colour(o)
         {
+            if (!::TPCommon.Awake(o)) return [120, 120, 120];   // dead, dying or knocked out
             local lv = 0;
             try { lv = Property.Get(o, "AI_Alertness", "Level"); } catch (e) {}
-            local mode = 0;
-            try { mode = Property.Get(o, "AI_Mode"); } catch (e) {}
-            if (mode == 5) return [120, 120, 120];               // dead / unconscious
             if (lv >= 3) return [235, 70, 55];
             if (lv == 2) return [240, 150, 50];
             if (lv == 1) return [235, 210, 90];

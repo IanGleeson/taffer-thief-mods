@@ -1,5 +1,5 @@
 // ============================================================================
-//  Glass Eye  v1.1.3
+//  Glass Eye  v1.1.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A copper-cased scrying eye with a glass lens. Throw it (like a Flash Bomb) round a corner or into
@@ -22,7 +22,7 @@
 
 ::TPEye <- {
 
-    VERSION = "1.1.3"
+    VERSION = "1.1.4"
     TAG     = "GlassEye"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -71,7 +71,6 @@
     QV_STOCKED = "tp_eye_stocked"   // mission: regular shop stocked
     VIEW_NAME  = "TP_EyeView"       // the object the view rides on while looking
 
-    configured = false
     player = 0
     view = null               // while looking: { eye, cam (the view's carrier), from (player pos) }
 
@@ -123,7 +122,6 @@
         try { Property.Set(l, "FrobInfo", "Inv Action", 2); } catch (e) {}
         try { Property.SetSimple(l, "NoDrop", true); } catch (e) {}
         Property.SetSimple(l, "CombineType", "TPEyeLook");
-        configured = true;
         Dbg("archetypes configured");
         return true;
     }
@@ -134,7 +132,7 @@
     function StockRegular()
     {
         if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1 || Object.Named("TP_Eye_Shop") > 0) return;
+        if (Q(QV_STOCKED) == 1) return;
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
@@ -253,11 +251,15 @@
     function GetHeading(eye) { return (eye in heading) ? heading[eye] : Object.Facing(player).z; }   // (lost on load: then your own heading)
     heading = {}              // eye -> heading it was thrown with
 
+    // An eye is hidden while you look through it (you'd see it in front of the view). Shown again
+    // when the look ends, and whenever it could have been left hidden: after a load, when it's
+    // picked up (by you or a guard) and when it lands.
+    function Show(eye) { try { if (Object.Exists(eye)) Property.Remove(eye, "RenderType"); } catch (e) {} }
     function Stop(why)
     {
         if (view == null) return;
         try { Camera.CameraReturn(view.cam); } catch (e) {}
-        try { if (Object.Exists(view.eye)) Property.Remove(view.eye, "RenderType"); } catch (e) {}
+        Show(view.eye);
         try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) {}
         if (Object.Exists(view.cam)) Object.Destroy(view.cam);
         Dbg("view back (" + why + ")");
@@ -268,34 +270,20 @@
     // ---- Guards finding it ---------------------------------------------------------
     // Every half second, while an eye lies out: a guard who can see it (near, in front of him,
     // nothing in between) walks over and puts it on his belt.
-    humans = null           // the mission's people (found once)
     fetch = null            // { guard, eye, t0, order }
     ignore = {}             // guard -> time he stops ignoring the eye (couldn't reach it)
     nextLook = 0
     function People()
     {
-        if (humans != null) return humans;
-        humans = [];
-        local h = Object.Named("Human");
-        if (h != 0) for (local o = 1; o <= MAX_OBJ; o++) if (Object.Exists(o) && Object.InheritsFrom(o, h) && o != player) humans.append(o);
-        Dbg(humans.len() + " people in the mission");
-        return humans;
+        local out = [];
+        foreach (o in Objects("Human")) if (o != player) out.append(o);
+        return out;
     }
     function Drunk(g)
     {
         local v = "";
         try { v = Property.Get(g, "SpchVoice"); } catch (e) {}
         return typeof v == "string" && v.tolower().find("drunk") != null;
-    }
-    function Awake(g)
-    {
-        if (!Object.Exists(g)) return false;
-        local mode = 0;
-        try { mode = Property.Get(g, "AI_Mode"); } catch (e) {}
-        if (mode == 5) return false;                           // dead or knocked out
-        try { if (Property.Possessed(g, "HitPoints") && Property.Get(g, "HitPoints") <= 0) return false; } catch (e) {}   // dying
-        local ko = Object.Named("M-KnockedOut");
-        return !(ko != 0 && Object.HasMetaProperty(g, ko));
     }
     // Searching for or chasing someone (alert 2 or 3): he has better things to do than pick up
     // an eye (and an eye shouldn't be a way to call off a chase).
@@ -408,7 +396,7 @@
     function Take(g, eye)
     {
         if (view != null && view.eye == eye) Stop("a guard picked it up");
-        try { Property.Remove(eye, "RenderType"); } catch (e) {}
+        Show(eye);
         try { Container.Add(eye, g, -1, 0); }                 // -1: on his belt, like a key
         catch (e) { Link.Create(LinkTools.LinkKindNamed("Contains"), g, eye); }
         Unnotice(eye);
@@ -570,51 +558,32 @@
     T.ApplyMarket();
 }
 
-// Offer it on the Black Market too (only before the regular shop sells it).
-if (!("TPMarketRegistry" in getroottable())) ::TPMarketRegistry <- {};
-if (::TPEye.ENABLED) ::TPMarketRegistry[::TPEye.ARCH] <- {
-    arch = ::TPEye.ARCH, tier = ::TPEye.BM_TIER, smin = ::TPEye.BM_MIN, smax = ::TPEye.BM_MAX, price = ::TPEye.PRICE,
-    name = ::TPEye.NAME, desc = ::TPEye.DESC, regularFrom = ::TPEye.REGULAR_FROM,
-    canOffer = function() { return !::TPEye.Owned(); }
-};
-
-// Carried to the next mission by Persistent Equipment (Taffer's Economy): at most 1 with its limit on.
-// Registered even when switched off, so its count is kept for when it's back on.
-if (!("TPItemRegistry" in getroottable())) ::TPItemRegistry <- {};
-::TPItemRegistry[::TPEye.ARCH] <- { arch = ::TPEye.ARCH, enabled = ::TPEye.ENABLED, carry = 1 };
-
-// Found in the levels (Taffer's Tools "Found in the Levels" part): now and then one turns up in a
-// chest or beside loot. weight = how often, compared with the other tools; smin/smax = how many.
-if (!("TPFindRegistry" in getroottable())) ::TPFindRegistry <- {};
-if (::TPEye.ENABLED) ::TPFindRegistry[::TPEye.ARCH] <- { arch = ::TPEye.ARCH, name = ::TPEye.NAME, weight = 1, smin = 1, smax = 1,
-    canFind = function() { return !::TPEye.Owned(); } };   // not while you bring one from the last mission
-
-// Weapon Wheel+ (optional): the eye and its Look on the tools wheel.
-if (!("TPWheelRegistry" in getroottable())) ::TPWheelRegistry <- {};
-if (::TPEye.ENABLED) ::TPWheelRegistry["tp_glasseye"] <- {
-    wheel = "tools", after = ["tp_listencone", "compass"], key = "tp_glasseye", arch = [::TPEye.ARCH, ::TPEye.LOOK_ARCH],
-    label = ::TPEye.NAME, desc = ::TPEye.DESC
-};
+// The Black Market and Found in the Levels (neither while you bring one from your last mission),
+// Persistent Equipment (carries 1) and Weapon Wheel+ (the eye and its Look on the tools wheel).
+::TPEye.RegisterTool(1, [1, 1, 1],
+    { wheel = "tools", after = ["tp_listencone", "compass"], key = "tp_glasseye", arch = [::TPEye.ARCH, ::TPEye.LOOK_ARCH] },
+    { canOffer = function() { return !::TPEye.Owned(); }, canFind = function() { return !::TPEye.Owned(); } });
 
 // On the eye (set by tp_glasseye.dml).
-class TPGlassEyeScript extends SqRootScript
+class TPGlassEyeScript extends ::TPItemScript
 {
     function OnBeginScript()
     {
         ::TPEye.eyes[self] <- true;
         if (IsDataSet("heading")) ::TPEye.heading[self] <- GetData("heading");
-        try { Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {}
+        HearCollisions(true);
     }
-    function OnEndScript() { try { Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg); } catch (e) {} }
+    function OnEndScript() { HearCollisions(false); }
     function OnPhysCollision()
     {
-        if (IsDataSet("out") || ::TPEye.InInventory(self) || ::TPEye.IsPlaced(self)) return;   // left lying in the mission: not thrown
+        if (IsDataSet("out") || InInventory() || ::TPEye.IsPlaced(self)) return;   // left lying in the mission: not thrown
         if (::TPEye.IsStandIn(self)) return;   // co-op: the host's stand-in for the client's eye
         local other = message().collObj;
         if (other != 0 && other == ::TPEye.player) return;           // leaving the thrower's hand
         // landed: it's out
         SetData("out", 1);
         local T = ::TPEye;
+        T.Show(self);
         T.Unnotice(self);
         T.MakeNoticeable(self);
         local h = Object.Facing(T.player).z;
@@ -623,7 +592,6 @@ class TPGlassEyeScript extends SqRootScript
         T.SyncLook();
         T.Dbg("eye " + self + " landed");
     }
-    function OnCombine() { try { ::TPEye.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
     function OnDestroy() { ::TPEye.Forget(self); if (self in ::TPEye.eyes) delete ::TPEye.eyes[self]; }   // gone without being picked up (or merged into another eye)
     // picked up (by you or a guard), pickpocketed back, or put in a chest: it isn't out any
     // more; old sightings are forgotten and the Look token follows where it is now
@@ -632,6 +600,7 @@ class TPGlassEyeScript extends SqRootScript
         local T = ::TPEye;
         T.ContainedMsg(self, message());
         if (IsDataSet("out")) ClearData("out");
+        if (T.view == null || T.view.eye != self) T.Show(self);   // (a guard taking it while you look: Take() stops the look)
         if (self in T.onGuard) {                    // co-op: taken back from a guard's belt
             delete T.onGuard[self];
             try { Physics.StopControlPosition(self); Physics.StopControlRotation(self); } catch (e) {}
@@ -666,14 +635,13 @@ class TPEyeCtl extends SqRootScript
         // a saved game: never resume inside the eye's view; find eyes that are out
         try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) {}
         T.view = null;
-        T.fetch = null; T.humans = null; T.ignore = {}; T.eyes = {}; T.eyesScanned = false;
+        T.fetch = null; T.ignore = {}; T.eyes = {}; T.eyesScanned = false;
         T.standins = {}; T.onGuard = {};
         local old = Object.Named(T.VIEW_NAME);
         if (old != 0) try { Object.Destroy(old); } catch (e) {}
         local uneasy = T.Q(T.QV_FETCHER);              // saved while a guard walked to the eye
         if (uneasy != 0) T.Settle(uneasy);
-        local out = T.OutEye();                       // saved mid-look: show the eye again
-        if (out != 0) try { Property.Remove(out, "RenderType"); } catch (e) {}
+        foreach (o in T.Eyes()) T.Show(o);            // saved mid-look (lying out or on a belt): show it again
         local chain = (IsDataSet("eyeChain") ? GetData("eyeChain") : 0) + 1;
         SetData("eyeChain", chain);
         SetOneShotTimer("TPEyeKeep", 0.5, chain);

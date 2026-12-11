@@ -5,7 +5,14 @@
 // so the mod's Log(), Dbg(), Q(), PutIn(), MissionPos()... come from here and use the mod's own
 // TAG and DEBUG. A mod can still define its own version of any of these (its own wins).
 // build.py stamps VERSION when it pastes this in; the newest copy loaded replaces older ones.
-if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) ::TPCommon <- {
+// A newer copy is written into the table already there (::TPShare), not into a new one, so mods
+// that loaded earlier and delegate to it get the new code too.
+if (!("TPShare" in getroottable())) ::TPShare <- function(name, t) {
+    local rt = getroottable();
+    if (name in rt) foreach (k, v in t) rt[name][k] <- v;
+    else rt[name] <- t;
+};
+if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) ::TPShare("TPCommon", {
     VERSION = __SHARED_VERSION__
 
     TAG   = "Taffer"      // each mod sets its own (the log prefix)
@@ -159,4 +166,93 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         }
         if (BM_MAX < BM_MIN) BM_MAX = BM_MIN;
     }
-};
+
+    // ---- Creatures ---------------------------------------------------------------------------------
+    // Awake and able to act: not dead, dying or knocked out. (AI_Mode only turns 5 a few seconds
+    // after death, so hit points and the knocked-out metaproperty are checked too.)
+    function Awake(o)
+    {
+        if (!Object.Exists(o)) return false;
+        local mode = 0;
+        try { mode = Property.Get(o, "AI_Mode"); } catch (e) {}
+        if (mode == 5) return false;
+        try { if (Property.Possessed(o, "HitPoints") && Property.Get(o, "HitPoints") <= 0) return false; } catch (e) {}
+        local ko = Object.Named("M-KnockedOut");
+        return !(ko != 0 && Object.HasMetaProperty(o, ko));
+    }
+
+    // Objects of one kind, found by a single scan of the mission that every mod shares: "AI" lists
+    // everything with an AI (people, beasts, cameras...), any other name the descendants of that
+    // archetype. Scanned again once the list is maxAge seconds of game time old (creatures come
+    // and go: spawns, co-op avatars) or after loading an earlier save. Check Object.Exists on use.
+    function Objects(kind, maxAge = 30.0)
+    {
+        local key = "objs:" + kind + ":" + MapName(), c = ::TPCommon.cache, now = Engine.SimTime();
+        if (key in c) {
+            local e = c[key];
+            if (now >= e.t && now - e.t <= maxAge * 1000) return e.list;
+        }
+        local list = [], arch = (kind == "AI") ? 0 : Object.Named(kind);
+        if (kind == "AI" || arch != 0)
+            for (local o = 1; o <= MAX_OBJ; o++) {
+                if (!Object.Exists(o)) continue;
+                if (arch == 0 ? Property.Possessed(o, "AI") : Object.InheritsFrom(o, arch)) list.append(o);
+            }
+        c[key] <- { t = now, list = list };
+        return list;
+    }
+
+    // ---- The family's lists -------------------------------------------------------------------------
+    // A tool tells the other mods about itself (each reads its list only if it's installed):
+    //   carry: Persistent Equipment carries at most this many to the next mission. Listed even when
+    //          the tool is switched off, so its count is kept for when it's back on.
+    //   find:  [weight, min, max] for Found in the Levels (weight: how often, against other tools).
+    //   wheel: its Weapon Wheel+ entry (key, angle or wheel/after...); arch, label and desc default
+    //          to the tool's ARCH, NAME and DESC.
+    //   more:  optional { canOffer = function, canFind = function } extra conditions.
+    // The Black Market offer comes from the tool's BM_TIER, BM_MIN, BM_MAX, PRICE and REGULAR_FROM.
+    // Called on the tool's table (::TPDarts.RegisterTool(...)), after its settings are read.
+    function RegisterTool(carry, find, wheel, more = null)
+    {
+        local rt = getroottable();
+        foreach (r in ["TPMarketRegistry", "TPItemRegistry", "TPFindRegistry", "TPWheelRegistry"])
+            if (!(r in rt)) rt[r] <- {};
+        ::TPItemRegistry[ARCH] <- { arch = ARCH, enabled = ENABLED, carry = carry };
+        if (!ENABLED) return;
+        local m = { arch = ARCH, tier = BM_TIER, smin = BM_MIN, smax = BM_MAX, price = PRICE,
+                    name = NAME, desc = DESC, regularFrom = REGULAR_FROM };
+        local f = { arch = ARCH, name = NAME, weight = find[0], smin = find[1], smax = find[2] };
+        if (more != null && ("canOffer" in more)) m.canOffer <- more.canOffer;
+        if (more != null && ("canFind" in more)) f.canFind <- more.canFind;
+        ::TPMarketRegistry[ARCH] <- m;
+        ::TPFindRegistry[ARCH] <- f;
+        local w = clone wheel;
+        if (!("arch" in w)) w.arch <- ARCH;
+        if (!("label" in w)) w.label <- NAME;
+        if (!("desc" in w)) w.desc <- DESC;
+        ::TPWheelRegistry[w.key] <- w;
+    }
+});
+
+// Base of the scripts on the tools themselves (class TPSleepDartScript extends ::TPItemScript).
+// One left lying in a mission by Found in the Levels counts as "placed" until it's picked up
+// (see IsPlaced above).
+if (!("TPItemScriptVersion" in getroottable()) || ::TPItemScriptVersion < __SHARED_VERSION__) {
+    ::TPItemScriptVersion <- __SHARED_VERSION__;
+    ::TPItemScript <- class extends SqRootScript
+    {
+        function Get(k, d) { return IsDataSet(k) ? GetData(k) : d; }
+        function InInventory() { return Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, self); }
+        // collision messages (OnPhysCollision): on in OnBeginScript, off in OnEndScript
+        function HearCollisions(on)
+        {
+            try {
+                if (on) Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg);
+                else Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg);
+            } catch (e) {}
+        }
+        function OnContained() { ::TPCommon.ContainedMsg(self, message()); }   // picked up: no longer a placed one
+        function OnDestroy() { ::TPCommon.Forget(self); }                     // gone without being picked up
+        function OnCombine() { try { ::TPCommon.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
+    };
+}
