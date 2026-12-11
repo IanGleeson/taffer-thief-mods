@@ -1,0 +1,40 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"sparks\": false } } - or copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches Smoke and Mist off: the torches and the water look as they always did.",
+    "torchSmoke": "Smoke rising from every torch and brazier.",
+    "sparks": "A few sparks rising out of every torch and brazier flame. Left out while the game's Remastered Graphics are on, because they already add embers to the torches.",
+    "mist": "Low mist over the water.",
+    "mistMissions": "Where the mist goes, by mission name or campaign position (1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos): \"all\" over all its water, \"outdoors\" only over water under the open sky, false for none.",
+    "smokeStrength": "How thick the torch smoke is: 1 as made, 0.5 half, 2 twice (0.1 to 3).",
+    "mistStrength": "How thick the mist is: 1 as made, 0.5 half, 2 twice (0.1 to 3).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "torchSmoke": true,
+    "sparks": true,
+    "mist": true,
+    "mistMissions": {
+      "Training": "all",
+      "Bafford": "all",
+      "Cragscleft": "all",
+      "Bonehoard": "all",
+      "Assassins": "all",
+      "Thieves' Guild": "all",
+      "Sword": "all",
+      "Haunted Cathedral": "all",
+      "Mage Towers": "all",
+      "Lost City": "all",
+      "Song of the Caverns": "all",
+      "Undercover": "all",
+      "Return to the Cathedral": "all",
+      "Escape": "all",
+      "Strange Bedfellows": "all",
+      "Maw of Chaos": "all"
+    },
+    "smokeStrength": 1.0,
+    "mistStrength": 1.0,
+    "debug": false
+  }
+}

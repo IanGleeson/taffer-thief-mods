@@ -1,0 +1,11 @@
+include ../_ND/mine/MFLOOR01.inc
+
+// DEV PROBE: reflection layer from the location env map zone (fallback: red)
+render_pass
+{
+   texture env/tpshine_red
+   use_location_envtex 1
+   uv_source ENVIRONMENT
+   blend ONE ONE
+   shaded 0
+}

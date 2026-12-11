@@ -99,6 +99,8 @@
     // guard (our own spotting off), and watch for AISuspiciousLink from anyone to it
     susProbe       = false
     susVariants    = [0.05, 0.2, 0.5]
+    fpsProbe       = false   // frames per second in the log every second; 8 s: all mist emitters and 20 torches brought into view
+    ambTour        = false   // Smoke and Mist: 3 s the nearest torch is brought 4 ft in front, 11 s the nearest mist 9 ft, 15 s the torch is doused
     eyeSubs        = true    // eye test: subtitles on for the test (off again at step 20)
     eyeGuardDrunk  = false   // true: pick the nearest drunk (who must NOT notice it)
     eyeGuardBelt   = false   // pick a guard who already has something on his belt; then knock him out, then kill him
@@ -1142,6 +1144,63 @@
         Log("portrait: " + ::TP_DEV.portrait + " [" + a + "]");
     }
 
+    // ---- Smoke and Mist tour ----
+    amb = null
+    function AmbStep(player, k)
+    {
+        local pp = Object.Position(player);
+        if (k == 0 || k == 2) {
+            if (k == 2) k = 4;
+            local arch = Object.Named(k == 0 ? "Torch" : "TP_WaterMist"), best = 0, bd = 1e9;
+            for (local o = 1; o <= 8192; o++) {
+                if (!Object.Exists(o) || !Object.InheritsFrom(o, arch)) continue;
+                local d = (Object.Position(o) - pp).Length();
+                if (d < bd) { bd = d; best = o; }
+            }
+            if (best == 0) { Log("amb: none found"); return; }
+            // bring it to the player (never move the player into unknown geometry)
+            local cp = Camera.GetPosition(), h = Camera.GetFacing().z, r = h * PI / 180.0;
+            local d = (k == 0) ? 4.0 : 9.0, x = cp.x + cos(r) * d, y = cp.y + sin(r) * d;
+            if (k == 0) {
+                amb = best;
+                Object.Teleport(best, vector(x, y, cp.z - 1.6), vector(0, 0, h + 180));
+            } else Object.Teleport(best, vector(x, y, Floor(x, y, cp.z) + 0.25), vector(0, 0, 0));
+            Log("amb: moved " + Object.GetName(Object.Archetype(best)) + " " + best + " (was " + bd + " ft away) " + d + " ft in front");
+        } else if (k == 1 && amb) {
+            foreach (l in Link.GetAll(LinkTools.LinkKindNamed("ParticleAttachement"), 0, amb)) {
+                local fx = sLink(l).source, act = "?";
+                try { act = Property.Get(fx, "ParticleGroup", "Active"); } catch (e) {}
+                Log("amb:   attached " + Object.GetName(Object.Archetype(fx)) + " " + fx + " at " + Object.Position(fx) + " active " + act);
+            }
+            Log("amb:   torch at " + Object.Position(amb));
+        } else if (k == 3 && amb) {
+            local r = null;
+            try { r = ActReact.Stimulate(amb, Object.Named("WaterStim"), 50.0, player); } catch (e) { r = e; }
+            Log("amb: doused torch " + amb + " -> " + r);
+        }
+    }
+
+    // ---- Frame rate probe ----
+    function FpsStress(player)
+    {
+        local cp = Camera.GetPosition(), h = Camera.GetFacing().z, r = h * PI / 180.0;
+        local fx = cos(r), fy = sin(r), sx = -fy, sy = fx, f = Floor(cp.x + fx * 12, cp.y + fy * 12, cp.z);
+        local mist = Object.Named("TP_WaterMist"), torch = Object.Named("Torch"), nm = 0, nt = 0;
+        for (local o = 1; o <= 8192; o++) {
+            if (!Object.Exists(o)) continue;
+            if (mist != 0 && Object.InheritsFrom(o, mist)) {
+                local a = 6.0 + (nm % 8) * 3.0, b = ((nm / 8) % 10) * 3.0 - 15.0;
+                Object.Teleport(o, vector(cp.x + fx * a + sx * b, cp.y + fy * a + sy * b, f + 0.25), vector(0, 0, 0));
+                nm++;
+            } else if (nt < 20 && Object.InheritsFrom(o, torch)) {
+                local b = nt * 1.5 - 14.0;
+                Object.Teleport(o, vector(cp.x + fx * 10 + sx * b, cp.y + fy * 10 + sy * b, cp.z - 1.6), vector(0, 0, h + 180));
+                nt++;
+            }
+        }
+        Log("fps: stress - " + nm + " mist emitters and " + nt + " torches in view");
+    }
+
     function BellClear()
     {
         if (bell != null && ("g" in bell) && Object.Exists(bell.g)) Object.Destroy(bell.g);
@@ -1308,6 +1367,24 @@ class TPDevCtl extends SqRootScript
         if (("portrait" in ::TP_DEV) && ::TP_DEV.portrait != null && !("TPDevPortraitArmed" in getroottable())) {
             ::TPDevPortraitArmed <- true;
             SetOneShotTimer("TPDevPortrait", 3.0);
+        }
+        if (("fpsProbe" in ::TP_DEV) && ::TP_DEV.fpsProbe && !("TPDevFpsArmed" in getroottable())) {
+            ::TPDevFpsArmed <- true;
+            ::TPDevFps <- { last = 0, n = 0 };
+            ::TPDevFpsOverlay <- class extends IDarkOverlayHandler {
+                function DrawHUD() {
+                    local t = time(), F = ::TPDevFps;
+                    if (t != F.last) { if (F.last != 0) print("[DEV] fps " + F.n); F.last = t; F.n = 0; }
+                    F.n++;
+                }
+            };
+            ::g_TPDevFps <- ::TPDevFpsOverlay();
+            DarkOverlay.AddHandler(::g_TPDevFps);
+            SetOneShotTimer("TPDevFpsStress", 8.0);
+        }
+        if (("ambTour" in ::TP_DEV) && ::TP_DEV.ambTour && !("TPDevAmbArmed" in getroottable())) {
+            ::TPDevAmbArmed <- true;
+            SetOneShotTimer("TPDevAmb", 3.0, 0);
         }
         if (("eyeTest" in ::TP_DEV) && ::TP_DEV.eyeTest && !("TPDevEyeArmed" in getroottable())) {
             ::TPDevEyeArmed <- true;
@@ -1587,6 +1664,13 @@ class TPDevCtl extends SqRootScript
                 else if (::TPDev.FallTick(self)) SetOneShotTimer("TPDevFall", 0.05, d + 1);
                 else SetOneShotTimer("TPDevFall", 1.5, (k + 1) * 1000);
             } catch (e) { ::TPDev.Log("fall probe ERROR: " + e); try { Physics.SetGravity(self, 1.0); } catch (e2) {} }
+            return;
+        }
+        if (n == "TPDevFpsStress") { try { ::TPDev.FpsStress(self); } catch (e) { ::TPDev.Log("fps stress ERROR: " + e); } return; }
+        if (n == "TPDevAmb") {
+            local k = message().data;
+            try { ::TPDev.AmbStep(self, k); } catch (e) { ::TPDev.Log("amb ERROR: " + e); }
+            if (k < 4) SetOneShotTimer("TPDevAmb", 4.0, k + 1);
             return;
         }
         if (n == "TPDevPortrait") { try { ::TPDev.Portrait(); } catch (e) { ::TPDev.Log("portrait ERROR: " + e); } return; }

@@ -1,0 +1,15 @@
+DML1
+
+// DEV PROBE (not shipped)
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_SkyProbeMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPSkyProbe"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_SkyProbeMP"

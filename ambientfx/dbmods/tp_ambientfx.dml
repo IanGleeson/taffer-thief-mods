@@ -1,0 +1,26 @@
+DML1
+
+// Smoke and Mist (Taffer's Visuals)
+#script "Squirrel"
+
+// Smoke and sparks for torches and braziers: particle groups like the
+// missions' own torch flames (FireParticleFX, so they go out with the flame).
+// Set up by sq_scripts/tp_ambientfx.nut, which attaches one of each to every
+// torch and brazier.
+CreateArch "FireParticleFX" "TP_TorchSmoke"
+CreateArch "FireParticleFX" "TP_TorchSparks"
+
+// Mist over water: placed by the script, a few dozen per mission.
+CreateArch "SFX" "TP_WaterMist"
+
+// Controller on the player: applies the settings on every mission and saved-game load.
+CreateArch "MetaProperty" "TP_AmbientFXMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPAmbientFXCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_AmbientFXMP"

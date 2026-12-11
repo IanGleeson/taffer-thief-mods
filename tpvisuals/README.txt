@@ -1,9 +1,10 @@
-TAFFER'S VISUALS  1.0.0
+TAFFER'S VISUALS  1.1.0
 =======================
 
   Changes to how the original missions look. Each part can be switched
   off on its own (see SETTINGS).
     Night Skies      - a night sky for each mission: moon, clouds and stars
+    Smoke and Mist   - smoke from the torches, mist over the water
 
 --------------------------------------------------------------------------
 NIGHT SKIES
@@ -43,6 +44,27 @@ NIGHT SKIES
     - Fan missions are left alone.
 
 --------------------------------------------------------------------------
+SMOKE AND MIST
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    Every torch and brazier in the original missions trails a thin column of
+    smoke, and a few sparks rise out of the flame. A low mist lies over the
+    water: the canals, the flooded caves and the sewers.
+
+    - The smoke and sparks go out when you douse a torch.
+    - With the game's Remastered Graphics on, the torches already throw
+      embers, so the sparks are left out and only the smoke is added.
+    - The mist was placed from the missions' own water. In the settings each
+      mission can have mist over all its water, only over water under the
+      open sky, or none.
+    - None of it is light. It doesn't change how well you're hidden, and
+      guards don't notice it.
+    - How thick the smoke and the mist are can be changed in the settings.
+    - New settings apply to saved games as well, the next time one is loaded.
+      Switching it off takes the smoke and mist away again.
+    - Fan missions are left alone.
+
+--------------------------------------------------------------------------
 
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
@@ -50,6 +72,8 @@ SETTINGS
     tp_nightsky.json - which sky each mission gets, the skies themselves (colours,
       moon, clouds, stars, how they change, lightning), and each of those
       on or off
+    tp_ambientfx.json - the smoke, the sparks and the mist each on or off, how thick the
+      smoke and the mist are, and which missions get mist
   To change any, create a text file with that name in
     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
   holding only what you want to change, for example
@@ -93,6 +117,6 @@ For Thief: The Dark Project Remastered (Nightdive Studios), original
 campaign. Fan missions are left as they are.
 Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
-- lines from this mod start with [NightSkies].
+- lines from this mod start with [NightSkies], [SmokeMist].
 
-by Taffer - version 1.0.0
+by Taffer - version 1.1.0

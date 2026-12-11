@@ -92,7 +92,8 @@ BUNDLE_INTRO = {
   Can be switched off (see SETTINGS).""",
     'tpvisuals': """  Changes to how the original missions look. Each part can be switched
   off on its own (see SETTINGS).
-    Night Skies      - a night sky for each mission: moon, clouds and stars""",
+    Night Skies      - a night sky for each mission: moon, clouds and stars
+    Smoke and Mist   - smoke from the torches, mist over the water""",
     'tpeconomy': """  Three changes to the shop between missions:
     Persistent Purse     - unspent gold carries over to the next mission
     Persistent Equipment - unused arrows, potions and tools carry over too
@@ -119,6 +120,7 @@ CONFIG = {
     'mapfragments': ('tp_mapfragments.json', "the price, whether the fragment is sold in the shop and whether the\n  scrap is put in the level", '"price": 40'),
     'routes':       ('tp_routes.json', "whether the floor-level crawlspaces can be opened and whether the\n  caches get the extra gold and tools", '"floorShortcuts": false'),
     'nightsky':     ('tp_nightsky.json', "which sky each mission gets, the skies themselves (colours,\n  moon, clouds, stars, how they change, lightning), and each of those\n  on or off", '"clouds": false'),
+    'ambientfx':    ('tp_ambientfx.json', "the smoke, the sparks and the mist each on or off, how thick the\n  smoke and the mist are, and which missions get mist", '"sparks": false'),
     'weaponwheel':  ('tp_weaponwheel.json', "the keys, how you pick items (cursor or mouse-look), the dead zone,\n  spin speed and colours", '"selectWith": "look"'),
 }
 
@@ -297,6 +299,24 @@ SELECTING IT
     it changes and its lightning can all be changed in the settings.
   - New settings apply to saved games as well, the next time one is loaded.
     Switching it off brings back each mission's own sky.
+  - Fan missions are left alone."""),
+
+'ambientfx': ("SmokeMist", """WHAT IT DOES
+  Every torch and brazier in the original missions trails a thin column of
+  smoke, and a few sparks rise out of the flame. A low mist lies over the
+  water: the canals, the flooded caves and the sewers.
+
+  - The smoke and sparks go out when you douse a torch.
+  - With the game's Remastered Graphics on, the torches already throw
+    embers, so the sparks are left out and only the smoke is added.
+  - The mist was placed from the missions' own water. In the settings each
+    mission can have mist over all its water, only over water under the
+    open sky, or none.
+  - None of it is light. It doesn't change how well you're hidden, and
+    guards don't notice it.
+  - How thick the smoke and the mist are can be changed in the settings.
+  - New settings apply to saved games as well, the next time one is loaded.
+    Switching it off takes the smoke and mist away again.
   - Fan missions are left alone."""),
 
 'ropeupgrades': ("RopeUpgrades", """WHAT IT DOES

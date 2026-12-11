@@ -1,0 +1,17 @@
+DML1
+
+// DEV PROBE (not shipped): distant art with engine default geometry
+TagBlock "DISTOBJVAR"
+{
+	"Enable Distant Art" 1
+	"Enable Fog" 0
+	"Texture #1" "tpsky_clouds.png"
+	"Texture #2" "tfskyline.png"
+	"Color" "1, 1, 1"
+	"Distance" 1000
+	"Top Latitutde" 10
+	"Bottom Latitutde" 100
+	"# of panels" 24
+	"# of panels/texture" 6
+	"Alpha" 1
+}
