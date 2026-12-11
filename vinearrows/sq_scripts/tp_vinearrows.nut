@@ -15,8 +15,8 @@
 //  Nothing outside the arrow changes, so ordinary rope arrows still only catch
 //  in wood. Frobbing the vine gives the arrow back (the rope's own script).
 //
-//  Sold in the regular shop from Down in the Bonehoard. With the Black Market
-//  mod they can be offered earlier.
+//  Sold in the regular shop from The Lost City, as late as Thief II first sells
+//  them. With the Black Market mod they can be offered earlier.
 //
 //  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 // ============================================================================
@@ -43,11 +43,11 @@
 
     // ---- Settings (defaults) -----------------------------------------------
     PRICE         = 200
-    REGULAR_FROM  = 4        // campaign position: Down in the Bonehoard
+    REGULAR_FROM  = 10       // campaign position: The Lost City
     REGULAR_STACK = 3
     SURFACES      = ["MatStone", "MatTile", "MatMetal"]   // where vines catch, besides wood and earth
     VINE_LOOK     = true     // the dropped rope looks like a vine
-    BM_TIER = 1, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, arrows per offer
+    BM_TIER = 3, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, arrows per offer
     DEBUG         = false
 
     ARCH  = "TP_VineArrow"

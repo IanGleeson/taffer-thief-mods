@@ -12,13 +12,8 @@
 ::TP_DEV <- {
     unlockAll      = true
     findsTest      = false   // Found in the Levels: always the most finds
-    findsRoute     = false   // Found in the Levels: every find goes to a Climbing Routes cache (while any are left)
     findsLoose     = false   // Found in the Levels: every find lies beside loose loot (while any is left)
     findsVisit     = false   // 4 s after a mission start, stand 5 ft from the first find left lying (screenshot)
-    // route slots test: 3 s after a mission start, lay a Vine Arrow at every Climbing Routes cache
-    // (logs how many fit, and the cache count with floor crawlspaces on/off), then from 5 s show
-    // the first 4 through a camera above each, 2.5 s apiece (screenshots)
-    findsSlotsTest = false
     // finds loose test: 3 s after load, lay every findable tool on the floor ahead (as finds are
     // laid), log what they do, pick them all up at 8 s
     findsLooseTest = false
@@ -499,46 +494,6 @@
         try { Physics.SetVelocity(o, vector(cos(f) * 12.0, sin(f) * 12.0, 4.0)); } catch (e) { Log("velocity: " + e); }
         Log("finds throw: " + arch + " [" + o + "] thrown, placed=" + ::TPFinds.IsPlaced(o));
     }
-    function FindsSlots(player)
-    {
-        local on = ::TPFinds.RouteSlots().len(), was = ("TPRoutes" in getroottable()) ? ::TPRoutes.FLOOR : null;
-        if (was != null) ::TPRoutes.FLOOR = false;
-        local off = ::TPFinds.RouteSlots().len();
-        if (was != null) ::TPRoutes.FLOOR = was;
-        Log("route slots: " + on + " caches with floor crawlspaces on, " + off + " with them off");
-        local e = null;
-        foreach (x in ::TPFinds.Pool()) if (x.arch == "TP_VineArrow") e = x;
-        if (e == null) { Log("route slots: vine arrows not findable"); return; }
-        local ok = 0, n = 0;
-        foreach (m in ::TPFinds.RouteSlots()) {
-            n++;
-            if (::TPFinds.PlaceLoose(e, Object.Position(m), "at route cache " + Object.GetName(m))) ok++;
-        }
-        Log("route slots: a vine arrow fits at " + ok + " of " + n + " caches");
-    }
-    // a camera 4 ft off a laid find, 3 ft up, looking down at it
-    function SlotCam(k)
-    {
-        local list = [];
-        foreach (x in ::TPFinds.placed) if (Object.Exists(x[0]) && !::TPFinds.Contained(x[0])) list.append(x);
-        if (k >= list.len()) { try { Camera.ReturnToPlayer(); } catch (e) {} Log("route slots: views done"); return false; }
-        local o = list[k][0], p = Object.Position(o), hit = vector(), best = null;
-        for (local a = 0; a < 360; a += 30) {
-            local r = a * PI / 180.0, cx = p.x + cos(r) * 4.0, cy = p.y + sin(r) * 4.0, cz = p.z + 3.0;
-            if (Engine.PortalRaycast(vector(p.x, p.y, p.z + 0.3), vector(cx, cy, cz), hit)) continue;
-            best = vector(cx, cy, cz); break;
-        }
-        if (best == null) best = vector(p.x, p.y, p.z + 3.5);
-        local cam = Object.BeginCreate(Object.Named("Marker"));
-        local yaw = atan2(p.y - best.y, p.x - best.x) * 180.0 / PI, d = sqrt((p.x - best.x) * (p.x - best.x) + (p.y - best.y) * (p.y - best.y));
-        local pitch = atan2(best.z - p.z, d > 0.01 ? d : 0.01) * 180.0 / PI;
-        Object.Teleport(cam, best, vector(0, pitch, yaw));
-        Object.EndCreate(cam);
-        try { Camera.StaticAttach(cam); } catch (e) { Log("route slots: camera " + e); }
-        Log("route slots: view " + k + ": " + list[k][1] + " arrow at " + V(p) + " heading " + format("%.0f", Object.Facing(o).z));
-        return true;
-    }
-
     function FindsVisit(player)
     {
         foreach (x in ::TPFinds.placed) {
@@ -1426,10 +1381,6 @@ class TPDevCtl extends SqRootScript
             ::TPDevFLArmed <- true;
             SetOneShotTimer("TPDevFL", 3.0, 0);
         }
-        if (("findsSlotsTest" in ::TP_DEV) && ::TP_DEV.findsSlotsTest && !("TPDevFSArmed" in getroottable())) {
-            ::TPDevFSArmed <- true;
-            SetOneShotTimer("TPDevFS", 3.0, -1);
-        }
         if (("flareWall" in ::TP_DEV) && ::TP_DEV.flareWall && !("TPDevFWArmed" in getroottable())) {
             ::TPDevFWArmed <- true;
             SetOneShotTimer("TPDevFW", 3.0, 0);
@@ -1502,15 +1453,6 @@ class TPDevCtl extends SqRootScript
                 if (k < 18) SetOneShotTimer("TPDevFL", 0.5, k + 1);
                 else ::TPDev.Log("finds loose test: done");
             } catch (e) { ::TPDev.Log("finds loose test ERROR: " + e); }
-            return;
-        }
-        if (n == "TPDevFS") {
-            local k = message().data;
-            try {
-                if (k < 0) { ::TPDev.FindsSlots(self); SetOneShotTimer("TPDevFS", 2.0, 0); }
-                else if (k < 4 && ::TPDev.SlotCam(k)) SetOneShotTimer("TPDevFS", 2.5, k + 1);
-                else { try { Camera.ReturnToPlayer(); } catch (e) {} }
-            } catch (e) { ::TPDev.Log("route slots ERROR: " + e); }
             return;
         }
         if (n == "TPDevFW") {

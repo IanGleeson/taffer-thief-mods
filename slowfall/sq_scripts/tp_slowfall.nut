@@ -16,8 +16,8 @@
 //  script does. An optional fall-speed limit is checked every 0.05 s. (Fall
 //  damage starts at about 30 ft/s.)
 //
-//  Sold in the regular shop from Cragscleft Prison. With the Black Market mod it
-//  can be offered earlier.
+//  Sold in the regular shop from Lord Bafford's Manor, the first shop, as in
+//  Thief II.
 //
 //  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 // ============================================================================
@@ -54,7 +54,7 @@
 
     // ---- Settings (defaults) -----------------------------------------------
     PRICE         = 150
-    REGULAR_FROM  = 3        // campaign position: Cragscleft Prison
+    REGULAR_FROM  = 2        // campaign position: Lord Bafford's Manor
     REGULAR_STACK = 2
     SECONDS       = 5.0      // how long one draught lasts (Thief II: 5)
     GRAVITY       = 0.5      // gravity while it works (1 = normal; Thief II: 0.5)

@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.3.4
+TAFFER'S TOOLS  1.3.6
 =====================
 
   Twelve new tools for a thief, each sold in the shop with its own model:
@@ -15,9 +15,8 @@ TAFFER'S TOOLS  1.3.4
     Flash Mines         - a mine that goes off as a Flash Bomb
     Invisibility Potion - no one can see you for 10 s
     Scouting Orb        - throw it and see from where it lands
-  Now and then one of them turns up in a mission, in a chest or footlocker,
-  on the floor beside some loot, or with Climbing Routes at the top of a
-  climb (Found in the Levels).
+  A couple of them turn up in each mission, in a chest or footlocker or on
+  the floor beside some loot (Found in the Levels).
   Each is bought in the shop, like the game's own equipment, and can be
   switched off on its own (see SETTINGS). With Taffer's Economy, the ones
   you don't use carry over to the next mission.
@@ -56,8 +55,9 @@ VINE ARROWS
       Walk up to the arrow and pick it up to get it back, as with a rope arrow.
     - Ordinary rope arrows are unchanged: they still only catch in wood.
     - It can open routes the level designers didn't plan for.
-    - Sold in the regular shop from Down in the Bonehoard: 3 per mission,
-      200 gold each.
+    - Sold in the regular shop from The Lost City: 3 per mission, 200
+      gold each, as late in the campaign as Thief II first sells them. With
+      the Black Market mod they can be offered earlier.
 
   SELECTING IT
     - With Weapon Wheel+: hold Z. Vine Arrows sit beside the Rope Arrow.
@@ -208,7 +208,7 @@ SLOW-FALL POTION
       gravity, how much a fall is checked, your walking speed, and a limit
       on how fast you can fall (with "seconds": 30, "moveSpeed": 1 and
       "maxFallSpeed": 8 you float for half a minute and no fall hurts).
-    - Sold in the regular shop from Cragscleft Prison: 2 per mission,
+    - Sold in the regular shop from Lord Bafford's Manor: 2 per mission,
       150 gold each.
 
   SELECTING IT
@@ -251,8 +251,10 @@ FLASH MINES
       feet waits for you to walk away.
     - Once armed it can't be picked up again.
     - Guards, beasts and the undead all set it off.
-    - Sold in the regular shop from Cragscleft Prison: 2 per mission,
-      175 gold each.
+    - Sold in the regular shop from Undercover: 2 per mission, 175 gold
+      each. Thief II never sells them (you only find them in its last
+      missions), so they come late here too. With the Black Market mod they
+      can be offered earlier.
 
   SELECTING IT
     - With Weapon Wheel+: hold X. It sits beside the Mine.
@@ -271,7 +273,7 @@ INVISIBILITY POTION
     - A small eye beside the light gem shows while it works. Over the last
       3 seconds it flickers and fades.
     - Drinking another while one is working starts the 10 seconds again.
-    - Sold in the regular shop from Down in the Bonehoard: 1 per mission,
+    - Sold in the regular shop from Lord Bafford's Manor: 1 per mission,
       600 gold.
 
   SELECTING IT
@@ -291,7 +293,7 @@ SCOUTING ORB
     - The orb stays where it landed. Walk over and pick it up to use it
       again.
     - Guards pay it no mind, and it lands without a sound they notice.
-    - Sold in the regular shop from Down in the Bonehoard: 2 per mission,
+    - Sold in the regular shop from Cragscleft Prison: 2 per mission,
       300 gold each.
 
   SELECTING IT
@@ -302,19 +304,16 @@ SCOUTING ORB
 FOUND IN THE LEVELS
 --------------------------------------------------------------------------
   WHAT IT DOES
-    Now and then one of the tools turns up in a mission: a few Sleep Darts in
-    a footlocker, a Slow-Fall Potion on the floor beside a candlestick. About
-    one find per mission on average (none in some, two in others), from Lord
-    Bafford's Manor on.
+    Some of the tools turn up in the missions: a few Sleep Darts in a
+    footlocker, a Slow-Fall Potion on the floor beside a candlestick. Two
+    finds per mission on average (one to three, now and then none), from
+    Lord Bafford's Manor on.
 
     - Only tools that are switched on are found.
     - Finds go into chests, footlockers, cabinets and money boxes, mostly
       ones that already hold something, or lie on the floor beside loot
-      that's lying about (about 4 in 10; the looseShare setting changes that).
-      The two missions without chests have all theirs beside loot.
-    - With Climbing Routes on, some finds are left at the top of a climb or
-      the end of a crawlspace, beside the loot there (about 4 in 10; the
-      routeCaches setting changes that).
+      that's lying about (about 4 in 10; the looseShare setting changes
+      that). The two missions without chests have all theirs beside loot.
     - A find lying on the floor stays put until you pick it up: a smoke
       bomb won't burst and a bell won't ring just from being left there.
     - They're chosen when a mission starts. Loading a saved game keeps them;
@@ -402,4 +401,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [LevelFinds].
 
-by Taffer - version 1.3.4
+by Taffer - version 1.3.6

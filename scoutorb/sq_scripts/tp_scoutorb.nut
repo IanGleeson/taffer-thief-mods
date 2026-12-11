@@ -15,8 +15,8 @@
 //  The game's use key brings the camera back by itself; moving brings it back
 //  too. The view is framed by the orb's frosted glass.
 //
-//  Sold in the regular shop from Down in the Bonehoard. With the Black Market
-//  mod it can be offered earlier.
+//  Sold in the regular shop from Cragscleft Prison (Thief II's second shop).
+//  With the Black Market mod it can be offered earlier.
 //
 //  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 // ============================================================================
@@ -44,7 +44,7 @@
 
     // ---- Settings (defaults) -----------------------------------------------
     PRICE         = 300
-    REGULAR_FROM  = 4        // campaign position: Down in the Bonehoard
+    REGULAR_FROM  = 3        // campaign position: Cragscleft Prison
     REGULAR_STACK = 2
     THROW_SPEED   = 28.0     // ft/s
     EYE_HEIGHT    = 0.35     // ft above the resting orb that the view is taken from

@@ -18,8 +18,8 @@
 //  other player is unseen, the host's guards treat their avatar as one of the
 //  servants (a different team), so they neither see nor fight them.
 //
-//  Sold in the regular shop from Down in the Bonehoard. With the Black Market
-//  mod it can be offered earlier.
+//  Sold in the regular shop from Lord Bafford's Manor, the first shop, as in
+//  Thief II.
 //
 //  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 // ============================================================================
@@ -51,7 +51,7 @@
 
     // ---- Settings (defaults) -----------------------------------------------
     PRICE         = 600
-    REGULAR_FROM  = 4        // campaign position: Down in the Bonehoard
+    REGULAR_FROM  = 2        // campaign position: Lord Bafford's Manor
     REGULAR_STACK = 1
     SECONDS       = 10.0     // how long one draught lasts (Thief II: 10)
     WARN          = 3.0      // the HUD eye flickers and fades over the last few seconds

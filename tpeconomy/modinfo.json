@@ -1,6 +1,6 @@
 {
 	"title": "Taffer's Economy",
 	"author": "Taffer",
-	"version": "1.1.4",
+	"version": "1.1.5",
 	"description": "Persistent Purse (unspent shop gold carries over to the next mission), Persistent Equipment (unused arrows, potions and tools carry over too) and the Black Market (extra, randomly rolled shop offers each mission, at shifting prices). Each can be switched off in its settings file."
 }

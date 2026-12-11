@@ -7,11 +7,9 @@ WHAT IT DOES
   the normal one. Prices swing from 20% below to 40% above normal, and now
   and then one offer is a half-price "Black Market Deal".
 
-  - Better gear unlocks as the campaign goes on: water and moss arrows,
-    breath and healing potions, noisemakers and rope arrows from Lord
-    Bafford's Manor; flash bombs, holy water, fire arrows and mines from
-    Down in the Bonehoard; gas arrows, speed potions and gas mines from
-    Thieves' Guild.
+  - Anything can be offered from the first shop on, and every item is as
+    likely as any other (the tierFrom and tierWeights settings can hold
+    the better tiers back or make them rarer).
   - Only items the regular shop isn't already selling are offered.
   - Offers are rolled once per campaign and mission: reloading or
     restarting the mission doesn't reroll them. (One exception: if you

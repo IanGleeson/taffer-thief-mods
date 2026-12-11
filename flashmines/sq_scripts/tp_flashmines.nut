@@ -18,8 +18,8 @@
 //  guards are the real ones, and both players set mines off); it tells the
 //  other game, which flashes at the same spot and removes its copy.
 //
-//  Sold in the regular shop from Cragscleft Prison. With the Black Market mod
-//  it can be offered earlier.
+//  Sold in the regular shop from Undercover (Thief II never sells them; they lie
+//  in its last missions). With the Black Market mod it can be offered earlier.
 //
 //  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 // ============================================================================
@@ -49,14 +49,14 @@
 
     // ---- Settings (defaults) -----------------------------------------------
     PRICE         = 175
-    REGULAR_FROM  = 3        // campaign position: Cragscleft Prison
+    REGULAR_FROM  = 12       // campaign position: Undercover
     REGULAR_STACK = 2
     ARM           = 2.0      // seconds from coming to rest to armed
     RADIUS        = 4.0      // ft (across the floor): anyone this close sets it off...
     HEIGHT        = 4.0      // ...if no further than this above or below it
     ON_YOU        = true     // you set it off too, as the game's mines do
     ARM_SOUND     = "mine_arming"   // game sound as it arms ("" = none)
-    BM_TIER = 1, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, mines per offer
+    BM_TIER = 3, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, mines per offer
     DEBUG         = false
 
     ARCH  = "TP_FlashMine"

@@ -18,7 +18,7 @@
   "settings": {
     "enabled": true,
     "price": 175,
-    "shopFrom": "Cragscleft",
+    "shopFrom": "Undercover",
     "shopStack": 2,
     "armSeconds": 2.0,
     "triggerRadius": 4.0,
@@ -27,7 +27,7 @@
     "armSound": "mine_arming",
     "name": "Flash Mine",
     "description": "A mine packed with flash powder. Once it has armed, anyone who comes near sets it off, and it blinds everyone looking at it, you included. It can't be picked up again once armed.",
-    "blackMarket": {"tier": 1, "min": 1, "max": 2},
+    "blackMarket": {"tier": 3, "min": 1, "max": 2},
     "debug": false
   }
 }

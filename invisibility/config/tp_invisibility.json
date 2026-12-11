@@ -20,7 +20,7 @@
   "settings": {
     "enabled": true,
     "price": 600,
-    "shopFrom": "Bonehoard",
+    "shopFrom": "Bafford",
     "shopStack": 1,
     "seconds": 10.0,
     "warnSeconds": 3.0,

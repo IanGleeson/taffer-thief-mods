@@ -16,7 +16,7 @@
   "settings": {
     "enabled": true,
     "price": 300,
-    "shopFrom": "Bonehoard",
+    "shopFrom": "Cragscleft",
     "shopStack": 2,
     "throwSpeed": 28.0,
     "eyeHeight": 0.35,

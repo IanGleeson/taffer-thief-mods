@@ -17,7 +17,7 @@ Twelve new tools for a thief, sold in the shop between missions. Four of them co
 [*][b]Invisibility Potion[/b]: for ten seconds no one can see you, in any light. They can still hear you.
 [*][b]Scouting Orb[/b]: throw it and your view goes with it. Move or press use to come back, then pick it up.
 [/list]
-Each is bought in the shop, like the game's own equipment, and some are only sold from later missions. With Taffer's Economy (Persistent Equipment), the ones you don't use carry over to the next mission. Now and then one turns up in a mission too, in a chest or footlocker, on the floor beside some loot, or with Climbing Routes at the top of a climb (only the ones switched on). Every tool has its own model and HUD picture, and a settings file with a switch to turn it off.
+Each is bought in the shop, like the game's own equipment, and some are only sold from later missions. With Taffer's Economy (Persistent Equipment), the ones you don't use carry over to the next mission. A couple of them turn up in each mission too, in a chest or footlocker or on the floor beside some loot (only the ones switched on). Every tool has its own model and HUD picture, and a settings file with a switch to turn it off.
 
 [h2]Selecting them[/h2]
 With Weapon Wheel+, the new arrows join the weapons wheel (Z) and the others the tools wheel (X). Without it, cycle to them with the next/previous weapon or item keys.

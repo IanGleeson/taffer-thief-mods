@@ -1,15 +1,14 @@
 // ============================================================================
-//  Found in the Levels  v1.2.0
+//  Found in the Levels  v1.3.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Now and then one of Taffer's Tools turns up in a mission: a couple of Sleep
-//  Darts in a footlocker, a Slow-Fall Potion in a cabinet. Only tools that are switched on are found. About one find per
-//  mission on average (none in some, two in others), from Lord Bafford's Manor
-//  on. A find is put in a chest, footlocker, cabinet or money box (ones that
-//  already hold something first), or left lying on the floor beside loot that's
-//  lying about. With Climbing Routes on, some are left at the top of a climb
-//  beside its loot instead. A mission without chests gets all its finds beside
-//  loot lying about.
+//  Darts in a footlocker, a Slow-Fall Potion beside a candlestick. Only tools
+//  that are switched on are found. Two finds per mission on average (one to
+//  three, now and then none), from Lord Bafford's Manor on. A find is put in a
+//  chest, footlocker, cabinet or money box (ones that already hold something
+//  first), or left lying on the floor beside loot that's lying about. A mission
+//  without chests gets all its finds beside loot lying about.
 //
 //  The finds are chosen once, when a mission starts. Loading a saved game keeps
 //  them; restarting the mission chooses again.
@@ -19,7 +18,7 @@
 
 ::TPFinds <- {
 
-    VERSION = "1.2.0"
+    VERSION = "1.3.0"
     TAG     = "LevelFinds"   // log prefix
     ENABLED = true
 
@@ -28,17 +27,15 @@
         perMission     = ["AVERAGE", "num", 0, 10]
         maxPerMission  = ["MAX", "int", 0, 10]
         fromMission    = ["FROM", "mission"]
-        routeCaches    = ["ROUTE_SHARE", "num", 0, 1]
         looseShare     = ["LOOSE_SHARE", "num", 0, 1]
         items          = ["CFG_ITEMS", "table"]
         debug          = ["DEBUG", "bool"]
     }
 
-    AVERAGE = 1.0            // finds per mission on average...
-    MAX     = 2              // ...and at most
+    AVERAGE = 2.0            // finds per mission on average...
+    MAX     = 3              // ...and at most
     FROM    = 2              // campaign position of the first mission with finds: Lord Bafford's Manor
-    ROUTE_SHARE = 0.4        // with Climbing Routes on: the share of finds left at one of its caches
-    LOOSE_SHARE = 0.4        // of the rest: the share left lying beside loose loot instead of in a chest
+    LOOSE_SHARE = 0.4        // the share of finds left lying beside loose loot instead of in a chest
     DEBUG   = false
 
     // per-tool settings in "items": { "TP_SleepDart": { "weight": 3, "min": 2, "max": 3 } }
@@ -50,7 +47,7 @@
     itemSettings = {}                  // tool -> its checked settings (made from CFG_ITEMS on load)
 
     QV_DONE = "tp_finds_done"          // mission: finds placed
-    SLOT_PREFIX = "TPSlot_"            // Climbing Routes' invisible markers: TPSlot_<mission>_<route>
+    SLOT_PREFIX = "TPSlot_"            // Climbing Routes' invisible cache markers: TPSlot_<mission>_<route>
     placed  = []                       // this load's finds: [object, where] (for the dev tools)
 
     function Rand(lo, hi)            // lo..hi inclusive
@@ -110,12 +107,11 @@
         }
         return [filled, empty];
     }
-    // Loot lying loose (not in anything): somewhere to leave a find on the floor. Loot at a
-    // Climbing Routes cache is left out (finds go there only by the routeCaches setting).
+    // Loot lying loose (not in anything): somewhere to leave a find on the floor. The bonus
+    // loot Climbing Routes leaves at the top of its climbs is left out: finds don't go there.
     function LooseLoot()
     {
-        local out = [], caches = [];
-        foreach (m in RouteSlots(true)) caches.append(Object.Position(m));
+        local out = [], caches = RouteCaches();
         for (local o = 1; o <= MAX_OBJ; o++) {
             if (!Object.Exists(o) || !Property.Possessed(o, "Loot") || Contained(o)) continue;
             local p = Object.Position(o), near = false;
@@ -126,21 +122,16 @@
         return out;
     }
 
-    // Climbing Routes (if on) leaves an invisible marker at each of its caches. A floor
-    // crawlspace's end is left out while its settings have the crawlspaces off (their grates
-    // are locked shut then). all: every marker, open or shut.
-    function RouteSlots(all = false)
+    // Where Climbing Routes (if on) has its caches: the positions of its invisible markers.
+    function RouteCaches()
     {
         local out = [], key = MissionKey(), mk = Object.Named("Marker");
         if (key == "" || mk == 0) return out;
         local pre = SLOT_PREFIX + key + "_";
-        local crawlsShut = ("TPRoutes" in getroottable()) && ("FLOOR" in ::TPRoutes) && !::TPRoutes.FLOOR;
         for (local o = 1; o <= MAX_OBJ; o++) {
             if (!Object.Exists(o) || !Object.InheritsFrom(o, mk)) continue;
             local n = ""; try { n = Object.GetName(o); } catch (e) {}
-            if (typeof n != "string" || n.find(pre) != 0) continue;
-            if (crawlsShut && !all && Object.Named("TPR_floor_" + n.slice(pre.len()) + "_A") != 0) continue;
-            out.append(o);
+            if (typeof n == "string" && n.find(pre) == 0) out.append(Object.Position(o));
         }
         return out;
     }
@@ -281,14 +272,8 @@
         Log("found in this mission: " + n + " x " + e.name + " " + where);
     }
 
-    function Place(e, filled, empty, slots, loot)
+    function Place(e, filled, empty, loot)
     {
-        // at the top of a climb (Climbing Routes), now and then
-        if (slots.len() > 0 && !Dev("findsLoose") && (Dev("findsRoute") || Chance(ROUTE_SHARE))) {
-            local i = Rand(0, slots.len() - 1), m = slots[i];
-            slots.remove(i);
-            if (PlaceLoose(e, Object.Position(m), "at route cache " + Object.GetName(m))) return;
-        }
         // on the floor beside loot lying about: a share of the finds, or all of them in a
         // mission without chests. Each bit of loot gets one find at most.
         local chests = filled.len() + empty.len() > 0;
@@ -315,13 +300,12 @@
         if (Dev("findsTest")) count = MAX;
         Dbg(count + " find(s) this mission (from " + pool.len() + " kinds of tool)");
         if (count == 0) return;
-        local cs = Containers(), slots = (ROUTE_SHARE > 0 || Dev("findsRoute")) ? RouteSlots() : [];
+        local cs = Containers();
         local loot = (cs[0].len() + cs[1].len() == 0 || LOOSE_SHARE > 0 || Dev("findsLoose")) ? LooseLoot() : [];
-        if (slots.len() > 0) Dbg(slots.len() + " Climbing Routes caches in this mission");
         Dbg(cs[0].len() + cs[1].len() + " chests, " + loot.len() + " bits of loose loot");
         for (local i = 0; i < count; i++) {
             local e = Pick(pool);
-            try { Place(e, cs[0], cs[1], slots, loot); }          // one failed find doesn't stop the others
+            try { Place(e, cs[0], cs[1], loot); }          // one failed find doesn't stop the others
             catch (ex) { ::TPCommon.placingNow = false; Log("ERROR placing " + e.name + ": " + ex); }
         }
     }

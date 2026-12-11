@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.1.4
+TAFFER'S ECONOMY  1.1.5
 =======================
 
   Three changes to the shop between missions:
@@ -57,11 +57,14 @@ BLACK MARKET
     the normal one. Prices swing from 20% below to 40% above normal, and now
     and then one offer is a half-price "Black Market Deal".
 
-    - Better gear unlocks as the campaign goes on: water and moss arrows,
-      breath and healing potions, noisemakers and rope arrows from Lord
-      Bafford's Manor; flash bombs, holy water, fire arrows and mines from
-      Down in the Bonehoard; gas arrows, speed potions and gas mines from
-      Thieves' Guild.
+    - Anything can be offered from the first shop on, and every item is as
+      likely as any other: a gas arrow can turn up in Lord Bafford's Manor,
+      at a price you may not be able to pay yet.
+    - The items come in three tiers: water and moss arrows, breath and
+      healing potions, noisemakers and rope arrows (tier 1); flash bombs,
+      holy water, fire arrows and mines (tier 2); gas arrows, speed potions
+      and gas mines (tier 3). The tierFrom and tierWeights settings can hold
+      the better tiers back to later missions or make them rarer.
     - Only items the regular shop isn't already selling are offered.
     - Offers are rolled once per campaign and mission: reloading or
       restarting the mission doesn't reroll them. (One exception: if you
@@ -132,4 +135,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket].
 
-by Taffer - version 1.1.4
+by Taffer - version 1.1.5

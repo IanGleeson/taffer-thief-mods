@@ -15,13 +15,13 @@
   "settings": {
     "enabled": true,
     "price": 200,
-    "shopFrom": "Bonehoard",
+    "shopFrom": "Lost City",
     "shopStack": 3,
     "surfaces": ["MatStone", "MatTile", "MatMetal"],
     "vineLook": true,
     "name": "Vine Arrow",
     "description": "A rope arrow with a coil of tough vine behind an iron hook. It catches in stone, tile and metal as well as wood, and drops a vine you can climb.",
-    "blackMarket": {"tier": 1, "min": 1, "max": 2},
+    "blackMarket": {"tier": 3, "min": 1, "max": 2},
     "debug": false
   }
 }

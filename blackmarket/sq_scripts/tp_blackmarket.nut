@@ -46,9 +46,11 @@
     BM_LUCKY_PCT     = 10    // chance that one offer is a half-price deal
     DEBUG            = false
 
-    // Tier N unlocks at campaign position BM_TIER_FROM[N] (index 0 unused).
-    BM_TIER_FROM   = [0, 2, 4, 6]
-    BM_TIER_WEIGHT = [0, 6, 3, 1]
+    // Tier N unlocks at campaign position BM_TIER_FROM[N] and is drawn with weight
+    // BM_TIER_WEIGHT[N] (index 0 unused). By default every tier is open from the first shop
+    // and equally likely; the settings file can hold tiers back or make them rarer.
+    BM_TIER_FROM   = [0, 2, 2, 2]
+    BM_TIER_WEIGHT = [0, 1, 1, 1]
 
     BM_LABEL      = "Black Market"
     BM_LABEL_DEAL = "Black Market Deal"

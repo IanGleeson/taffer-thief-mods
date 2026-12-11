@@ -25,7 +25,7 @@
   "settings": {
     "enabled": true,
     "price": 150,
-    "shopFrom": "Cragscleft",
+    "shopFrom": "Bafford",
     "shopStack": 2,
     "seconds": 5.0,
     "gravity": 0.5,
