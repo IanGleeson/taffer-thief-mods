@@ -326,6 +326,38 @@ def tnotes():
     return bg
 
 
+def mapsnotes():
+    """Maps and Notes: two map fragments and two treasure notes on one table."""
+    bg = background((25, 21, 17))
+
+    def pin(im, w, ang, x, y):
+        im = im.resize((w, int(w * im.height / im.width)), Image.LANCZOS)
+        sh = Image.new('RGBA', (im.width + 30, im.height + 30), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle([15, 15, im.width + 15, im.height + 15], fill=(0, 0, 0, 150))
+        sh = sh.filter(ImageFilter.GaussianBlur(8))
+        sh.alpha_composite(im, (15, 15))
+        sh = sh.rotate(ang, Image.BICUBIC, expand=True)
+        bg.alpha_composite(sh, (int(x - sh.width / 2), int(y - sh.height / 2)))
+
+    def note(name):
+        im = Image.open(os.path.join(SRC, 'treasurenotes', 'books', 'tpn' + name, 'BOOK.dds')).convert('RGBA')
+        lum = im.convert('L').point(lambda v: 255 if v > 28 else 0).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(2))
+        im.putalpha(lum)
+        return im
+
+    pages = os.path.join(SRC, 'mapfragments', 'art_src', 'pages')
+    pin(Image.open(os.path.join(pages, 'm5_frag.png')).convert('RGBA'), 270, 7, 170, 140)
+    pin(Image.open(os.path.join(pages, 'm7_frag_A.png')).convert('RGBA'), 290, -5, 405, 140)
+    pin(note('6a'), 250, -8, 175, 215)
+    pin(note('4b'), 240, 6, 390, 220)
+    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
+    for yy in range(110):
+        ImageDraw.Draw(shade).line([(0, yy), (W, yy)], fill=(0, 0, 0, int(215 * yy / 110)))
+    bg.alpha_composite(shade, (0, H - 110))
+    caption(bg, 'Maps and Notes', 'map pages and notes that point at the loot')
+    return bg
+
+
 def nightsky():
     shot = Image.open(os.path.join(SRC, 'nightsky', 'art_src', 'modimage_shot.png')).convert('RGBA')
     sw, sh = shot.size                                   # in-game: Cragscleft's cleft, moon and clouds
@@ -358,7 +390,7 @@ IMAGES = {'thiefpurse': purse, 'blackmarket': market, 'sleepdarts': darts,
           'ropeupgrades': ropes, 'smokebombs': smoke, 'weaponwheel': wheel, 'musicbox': musicbox, 'flarearrows': flares, 'decoybell': bell,
           'markingdarts': markdart, 'glasseye': glasseye,
           'tpupgrades': lambda: ropes("Taffer's Upgrades", 'permanent upgrades, bought once'),
-          'tptools': tools, 'tpeconomy': economy, 'mapfragments': mapfrags, 'treasurenotes': tnotes,
+          'tptools': tools, 'tpeconomy': economy, 'tpmapsnotes': mapsnotes,
           'tpvisuals': nightsky, '_coop/tfcoop': coop}
 
 

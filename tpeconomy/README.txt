@@ -111,7 +111,7 @@ INSTALLING
   inventory.
 
 THE FAMILY OF MODS
-  Eight mods that work alone or together:
+  Seven mods that work alone or together:
     Taffer's Tools     - new tools for a thief: Sleep Darts, Vine Arrows,
                          Smoke Bombs, Flare Arrows, the Decoy Bell, Marking
                          Darts, the Glass Eye, the Slow-Fall Potion,
@@ -121,8 +121,9 @@ THE FAMILY OF MODS
                          Black Market
     Weapon Wheel+      - the action wheels, able to show the new items
     Music Boxes        - antique music boxes in the grand houses
-    Map Fragments      - hand-drawn map pages for the areas the maps leave out
-    Treasure Notes     - notes, found or bought, that point at hidden loot
+    Maps and Notes     - Map Fragments: hand-drawn map pages for the areas
+                         the maps leave out; Treasure Notes: notes, found
+                         or bought, that point at hidden loot
     Climbing Routes    - new rope and ladder routes up to loot caches
     Taffer's Visuals   - a night sky with moon, clouds and stars over the
                          missions that have open sky

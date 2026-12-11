@@ -1,0 +1,45 @@
+Title: Maps and Notes
+
+Extra map pages and notes for the original missions: help with finding your way, and with finding the loot.
+
+[h2]What's in it[/h2]
+[b]Map Fragments[/b]
+The maps you get before a job often leave whole areas out: "INSIDE ?", "LOCATION UNKNOWN", or a basement drawn as an empty box. Map Fragments adds a page to every mission's map for such an area, drawn in the style of that mission's own map, with notes and warnings in the margins. Examples: Ramirez's mansion from the inside, the crypts under the Hammer temple, the cathedral in the Old Quarter, the Water Tower in the Mage Towers.
+[list]
+[*]Buy the fragment in the shop before the mission, or find the scrap of map somewhere in the level.
+[*]The page is added to your map as soon as you have it, and the scrap stays in your inventory with a note on it.
+[*]The pages are traced from the levels' own floor plans, so they're accurate. They don't mark loot.
+[/list]
+[b]Treasure Notes[/b]
+Guards' complaints, servants' letters, a grave robber's notebook, fences' tips: 33 notes, each pointing at a hidden treasure or a secret way in one of the missions. They're drawn on the game's own papers, and most carry a small picture of the spot or a hand-drawn plan of the room, made from the levels themselves. Some say plainly where to look; others only hint.
+[list]
+[*]About two thirds lie in the missions, on tables, at dead men's camps or pinned to walls, usually before you reach the place they describe.
+[*]The rest are sold in the shop before the mission, for 25 to 60 gold.
+[*]They come as folded and sealed letters, crumpled paper, scrolls, a pocket notebook, a Keeper's journal and the back of an opera playbill.
+[*]They don't hint at the same secrets as the map fragments.
+[/list]
+[h2]Settings[/h2]
+Each part has its own settings file inside the mod, and either can be switched off there.
+[list]
+[*][b]config/tp_mapfragments.json[/b]: the price, and whether fragments are sold or placed in the levels.
+[*][b]config/tp_treasurenotes.json[/b]: whether notes are sold and placed, and the shop prices.
+[/list]
+
+[h2]Installing[/h2]
+Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]Add[/b] and then [b]Apply[/b].
+Best added at the start of a campaign or between missions.
+
+[h2]Part of a set[/h2]
+Seven mods that work alone or together. None needs any of the others.
+[list]
+[*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Glass Eye, the Slow-Fall Potion, Flares, Flash Mines, the Invisibility Potion and the Scouting Orb
+[*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
+[*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
+[*][b]Music Boxes[/b]: antique music boxes in the grand houses
+[*][b]Maps and Notes[/b]: Map Fragments, hand-drawn map pages for the areas the maps leave out, and Treasure Notes, notes found or bought that point at hidden loot
+[*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
+[*][b]Taffer's Visuals[/b]: night skies over the missions with open sky, smoke from the torches and mist over the water
+[/list]
+With all of them, the Black Market can offer the new tools early, and Weapon Wheel+ gives them their own wheel slots.
+
+[i]For the original campaign. Fan missions should work but haven't been tested. By Taffer.[/i]

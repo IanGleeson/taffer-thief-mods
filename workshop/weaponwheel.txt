@@ -28,14 +28,13 @@ Subscribe, then in the game open [b]Extras > Mods[/b], select the mod, click [b]
 Best added at the start of a campaign or between missions.
 
 [h2]Part of a set[/h2]
-Eight mods that work alone or together. None needs any of the others.
+Seven mods that work alone or together. None needs any of the others.
 [list]
 [*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Glass Eye, the Slow-Fall Potion, Flares, Flash Mines, the Invisibility Potion and the Scouting Orb
 [*][b]Taffer's Economy[/b]: Persistent Purse, Persistent Equipment and the Black Market
 [*][b]Weapon Wheel+[/b]: the action wheels, with room for the new items
 [*][b]Music Boxes[/b]: antique music boxes in the grand houses
-[*][b]Map Fragments[/b]: hand-drawn map pages for the areas the maps leave out
-[*][b]Treasure Notes[/b]: notes, found or bought, that point at hidden loot
+[*][b]Maps and Notes[/b]: Map Fragments, hand-drawn map pages for the areas the maps leave out, and Treasure Notes, notes found or bought that point at hidden loot
 [*][b]Climbing Routes[/b]: new rope and ladder routes up to loot caches, in every mission
 [*][b]Taffer's Visuals[/b]: night skies over the missions with open sky, smoke from the torches and mist over the water
 [/list]

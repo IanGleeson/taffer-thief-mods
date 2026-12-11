@@ -1,14 +1,13 @@
 Title: Taffer's Thief Tweaks
 
-Eight mods for Thief: The Dark Project Remastered: new tools, changes to the shop, action wheels that can show the new items, music boxes, extra map pages, treasure notes, new climbing routes and night skies. Each works on its own, and they also work together.
+Seven mods for Thief: The Dark Project Remastered: new tools, changes to the shop, action wheels that can show the new items, music boxes, extra map pages and treasure notes, new climbing routes and night skies. Each works on its own, and they also work together.
 
 [list]
 [*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Glass Eye, the Slow-Fall Potion, Flares, Flash Mines, the Invisibility Potion and the Scouting Orb.
 [*][b]Taffer's Economy[/b]: Persistent Purse (unspent gold carries over), Persistent Equipment (unused items carry over) and the Black Market (extra, randomly rolled offers).
 [*][b]Weapon Wheel+[/b]: look-alike action wheels that give the new items their own slots.
 [*][b]Music Boxes[/b]: fourteen antique music boxes in the grand houses, each with its own old tune.
-[*][b]Map Fragments[/b]: one extra hand-drawn map page per mission for an area its map leaves out.
-[*][b]Treasure Notes[/b]: 33 notes that point at hidden loot, found in the levels or bought from your fence.
+[*][b]Maps and Notes[/b]: Map Fragments (one extra hand-drawn map page per mission for an area its map leaves out) and Treasure Notes (33 notes that point at hidden loot, found in the levels or bought from your fence).
 [*][b]Climbing Routes[/b]: new rope and ladder climbs in all 16 missions. 76 lead to small caches of loot and 17 up to high ledges that go on to another part of the level, and 7 floor crawlspaces link rooms.
 [*][b]Taffer's Visuals[/b]: night skies over the missions with open sky, smoke from the torches and mist over the water.
 [/list]
