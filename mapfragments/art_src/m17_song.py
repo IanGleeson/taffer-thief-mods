@@ -17,7 +17,7 @@ G.water_hatch(b.core, mw, spacing=18, amp=3, col=G.BURNT, width=2.0, seed=9)
 n = b.notes
 INK, RED, BR = G.TEXT, K.RED, K.BROWN
 n.text((1620, 150), "THE CAVES TO GIRY'S", 'brush', 60, INK, angle=-2)
-n.text((1620, 220), "(the hermit's own drawing is no help)", 'hand', 40, BR, angle=-1)
+n.text((1620, 220), "(the Keepers' map is no help down here)", 'hand', 40, BR, angle=-1)
 def callout(world, txt, at, col=INK, size=38, bend=0.15):
     G.callout(n, P.T(world), txt, at, col, size, bend)
 callout((-489, -296), "GIRY'S", (300, 300))
@@ -25,7 +25,7 @@ callout((-407, -407), 'UP & OUT', (300, 520), bend=-0.1)
 callout((-414, -287), 'SWIM', (300, 700), bend=0.1)
 callout((-262, -279), 'CRAYMEN!', (420, 930), col=RED, size=46, bend=-0.15)
 callout((-225, -57), 'HERMIT', (1880, 640), bend=-0.15)
-callout((-192, -173), 'TALISMAN?', (1880, 770), bend=0.15)
+callout((-192, -173), 'SHRINE', (1880, 770), bend=0.15)
 callout((-140, -56), 'SEWER', (1880, 900), bend=-0.1)
 callout((-80, -21), 'FROM THE OPERA', (1830, 1040), bend=0.15)
 n.text((1830, 1090), 'BASEMENT', 'brush', 38, INK)

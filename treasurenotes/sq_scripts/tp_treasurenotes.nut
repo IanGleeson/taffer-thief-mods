@@ -71,7 +71,7 @@
             { id = "6c", how = "found", model = "tpcrump", title = "Servant's Note", spot = [301.60, -23.70, -53.42, 119.00] },
         ]
         miss7 = [
-            { id = "7a", how = "found", model = "tpseal", title = "Letter about the Torc", spot = [247.10, -560.80, -44.48, 270.00] },
+            { id = "7a", how = "found", model = "tpseal", title = "Sealed Letter", spot = [247.10, -560.80, -44.48, 270.00] },
             { id = "7b", how = "bought", model = "scroll", title = "Tip: The Watchman's Grave", price = 40,
               desc = "How to get into the Watchman's Grave, where thieves used to leave a coin for luck." },
             { id = "7c", how = "found", model = "tpcrump", title = "Scrawled Note", spot = [179.60, -304.50, -53.42, 334.00] },
@@ -79,7 +79,7 @@
         miss9 = [
             { id = "9a", how = "bought", model = "tpseal", title = "Tip: The Dark Gate", price = 30,
               desc = "Bram Gervaisius writes about the dark gate above the river." },
-            { id = "9b", how = "found", model = "keepbook", title = "Porter's Journal Page", spot = [180.20, -78.20, -3.99, 0.00] },
+            { id = "9b", how = "found", model = "keepbook", title = "Journal Page", spot = [180.20, -78.20, -3.99, 0.00] },
             { id = "9c", how = "found", model = "lcscroll", title = "Sangar's Notes", spot = [274.50, -71.00, -6.00, 0.00, "floor"] },
         ]
         miss10 = [
@@ -108,7 +108,7 @@
         ]
         miss16 = [
             { id = "16a", how = "bought", model = "tpnbook", title = "Tip: Verlin's Study", price = 50,
-              desc = "Where the Central Library's librarian keeps his private study." },
+              desc = "Where Mage Verlin keeps a private study off the Central Library." },
             { id = "16b", how = "found", model = "scrollop", title = "Turnkey's Note", spot = [10.80, -27.80, -71.42, 344.00, "wall"] },
             { id = "16c", how = "found", model = "tpfold", title = "Servant's Note", spot = [-4.90, -17.80, -7.42, 0.00] },
         ]

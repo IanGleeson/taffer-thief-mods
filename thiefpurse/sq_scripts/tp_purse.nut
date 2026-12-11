@@ -100,7 +100,7 @@
                     Object.SetName(l, LABEL_NAME);
                     try { Property.SetSimple(l, "ModelName", Property.Get(arch, "ModelName")); } catch (e) {}
                     Property.SetSimple(l, "GameName", "@tpp: \"Saved gold: " + carry + "\"");
-                    Property.SetSimple(l, "GameDesc", "@tpp: \"What you didn't spend before your last job. It's already counted in your cash.\"");
+                    Property.SetSimple(l, "GameDesc", "@tpp: \"Gold you didn't spend before your last mission. It's included in your Cash total.\"");
                     PutIn(l, target);
                 }
             } catch (e) { Log("ERROR making the saved-gold line: " + e); }

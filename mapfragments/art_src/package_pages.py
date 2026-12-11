@@ -39,7 +39,7 @@ F = {  # n: (page png, title, shop description, scrap note, spot)
  16: ('m16_frag', 'The Gardens and the Water Tower', "The gardens between the towers, and the Water Tower that the other maps leave out.",
       "A gardener's plan of the grounds between the towers, with the Water Tower drawn floor by floor - the one the other maps leave out.", '[84.8, 0.6, -46.97, 90]'),
  17:  ('m17_frag', 'The Caves', "The caves between the Opera House and Giry's home.",
-      "The caves between the Opera House and the hermit's home, drawn by someone who went through them. It's clearer than the hermit's own drawing.", '[47.1, -46.2, -5.75, 0]'),
+      "The caves between the Opera House and Giry's home, drawn by someone who went through them.", '[47.1, -46.2, -5.75, 0]'),
 }
 
 os.makedirs(PKG + 'books/english', exist_ok=True)

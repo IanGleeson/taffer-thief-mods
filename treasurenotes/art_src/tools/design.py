@@ -1,6 +1,6 @@
 """Treasure Notes: every note's look, words and place.  (pictures: pics/final/<id>.png, made by restyle.py)
 Layouts (book px 1280x960; textr = engine text box in 640x480 px):"""
-P = 'pics/final/'
+P = '../pics/'   # art_src/pics (build_notes.py runs from tools/)
 
 # ---- layouts -------------------------------------------------------------------------------------
 L = {
@@ -52,7 +52,7 @@ dict(id='4a', model='tpnbook', hand='hand', n=4, how='found', title="Felix's Not
              ('map', (690, 440, 1180, 900), dict(n=4, bbox=(-15, 40, -255, -205), z=(-6, 3), title=['the bone room'], ts=1.1,
               marks=[('q', 12, -223), ('label', 12, -248, 'FONT', (-120, 40)), ('label', 6, -245.9, 'ladders up', (150, 90)),
                      ('warn', 25, -230, 'plates above!', (120, -90))]))],
-     text="Cather reckons this was some Hammer saint buried in gold, and that he's been pulled apart and spread about the halls. He says he saw an arm near the cave hall and a leg by the stairs, and another piece went in the water under the ladder bridge. The rest is supposed to be down by his coffin under the graves. I don't care about saints, I want the Horn.\nIf there's a font down there too, I never found it."),
+     text="Cather reckons this were some old saint buried in gold, and that he's been pulled apart and spread about the halls. He says he seen an arm near the cave hall and a leg by the stairs, and another piece went in the water under the ladder bridge. The rest is supposed to be down by his coffin under the graves. I don't care nothing for saints, I wants the Horn.\nIf there's a font down there too, I never found it."),
 dict(id='4b', model='tpfold', hand='thief', n=4, how='bought', price=60, title="Tip: The Face Below",
      desc="Advice on a dangerous chamber deep in the Bonehoard.", layout='parch3_top',
      pieces=[('pic', (230, 455, 1080, 925), P + '4b.png', dict(fade='ragged', ink=BLACK))],
@@ -81,12 +81,12 @@ dict(id='6c', model='tpcrump', hand='hand', n=6, how='found', title="Servant's N
              ],
      text="To whoever does the east sitting room upstairs. The master wants that fire kept up all night, so don't let it go out. When it burns low there's something shining up inside the chimney. I don't know what it is, I wasn't going to reach in. Don't touch the chest in that room, Edgar got a dart in the hand off it."),
 # ======================================================================================== miss7 Haunted Cathedral
-dict(id='7a', model='tpseal', hand='calli', n=7, how='found', title="Letter about the Torc", spot=[247.1, -560.8, -44.48, 270], layout='parch2_left',
-     pieces=[('map', (680, 70, 1230, 900), dict(n=7, bbox=(35, 120, -530, -440), z=(-56, -30), title=["the old man's house"],
-              marks=[('q', 77.2, -458.3), ('up', 77.2, -458.3, 'upstairs, in a chest', (-60, -150)),
+dict(id='7a', model='tpseal', hand='calli', n=7, how='found', title="Sealed Letter", spot=[247.1, -560.8, -44.48, 270], layout='parch2_left',
+     pieces=[('map', (680, 70, 1230, 900), dict(n=7, bbox=(35, 120, -530, -440), z=(-56, -30), title=["my house"],
+              marks=[('up', 77.2, -458.3, 'upstairs, in the chest', (-60, -150)),
                      ('dot', 81, -484), ('label', 81, -484, 'mat', (-100, 90)), ('label', 55, -485, 'side street', (-10, -150)),
-                     ('warn', 91, -483.5, 'haunts!', (130, 100)), ('label', 84, -442, 'drawbridge', (10, 190))]))],
-     text='The foolish old man who owns the Serpentyle Torc lives on a barren sidestreet west of the Cathedral Street drawbridge. He would not sell it at any price. He says it is the custom of his people to give such a gift to a bride, and he is seventy years old.\nI mean to have it taken instead. He keeps it upstairs in a chest beside his bed, and he leaves the key to his front door under the mat on his porch. I saw him do it.\nI am told the dead walk that part of the city now, his house included.'),
+                     ('label', 84, -442, 'drawbridge', (10, 190))]))],
+     text='My dear Ilse,\nMy house is on the bare little street west of the Cathedral Street drawbridge. I have drawn the way for you. If I am out when you come, the key to the front door is under the mat on the porch. Let yourself in and sit by the fire.\nThe Serpentyle Torc is upstairs, in the chest beside my bed. It was my mother\'s, and her mother\'s. Among my people a man gives such a gift to his bride before the wedding, and I mean to give it to you.\nCome tomorrow, after the evening bells.\n Anselm'),
 dict(id='7b', model='scroll', hand='thief', n=7, how='bought', price=40, title="Tip: The Watchman's Grave",
      desc="How to get into the Watchman's Grave, where thieves used to leave a coin for luck.", layout='parch2_left',
      pieces=[('map', (680, 70, 1230, 900), dict(n=7, bbox=(75, 165, -270, -175), z=(-37, -10), title=["the Watchman's Grave"], ts=1.1,
@@ -107,8 +107,8 @@ dict(id='9a', model='tpseal', hand='delphin', n=9, how='bought', price=30, title
      desc="Bram Gervaisius writes about the dark gate above the river.", layout='parch2_bottom',
      pieces=[('pic', (110, 50, 1180, 530), P + '9a.png', dict(fade='ragged', ink=BROWN)),
              ('text', (330, 470), 'over the top, then drop in', 'hand', 42, RED, -2)],
-     text="Sangar's porters cached their spoils behind the dark gate above the river before they went down into the old city: a gold plate, a goblet and some arrows. The walls are capped and cannot be climbed, so go over the gate itself and drop inside. Do it before you take the Keepers' door under the water, for I am told the way back up is closed once you are through.\n B.G."),
-dict(id='9b', model='keepbook', hand='delphin', n=9, how='found', title="Porter's Journal Page", spot=[180.2, -78.2, -3.99, 0], layout='pbook',
+     text="Sangar's porters cached their spoils behind the dark gate above the river before they went down into the old city: a gold plate, a goblet and some arrows. The walls are capped and cannot be climbed, so go over the gate itself and drop inside. Do it before you take the sealed door under the water, for I am told the way back up is closed once you are through.\n B.G."),
+dict(id='9b', model='keepbook', hand='delphin', n=9, how='found', title="Journal Page", spot=[180.2, -78.2, -3.99, 0], layout='pbook',
      pieces=[('pic', (690, 80, 1180, 640), P + '9b.png', dict(fade='ragged', ink=GREY)),
              ('text', (930, 700), 'the square of the idol', 'hand', 44, SEPIA, -2),
              ('doodle', 'circleq', (1080, 260), 80, RED)],
@@ -117,13 +117,13 @@ dict(id='9c', model='lcscroll', hand='hand', n=9, how='found', title="Sangar's N
      pieces=[('pic', (80, 90, 640, 640), P + '9c.png', dict(fade='cut', ink=SEPIA)),
              ('text', (360, 720), 'three of them', 'hand', 46, SEPIA, -3),
              ('text', (360, 790), 'two on the stage, one upstairs', 'hand', 40, RED, -3)],
-     text='For Bram Gervaisius.\nTwo of the masks lie on the stage of the theatre in the civic halls, where the players left them. The third hangs between the braziers in the upper hall of the palace. You will need a rope to get up to the balcony.\n\nBram pays only for the masks he asked for in his letter, so keep the letter with you.\n S.'),
+     text='To the porters.\nTwo of the masks lie on the stage of the theatre in the civic halls, where the players left them. The third hangs between the braziers in the upper hall of the palace. You will need a rope to get up to the balcony.\n\nBram pays only for the masks he asked for in his letter, so keep the letter with you.\n S.'),
 # ======================================================================================== miss10 Undercover
 dict(id='10a', model='hamscrol', hand='calli', n=10, how='found', title="Novice's Confession", spot=[-169.3, -40.4, -44.42, 0], layout='ledger_left',
      pieces=[('map', (860, 140, 1225, 830), dict(n=10, bbox=(-186, -110, -90, -25), z=(-48, -44), title=['the graveyard'], ts=1.1,
               marks=[('q', -119.92, -78.91, 26), ('q', -131.92, -78.91, 26), ('q', -146.96, -78.7, 26), ('q', -159.96, -78.7, 26),
                      ('q', -174.96, -78.7, 26), ('text', -147, -52, 'HAMMER', (0, 0)), ('warn', -143.3, -59.3, 'guard', (90, 60))]))],
-     text='Brother Sachelman,\nThis week it fell to me to sweep the tombs in the graveyard, and I must confess a sin. Each of the five brothers laid there, Wainwright, Mason, Dale, Terrence and Father Theol, lies with a vase of gold at his side, and I have looked upon them with envy.\nPray for me.\n Novice Petrus'),
+     text='Brother Sachelman,\nThis week it fell to me to sweep the tombs in the graveyard, and I must confess a sin. Each of the five brothers laid there, Wainwright, Mason, Dale, Terrence and Father Theol, lieth with a vase of gold at his side, and I have looked upon them with envy.\nPray thou for me.\n Novice Petrus'),
 dict(id='10b', model='tpfold', hand='thief', n=10, how='bought', price=30, title="Tip: The Pilgrims' Hammer",
      desc="About an offering at the great hammer in the Hammer temple.", layout='parch2_bottom',
      pieces=[('pic', (110, 50, 1180, 530), P + '10b.png', dict(fade='ragged', ink=BLACK))],
@@ -131,7 +131,7 @@ dict(id='10b', model='tpfold', hand='thief', n=10, how='bought', price=30, title
 # ======================================================================================== miss11 Return to the Cathedral
 dict(id='11a', model='scrollop', hand='calli', n=11, how='found', title="Cook's Note", spot=[-74.9, -93.9, 2.58, 62, 'wall'], layout='parch_top',
      pieces=[('pic', (230, 470, 1080, 920), P + '11a.png', dict(fade='ragged', ink=SEPIA))],
-     text="Remember: the Prior's good cup is where no fire has been lit since autumn, and the oven crystals are where the novices cannot reach them. Fetch both before Brother Prior asks.\n  Cook"),
+     text="Mark well: the Father's good cup lieth where no fire hath been lit since autumn, and the oven crystals where the novices cannot reach them. Fetch both ere he asketh.\n  Cook"),
 dict(id='11b', model='scroll', hand='thief', n=11, how='bought', price=60, title="Tip: The Roof of the Nave",
      desc="A roofer's directions to the beams over the cathedral nave.", layout='parch2_bottom',
      pieces=[('pic', (110, 50, 1180, 530), P + '11b.png', dict(fade='ragged', ink=BROWN))],
@@ -141,7 +141,7 @@ dict(id='11c', model='hamscrol', hand='calli', n=11, how='found', title="Gravedi
               marks=[('label', -208.4, 40.7, 'Murus', (0, 70)),
                      ('label', -204, 72, 'Renault', (-90, -80)), ('label', -170, 12, 'GATE', (150, 70)),
                      ('warn', -192, 6, 'the dead walk', (-80, 190))]))],
-     text='When we bury a brother we leave a little gold hammer at his feet, as is proper. Two lie out there now, at the far corners of the cemetery.\n\nThe light is poor out there in the evenings and I nearly trod on one myself.\n Brother Gravedigger'),
+     text='When we lay a brother to rest we leave a little gold hammer at his feet, as is proper. Two such hammers lie out there now, at the far corners of the cemetery.\n\nThe light faileth early out there of an evening, and I near trod upon one myself.\n Brother Gravedigger'),
 # ======================================================================================== miss12 Escape!
 dict(id='12a', model='tpcrump', hand='fuzzy', n=12, how='found', title='Scratched Note', spot=[62.0, 193.0, -91.0, 90, 'floor'], layout='parch3_top',
      pieces=[('map', (200, 450, 1110, 925), dict(n=12, bbox=(30, 115, 140, 245), z=(-110, -60), ts=1.1,
@@ -172,17 +172,17 @@ dict(id='15c', model='tpfold', hand='thief', n=15, how='found', title="Grumbling
      text="Thom's got Lord Randall's bracelet, everybody says so, but nobody's found it in his room. He sits by that fire pit of his half the night and won't let anyone else near it. Gilly swears she saw him lift a stone out of the floor next to it once."),
 # ======================================================================================== miss16 Mage Towers
 dict(id='16a', model='tpnbook', hand='delphin', n=16, how='bought', price=50, title="Tip: Verlin's Study",
-     desc="Where the Central Library's librarian keeps his private study.", layout='pbook',
+     desc="Where Mage Verlin keeps a private study off the Central Library.", layout='pbook',
      pieces=[('pic', (690, 60, 1180, 470), P + '16a.png', dict(fade='ragged', ink=BROWN)),
              ('map', (690, 490, 1180, 900), dict(n=16, bbox=(25, 80, -50, 10), z=(-36, -26), ts=1.2,
               marks=[('q', 44, -38, 34), ('dot', 51.2, -22.5), ('label', 51.2, -22.5, 'the book', (100, -60)),
                      ('label', 38, -10, 'stairs', (-60, 80)), ('warn', 77, -8, 'fire mage', (-40, 80))]))],
-     text="Old Verlin the librarian keeps a secret study at the top of the upper library stair. The wall there looks bare.\n\nOne of the books on the slanted case beside it isn't a book. Press it and the wall opens. His reading glasses are in there, and a gold cup. There's a lever inside to shut it again."),
+     text="Mage Verlin keeps a secret study at the top of the upper library stair. The wall there looks bare.\n\nOne of the books on the slanted case beside it isn't a book. Press it and the wall opens. His jeweled reading glasses are in there, and a gold cup. There's a lever inside to shut it again."),
 dict(id='16b', model='scrollop', hand='thief', n=16, how='found', title="Turnkey's Note", spot=[10.8, -27.8, -71.42, 344, 'wall'], layout='parch2_left',
      pieces=[('map', (680, 70, 1230, 900), dict(n=16, bbox=(0, 65, 10, 90), z=(-76, -62), title=['the dungeon'],
               marks=[('q', 51, 74), ('dot', 46.5, 42), ('label', 46.5, 42, 'looks like wall', (-110, -190)),
                      ('label', 45, 72, 'ladder up', (-60, 160)), ('label', 38, 25, 'RING', (-90, 0))]))],
-     text="To the night turnkey,\nThe captain's private stash is in the little room off the south side of the ring corridor. The door looks like wall. Don't go in.\n\nIf the trapdoor up in the maze rattles, it's the gardeners using the old ladder. The captain says to leave them be."),
+     text="To the night turnkey,\nCaptain Regalio's private stash is in the little room off the south side of the ring corridor. The door looks like wall. Don't go in.\n\nIf the trapdoor up in the maze rattles, it's the gardeners using the old ladder. The captain says to leave them be."),
 dict(id='16c', model='tpfold', hand='hand', n=16, how='found', title="Servant's Note", spot=[-4.9, -17.8, -7.42, 0], layout='parch_top',
      pieces=[('pic', (230, 470, 1080, 920), P + '16c.png', dict(fade='ragged', ink=GREY)),
              ],
@@ -197,5 +197,5 @@ dict(id='17b', model='scroll', hand='thief', n=17, how='bought', price=50, title
      pieces=[('map', (680, 70, 1230, 900), dict(n=17, bbox=(28, 84, -150, -40), z=(-12, 6), title=['WINE CELLAR'], rot=90, ts=1.3,
               marks=[('q', 66.5, -119, 30), ('q', 67, -57.3, 30), ('q', 75.6, -63.8, 30), ('q', 60.6, -81.6, 30),
                      ('label', 31, -89, 'in', (110, -70)), ('warn', 38.3, -102.3, 'servant', (-170, 60))]))],
-     text="When the Lady took the house and turned us out, I hid four bottles of the old master's best in her cellar. One is on the top rack in the west bay; you'll need a crate to reach it. One is on the bottom rack in the east bay. One is on the floor of the low passage along the south wall, and the last is up on the ledge in the middle bay next to a crate.\nThey're worth fifty apiece."),
+     text="When the Lady took the house and turned us out, I hid four bottles of the old master's best in her cellar. One is on the top rack in the west bay; you'll need a crate to reach it. One is on the bottom rack in the east bay. One is on the floor of the low passage along the south wall, and the last is up on the ledge in the middle bay next to a crate.\nThey're worth fifty apiece.\n  R."),
 ]

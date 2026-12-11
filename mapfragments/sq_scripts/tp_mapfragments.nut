@@ -50,7 +50,7 @@
         miss3  = { title = "The Barracks", spot = [72.2, -32.1, -14.50, 90],
                   desc = "The barracks, chapel and officers' quarters above the prison, drawn by a former prisoner." }
         miss4  = { title = "The Burrick Tunnels", spot = [110.4, 44.6, 35.52, 0],
-                  desc = "A grave robber's sketch of the burrick tunnels under the Halls of Echoing Repose." }
+                  desc = "The grave robber Adolpho's sketch of the burrick tunnels under the Halls of Echoing Repose." }
         miss5  = { title = "Ramirez's Mansion", spot = [105.0, -307.2, 56.58, 92],
                   desc = "A servant's plan of Ramirez's mansion from the inside: both floors, the basement and a few remarks." }
         miss6  = { title = "Constantine's Mansion", spot = [309.8, -85.8, -69.42, 0],
