@@ -1,4 +1,4 @@
-MAPS AND NOTES  1.1.0
+MAPS AND NOTES  1.1.1
 =====================
 
   Two kinds of help for the original missions, found in the levels or
@@ -125,4 +125,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [MapFragments], [TreasureNotes].
 
-by Taffer - version 1.1.0
+by Taffer - version 1.1.1
