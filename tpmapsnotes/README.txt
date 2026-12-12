@@ -1,4 +1,4 @@
-MAPS AND NOTES  1.1.1
+MAPS AND NOTES  1.2.0
 =====================
 
   Two kinds of help for the original missions, found in the levels or
@@ -46,6 +46,11 @@ MAP FRAGMENTS
 
     The pages are traced from the missions' own floor plans, so they're
     accurate. They don't mark where the loot is.
+
+    Once you own the page, opening the map in an area it draws shows that
+    page with the part you're in lit up, as the mission's own maps do. Where
+    the fragment draws an area better than the mission's map (Ramirez's
+    rooms, the temple crypts), the fragment page is the one that opens.
 
   KNOWN LIMITATIONS
     - The scrap is placed when a mission starts; a saved game from before you
@@ -125,4 +130,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [MapFragments], [TreasureNotes].
 
-by Taffer - version 1.1.1
+by Taffer - version 1.2.0

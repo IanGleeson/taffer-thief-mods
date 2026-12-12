@@ -478,6 +478,11 @@ KNOWN LIMITATIONS
   The pages are traced from the missions' own floor plans, so they're
   accurate. They don't mark where the loot is.
 
+  Once you own the page, opening the map in an area it draws shows that
+  page with the part you're in lit up, as the mission's own maps do. Where
+  the fragment draws an area better than the mission's map (Ramirez's
+  rooms, the temple crypts), the fragment page is the one that opens.
+
 KNOWN LIMITATIONS
   - The scrap is placed when a mission starts; a saved game from before you
     added the mod gets it when loaded (it may then be somewhere you've

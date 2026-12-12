@@ -1,0 +1,15 @@
+DML1
+
+// DEV ONLY: automap 'you are here' probe (never packaged)
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_AmapProbeMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPAmapProbe"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_AmapProbeMP"
