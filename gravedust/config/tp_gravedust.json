@@ -1,0 +1,39 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price per pouch.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopStack": "Pouches for sale in each shop.",
+    "seconds": "How long one pouch lasts, in seconds. Using another while one works starts the time again.",
+    "breakOnHarm": "true: an undead that's hurt while it works knows you again (that one only). false: it doesn't.",
+    "warnSeconds": "For this many seconds before it wears off, the HUD skull flickers and fades.",
+    "useSound": "Game sound played when you use it (\"\" for none).",
+    "showIcon": "true: a small skull by the light gem shows while it works. false: no HUD skull.",
+    "iconX": "HUD skull position: right of the screen's centre, in HUD units (the HUD is 480 units tall; negative is left).",
+    "iconY": "HUD skull position: up from the bottom of the screen.",
+    "iconSize": "HUD skull size.",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and pouches per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 300,
+    "shopFrom": "Cragscleft",
+    "shopStack": 2,
+    "seconds": 60.0,
+    "breakOnHarm": true,
+    "warnSeconds": 5.0,
+    "useSound": "pickup",
+    "showIcon": true,
+    "iconX": -86.0,
+    "iconY": 16.0,
+    "iconSize": 26.0,
+    "name": "Grave Dust",
+    "description": "Dust swept from a crypt floor, in a small leather pouch. Rub it on and for a minute the undead take you for one of their own. Hurt one and that one knows you again. The skull by the light gem fades as it wears off.",
+    "blackMarket": {"tier": 1, "min": 1, "max": 1},
+    "debug": false
+  }
+}

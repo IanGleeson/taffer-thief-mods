@@ -1,7 +1,7 @@
-TAFFER'S TOOLS  1.3.7
+TAFFER'S TOOLS  1.4.3
 =====================
 
-  Twelve new tools for a thief, each sold in the shop with its own model:
+  Sixteen new tools for a thief, each sold in the shop with its own model:
     Sleep Darts         - knock out guards who haven't noticed anything
     Vine Arrows         - a rope arrow that catches on stone, tile and metal
     Smoke Bombs         - a thrown cloud guards can't see through
@@ -15,6 +15,11 @@ TAFFER'S TOOLS  1.3.7
     Flash Mines         - a mine that goes off as a Flash Bomb
     Invisibility Potion - no one can see you for 10 s
     Scouting Orb        - throw it and see from where it lands
+  and four for the dead and the beasts:
+    Grave Dust          - the undead take you for one of their own for a minute
+    Blessed Oil         - five holy sword blows; zombies cut down stay down
+    Votive Candle       - a lit candle the undead keep away from
+    Meat Bait           - burricks, spiders and beasts go to it and eat
   A couple of them turn up in each mission, in a chest or footlocker or on
   the floor beside some loot (Found in the Levels).
   Each is bought in the shop, like the game's own equipment, and can be
@@ -301,6 +306,87 @@ SCOUTING ORB
     - Without it: cycle to it with the next/previous item keys.
 
 --------------------------------------------------------------------------
+GRAVE DUST
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    Dust swept from a crypt floor, in a small leather pouch. Use it and for
+    a minute the undead take you for one of their own: zombies, haunts and
+    the rest walk past you, and one already fighting you stops.
+
+    - Hurt one while it works and that one knows you again. The others
+      don't.
+    - Undead that rise or wake while it works are covered too.
+    - A small skull by the light gem shows while it works and fades over
+      its last seconds. Using another starts the minute again.
+    - It does nothing to people or beasts.
+    - Sold in the regular shop from Cragscleft Prison: 2 per mission,
+      300 gold each.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. It sits beside the Holy Water.
+    - Without it: cycle to it with the next/previous item keys.
+
+--------------------------------------------------------------------------
+BLESSED OIL
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A flask of oil blessed by the Hammerites, for a blade. Use it to coat
+    your sword, and its next five blows against the undead are holy ones.
+    A zombie cut down by a holy blow stays down instead of getting up again,
+    and haunts go down quicker.
+
+    - Only sword blows that land on the undead use the coat up.
+    - A small flask by the light gem shows how many holy blows are left.
+    - A coat holds at most ten blows; a flask is refused while it does, and
+      when you have no sword.
+    - Sold in the regular shop from Cragscleft Prison: 3 per mission,
+      150 gold each.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. It sits beside the Holy Water.
+    - Without it: cycle to it with the next/previous item keys.
+
+--------------------------------------------------------------------------
+VOTIVE CANDLE
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A short church candle in a brass cup, blessed for a vigil. Use it to set
+    it down lit on the floor in front of you. For a minute the undead keep
+    away from it: one that comes within about 8 feet burns, as in a flare's
+    light, and turns and walks off until it's clear of the candle.
+
+    - It holds a doorway or a corridor. An undead that keeps coming back
+      keeps burning, and in the end burns away for good.
+    - Its small warm light shows you, and the light gem, to anyone nearby.
+    - Once lit it can't be picked up again. It goes out after a minute.
+    - Sold in the regular shop from Cragscleft Prison: 2 per mission,
+      200 gold each.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. It sits beside the Holy Water.
+    - Without it: cycle to it with the next/previous item keys.
+
+--------------------------------------------------------------------------
+MEAT BAIT
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A haunch of venison gone high. Throw it. Once it lies still, burricks,
+    spiders and the Trickster's beasts within about 40 feet that aren't
+    already searching for you go to it and eat. While they eat they don't
+    look up, though they can still hear you. After a while it's gone and
+    they go back to what they were doing.
+
+    - People and the undead pay it no mind. Craymen don't come to it.
+    - It lands without a sound.
+    - You can pick it up again until something starts eating it.
+    - Sold in the regular shop from Down in the Bonehoard: 3 per mission,
+      100 gold each.
+
+  SELECTING IT
+    - With Weapon Wheel+: hold X. It sits beside the Decoy Bell.
+    - Without it: cycle to it with the next/previous item keys.
+
+--------------------------------------------------------------------------
 FOUND IN THE LEVELS
 --------------------------------------------------------------------------
   WHAT IT DOES
@@ -349,6 +435,15 @@ SETTINGS
     tp_invisibility.json - price, stock, when it's sold, how long it lasts and the HUD eye
     tp_scoutorb.json - price, stock, when they're sold, how hard you throw it, the view's
       height and the frosted lens
+    tp_gravedust.json - price, stock, when it's sold, how long it lasts, whether hurting one
+      ends it for that one, and the HUD skull
+    tp_blessedoil.json - price, stock, when it's sold, blows per flask, how many a coat holds,
+      how strong the holy touch is, its sounds and the HUD flask
+    tp_votive.json - price, stock, when it's sold, how long it burns, the ward's size, how
+      fast the undead burn, whether they turn back, and the light
+    tp_bait.json - price, stock, when it's sold, how far the smell reaches, how long
+      they eat, which creatures come, whether they look up while eating, and
+      how long an untouched bait keeps calling
     tp_levelfinds.json - how many finds a mission has, from which mission, and how often
       each tool is the one found
   To change any, create a text file with that name in
@@ -382,6 +477,6 @@ For Thief: The Dark Project Remastered (Nightdive Studios), original
 campaign. Fan missions should work but haven't been tested.
 Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
-- lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [LevelFinds].
+- lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [GraveDust], [BlessedOil], [Votive], [Bait], [LevelFinds].
 
-by Taffer - version 1.3.7
+by Taffer - version 1.4.3

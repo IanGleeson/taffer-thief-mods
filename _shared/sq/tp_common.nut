@@ -181,6 +181,95 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         return !(ko != 0 && Object.HasMetaProperty(o, ko));
     }
 
+    // ---- Neutral for a while (Grave Dust, Votive Candle) ---------------------------------------
+    // Several tools can make a creature Neutral (the team that fights no one) at once. Each holds it
+    // with its own bit; its real team is kept (mission variables tp_team_<id> = team + 1 and
+    // tp_teamh_<id> = the holders' bits, both saved with the game) and given back only when the
+    // last holder lets go, so no tool ever takes another's Neutral for the creature's own team.
+    TEAM_NEUTRAL = 1
+    function TeamOf(o) { local t = -1; try { t = Property.Get(o, "AI_Team"); } catch (e) {} return t; }
+    function TeamSet(o, t)
+    {
+        try { Property.SetLocal(o, "AI_Team", "", t); } catch (e) { try { Property.SetLocal(o, "AI_Team", t); } catch (e2) {} }
+    }
+    function TeamHeld(o, bit = 0)
+    {
+        local h = Q("tp_teamh_" + o.tointeger());
+        return bit == 0 ? h != 0 : (h & bit) != 0;
+    }
+    function TeamHold(o, bit)
+    {
+        local id = o.tointeger(), h = Q("tp_teamh_" + id);
+        if ((h & bit) != 0) return false;
+        if (h == 0) SetMission("tp_team_" + id, TeamOf(o) + 1);
+        SetMission("tp_teamh_" + id, h | bit);
+        TeamSet(o, TEAM_NEUTRAL);
+        return true;
+    }
+    function TeamRelease(o, bit)
+    {
+        local id = o.tointeger(), h = Q("tp_teamh_" + id);
+        if ((h & bit) == 0) return false;
+        h = h & ~bit;
+        if (!Object.Exists(o)) { TeamForget(o); return true; }   // gone: nothing to give back
+        SetMission("tp_teamh_" + id, h);
+        if (h != 0) return true;
+        local t = Q("tp_team_" + id) - 1;
+        SetMission("tp_team_" + id, 0);
+        try { Property.Remove(o, "AI_Team"); } catch (e) {}
+        if (t >= 0 && TeamOf(o) != t) TeamSet(o, t);          // it had a team of its own here
+        return true;
+    }
+    // a held creature is being destroyed: drop its record, so an object given its number later isn't taken for it
+    function TeamForget(o)
+    {
+        local id = o.tointeger();
+        if (Q("tp_teamh_" + id) != 0) SetMission("tp_teamh_" + id, 0);
+        if (Q("tp_team_" + id) != 0) SetMission("tp_team_" + id, 0);
+    }
+
+    // ---- Unseeing for a while (Meat Bait) -----------------------------------------------------------
+    // The same idea for a creature's sight: its own AI_Vision is kept (tp_sight_<id> = value + 2, so a
+    // missing value is 1) and holders are counted (tp_sighth_<id>); it gets it back when the last lets go.
+    function SightHold(o)
+    {
+        local id = o.tointeger(), n = Q("tp_sighth_" + id);
+        if (n == 0) {
+            local v = -1;
+            try { if (Property.Possessed(o, "AI_Vision")) { v = Property.Get(o, "AI_Vision"); if (typeof v != "integer") v = -1; } } catch (e) {}
+            SetMission("tp_sight_" + id, v + 2);
+            try { Property.SetSimple(o, "AI_Vision", 0); } catch (e) {}
+        }
+        SetMission("tp_sighth_" + id, n + 1);
+    }
+    function SightRelease(o)
+    {
+        local id = o.tointeger(), n = Q("tp_sighth_" + id);
+        if (n <= 0) return;
+        if (n > 1 && Object.Exists(o)) { SetMission("tp_sighth_" + id, n - 1); return; }
+        local v = Q("tp_sight_" + id) - 2;
+        SetMission("tp_sighth_" + id, 0); SetMission("tp_sight_" + id, 0);
+        if (!Object.Exists(o)) return;
+        try { Property.Remove(o, "AI_Vision"); } catch (e) {}
+        if (v >= 0) try { Property.SetSimple(o, "AI_Vision", v); } catch (e) {}   // it had its own value here
+    }
+
+    // ---- Who is to blame ------------------------------------------------------------------------------
+    // The object behind a culprit: an arrow or a cloud is followed back along the game's CulpableFor links
+    // (shooter -> shot; the co-op mod links the partner's relayed shots to their avatar).
+    function Blame(o)
+    {
+        local k = 0;
+        try { k = LinkTools.LinkKindNamed("CulpableFor"); } catch (e) {}
+        for (local i = 0; i < 4 && o != 0 && k != 0; i++) {
+            local l = 0;
+            try { l = Link.GetOne(k, 0, o); } catch (e) { l = 0; }
+            if (l == 0) break;
+            o = sLink(l).source;
+        }
+        return o;
+    }
+
     // Objects of one kind, found by a single scan of the mission that every mod shares: "AI" lists
     // everything with an AI (people, beasts, cameras...), any other name the descendants of that
     // archetype. Scanned again once the list is maxAge seconds of game time old (creatures come

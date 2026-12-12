@@ -223,7 +223,7 @@
 // The family's lists: Black Market offers (cheaper once the regular shop sells it), carried to the next
 // mission by Persistent Equipment (at most 1), found in the levels (weight 1, one at a time), and on
 // Weapon Wheel+'s tools wheel next to the Slow-Fall Potion.
-::TPInvis.RegisterTool(1, [1, 1, 1], { wheel = "tools", after = ["tp_slowfall", "speedpotion"], key = "tp_invispotion",
+::TPInvis.RegisterTool(1, [1, 1, 1], { wheel = "tools", after = ["tp_slowfall", "speedpotion"], key = "tp_invispotion", works = [2, 2, 2],
     desc = "For ten seconds no one can see you, though they can still hear you." });
 
 // On the potion (set by tp_invisibility.dml): using it from the inventory drinks one.

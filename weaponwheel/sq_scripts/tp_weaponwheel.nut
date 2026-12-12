@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.0.9
+//  Weapon Wheel+  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -12,6 +12,11 @@
 //  Other mods add slots via ::TPWheelRegistry (format at the bottom).
 //  Art: intrface/TPww_<key>*.png (sharp, drawn as scaled overlay layers) and
 //  intrface/TPwf_<key>*.png (fallback, drawn 1:1 on the 480-tall canvas).
+//  Names, descriptions and counts are pictures too (intrface/TPwt_*, TPwx_*:
+//  three-quarters of the overlay's one text size, from tools/make_wheel_text.py,
+//  listed in tp_weaponwheel_text.nut); any text without a picture is drawn as
+//  plain overlay text. Small icons by each picture show what it works on
+//  (intrface/TPwi_*: people, creatures, undead; dim = only some of them).
 //
 //  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 // ============================================================================
@@ -23,7 +28,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.0.9"
+    VERSION = "1.1.2"
     TAG     = "WeaponWheel"   // log prefix
 
     // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
@@ -35,6 +40,8 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         lookDeadZone      = ["STICK_DEAD", "num", 0, 0.95]
         spinMsPerFrame    = ["SPIN_MS", "int", 10, 1000]
         namesUpTo         = ["CROWDED", "int", 1, 60]
+        smallText         = ["SMALL_TEXT", "bool"]
+        worksOnIcons      = ["WORKS_ON", "bool"]
         backgroundOpacity = ["BG_ALPHA", "int", 0, 255]
         showPointer       = ["SHOW_POINTER", "bool"]
         keys              = ["CFG_KEYS", "list"]
@@ -59,11 +66,14 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     ICON        = 46      // item picture size
     ICON_HI     = 62      // highlighted (revolving) picture size
     ICON_ABOVE  = 22      // picture centre sits this far above its label
+    LABEL_DROP  = 3       // names and counts this much lower again (a little clear of the picture)
     PTR_RADIUS  = 125     // gold pointer distance from the centre
     PTR_SIZE    = 22
     DESC_Y      = 438     // description line (canvas y) - below the bottom slot's label
     DESC_W      = 600     // longer descriptions wrap onto more lines
     CROWDED     = 13      // with more items than this, only the highlighted item's name is shown
+    SMALL_TEXT  = true    // names, descriptions and counts drawn from pictures, smaller than the overlay's text
+    WORKS_ON    = true    // the small "works on" icons by each picture
     BG_ALPHA    = 150     // the dark disc behind the wheel: 0 (none) to 255 (its full darkness)
     BG_UNITS    = 444     // its size in canvas units (intrface/TPww_bg.png, a smooth gradient drawn scaled up)
     CURSOR_DEAD = 40      // cursor mode: no pick while the cursor is this close to the centre (canvas units)
@@ -83,33 +93,35 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     COL_HI      = [255, 255, 255]
     COL_DIM     = [96, 96, 96]
     COL_DESC    = [232, 228, 220]
+    // the colours the text pictures are made in (with other colours the text is drawn as text)
+    DEFAULT_COLS = { COL_LABEL = [214, 208, 196], COL_HI = [255, 255, 255], COL_DIM = [96, 96, 96], COL_DESC = [232, 228, 220] }
 
     // The original wheel's 9 weapons, 36 degrees apart clockwise from the top
     // (0 = up). The bottom position (180) is free for mods.
     SLOTS = [
-        { key = "blackjack",  arch = "Blackjack",  angle = 0,   label = "Blackjack",        desc = "This weapon will knock out an unsuspecting target with little noise and no blood." }
-        { key = "water",      arch = "Water",      angle = 36,  label = "Water Arrow",      desc = "The water arrow does not do any damage, but it douses torches and other burning objects." }
+        { key = "blackjack",  arch = "Blackjack",  angle = 0,   label = "Blackjack",        desc = "This weapon will knock out an unsuspecting target with little noise and no blood.", works = [2, 1, 0] }
+        { key = "water",      arch = "Water",      angle = 36,  label = "Water Arrow",      desc = "The water arrow does not do any damage, but it douses torches and other burning objects.", works = [0, 1, 1] }
         { key = "eartharrow", arch = "EarthArrow", angle = 72,  label = "Moss Arrow",       desc = "This arrow sends out a cloud of moss upon impact, which settles into a soft and silent carpet." }
-        { key = "noise",      arch = "Noise",      angle = 108, label = "Noisemaker Arrow", desc = "The mechanism in this arrow produces a strange noise upon impact, useful as a distraction." }
+        { key = "noise",      arch = "Noise",      angle = 108, label = "Noisemaker Arrow", desc = "The mechanism in this arrow produces a strange noise upon impact, useful as a distraction.", works = [2, 1, 2] }
         { key = "ropearrow",  arch = "RopeArrow",  angle = 144, label = "Rope Arrow",       desc = "This arrow will stick into wooden surfaces and deploy a hanging rope." }
-        { key = "gasarrow",   arch = "GasArrow",   angle = 216, label = "Gas Arrow",        desc = "This arrow explodes on impact into a cloud of knockout gas, putting most living creatures inside its area to sleep." }
-        { key = "firearr",    arch = "FireArr",    angle = 252, label = "Fire Arrow",       desc = "This arrow will explode on impact, damaging its target and setting burnables such as torches on fire." }
-        { key = "broadhead",  arch = "Broadhead",  angle = 288, label = "Broadhead Arrow",  desc = "This is a sharp arrow." }
-        { key = "sword",      arch = "Sword",      angle = 324, label = "Sword",            desc = "In addition to putting holes in the enemy, a sword can block a foe's attack." }
+        { key = "gasarrow",   arch = "GasArrow",   angle = 216, label = "Gas Arrow",        desc = "This arrow explodes on impact into a cloud of knockout gas, putting most living creatures inside its area to sleep.", works = [2, 2, 0] }
+        { key = "firearr",    arch = "FireArr",    angle = 252, label = "Fire Arrow",       desc = "This arrow will explode on impact, damaging its target and setting burnables such as torches on fire.", works = [2, 2, 2] }
+        { key = "broadhead",  arch = "Broadhead",  angle = 288, label = "Broadhead Arrow",  desc = "This is a sharp arrow.", works = [2, 2, 1] }
+        { key = "sword",      arch = "Sword",      angle = 324, label = "Sword",            desc = "In addition to putting holes in the enemy, a sword can block a foe's attack.", works = [2, 2, 1] }
     ]
 
     // The original tools wheel, clockwise from the top-left (spaced evenly).
     TOOLS = [
-        { key = "flashbomb",     arch = "Flashbomb",     label = "Flash Bomb",                desc = "This grenade will produce a bright flash of light, blinding enemies who are looking at it - or the unwary thief." }
-        { key = "holyh2o",       arch = "HolyH2O",       label = "Holy Water",                desc = "This vial of Hammer-sanctified liquid is potent protection against the undead when used on your water arrows." }
-        { key = "gasmine",       arch = "GasMine",       label = "Gas Mine",                  desc = "This grenade will explode when touched into a cloud of knockout gas, putting most living creatures inside its area to sleep." }
+        { key = "flashbomb",     arch = "Flashbomb",     label = "Flash Bomb",                desc = "This grenade will produce a bright flash of light, blinding enemies who are looking at it - or the unwary thief.", works = [2, 2, 2] }
+        { key = "holyh2o",       arch = "HolyH2O",       label = "Holy Water",                desc = "This vial of Hammer-sanctified liquid is potent protection against the undead when used on your water arrows.", works = [0, 0, 2] }
+        { key = "gasmine",       arch = "GasMine",       label = "Gas Mine",                  desc = "This grenade will explode when touched into a cloud of knockout gas, putting most living creatures inside its area to sleep.", works = [2, 2, 0] }
         { key = "lockpicklg",    arch = "LockPickLG",    label = "Triangle-toothed Lockpick", desc = "These tools will let you unlock most locks, with a little work." }
         { key = "speedpotion",   arch = "SpeedPotion",   label = "Speed Potion",              desc = "This potion will greatly increase your speed for a little while." }
         { key = "compass",       arch = ["Compass", "Compass2"], label = "Compass",           desc = "Shows which way is north." }
         { key = "healingpotion", arch = "HealingPotion", label = "Healing Potion",            desc = "This potion restores lost health." }
         { key = "airpotion",     arch = "AirPotion",     label = "Breath Potion",             desc = "This potion will provide you an extra few seconds of air when swimming underwater." }
         { key = "lockpicksm",    arch = "LockPickSM",    label = "Square-toothed Lockpick",   desc = "These tools will let you unlock most locks, with a little work." }
-        { key = "mine",          arch = "Mine",          label = "Mine",                      desc = "This grenade will produce a fiery explosion when touched." }
+        { key = "mine",          arch = "Mine",          label = "Mine",                      desc = "This grenade will produce a fiery explosion when touched.", works = [2, 2, 2] }
     ]
 
     // ---- Runtime -----------------------------------------------------------
@@ -335,6 +347,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local now = Engine.SimTime(), keep = [];
         foreach (r in retired) { if (all || now >= r[1]) Flush(r[0]); else keep.append(r); }
         retired = keep;
+        foreach (n, r in clone retiredText) if (all || now >= r[1]) { Flush(r[0]); delete retiredText[n]; }
     }
 
     // Draw every item picture into the ring layer - except the highlighted one, which
@@ -364,6 +377,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local key = (sel >= 0) ? slots[sel].def.key : "";
         if (key != hiKey) {
             FlushFrames();
+            RetireText(hiKey);
             hiKey = key; hiAt = Engine.SimTime(); spinShown = -1;
         }
         local f = ((Engine.SimTime() - hiAt) / SPIN_MS).tointeger() % SPIN_FRAMES;
@@ -399,6 +413,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         stillBms = []; ptrBms = {};
         FlushFrames();
         FlushRetired(true);            // the layers are gone, nothing can still draw from them
+        FlushText();
         hiKey = ""; spinShown = -1; ptrShown = -1;
     }
 
@@ -579,31 +594,121 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         return lines;
     }
 
+    // ---- Text as pictures (tools/make_wheel_text.py) ------------------------------------------
+    // A name, description or count comes from its picture when there's one made from exactly that
+    // text and the colours are the defaults (the pictures have them baked in); otherwise it's drawn
+    // as overlay text. The pictures are loaded as they're needed and let go when the wheel closes;
+    // the description and highlighted name of an item no longer highlighted go half a second after
+    // (as its revolve frames do), and come back from there if it's highlighted again before that.
+    textBms = {}
+    retiredText = {}    // name -> [bitmap, release time]
+    function TBm(name)
+    {
+        if (name in textBms) return textBms[name];
+        local bm;
+        if (name in retiredText) { bm = retiredText[name][0]; delete retiredText[name]; }
+        else bm = Load(name);
+        textBms[name] <- bm;
+        return bm;
+    }
+    function RetireText(key)
+    {
+        if (key == "") return;
+        local at = Engine.SimTime() + 500;
+        foreach (n in ["TPwx_" + key, "TPwt_" + key + "_h"])
+            if (n in textBms) { if (textBms[n] >= 0) retiredText[n] <- [textBms[n], at]; delete textBms[n]; }
+    }
+    function FlushText()
+    {
+        foreach (n, bm in textBms) Flush(bm);
+        foreach (n, r in retiredText) Flush(r[0]);
+        textBms = {}; retiredText = {};
+    }
+    function Pics()
+    {
+        if (!SMALL_TEXT || !("TPWheelText" in getroottable())) return false;
+        foreach (k, c in DEFAULT_COLS) { local v = this[k]; if (v[0] != c[0] || v[1] != c[1] || v[2] != c[2]) return false; }
+        return true;
+    }
+    function Pic(name, x, y)        // top-left corner, canvas units; false if there's no such picture
+    {
+        local bm = TBm(name);
+        if (bm < 0) return false;
+        DarkOverlay.DrawBitmap(bm, (x + 0.5).tointeger(), (y + 0.5).tointeger());
+        return true;
+    }
+    function LabelPic(d)
+    {
+        local L = ::TPWheelText.labels;
+        return ((d.key in L) && L[d.key][0] == d.label) ? L[d.key] : null;
+    }
+    function CountPic(n, cx, cy, c)
+    {
+        local T = ::TPWheelText, str = "" + n, w = 0;
+        foreach (ch in str) w += T.digitAdv[ch - '0'];
+        local x = cx - w / 2.0;
+        foreach (ch in str) {
+            local d = ch - '0';
+            if (!Pic("TPwt_dig" + d + "_" + c, x + T.digitAdv[d] / 2.0 - T.digits[d] / 2.0, cy - T.digitH / 2.0)) return false;
+            x += T.digitAdv[d];
+        }
+        return true;
+    }
+    // "Works on" icons, across the top-left corner of an item's picture: people, creatures, undead
+    // (works = [p, c, u] in its wheel entry: 2 works, 1 only on some of them, 0 no icon).
+    KINDS = ["person", "creature", "undead"]
+    function DrawWorks(s, hi)
+    {
+        if (!WORKS_ON || !("works" in s.def) || !("TPWheelText" in getroottable())) return;
+        local size = hi ? ICON_HI : ICON;                 // the highlighted picture is bigger: keep clear of it
+        local x0 = s.x - size / 2 - 4, top = s.y - ICON_ABOVE - size / 2 + 2;
+        foreach (j, st in s.def.works) {
+            if (j > 2 || st <= 0) continue;
+            Pic("TPwi_" + KINDS[j] + "_" + (st >= 2 ? 2 : 1), x0 + j * 10.5 - 2, top - 2);   // icons 9 units + 2 margin
+        }
+    }
+
     function DrawText()
     {
         local crowded = slots.len() > CROWDED;        // too many names to fit: only the highlighted one
+        local pics = Pics();
         foreach (i, s in slots) {
+            DrawWorks(s, i == sel);
+            local c = (s.obj <= 0) ? "d" : ((i == sel) ? "h" : "n");
             local col = (s.obj <= 0) ? COL_DIM : ((i == sel) ? COL_HI : COL_LABEL);
-            local th = 12;
-            if (!crowded || i == sel || s.bm < 0) th = Text(s.def.label, s.x, s.y, col);
-            if (s.obj > 0 && s.count > 0) Text("" + s.count, s.x, s.y + th + 1, col);
+            local show = !crowded || i == sel || s.bm < 0;
+            local lp = pics ? LabelPic(s.def) : null, th = 12, ly = s.y + LABEL_DROP;
+            if (lp != null) {
+                th = 9;
+                if (show && !Pic("TPwt_" + s.def.key + "_" + c, s.x - lp[1] / 2.0, ly - lp[2] / 2.0)) th = Text(s.def.label, s.x, ly, col);
+            }
+            else if (show) th = Text(s.def.label, s.x, ly, col);
+            if (s.obj > 0 && s.count > 0 && !(pics && CountPic(s.count, s.x, ly + th + 1, c)))
+                Text("" + s.count, s.x, ly + th + 1, col);
         }
         if (slots.len() == 0) {
             local c = Canvas();
             Text("Nothing here", c[0] / 2, c[1] / 2, COL_DIM);
         }
         if (sel >= 0) {
-            local c = Canvas();
-            local lines = Wrap(slots[sel].def.desc, DESC_W);
-            local y = DESC_Y - (lines.len() - 1) * 7;
-            foreach (l in lines) y += Text(l, c[0] / 2, y, COL_DESC) + 1;
+            local c = Canvas(), d = slots[sel].def, drawn = false;
+            if (pics && (d.key in ::TPWheelText.descs) && ::TPWheelText.descs[d.key][0] == d.desc) {
+                local e = ::TPWheelText.descs[d.key], n = e[3];
+                local cy = DESC_Y - (n - 1) * 5 + (n - 1) * ::TPWheelText.lineUnits / 2.0;   // the lines centred where the text's would be
+                drawn = Pic("TPwx_" + d.key, c[0] / 2 - e[1] / 2.0, cy - e[2] / 2.0);
+            }
+            if (!drawn) {
+                local lines = Wrap(d.desc, DESC_W);
+                local y = DESC_Y - (lines.len() - 1) * 7;
+                foreach (l in lines) y += Text(l, c[0] / 2, y, COL_DESC) + 1;
+            }
         }
         if (Dev("debug")) {
             local frames = 0;
             foreach (f, bm in frameBms) frames++;
             DarkOverlay.SetTextColor(255, 230, 120);
             DarkOverlay.DrawString("ring layer " + ringLayer + " (for sel " + ringSel + ")  spin layer " + spinLayer + " frame " + spinShown + "  pointer layer " + ptrLayer + " step " + ptrShown
-                + "  bitmaps " + (stillBms.len() + frames + ptrBms.len()), 12, 12);
+                + "  bitmaps " + (stillBms.len() + frames + ptrBms.len() + textBms.len() + retiredText.len()), 12, 12);
             local cf = Facing();
             DarkOverlay.DrawString("view " + (cf ? cf[0] + " " + cf[1] : "?") + "  d " + rawLook[0] + " " + rawLook[1] + "  stick " + stick[0] + " " + stick[1] + "  ptr at " + ptrAt[0] + "," + ptrAt[1], 12, 26);
         }

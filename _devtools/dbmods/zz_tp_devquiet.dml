@@ -1,0 +1,16 @@
+DML1
+
+// Quiet mission AI - TESTING ONLY (see sq_scripts/tp_devquiet.nut). Also copied by
+// the co-op run (quiet option) and the route probe.
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_DevQuietMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPDevQuiet"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_DevQuietMP"

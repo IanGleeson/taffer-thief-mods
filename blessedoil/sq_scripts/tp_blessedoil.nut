@@ -1,0 +1,374 @@
+// ============================================================================
+//  Blessed Oil  v1.0.0
+//  for Thief: The Dark Project Remastered (Nightdive KEX engine)
+//
+//  A flask of oil blessed by the Hammerites, for a blade. Use it to coat your
+//  sword: its next five blows against the undead are holy ones. A zombie cut
+//  down by one stays down. A small flask by the light gem shows how many
+//  blows are left.
+//
+//  How: a script on every undead watches the blows it takes. A sword blow
+//  (the game's slash from a sword) while the coat lasts adds the holy touch
+//  Holy Water gives (the game's own holy stimulus), which is what keeps a
+//  zombie from getting up again, and uses up one blow.
+//
+//  Co-op (Taffer's Co-op): each player coats their own blade. The client's sword
+//  blows reach the host's game blamed on the client's avatar; the client tells
+//  the host how many holy blows it has (every second), the host's game makes
+//  the blow holy there and tells the client to use one up.
+//
+//  Sold in the regular shop from Cragscleft, the first mission with undead.
+//
+//  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
+// ============================================================================
+
+::TPOil <- {
+
+    VERSION = "1.0.0"
+    TAG     = "BlessedOil"   // log prefix
+    ENABLED = true           // false: this part is switched off (settings file)
+
+    // ---- settings file (config/tp_blessedoil.json; a copy in Saved Games overrides it) ----
+    SETTINGS = {
+        enabled        = ["ENABLED", "bool"]
+        price          = ["PRICE", "int", 0, 100000]
+        shopFrom       = ["REGULAR_FROM", "mission"]
+        shopStack      = ["REGULAR_STACK", "int", 0, 99]
+        blowsPerFlask  = ["BLOWS", "int", 1, 100]
+        maxBlows       = ["MAX_BLOWS", "int", 1, 500]
+        holyStrength   = ["HOLY", "num", 0.1, 100]
+        useSound       = ["USE_SOUND", "text"]
+        hitSound       = ["HIT_SOUND", "text"]
+        showIcon       = ["ICON_ON", "bool"]
+        iconX          = ["ICON_X", "num", -500, 500]
+        iconY          = ["ICON_Y", "num", 0, 480]
+        iconSize       = ["ICON_SIZE", "num", 4, 200]
+        name           = ["NAME", "text"]
+        description    = ["DESC", "text"]
+        blackMarket    = ["CFG_BM", "table"]
+        debug          = ["DEBUG", "bool"]
+    }
+
+    // ---- Settings (defaults) -----------------------------------------------
+    PRICE         = 150
+    REGULAR_FROM  = 3        // campaign position: Cragscleft
+    REGULAR_STACK = 3
+    BLOWS         = 5        // holy blows from one flask
+    MAX_BLOWS     = 10       // a coat holds at most this many (a flask is refused when it's full)
+    HOLY          = 9.0      // strength of the holy stimulus per blow: 9 does ~14 damage to an undead that is fighting you
+                             // (3 did only on an unaware one, through the game's sneak-attack bonus); tested
+    USE_SOUND     = "frob_holyX"     // game sound when you coat the blade ("" = none)
+    HIT_SOUND     = "holyarrow_hit"  // game sound at a holy blow ("" = none)
+    ICON_X        = 86.0     // HUD flask: canvas units right of the screen's centre...
+    ICON_Y        = 16.0     // ...and above its bottom edge (the canvas is 480 tall)
+    ICON_SIZE     = 26.0     // ...and its size
+    ICON_ON       = true     // false: no HUD flask
+    BM_TIER = 1, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, flasks per offer
+    DEBUG         = false
+
+    ARCH  = "TP_BlessedOil"
+    MODEL = "tpboil"         // obj/tpboil.bin (+ obj/txt16/TPboil.png)
+    ICON  = "TPbo_flask"     // intrface/TPbo_flask.png
+    NAME  = "Blessed Oil"
+    DESC  = "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and its next five blows against the undead are holy ones. A zombie cut down by one stays down. The flask by the light gem shows how many blows are left."
+
+    QV_STOCKED = "tp_boil_stocked"    // mission: regular shop stocked
+
+    player = 0
+    blows = 0        // a copy of the player's "boBlows" (the coat), for the undead's scripts
+    // co-op, on the host's game: the other player's coat as last reported (blows, how many "used one"
+    // messages they had had by then, when it came) and how many such messages we've sent
+    pBlows = 0
+    pAck = 0
+    pSeen = -100000
+    pSent = 0
+    pWeap = ""
+    // what the other player holds: the co-op mod's own record (kept up to date as it changes), else their report
+    function PartnerWeapon() { return (("TfcAv" in getroottable()) && ("pWeap" in ::TfcAv)) ? ::TfcAv.pWeap : pWeap; }
+    function PartnerBlows()
+    {
+        if (Engine.SimTime() - pSeen > 3000) return 0;
+        if (pAck > pSent) pSent = pAck;                 // their count outlived ours (a reload)
+        local n = pBlows - (pSent - pAck);
+        return n > 0 ? n : 0;
+    }
+
+    // ---- Archetype setup (the archetype itself is created by tp_blessedoil.dml) --
+    function EnsureArchetype()
+    {
+        local a = Object.Named(ARCH);
+        if (a == 0) return false;
+        Property.SetSimple(a, "ModelName", MODEL);
+        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
+        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        Property.SetSimple(a, "CombineType", "TPBlessedOil");
+        try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
+        try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
+        Property.SetSimple(a, "SalePrice", PRICE);
+        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        return true;
+    }
+
+    function StockRegular()
+    {
+        if (!ENABLED) return;
+        if (Q(QV_STOCKED) == 1) return;
+        local store = FindStore();
+        if (store == 0) return;
+        SetMission(QV_STOCKED, 1);
+        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
+        local o = Object.Create(Object.Named(ARCH));
+        Object.SetName(o, "TP_BOil_Shop");
+        Property.SetSimple(o, "StackCount", REGULAR_STACK);
+        PutIn(o, store);
+        Log("Shop stocked: " + REGULAR_STACK + " flasks of blessed oil @ " + PRICE + "g");
+    }
+
+    // Does the player carry a sword (any of the game's swords)?
+    function HasSword(p)
+    {
+        local sw = Object.Named("Swords");
+        if (sw == 0) return true;
+        foreach (o in Contents(p)) if (Object.InheritsFrom(o, sw)) return true;
+        return false;
+    }
+    function Say(text) { try { DarkUI.TextMessage(text, 0, 3000); } catch (e) { Dbg("message: " + e); } }
+
+    // A blow on an undead (from its script, `script` = that script): a coated sword's becomes holy.
+    function Blow(victim, kind, culprit, script)
+    {
+        try {
+            if (::TPNet.On() && culprit != 0 && culprit == ::TPNet.Partner()) Dbg("co-op: the other player's blow on " + victim + ", kind " + kind + ", holds " + PartnerWeapon() + ", coat " + PartnerBlows());
+            local whose = SwordBlow(victim, kind, culprit);
+            if (whose == null) return null;
+            local p = player != 0 ? player : Object.Named("Player");
+            if (whose == "me") {
+                blows--;                                  // at once: two blows in one frame count twice
+                flashUntil = Engine.SimTime() + 400;
+            } else pSent++;
+            // (the other player's: no source - this game refuses script damage put down to their avatar)
+            ActReact.Stimulate(victim, Object.Named("HolyStim"), HOLY.tofloat(), whose == "me" ? p : 0);
+            if (HIT_SOUND != "") try { Sound.PlaySchemaAtObject(victim, Object.Named(HIT_SOUND), victim); } catch (e) {}
+            if (whose == "me") { if (p != 0) script.SendMessage(p, "TPBlessedOilSpent"); }
+            else if (p != 0) script.SendMessage(p, "TPBlessedOilNetOut", format("%d %d %d", victim.tointeger(), pSent, Engine.SimTime()));
+            Dbg("holy blow (" + whose + ") on " + victim + " (" + Object.GetName(Object.Archetype(victim)) + "), hp now " + Property.Get(victim, "HitPoints"));
+            return whose;
+        } catch (e) { Log("ERROR (blow): " + e); }
+        return null;
+    }
+
+    // A blow landed on an undead (its script calls this): whose sword was it, and is that blade
+    // coated? "me", "partner" (co-op: the client's blow) or null. The client's blows reach the host's
+    // game as damage without its kind, blamed on the client's avatar: a blow from the avatar while the
+    // client holds a sword counts as a sword blow.
+    function SwordBlow(victim, kind, culprit)
+    {
+        if (culprit == 0 || ::TPNet.Client()) return null;    // the host's game makes blows holy, for both
+        local slash = Object.Named("SlashStim"), sw = Object.Named("Swords");
+        if (kind == slash && blows > 0 && sw != 0 && Object.Exists(culprit) && Object.InheritsFrom(culprit, sw)) return "me";
+        if (::TPNet.On() && culprit == ::TPNet.Partner() && (kind == slash || kind == 0)
+            && PartnerWeapon() == "sword" && PartnerBlows() > 0) return "partner";
+        return null;
+    }
+
+    // ---- The HUD flask: one overlay layer (as the Slow-Fall Potion's feather), drawn while the
+    // blade is coated, with the blows left written beside it.
+    iconBm = -1
+    iconLayer = -1
+    iconMade = false
+    flashUntil = 0           // a holy blow: the flask brightens for a moment
+
+    function IconFree()
+    {
+        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) {}
+        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {}
+        iconLayer = -1; iconBm = -1; iconMade = false;
+    }
+    function IconMake()
+    {
+        if (iconMade || !ICON_ON) return;
+        iconMade = true;
+        try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
+        if (iconBm < 0) { Log("HUD flask picture " + ICON + " not found"); return; }
+        try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
+        if (iconLayer < 0) { Log("couldn't make the HUD flask layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {} iconBm = -1; }
+    }
+    function Canvas()
+    {
+        local cw = 853, ch = 480;
+        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
+        return [cw, ch];
+    }
+    function IconDraw()
+    {
+        if (blows <= 0) return;
+        IconMake();
+        if (iconLayer < 0) return;
+        local c = Canvas(), s = ICON_SIZE.tointeger();
+        local a = (Engine.SimTime() < flashUntil) ? 255 : 200;
+        DarkOverlay.UpdateTOverlaySize(iconLayer, s, s);
+        DarkOverlay.UpdateTOverlayPosition(iconLayer, (c[0] / 2 + ICON_X - s / 2).tointeger(), (c[1] - ICON_Y - s / 2).tointeger());
+        DarkOverlay.UpdateTOverlayAlpha(iconLayer, a);
+        DarkOverlay.DrawTOverlayItem(iconLayer);
+    }
+    function CountDraw()
+    {
+        if (blows <= 0 || !ICON_ON) return;
+        local c = Canvas(), s = ICON_SIZE.tointeger();
+        DarkOverlay.SetTextColor(226, 232, 244);
+        DarkOverlay.DrawString("" + blows, (c[0] / 2 + ICON_X + s / 2 - 2).tointeger(), (c[1] - ICON_Y - 6).tointeger());
+    }
+}
+
+//@include tp_config.nut
+//@include tp_common.nut
+//@include tp_net.nut
+::TPOil.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
+{
+    local cfg = ::TPConfig.Load("[BlessedOil]", ::TPConfig.Root(), "tp_blessedoil.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[BlessedOil]", ::TPOil, ::TPOil.SETTINGS, cfg.settings);
+    ::TPOil.ApplyMarket();
+    if (::TPOil.MAX_BLOWS < ::TPOil.BLOWS) ::TPOil.MAX_BLOWS = ::TPOil.BLOWS;
+}
+
+// The family's lists: Black Market offers, Persistent Equipment (carries 3), Found in the Levels
+// (weight 2, one or two at a time), and Weapon Wheel+'s tools wheel next to the Holy Water.
+::TPOil.RegisterTool(3, [2, 1, 2], { wheel = "tools", after = ["tp_gravedust", "holyh2o"], key = "tp_blessedoil", works = [0, 0, 2],
+    desc = "Coats your sword: its next five blows against the undead are holy ones, and a zombie cut down by one stays down." });
+
+// On the flask (set by tp_blessedoil.dml): using it from the inventory coats the sword.
+class TPBlessedOilFlask extends ::TPItemScript
+{
+    function OnFrobInvEnd()
+    {
+        try {
+            local p = ::TPOil.player;
+            if (p == 0 || !Object.Exists(p)) p = Object.Named("Player");
+            if (p == 0) { ::TPOil.Log("ERROR: no player"); return; }
+            SendMessage(p, "TPBlessedOilUse", self);
+        } catch (e) { ::TPOil.Log("ERROR: " + e); }
+    }
+}
+
+// On the player (set by tp_blessedoil.dml via metaproperty TP_BOilMP). The coat is its script data
+// "boBlows" (saved with the game), copied to ::TPOil.blows for the undead's scripts.
+class TPBlessedOilCtl extends SqRootScript
+{
+    constructor()
+    {
+        try {
+            ::TPOil.player = self;
+            if (!::TPOil.EnsureArchetype()) ::TPOil.Log("ERROR: archetype " + ::TPOil.ARCH + " missing - is tp_blessedoil.dml loaded?");
+            ::TPOil.StockRegular();
+        } catch (e) { ::TPOil.Log("ERROR: " + e); }
+    }
+    function OnBeginScript()
+    {
+        ::TPOil.player = self;
+        ::TPOil.blows = IsDataSet("boBlows") ? GetData("boBlows") : 0;
+        if (::TPNet.Client()) {                         // one report chain (BeginScript can come several times)
+            local g = (IsDataSet("boCoatGen") ? GetData("boCoatGen") : 0) + 1;
+            SetData("boCoatGen", g);
+            SetOneShotTimer("TPOilCoatTick", 1.0, g);
+        }
+    }
+    function OnEndScript() { ::TPOil.IconFree(); }
+
+    // co-op, on the client's game: our coat to the host every second ("<blows> <used-one messages had> <weapon>")
+    function OnTimer()
+    {
+        local m = message();
+        if (m.name == "TPOilCoatTick") {
+            if (m.data != (IsDataSet("boCoatGen") ? GetData("boCoatGen") : 0)) return;   // an older chain
+            if (::TPNet.Client()) {
+                local w = "?";
+                try { if ("TfcWeaponKind" in getroottable()) w = ::TfcWeaponKind(); } catch (e) {}
+                ::TPNet.Send("TPOilCoat", format("%d %d %s", ::TPOil.blows, IsDataSet("boAck") ? GetData("boAck") : 0, w));
+                SetOneShotTimer("TPOilCoatTick", 1.0, m.data);
+            }
+        } else if (m.name == "TPOilSpentNet") ::TPNet.Send(m.name, m.data);    // SendEvent's repeats
+    }
+    // co-op, on the host's game: the other player's blow was made holy: tell them (TPOilSpentNet)
+    function OnTPBlessedOilNetOut() { ::TPNet.SendEvent(this, "TPOilSpentNet", message().data); }
+    // co-op, on the client's game: the host's game made one of our blows holy
+    function OnTPBlessedOilNetSpent()
+    {
+        SetData("boAck", (IsDataSet("boAck") ? GetData("boAck") : 0) + 1);
+        ::TPOil.flashUntil = Engine.SimTime() + 400;
+        OnTPBlessedOilSpent();
+        local v = message().data;
+        if (::TPOil.HIT_SOUND != "" && v != 0 && Object.Exists(v))
+            try { Sound.PlaySchemaAtObject(self, Object.Named(::TPOil.HIT_SOUND), v); } catch (e) {}
+    }
+
+    function OnTPBlessedOilUse()
+    {
+        local T = ::TPOil, flask = message().data, now = IsDataSet("boBlows") ? GetData("boBlows") : 0;
+        if (!T.HasSword(self)) { T.Say("You have no sword to coat."); return; }
+        if (now >= T.MAX_BLOWS) { T.Say("Your blade is already well coated."); return; }
+        local n = 1;
+        try { n = Property.Get(flask, "StackCount"); } catch (e) {}
+        if (n > 1) Property.SetSimple(flask, "StackCount", n - 1);
+        else Object.Destroy(flask);
+        local b = now + T.BLOWS;
+        if (b > T.MAX_BLOWS) b = T.MAX_BLOWS;
+        SetData("boBlows", b);
+        T.blows = b;
+        if (T.USE_SOUND != "") try { Sound.PlaySchemaAmbient(self, T.USE_SOUND); } catch (e) { T.Dbg("use sound: " + e); }
+        T.Dbg("blade coated: " + b + " holy blows");
+    }
+    // a holy blow landed (from the undead's script)
+    function OnTPBlessedOilSpent()
+    {
+        local b = (IsDataSet("boBlows") ? GetData("boBlows") : 0) - 1;
+        if (b <= 0) { if (IsDataSet("boBlows")) ClearData("boBlows"); b = 0; ::TPOil.IconFree(); }
+        else SetData("boBlows", b);
+        ::TPOil.blows = b;
+        ::TPOil.Dbg("holy blow: " + b + " left");
+    }
+}
+
+// On every undead (tp_blessedoil.dml puts it on the "Undead" archetype): a sword blow while the
+// blade is coated becomes a holy one.
+class TPBlessedOilUndead extends SqRootScript
+{
+    function OnDamage() { local m = message(); ::TPOil.Blow(self, m.kind, m.culprit, this); }
+}
+
+// On every avatar (tp_blessedoil.dml puts it on the "Avatar" archetype): co-op messages from the
+// other player's game.
+class TPBOilNetRecv extends SqRootScript
+{
+    // on the host's game: the client's coat
+    function OnTPOilCoat()
+    {
+        if (!::TPNet.Host()) return;
+        local w = ::TPNet.Words(message().data);
+        if (w.len() < 2) return;
+        local T = ::TPOil;
+        T.pBlows = w[0].tointeger(); T.pAck = w[1].tointeger(); T.pSeen = Engine.SimTime();
+        if (w.len() >= 3) T.pWeap = w[2];
+    }
+    // on the client's game: the host's game made one of our blows holy ("<undead> <count> <time>")
+    function OnTPOilSpentNet()
+    {
+        local d = message().data;
+        if (!::TPNet.Client() || !::TPNet.Fresh("boil " + d)) return;
+        local w = ::TPNet.Words(d), p = ::TPOil.player;
+        if (w.len() < 3 || p == 0) return;
+        SendMessage(p, "TPBlessedOilNetSpent", w[0].tointeger());
+    }
+}
+
+class TPBOilOverlay extends IDarkOverlayHandler
+{
+    function DrawTOverlay() { try { ::TPOil.IconDraw(); } catch (e) {} }
+    function DrawHUD() { try { ::TPOil.CountDraw(); } catch (e) {} }
+}
+if ("g_TPBOilOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPBOilOverlay); } catch (e) {} }
+::g_TPBOilOverlay <- TPBOilOverlay();
+DarkOverlay.AddHandler(::g_TPBOilOverlay);
+
+try { ::TPOil.EnsureArchetype(); } catch (e) {}
+::TPOil.Log("Blessed Oil v" + ::TPOil.VERSION + " loaded");
+if (!::TPOil.ENABLED) ::TPOil.Log("switched off in the settings file");

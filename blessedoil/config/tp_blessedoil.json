@@ -1,0 +1,41 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price per flask.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopStack": "Flasks for sale in each shop.",
+    "blowsPerFlask": "Holy blows one flask gives the blade.",
+    "maxBlows": "A coat holds at most this many blows; a flask is refused while the blade holds this many.",
+    "holyStrength": "Strength of the holy touch each blow adds (the game's holy stimulus). 9 does about 14 damage, enough to end a zombie for good even when it is fighting you.",
+    "useSound": "Game sound played when you coat the blade (\"\" for none).",
+    "hitSound": "Game sound played at a holy blow (\"\" for none).",
+    "showIcon": "true: a small flask by the light gem, with the blows left, shows while the blade is coated. false: none.",
+    "iconX": "HUD flask position: right of the screen's centre, in HUD units (the HUD is 480 units tall).",
+    "iconY": "HUD flask position: up from the bottom of the screen.",
+    "iconSize": "HUD flask size.",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and flasks per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 150,
+    "shopFrom": "Cragscleft",
+    "shopStack": 3,
+    "blowsPerFlask": 5,
+    "maxBlows": 10,
+    "holyStrength": 9.0,
+    "useSound": "frob_holyX",
+    "hitSound": "holyarrow_hit",
+    "showIcon": true,
+    "iconX": 86.0,
+    "iconY": 16.0,
+    "iconSize": 26.0,
+    "name": "Blessed Oil",
+    "description": "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and its next five blows against the undead are holy ones. A zombie cut down by one stays down. The flask by the light gem shows how many blows are left.",
+    "blackMarket": {"tier": 1, "min": 1, "max": 2},
+    "debug": false
+  }
+}

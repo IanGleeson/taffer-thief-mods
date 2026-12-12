@@ -202,7 +202,7 @@
 // The family's lists: Black Market offers (cheaper once the regular shop sells them), carried to the next
 // mission by Persistent Equipment (at most 8), found in the levels (weight 2, two or three), and a slot
 // on Weapon Wheel+'s weapons wheel beside the Sleep Dart.
-::TPMarkDart.RegisterTool(8, [2, 2, 3], { key = "tp_markdart", angle = 162 });
+::TPMarkDart.RegisterTool(8, [2, 2, 3], { key = "tp_markdart", works = [2, 2, 2], angle = 162 });
 
 // On the dart itself (set by tp_markingdarts.dml).
 class TPMarkDartScript extends ::TPItemScript

@@ -1553,6 +1553,234 @@ def orb_spec():
     return sp
 
 
+# ---------------------------------------------------------------------------- Grave Dust
+# A small pouch of old dark leather, gathered at the neck with a twine tie, its mouth folded
+# over and grey with the dust inside; a bone toggle hangs from the tie. Z up, centred.
+GDUST_TEX = 'TPgdust'
+G_BAG = (0.0, 0.0, 0.75, 1.0)          # u around, v from the bottom centre up over the lip to the inside
+G_TIE = (0.75, 0.0, 1.0, 0.5)
+G_BONE = (0.75, 0.5, 1.0, 1.0)
+GDUST_PROF = [(-0.22, 0.0), (-0.217, 0.06), (-0.20, 0.115), (-0.165, 0.155), (-0.11, 0.176), (-0.05, 0.178),
+              (0.01, 0.160), (0.06, 0.125), (0.095, 0.085), (0.118, 0.058), (0.135, 0.052), (0.155, 0.066),
+              (0.18, 0.088), (0.205, 0.100), (0.222, 0.094), (0.226, 0.078), (0.215, 0.050), (0.200, 0.0)]
+GDUST_LIP = 13                          # profile index of the lip's top: after it, the inside (dust)
+
+
+def gdust_mesh():
+    m = Mesh([GDUST_TEX + '.png'])
+    m.lathe(GDUST_PROF, G_BAG, 16, axis='z')
+    m.lathe([(0.108, 0.060), (0.112, 0.070), (0.124, 0.073), (0.136, 0.070), (0.140, 0.058)], G_TIE, 16, axis='z', phase=0.1)
+    # the toggle: a cord from the tie down the bag's side to a short bone peg lying across it
+    p0 = np.array([0.074, 0.0, 0.124]); p1 = np.array([0.176, 0.0, 0.010])
+    ln = float(np.linalg.norm(p1 - p0)); d = (p1 - p0) / ln
+    t = np.array([0.0, 1.0, 0.0]); n = np.cross(d, t)
+    m.lathe([(0.0, 0.0), (0.0, 0.006), (ln, 0.006), (ln, 0.0)], G_TIE, 5,
+            xform=lambda q: tuple(p0 + d * q[0] + t * q[1] + n * q[2]))
+    c = np.array([0.184, 0.0, 0.004])
+    m.lathe([(-0.08, 0.0), (-0.078, 0.012), (-0.05, 0.016), (0.0, 0.013), (0.05, 0.016), (0.078, 0.012), (0.08, 0.0)],
+            G_BONE, 8, xform=lambda q: tuple(c + np.array([0.0, q[0], 0.0]) + np.array([q[1], 0.0, q[2]])))
+    zc = (max(v[2] for v in m.verts) + min(v[2] for v in m.verts)) / 2
+    m.verts = [(x, y, z - zc) for x, y, z in m.verts]
+    return m
+
+
+def gdust_lip_v():
+    L = [0.0]
+    for i in range(1, len(GDUST_PROF)):
+        L.append(L[-1] + math.hypot(GDUST_PROF[i][0] - GDUST_PROF[i - 1][0], GDUST_PROF[i][1] - GDUST_PROF[i - 1][1]))
+    return L[GDUST_LIP] / L[-1], L[9] / L[-1]          # (lip top, neck)
+
+
+def gdust_texture(W=512, H=512):
+    tex = np.zeros((H, W, 3), np.float32)
+    h, w = size(G_BAG, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h; u = xx / w
+    lip, neck = gdust_lip_v()
+    leather = lerp((40, 26, 16), (86, 58, 36), noise(h, w, 24, 3, seed=111))
+    # creases: gathered folds running up into the neck, deeper near it
+    gather = np.clip(1 - np.abs(v - neck) / 0.35, 0, 1)
+    folds = (np.sin(u * 2 * math.pi * 9 + noise(h, w, 20, 2, seed=112) * 4) * 0.5 + 0.5) ** 1.5
+    leather = leather * (1 - (0.75 * gather * folds)[..., None]) * (1 + (0.35 * gather * (1 - folds))[..., None])
+    scuff = np.clip(noise(h, w, 12, 3, seed=113) - 0.68, 0, 1) * 1.6                # a few worn pale patches
+    leather = leather * (1 - scuff[..., None]) + np.array([120, 96, 70]) * scuff[..., None]
+    # grey dust: caked in the folds of the mouth and inside it, a little sifted down the side
+    dust = lerp((88, 86, 80), (168, 164, 154), noise(h, w, 2, 3, seed=114))
+    t = np.clip((v - (lip - 0.08)) / 0.08, 0, 1) * 0.55 + (v > lip) * 0.45
+    sift = np.clip(noise(h, w, 6, 3, seed=115) - 0.6, 0, 1) * 2 * np.clip(1 - np.abs(v - neck) / 0.25, 0, 1)
+    t = np.clip(t + sift * 0.5, 0, 1)
+    col = leather * (1 - t[..., None]) + dust * t[..., None]
+    f = (np.abs(u - 0.5) * 2) ** 2                                                  # seamless wrap
+    col = col * (1 - f[..., None]) + np.roll(col, w // 2, axis=1) * f[..., None]
+    put(tex, G_BAG, col)
+    h, w = size(G_TIE, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    put(tex, G_TIE, lerp((70, 56, 36), (150, 126, 88), (np.sin(xx * 0.8 + yy * 0.8) * 0.5 + 0.5) * 0.7 + noise(h, w, 3, 2, seed=116) * 0.3))
+    h, w = size(G_BONE, W, H)
+    bone = lerp((150, 136, 108), (226, 214, 186), noise(h, w, 4, 3, seed=117))
+    crack = noise(h, w, 2, 1, seed=118) > 0.82
+    bone[crack] *= 0.6
+    put(tex, G_BONE, bone)
+    return tex
+
+
+def gdust_spec():
+    return spec_map([(G_BAG, 8, 26, 6), (G_TIE, 2, 10, 4), (G_BONE, 40, 70, 4)])
+
+
+# ---------------------------------------------------------------------------- Blessed Oil
+# A squat flask of thick green glass holding amber oil, a turned wooden stopper, and a disc of
+# lead pressed over the stopper's neck with the Hammer stamped in it. Z up, centred.
+BOIL_TEX = 'TPboil'
+B_BODY = (0.03, 0.0, 0.47, 1.0)         # u around, v from the base centre up to the neck top
+B_SEAL = (0.5, 0.0, 1.0, 0.25)
+B_LIP = (0.5, 0.25, 1.0, 0.5)
+B_STOP = (0.5, 0.5, 1.0, 1.0)
+BOIL_PROF = [(-0.20, 0.0), (-0.20, 0.07), (-0.195, 0.11), (-0.18, 0.14), (-0.15, 0.158), (-0.11, 0.162),
+             (-0.07, 0.158), (-0.03, 0.140), (0.00, 0.110), (0.025, 0.074), (0.045, 0.050), (0.06, 0.042), (0.12, 0.040)]
+BOIL_LEVEL = -0.02
+
+
+def boil_mesh():
+    m = Mesh([BOIL_TEX + '.png'])
+    S = 18
+    m.lathe(BOIL_PROF, B_BODY, S, axis='z')
+    m.lathe([(0.12, 0.040), (0.125, 0.050), (0.15, 0.051), (0.158, 0.043)], B_LIP, S, axis='z')
+    m.lathe([(0.155, 0.036), (0.16, 0.044), (0.20, 0.050), (0.23, 0.046), (0.24, 0.030), (0.245, 0.0)], B_STOP, 14, axis='z')
+    # the lead seal: a flat disc round the neck under the lip, crimped
+    m.lathe([(0.085, 0.041), (0.088, 0.066), (0.100, 0.068), (0.104, 0.041)], B_SEAL, S, axis='z', phase=0.17, smooth=False)
+    zc = (max(v[2] for v in m.verts) + min(v[2] for v in m.verts)) / 2
+    m.verts = [(x, y, z - zc) for x, y, z in m.verts]
+    return m
+
+
+def boil_level_v():
+    L = [0.0]
+    for i in range(1, len(BOIL_PROF)):
+        L.append(L[-1] + math.hypot(BOIL_PROF[i][0] - BOIL_PROF[i - 1][0], BOIL_PROF[i][1] - BOIL_PROF[i - 1][1]))
+    for i in range(1, len(BOIL_PROF)):
+        a0, a1 = BOIL_PROF[i - 1][0], BOIL_PROF[i][0]
+        if a0 <= BOIL_LEVEL <= a1 and a1 > a0:
+            return (L[i - 1] + (L[i] - L[i - 1]) * (BOIL_LEVEL - a0) / (a1 - a0)) / L[-1]
+    return 0.6
+
+
+def boil_texture(W=512, H=512):
+    tex = np.zeros((H, W, 3), np.float32)
+    BODY_PAINT = (0.0, 0.0, 0.5, 1.0)
+    h, w = size(B_BODY, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h
+    lv = boil_level_v()
+    # the oil: deep amber, glowing gold where it's thin, a few slow streaks
+    swirl = noise(h, w, 20, 4, seed=121)
+    oil = lerp((46, 22, 4), (150, 92, 22), np.clip(swirl * 0.6 + v * 0.6, 0, 1))
+    streak = (np.sin(xx / w * 2 * math.pi * 2 + v * 6 + swirl * 4) * 0.5 + 0.5) ** 5
+    oil = oil + np.array([90, 70, 20]) * (streak * 0.5)[..., None]
+    oil = oil * (1 - np.clip((0.10 - v) / 0.10, 0, 1)[..., None] * 0.45)
+    # thick green glass above it, with bubbles and two highlights
+    glass = lerp((18, 30, 20), (46, 70, 50), noise(h, w, 10, 3, seed=122))
+    hl = np.exp(-((xx / w - 0.20) / 0.025) ** 2) * 0.8 + np.exp(-((xx / w - 0.70) / 0.015) ** 2) * 0.4
+    glass = glass + np.array([140, 170, 140]) * hl[..., None]
+    oil = oil + np.array([220, 190, 120]) * (hl * 0.75)[..., None]
+    t = np.clip((v - lv) * h / 2.0 + 0.5, 0, 1)
+    col = oil * (1 - t[..., None]) + glass * t[..., None]
+    men = np.exp(-(((v - lv) * h) / 1.6) ** 2) * 0.6
+    col = col * (1 - men[..., None]) + np.array([250, 214, 120]) * men[..., None]
+    bub = noise(h, w, 1.5, 1, seed=123) > 0.9
+    col[bub] = col[bub] * 0.7 + 60
+    f = (np.abs(xx / w - 0.5) * 2) ** 2
+    col = col * (1 - f[..., None]) + np.roll(col, w // 2, axis=1) * f[..., None]
+    left = int(B_BODY[0] * W); right = int(BODY_PAINT[2] * W) - int(B_BODY[2] * W)
+    col = np.concatenate([col[:, w - left:], col, col[:, :right]], axis=1)
+    put(tex, BODY_PAINT, col)
+    # lead: dull grey, crimped; the Hammer stamped in it (a T-shape, darker) four times round
+    h, w = size(B_SEAL, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = xx / w; v = yy / h
+    lead = lerp((64, 66, 70), (132, 134, 138), noise(h, w, 3, 3, seed=124))
+    cu = (u * 4) % 1.0
+    ham = ((np.abs(cu - 0.5) < 0.22) & (np.abs(v - 0.30) < 0.10)) | ((np.abs(cu - 0.5) < 0.05) & (v > 0.30) & (v < 0.85))
+    lead[ham] *= 0.5
+    put(tex, B_SEAL, lead)
+    h, w = size(B_LIP, W, H)
+    put(tex, B_LIP, lerp((24, 38, 26), (70, 96, 74), noise(h, w, 4, 2, seed=125)))
+    h, w = size(B_STOP, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    put(tex, B_STOP, lerp((54, 32, 18), (120, 80, 46), noise(h, w, 3, 3, seed=126) * 0.5 + (np.sin(yy * 0.5) * 0.5 + 0.5) * 0.5))
+    return tex
+
+
+def boil_spec():
+    sp = spec_map([(B_SEAL, 60, 100, 4), (B_LIP, 190, 240, 4), (B_STOP, 15, 35, 4)])
+    h, w = size((0.0, 0.0, 0.5, 1.0), 512, 512)
+    v = np.mgrid[0:h, 0:w][0] / h
+    sp[:h, :w] = np.where(v > boil_level_v(), 225.0, 190.0)
+    return sp
+
+
+# ---------------------------------------------------------------------------- Votive Candle
+# A short, thick church candle of cream wax with a few drips, standing in a brass cup on a small
+# dish, the Hammer stamped round the cup. Z up; the origin sits on the dish's underside (it is
+# stood on the floor), the wick tip at VOTIVE_WICK.
+VOTIVE_TEX = 'TPvotive'
+V_WAX = (0.0, 0.0, 0.5, 1.0)            # u around, v from the cup's rim up the side over the top
+V_CUP = (0.5, 0.0, 1.0, 0.5)            # u around, v from the dish's underside centre up to the cup's rim
+V_INSIDE = (0.5, 0.5, 1.0, 0.75)
+V_WICK = (0.5, 0.75, 1.0, 1.0)
+VOTIVE_WICK = 0.40
+
+
+def votive_mesh():
+    m = Mesh([VOTIVE_TEX + '.png'])
+    S = 18
+    # the dish and the cup, one turned piece: underside, dish rim, up the stem, flaring to the cup
+    m.lathe([(0.0, 0.0), (0.0, 0.14), (0.012, 0.16), (0.028, 0.158), (0.034, 0.13), (0.04, 0.07), (0.06, 0.060),
+             (0.08, 0.072), (0.10, 0.098), (0.20, 0.112), (0.215, 0.118)], V_CUP, S, axis='z')
+    m.lathe([(0.215, 0.118), (0.21, 0.104), (0.12, 0.096)], V_INSIDE, S, axis='z')
+    # the candle, standing in the cup, the top melted into a shallow dish round the wick
+    m.lathe([(0.12, 0.094), (0.33, 0.094), (0.345, 0.090), (0.352, 0.078), (0.345, 0.05), (0.340, 0.0)], V_WAX, S, axis='z')
+    m.lathe([(0.335, 0.0), (0.335, 0.006), (VOTIVE_WICK - 0.01, 0.005), (VOTIVE_WICK, 0.0)], V_WICK, 6, axis='z')
+    return m
+
+
+def votive_texture(W=512, H=512):
+    tex = np.zeros((H, W, 3), np.float32)
+    h, w = size(V_WAX, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h; u = xx / w
+    wax = lerp((176, 160, 122), (236, 226, 196), noise(h, w, 14, 3, seed=131))
+    drips = np.zeros_like(v)
+    for k, (uc, ln) in enumerate([(0.08, 0.55), (0.31, 0.30), (0.52, 0.70), (0.77, 0.42), (0.90, 0.25)]):
+        width = 0.018 * (1 + 0.5 * math.sin(k * 2.1))
+        top = 0.72
+        drips = np.maximum(drips, np.exp(-((u - uc) / width) ** 2) * ((v > top - ln * 0.72) & (v < top)))
+    wax = wax * (1 - 0.18 * drips[..., None]) + np.array([30, 26, 10]) * drips[..., None]
+    wax = wax * (1 - 0.35 * np.clip((0.12 - v) / 0.12, 0, 1)[..., None])                 # shadowed down in the cup
+    wax = wax * (1 - 0.25 * np.clip((v - 0.85) / 0.15, 0, 1)[..., None])                 # melted top, a little sooty
+    f = (np.abs(u - 0.5) * 2) ** 2
+    wax = wax * (1 - f[..., None]) + np.roll(wax, w // 2, axis=1) * f[..., None]
+    put(tex, V_WAX, wax)
+    h, w = size(V_CUP, W, H)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h; u = xx / w
+    brass = lerp((80, 56, 20), (200, 156, 76), noise(h, w, 8, 4, seed=132) ** 0.85)
+    tarnish = np.clip(noise(h, w, 5, 3, seed=133) - 0.55, 0, 1) * 1.6
+    brass = brass * (1 - 0.5 * tarnish[..., None])
+    cu = (u * 3) % 1.0                                    # the Hammer, three times round the cup
+    ham = ((np.abs(cu - 0.5) < 0.09) & (np.abs(v - 0.84) < 0.022)) | ((np.abs(cu - 0.5) < 0.018) & (v > 0.68) & (v < 0.84))
+    brass[ham] *= 0.45
+    put(tex, V_CUP, brass)
+    h, w = size(V_INSIDE, W, H)
+    put(tex, V_INSIDE, lerp((40, 28, 12), (100, 74, 36), noise(h, w, 4, 2, seed=134)))
+    h, w = size(V_WICK, W, H)
+    put(tex, V_WICK, lerp((10, 8, 6), (40, 32, 24), noise(h, w, 2, 2, seed=135)))
+    return tex
+
+
+def votive_spec():
+    return spec_map([(V_WAX, 40, 70, 6), (V_CUP, 150, 220, 8), (V_INSIDE, 40, 80, 4), (V_WICK, 2, 8, 2)])
+
 
 # ---------------------------------------------------------------------------- main
 MODELS = [
@@ -1570,6 +1798,9 @@ MODELS = [
     ('flashmines', 'tpfmine', fmine_mesh, FMINE_TEX, fmine_texture, fmine_spec),
     ('flares', 'tphflare', hflare_mesh, HFLARE_TEX, hflare_texture, hflare_spec),
     ('scoutorb', 'tporb', orb_mesh, ORB_TEX, orb_texture, orb_spec),
+    ('gravedust', 'tpgdust', gdust_mesh, GDUST_TEX, gdust_texture, gdust_spec),
+    ('blessedoil', 'tpboil', boil_mesh, BOIL_TEX, boil_texture, boil_spec),
+    ('votive', 'tpvotive', votive_mesh, VOTIVE_TEX, votive_texture, votive_spec),
 ]
 
 

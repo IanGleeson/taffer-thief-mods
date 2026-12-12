@@ -1,0 +1,54 @@
+DML1
+
+// Grave Dust
+#script "Squirrel"
+
+// The pouch: a child of the game's Potions (like the Speed and Breath Potions), so it sits with
+// the other potions. Used with the item key: sq_scripts/tp_gravedust.nut sets its look and makes
+// "use" run TPGraveDustPouch (which uses one from the stack).
+CreateArch "Potions" "TP_GraveDust"
+{
+	+ObjProp "SalePrice" = 300
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPGraveDustPouch"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop, runs the effect and its HUD skull.
+CreateArch "MetaProperty" "TP_GDustMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPGraveDustCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_GDustMP"
+
+// On every undead: keeps its own team while the dust works, and gets it back when hurt.
+CreateArch "MetaProperty" "TP_GDustUndeadMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPGraveDustUndead"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Undead" "TP_GDustUndeadMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_GDustNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPGDustNetRecv"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_GDustNetMP"

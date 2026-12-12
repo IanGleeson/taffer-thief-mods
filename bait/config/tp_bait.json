@@ -1,0 +1,37 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price per haunch.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopStack": "Haunches for sale in each shop.",
+    "smellRadius": "Creatures this many feet away (or nearer) smell it.",
+    "feedSeconds": "How long they eat, from the first one reaching it; then it's gone.",
+    "maxAlert": "Creatures more alert than this ignore it: 0 calm only, 1 also those that heard something, 2 also searching ones, 3 even those fighting you.",
+    "eaters": "Which creatures come to it (archetype names; their kinds too). Craymen are left out: in tests they wouldn't walk to it.",
+    "eatersBlind": "true: while they eat they don't look up (they can still hear you). false: they keep watching.",
+    "giveUpSeconds": "A bait lying this long with no creature on its way stops calling (picked up and thrown again, it calls again). 0: it never stops.",
+    "eatSound": "Game sound played now and then while they eat (\"\" for none; \"eat_soft\" sounds right, but the creatures may hear it too).",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and haunches per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 100,
+    "shopFrom": "Bonehoard",
+    "shopStack": 3,
+    "smellRadius": 40.0,
+    "feedSeconds": 20.0,
+    "maxAlert": 1,
+    "eaters": ["Burrick", "Spider", "ApeBeast", "BugBeast", "SpiderBeast", "CrayBeast"],
+    "eatersBlind": true,
+    "giveUpSeconds": 90,
+    "eatSound": "",
+    "name": "Meat Bait",
+    "description": "A haunch of venison gone high. Throw it, and burricks, spiders and beasts that catch the smell and aren't already hunting you go to it and eat for a while. People and the undead pay it no mind.",
+    "blackMarket": {"tier": 1, "min": 1, "max": 2},
+    "debug": false
+  }
+}

@@ -1,4 +1,4 @@
-WEAPON WHEEL+  1.0.9
+WEAPON WHEEL+  1.1.1
 ====================
 
 WHAT IT DOES
@@ -6,11 +6,12 @@ WHAT IT DOES
   show items added by mods:
     Z  weapons - Taffer's Tools' Sleep Darts, Flare Arrows and Marking Darts
                  join at the bottom, Vine Arrows beside the Rope Arrow
-    X  tools   - its Smoke Bombs, Decoy Bells and Flares sit beside the
-                 Flash Bomb, Flash Mines beside the Mine, the Glass Eye
-                 and Scouting Orb beside the Compass, and
-                 the Slow-Fall and Invisibility Potions beside the Speed
-                 Potion
+    X  tools   - its Smoke Bombs, Decoy Bells, Meat Bait and Flares sit
+                 beside the Flash Bomb, Flash Mines beside the Mine, Grave
+                 Dust, Blessed Oil and the Votive Candle beside the Holy
+                 Water, the Glass Eye and Scouting Orb beside the Compass,
+                 and the Slow-Fall and Invisibility Potions beside the
+                 Speed Potion
     V  items   - keys, scrolls, loot and everything else you carry
 
   Same layout and behaviour as the original: hold the key, point the cursor
@@ -19,11 +20,21 @@ WHAT IT DOES
   description underneath. The wheels open on the keys the Action Wheels
   have in the game's Controls; the keys setting can set others.
 
+  The names, counts and descriptions are a quarter smaller than the game's
+  overlay text, and sharp at any resolution. Small icons at the top left of
+  a weapon or tool show what it works on: a figure for people, a paw for
+  creatures (burricks, spiders, craymen, the Trickster's beasts), a skull
+  for the undead. A bright icon means it works on them, a dim one that it
+  works on only some of them (the blackjack knocks out burricks but not
+  spiders); no icon, not at all. Both can be switched off (see SETTINGS).
+
 KNOWN LIMITATIONS
   - The mouse cursor stays visible while a wheel is open.
   - Keyboard and mouse only; gamepads keep the original wheels.
   - Items unique to one mission show their name only on the items wheel if
     they have no picture yet.
+  - The items wheel's names, and every name and description once you change
+    the text colours, are drawn at the game's usual text size.
   - Not caused by this mod: on the first mission you load after starting
     the game, scrolling the mouse wheel switches to items (the same happens
     without mods).
@@ -35,11 +46,11 @@ FOR MOD AUTHORS
 SETTINGS
   config/tp_weaponwheel.json inside the mod holds the settings, each one explained:
   the keys, how you pick items (cursor or mouse-look), the dead zone,
-  spin speed and colours.
+  spin speed, colours, the smaller text and the 'works on' icons.
   To change any, create a text file called tp_weaponwheel.json in
     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
   holding only what you want to change, for example
-    { "settings": { "selectWith": "look" } }
+    { "settings": { "worksOnIcons": false } }
   (or open the .kpf with a zip tool and copy the whole file there to edit).
   Changes apply the next time a mission or saved game is loaded; mistakes
   are reported in darkscript.log and skipped.
@@ -68,4 +79,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [WeaponWheel].
 
-by Taffer - version 1.0.9
+by Taffer - version 1.1.1

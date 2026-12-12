@@ -1,0 +1,52 @@
+DML1
+
+// Votive Candle
+#script "Squirrel"
+
+// The candle you carry: a child of the game's Potions (used from the inventory, like them).
+// Using it sets a lit one down (sq_scripts/tp_votive.nut).
+CreateArch "Potions" "TP_Votive"
+{
+	+ObjProp "SalePrice" = 200
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPVotiveCandle"
+		"Don't Inherit" TRUE
+	}
+}
+
+// The lit candle on the floor: no physics (it stands where it's set), its own light, the game's
+// candle flame attached at the wick, and the ward script.
+CreateArch "Physical" "TP_VotiveLit"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPVotiveLitScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop.
+CreateArch "MetaProperty" "TP_VotiveMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPVotiveCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_VotiveMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_VotiveNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPVotiveNetRecv"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_VotiveNetMP"

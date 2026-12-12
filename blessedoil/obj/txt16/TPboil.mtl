@@ -1,0 +1,57 @@
+//
+// TPboil: specular material (same passes as ThiefEE's 'specular_special' template)
+//
+
+render_material_only 1
+
+// specular base texture pass
+render_pass
+{
+   texture obj/txt16/TPboil_s
+   shaded 0
+}
+
+// env reflection pass
+render_pass
+{
+  texture obj/txt16/TPenv
+  blend DST_COLOR SRC_COLOR
+  uv_source ENVIRONMENT
+  mipmap_bias 3
+  shaded 0
+}
+
+// specular render pass
+render_pass
+{
+  texture $TEXTURE
+  blend DST_COLOR ZERO
+  shaded 1
+}
+
+render_pass
+{
+  texture $TEXTURE
+  blend ONE ONE
+  shaded 1
+}
+
+// fill render pass
+render_pass
+{
+   texture $TEXTURE
+   blend SRC_ALPHA ONE
+   RGB 0.1 0.1 0.1
+   alpha func INCIDENCE 1.0 1.0 obj/txt16/TPrim
+   shaded 0
+}
+
+// rim render pass
+render_pass
+{
+   texture $TEXTURE
+   blend SRC_ALPHA ONE
+   RGB 1.0 1.0 1.0
+   alpha func INCIDENCE 1.0 1.0 obj/txt16/TPrim
+   shaded 1
+}

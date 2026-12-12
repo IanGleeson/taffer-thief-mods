@@ -590,7 +590,7 @@
 // The family's lists: Black Market offers (cheaper once the regular shop sells them), carried to the next
 // mission by Persistent Equipment (at most 3), found in the levels (weight 2, one at a time), and
 // on Weapon Wheel+'s tools wheel next to the Flash Bomb.
-::TPSmoke.RegisterTool(3, [2, 1, 1], { wheel = "tools", after = "flashbomb", key = "tp_smokebomb" });
+::TPSmoke.RegisterTool(3, [2, 1, 1], { wheel = "tools", after = "flashbomb", key = "tp_smokebomb", works = [2, 2, 2] });
 
 // On the bomb itself (set by tp_smokebombs.dml).
 class TPSmokeBombScript extends ::TPItemScript

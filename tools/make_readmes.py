@@ -54,7 +54,7 @@ BUNDLE_SETTINGS = """SETTINGS
   reported in darkscript.log and skipped."""
 
 BUNDLE_INTRO = {
-    'tptools': """  Twelve new tools for a thief, each sold in the shop with its own model:
+    'tptools': """  Sixteen new tools for a thief, each sold in the shop with its own model:
     Sleep Darts         - knock out guards who haven't noticed anything
     Vine Arrows         - a rope arrow that catches on stone, tile and metal
     Smoke Bombs         - a thrown cloud guards can't see through
@@ -68,6 +68,11 @@ BUNDLE_INTRO = {
     Flash Mines         - a mine that goes off as a Flash Bomb
     Invisibility Potion - no one can see you for 10 s
     Scouting Orb        - throw it and see from where it lands
+  and four for the dead and the beasts:
+    Grave Dust          - the undead take you for one of their own for a minute
+    Blessed Oil         - five holy sword blows; zombies cut down stay down
+    Votive Candle       - a lit candle the undead keep away from
+    Meat Bait           - burricks, spiders and beasts go to it and eat
   A couple of them turn up in each mission, in a chest or footlocker or on
   the floor beside some loot (Found in the Levels).
   Each is bought in the shop, like the game's own equipment, and can be
@@ -112,12 +117,16 @@ CONFIG = {
     'flashmines':   ('tp_flashmines.json', "price, stock, when they're sold, how long they take to arm, how close\n  someone must come, and whether they go off for you", '"triggersOnYou": false'),
     'invisibility': ('tp_invisibility.json', "price, stock, when it's sold, how long it lasts and the HUD eye", '"seconds": 15'),
     'scoutorb':     ('tp_scoutorb.json', "price, stock, when they're sold, how hard you throw it, the view's\n  height and the frosted lens", '"lens": false'),
+    'gravedust':    ('tp_gravedust.json', "price, stock, when it's sold, how long it lasts, whether hurting one\n  ends it for that one, and the HUD skull", '"seconds": 90'),
+    'blessedoil':   ('tp_blessedoil.json', "price, stock, when it's sold, blows per flask, how many a coat holds,\n  how strong the holy touch is, its sounds and the HUD flask", '"blowsPerFlask": 8'),
+    'votive':       ('tp_votive.json', "price, stock, when it's sold, how long it burns, the ward's size, how\n  fast the undead burn, whether they turn back, and the light", '"light": 0'),
+    'bait':         ('tp_bait.json', "price, stock, when it's sold, how far the smell reaches, how long\n  they eat, which creatures come, whether they look up while eating, and\n  how long an untouched bait keeps calling", '"smellRadius": 60'),
     'treasurenotes': ('tp_treasurenotes.json', "whether notes are sold in the shop and put in the levels, and the\n  shop prices", '"priceScale": 50'),
     'mapfragments': ('tp_mapfragments.json', "the price, whether the fragment is sold in the shop and whether the\n  scrap is put in the level", '"price": 40'),
     'routes':       ('tp_routes.json', "whether the floor-level crawlspaces can be opened and whether the\n  caches get the extra gold and tools", '"floorShortcuts": false'),
     'nightsky':     ('tp_nightsky.json', "which sky each mission gets, the skies themselves (colours,\n  moon, clouds, stars, how they change, lightning), and each of those\n  on or off", '"clouds": false'),
     'ambientfx':    ('tp_ambientfx.json', "the smoke, the sparks and the mist each on or off, how thick the\n  smoke and the mist are, and which missions get mist", '"sparks": false'),
-    'weaponwheel':  ('tp_weaponwheel.json', "the keys, how you pick items (cursor or mouse-look), the dead zone,\n  spin speed and colours", '"selectWith": "look"'),
+    'weaponwheel':  ('tp_weaponwheel.json', "the keys, how you pick items (cursor or mouse-look), the dead zone,\n  spin speed, colours, the smaller text and the 'works on' icons", '"worksOnIcons": false'),
 }
 
 BODY = {
@@ -373,11 +382,12 @@ SELECTING IT
   show items added by mods:
     Z  weapons - Taffer's Tools' Sleep Darts, Flare Arrows and Marking Darts
                  join at the bottom, Vine Arrows beside the Rope Arrow
-    X  tools   - its Smoke Bombs, Decoy Bells and Flares sit beside the
-                 Flash Bomb, Flash Mines beside the Mine, the Glass Eye
-                 and Scouting Orb beside the Compass, and
-                 the Slow-Fall and Invisibility Potions beside the Speed
-                 Potion
+    X  tools   - its Smoke Bombs, Decoy Bells, Meat Bait and Flares sit
+                 beside the Flash Bomb, Flash Mines beside the Mine, Grave
+                 Dust, Blessed Oil and the Votive Candle beside the Holy
+                 Water, the Glass Eye and Scouting Orb beside the Compass,
+                 and the Slow-Fall and Invisibility Potions beside the
+                 Speed Potion
     V  items   - keys, scrolls, loot and everything else you carry
 
   Same layout and behaviour as the original: hold the key, point the cursor
@@ -386,11 +396,21 @@ SELECTING IT
   description underneath. The wheels open on the keys the Action Wheels
   have in the game's Controls; the keys setting can set others.
 
+  The names, counts and descriptions are a quarter smaller than the game's
+  overlay text, and sharp at any resolution. Small icons at the top left of
+  a weapon or tool show what it works on: a figure for people, a paw for
+  creatures (burricks, spiders, craymen, the Trickster's beasts), a skull
+  for the undead. A bright icon means it works on them, a dim one that it
+  works on only some of them (the blackjack knocks out burricks but not
+  spiders); no icon, not at all. Both can be switched off (see SETTINGS).
+
 KNOWN LIMITATIONS
   - The mouse cursor stays visible while a wheel is open.
   - Keyboard and mouse only; gamepads keep the original wheels.
   - Items unique to one mission show their name only on the items wheel if
     they have no picture yet.
+  - The items wheel's names, and every name and description once you change
+    the text colours, are drawn at the game's usual text size.
   - Not caused by this mod: on the first mission you load after starting
     the game, scrolling the mouse wheel switches to items (the same happens
     without mods).
@@ -697,6 +717,71 @@ SELECTING IT
 
 SELECTING IT
   - With Weapon Wheel+: hold X. It sits beside the Glass Eye.
+  - Without it: cycle to it with the next/previous item keys."""),
+'gravedust': ("GraveDust", """WHAT IT DOES
+  Dust swept from a crypt floor, in a small leather pouch. Use it and for
+  a minute the undead take you for one of their own: zombies, haunts and
+  the rest walk past you, and one already fighting you stops.
+
+  - Hurt one while it works and that one knows you again. The others
+    don't.
+  - Undead that rise or wake while it works are covered too.
+  - A small skull by the light gem shows while it works and fades over
+    its last seconds. Using another starts the minute again.
+  - It does nothing to people or beasts.
+  - Sold in the regular shop from Cragscleft Prison: 2 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Holy Water.
+  - Without it: cycle to it with the next/previous item keys."""),
+'blessedoil': ("BlessedOil", """WHAT IT DOES
+  A flask of oil blessed by the Hammerites, for a blade. Use it to coat
+  your sword, and its next five blows against the undead are holy ones.
+  A zombie cut down by a holy blow stays down instead of getting up again,
+  and haunts go down quicker.
+
+  - Only sword blows that land on the undead use the coat up.
+  - A small flask by the light gem shows how many holy blows are left.
+  - A coat holds at most ten blows; a flask is refused while it does, and
+    when you have no sword.
+  - Sold in the regular shop from Cragscleft Prison: 3 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Holy Water.
+  - Without it: cycle to it with the next/previous item keys."""),
+'votive': ("Votive", """WHAT IT DOES
+  A short church candle in a brass cup, blessed for a vigil. Use it to set
+  it down lit on the floor in front of you. For a minute the undead keep
+  away from it: one that comes within about 8 feet burns, as in a flare's
+  light, and turns and walks off until it's clear of the candle.
+
+  - It holds a doorway or a corridor. An undead that keeps coming back
+    keeps burning, and in the end burns away for good.
+  - Its small warm light shows you, and the light gem, to anyone nearby.
+  - Once lit it can't be picked up again. It goes out after a minute.
+  - Sold in the regular shop from Cragscleft Prison: 2 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Holy Water.
+  - Without it: cycle to it with the next/previous item keys."""),
+'bait': ("Bait", """WHAT IT DOES
+  A haunch of venison gone high. Throw it. Once it lies still, burricks,
+  spiders and the Trickster's beasts within about 40 feet that aren't
+  already searching for you go to it and eat. While they eat they don't
+  look up, though they can still hear you. After a while it's gone and
+  they go back to what they were doing.
+
+  - People and the undead pay it no mind. Craymen don't come to it.
+  - It lands without a sound.
+  - You can pick it up again until something starts eating it.
+  - Sold in the regular shop from Down in the Bonehoard: 3 per mission,
+    {price} gold each.
+
+SELECTING IT
+  - With Weapon Wheel+: hold X. It sits beside the Decoy Bell.
   - Without it: cycle to it with the next/previous item keys."""),
 }
 

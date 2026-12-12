@@ -1,0 +1,44 @@
+DML1
+
+// Meat Bait
+#script "Squirrel"
+
+// The bait: a grenade (Grenadz child, like the Flash Bomb), thrown by the engine. Its look (the
+// game's haunch of venison), physics and name are set by sq_scripts/tp_bait.nut.
+//  - "Don't Inherit" keeps the grenade scripts off it: ours calls the creatures;
+//  - CollisionType 1 (bounce only) stops the engine destroying it on impact.
+CreateArch "Grenadz" "TP_Bait"
+{
+	+ObjProp "SalePrice" = 100
+	+ObjProp "CollisionType" = 1
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBaitScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop.
+CreateArch "MetaProperty" "TP_BaitMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBaitCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_BaitMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_BaitNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBaitNetRecv"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_BaitNetMP"

@@ -1,0 +1,53 @@
+DML1
+
+// Blessed Oil
+#script "Squirrel"
+
+// The flask: a child of the game's Potions, so it sits with the other potions. Used with the
+// item key: sq_scripts/tp_blessedoil.nut sets its look and makes "use" coat the sword.
+CreateArch "Potions" "TP_BlessedOil"
+{
+	+ObjProp "SalePrice" = 150
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBlessedOilFlask"
+		"Don't Inherit" TRUE
+	}
+}
+
+// Controller on the player: stocks the shop, keeps the coat and its HUD flask.
+CreateArch "MetaProperty" "TP_BOilMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBlessedOilCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_BOilMP"
+
+// On every undead: a sword blow while the blade is coated becomes a holy one.
+CreateArch "MetaProperty" "TP_BOilUndeadMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBlessedOilUndead"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Undead" "TP_BOilUndeadMP"
+
+// Co-op (Taffer's Co-op): the other player's messages arrive at their avatar. Every avatar is an
+// "Avatar" child (Garrett too, where it never receives anything), so the receiver goes there.
+CreateArch "MetaProperty" "TP_BOilNetMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBOilNetRecv"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Avatar" "TP_BOilNetMP"

@@ -184,7 +184,7 @@
 
 // The family's lists: Black Market offers, Persistent Equipment (carries 2), Found in the Levels
 // (weight 2, 1 or 2 at a time), and Weapon Wheel+'s tools wheel next to the Mine.
-::TPFMine.RegisterTool(2, [2, 1, 2], { wheel = "tools", after = ["mine", "gasmine"], key = "tp_flashmine",
+::TPFMine.RegisterTool(2, [2, 1, 2], { wheel = "tools", after = ["mine", "gasmine"], key = "tp_flashmine", works = [2, 2, 2],
     desc = "Once armed, anyone who comes near sets it off, and it blinds everyone looking at it." });
 
 // On the mine (set by tp_flashmines.dml). State in its script data: fmState 0 carried or

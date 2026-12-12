@@ -10,6 +10,9 @@
 // ============================================================================
 
 ::TP_DEV <- {
+    // mission AIs blind, deaf and Neutral from load (tp_devquiet.nut): null = auto (on unless a test
+    // that borrows a mission guard is on), true / false = force
+    quietGuards    = null
     unlockAll      = true
     findsTest      = false   // Found in the Levels: always the most finds
     findsLoose     = false   // Found in the Levels: every find lies beside loose loot (while any is left)

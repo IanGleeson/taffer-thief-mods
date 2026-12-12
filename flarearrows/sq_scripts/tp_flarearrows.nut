@@ -258,7 +258,7 @@
 // The family's lists: Black Market offers (cheaper once the regular shop sells them), carried to the next
 // mission by Persistent Equipment (at most 4), found in the levels (weight 2, one or two), and a slot
 // on Weapon Wheel+'s weapons wheel after the Sleep Dart.
-::TPFlare.RegisterTool(4, [2, 1, 2], { key = "tp_flarearrow", angle = 198 });
+::TPFlare.RegisterTool(4, [2, 1, 2], { key = "tp_flarearrow", works = [0, 0, 2], angle = 198 });
 
 // On the arrow itself (set by tp_flarearrows.dml).
 //   data: lit (burning), n (ticks burnt), sparks (the spark effect object), burns (see BurnsText)

@@ -1,0 +1,41 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 50 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
+    "price": "Price per candle.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopStack": "Candles for sale in each shop.",
+    "seconds": "How long a candle burns, in seconds.",
+    "wardRadius": "Undead this many feet from the candle (or nearer, and not behind a wall) burn and turn back.",
+    "burnPerSecond": "How fast an undead inside burns (0 = not at all).",
+    "turnBack": "true: undead inside turn and walk away until they're clear. false: they only burn.",
+    "light": "How bright the candle is (the Flare Arrow is 800, a fire arrow 40; 0 = no light).",
+    "lightRadius": "How far its light reaches, in feet.",
+    "lightHue": "Colour of its light (0 red, 0.08 orange, 0.12 candle yellow, 0.33 green).",
+    "lightSaturation": "How strong that colour is (0 = white).",
+    "lightSound": "Game sound played as it's lit (\"\" for none).",
+    "name": "Name shown in the shop and on the HUD.",
+    "description": "Shop description.",
+    "blackMarket": "With the Black Market mod: tier and candles per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own).",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "price": 200,
+    "shopFrom": "Cragscleft",
+    "shopStack": 2,
+    "seconds": 60.0,
+    "wardRadius": 8.0,
+    "burnPerSecond": 2.0,
+    "turnBack": true,
+    "light": 500,
+    "lightRadius": 9.0,
+    "lightHue": 0.12,
+    "lightSaturation": 0.6,
+    "lightSound": "garfire_sm",
+    "name": "Votive Candle",
+    "description": "A short church candle in a brass cup, blessed for a vigil. Use it to set it down lit in front of you. For a minute the undead keep away from it, and one that comes close burns and turns back. Its light can show you to anyone else nearby.",
+    "blackMarket": {"tier": 1, "min": 1, "max": 2},
+    "debug": false
+  }
+}

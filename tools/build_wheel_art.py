@@ -91,6 +91,18 @@ ITEMS = [
     {'key': 'tp_scoutorb', 'model': 'tporb', 'own_tex': 'TPorb.png', 'name': '=Scouting Orb',
      'desc': '=Throw it and see from wherever it goes. Move, or press use again, to come back.',
      'yaw': 330, 'tilt': 10},
+    {'key': 'tp_gravedust', 'model': 'tpgdust', 'own_tex': 'TPgdust.png', 'name': '=Grave Dust',
+     'desc': '=For a minute the undead take you for one of their own. Hurt one and that one knows you again.',
+     'yaw': 210},
+    {'key': 'tp_blessedoil', 'model': 'tpboil', 'own_tex': 'TPboil.png', 'name': '=Blessed Oil',
+     'desc': '=Coats your sword: its next five blows against the undead are holy ones, and a zombie cut down by one stays down.',
+     'yaw': 200},
+    {'key': 'tp_votive', 'model': 'tpvotive', 'own_tex': 'TPvotive.png', 'name': '=Votive Candle',
+     'desc': '=Set it down lit. For a minute the undead keep away from it, and one that comes close burns and turns back.',
+     'pitch': 15},
+    {'key': 'tp_bait', 'model': 'deerleg', 'name': '=Meat Bait',
+     'desc': '=Throw it, and burricks, spiders and beasts nearby go to it and eat for a while.',
+     'pitch': 30, 'tilt': 20},
 ]
 
 
