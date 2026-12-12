@@ -40,7 +40,6 @@
         useSound       = ["USE_SOUND", "text"]
         hitSound       = ["HIT_SOUND", "text"]
         showIcon       = ["ICON_ON", "bool"]
-        iconX          = ["ICON_X", "num", -500, 500]
         iconY          = ["ICON_Y", "num", 0, 480]
         iconSize       = ["ICON_SIZE", "num", 4, 200]
         name           = ["NAME", "text"]
@@ -59,8 +58,7 @@
                              // (3 did only on an unaware one, through the game's sneak-attack bonus); tested
     USE_SOUND     = "frob_holyX"     // game sound when you coat the blade ("" = none)
     HIT_SOUND     = "holyarrow_hit"  // game sound at a holy blow ("" = none)
-    ICON_X        = 86.0     // HUD flask: canvas units right of the screen's centre...
-    ICON_Y        = 16.0     // ...and above its bottom edge (the canvas is 480 tall)
+    ICON_Y        = 16.0     // HUD flask: up from the screen's bottom edge (the canvas is 480 tall; it sits in the shared row right of the light gem)
     ICON_SIZE     = 26.0     // ...and its size
     ICON_ON       = true     // false: no HUD flask
     BM_TIER = 1, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, flasks per offer
@@ -199,6 +197,8 @@
         try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
         return [cw, ch];
     }
+    // The flask's left edge in the shared HUD row; its room takes in the count beside it.
+    function RowX(s) { return HudRowX(ARCH, s + 14); }
     function IconDraw()
     {
         if (blows <= 0) return;
@@ -207,7 +207,7 @@
         local c = Canvas(), s = ICON_SIZE.tointeger();
         local a = (Engine.SimTime() < flashUntil) ? 255 : 200;
         DarkOverlay.UpdateTOverlaySize(iconLayer, s, s);
-        DarkOverlay.UpdateTOverlayPosition(iconLayer, (c[0] / 2 + ICON_X - s / 2).tointeger(), (c[1] - ICON_Y - s / 2).tointeger());
+        DarkOverlay.UpdateTOverlayPosition(iconLayer, (c[0] / 2 + RowX(s)).tointeger(), (c[1] - ICON_Y - s / 2).tointeger());
         DarkOverlay.UpdateTOverlayAlpha(iconLayer, a);
         DarkOverlay.DrawTOverlayItem(iconLayer);
     }
@@ -216,7 +216,7 @@
         if (blows <= 0 || !ICON_ON) return;
         local c = Canvas(), s = ICON_SIZE.tointeger();
         DarkOverlay.SetTextColor(226, 232, 244);
-        DarkOverlay.DrawString("" + blows, (c[0] / 2 + ICON_X + s / 2 - 2).tointeger(), (c[1] - ICON_Y - 6).tointeger());
+        DarkOverlay.DrawString("" + blows, (c[0] / 2 + RowX(s) + s - 2).tointeger(), (c[1] - ICON_Y - 6).tointeger());
     }
 }
 

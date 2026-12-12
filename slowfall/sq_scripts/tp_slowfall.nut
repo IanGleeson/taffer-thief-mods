@@ -43,7 +43,6 @@
         warnSeconds    = ["WARN", "num", 0, 60]
         drinkSound     = ["DRINK_SOUND", "text"]
         showIcon       = ["ICON_ON", "bool"]
-        iconX          = ["ICON_X", "num", -500, 500]
         iconY          = ["ICON_Y", "num", 0, 480]
         iconSize       = ["ICON_SIZE", "num", 4, 200]
         name           = ["NAME", "text"]
@@ -64,8 +63,7 @@
     MAX_FALL      = 0.0      // ft/s: you can't fall faster than this (0 = no limit, as in Thief II)
     WARN          = 2.0      // the HUD feather flickers and fades over the last few seconds
     DRINK_SOUND   = "potion_air"   // game sound played when you drink it ("" = none)
-    ICON_X        = 52.0     // HUD feather: canvas units right of the screen's centre...
-    ICON_Y        = 16.0     // ...and above its bottom edge (the canvas is 480 tall)
+    ICON_Y        = 16.0     // HUD feather: up from the screen's bottom edge (the canvas is 480 tall; it sits in the shared row right of the light gem)
     ICON_SIZE     = 26.0     // ...and its size
     ICON_ON       = true     // false: no HUD icon
     BM_TIER = 1, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, potions per offer
@@ -152,7 +150,7 @@
         try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
         local s = ICON_SIZE.tointeger();
         DarkOverlay.UpdateTOverlaySize(iconLayer, s, s);
-        DarkOverlay.UpdateTOverlayPosition(iconLayer, (cw / 2 + ICON_X - s / 2).tointeger(), (ch - ICON_Y - s / 2).tointeger());
+        DarkOverlay.UpdateTOverlayPosition(iconLayer, (cw / 2 + HudRowX(ARCH, s)).tointeger(), (ch - ICON_Y - s / 2).tointeger());
         DarkOverlay.UpdateTOverlayAlpha(iconLayer, iconAlpha);
         DarkOverlay.DrawTOverlayItem(iconLayer);
     }

@@ -44,7 +44,6 @@
         warnSeconds    = ["WARN", "num", 0, 60]
         useSound       = ["USE_SOUND", "text"]
         showIcon       = ["ICON_ON", "bool"]
-        iconX          = ["ICON_X", "num", -500, 500]
         iconY          = ["ICON_Y", "num", 0, 480]
         iconSize       = ["ICON_SIZE", "num", 4, 200]
         name           = ["NAME", "text"]
@@ -61,8 +60,7 @@
     BREAK_ON_HARM = true     // an undead that's hurt while it works knows you again
     WARN          = 5.0      // the HUD skull flickers and fades over the last few seconds
     USE_SOUND     = "pickup"        // game sound when you use it ("" = none)
-    ICON_X        = -86.0    // HUD skull: canvas units right of the screen's centre (left of the gem)...
-    ICON_Y        = 16.0     // ...and above its bottom edge (the canvas is 480 tall)
+    ICON_Y        = 16.0     // HUD skull: up from the screen's bottom edge (the canvas is 480 tall; it sits in the shared row right of the light gem)
     ICON_SIZE     = 26.0     // ...and its size
     ICON_ON       = true     // false: no HUD skull
     BM_TIER = 1, BM_MIN = 1, BM_MAX = 1   // Black Market offer: tier, pouches per offer
@@ -263,7 +261,7 @@
         try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
         local s = ICON_SIZE.tointeger();
         DarkOverlay.UpdateTOverlaySize(iconLayer, s, s);
-        DarkOverlay.UpdateTOverlayPosition(iconLayer, (cw / 2 + ICON_X - s / 2).tointeger(), (ch - ICON_Y - s / 2).tointeger());
+        DarkOverlay.UpdateTOverlayPosition(iconLayer, (cw / 2 + HudRowX(ARCH, s)).tointeger(), (ch - ICON_Y - s / 2).tointeger());
         DarkOverlay.UpdateTOverlayAlpha(iconLayer, iconAlpha);
         DarkOverlay.DrawTOverlayItem(iconLayer);
     }

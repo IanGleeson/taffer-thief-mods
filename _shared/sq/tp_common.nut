@@ -291,6 +291,36 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         return list;
     }
 
+    // ---- The HUD row ------------------------------------------------------------------------------
+    // Status icons (the Slow-Fall feather, Invisibility eye, Grave Dust skull, Blessed Oil flask...)
+    // share one row right of the light gem, in the order they came up: the first next to the gem,
+    // each new one after the last. A mod calls this every frame it draws its icon, with the room the
+    // icon takes (its size, plus any text beside it), and gets back the icon's left edge in canvas
+    // units right of the screen's centre. An icon that stops being drawn drops out of the row and
+    // the ones after it move up. The row itself (::TPHudRow) is kept apart from this table so a
+    // newer copy of the shared code doesn't empty it.
+    HUD_ROW_START = 39    // left edge of the first icon (canvas units right of the centre)
+    HUD_ROW_GAP   = 8     // space between icons
+
+    function HudRowX(id, width)
+    {
+        local rt = getroottable();
+        if (!("TPHudRow" in rt)) rt.TPHudRow <- [];
+        local row = ::TPHudRow, now = Engine.SimTime(), mine = -1;
+        // Drop icons not drawn for a quarter of a second, and all of them after an earlier save is
+        // loaded (game time went back): those still showing come back in the next frame.
+        for (local i = row.len() - 1; i >= 0; i--) {
+            local e = row[i];
+            if (e.id == id) mine = i;
+            else if (now - e.seen > 250 || now < e.seen) { row.remove(i); if (mine > i) mine--; }
+        }
+        if (mine < 0) { row.append({ id = id, w = width, seen = now }); mine = row.len() - 1; }
+        else { row[mine].w = width; row[mine].seen = now; }
+        local x = ::TPCommon.HUD_ROW_START;
+        for (local i = 0; i < mine; i++) x += row[i].w + ::TPCommon.HUD_ROW_GAP;
+        return x;
+    }
+
     // ---- The family's lists -------------------------------------------------------------------------
     // A tool tells the other mods about itself (each reads its list only if it's installed):
     //   carry: Persistent Equipment carries at most this many to the next mission. Listed even when

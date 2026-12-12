@@ -31,6 +31,9 @@
     // glass eye smoke test: drop an eye 7 ft in front of the nearest guard inside a fresh smoke
     // cloud, and log for 25 s whether he spots it (the cloud lasts 10 s)
     eyeSmokeTest   = false
+    // HUD row test: 3 s after load use the Invisibility, Slow-Fall, Grave Dust and Blessed Oil items
+    // one after another, log the shared icon row, then free the eye and log it again
+    hudRow         = false
     debug          = true
     autowinSeconds = 0     // was 15 (off while testing the wheel)
     autowinMaps    = ["miss1.mis"]   // only these missions auto-win (empty = all)
@@ -1417,6 +1420,10 @@ class TPDevCtl extends SqRootScript
             ::TPDevRopeArmed <- true;
             SetOneShotTimer("TPDevRope", 3.0, 0);
         }
+        if (("hudRow" in ::TP_DEV) && ::TP_DEV.hudRow && !("TPDevHudRowArmed" in getroottable())) {
+            ::TPDevHudRowArmed <- true;
+            SetOneShotTimer("TPDevHudRow", 3.0, 0);
+        }
         if (("slowTest" in ::TP_DEV) && ::TP_DEV.slowTest && !("TPDevSlowArmed" in getroottable())) {
             ::TPDevSlowArmed <- true;
             SetOneShotTimer("TPDevSlow", 3.0, 0);
@@ -1579,6 +1586,37 @@ class TPDevCtl extends SqRootScript
                     SetOneShotTimer("TPDevRope", 0.5, (k + 1) * 10);
                 }
             } catch (e) { ::TPDev.Log("rope probe ERROR: " + e); }
+            return;
+        }
+        // HUD row: the four status icons used one after another (eye, feather, skull, flask), then
+        // the eye taken away: the others should close up behind the gem.
+        if (n == "TPDevHudRow") {
+            local k = message().data;
+            local arches = ["TP_InvisPotion", "TP_SlowFall", "TP_GraveDust", "TP_BlessedOil"];
+            local RowText = function() {
+                local t = "";
+                if ("TPHudRow" in getroottable()) foreach (e in ::TPHudRow) t += " " + e.id + "@" + e.w;
+                return t == "" ? " (empty)" : t;
+            };
+            try {
+                if (k < arches.len()) {
+                    local o = Object.Create(Object.Named(arches[k]));
+                    Property.SetSimple(o, "StackCount", 2);
+                    Container.Add(o, self);
+                    SendMessage(o, "FrobInvEnd");
+                    ::TPDev.Log("hud row: used " + arches[k] + "; row" + RowText());
+                    SetOneShotTimer("TPDevHudRow", k + 1 < arches.len() ? 0.7 : 2.0, k + 1);
+                } else if (k == arches.len()) {
+                    ::TPDev.Log("hud row: all four; row" + RowText());
+                    SetOneShotTimer("TPDevHudRow", 8.0, k + 1);
+                } else if (k == arches.len() + 1) {
+                    ::TPInvis.IconFree();
+                    ::TPDev.Log("hud row: eye freed");
+                    SetOneShotTimer("TPDevHudRow", 1.0, k + 1);
+                } else {
+                    ::TPDev.Log("hud row: after the eye; row" + RowText());
+                }
+            } catch (e) { ::TPDev.Log("hud row ERROR: " + e); }
             return;
         }
         if (n == "TPDevSlow") {
