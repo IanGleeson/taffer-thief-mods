@@ -1,4 +1,4 @@
-WEAPON WHEEL+  1.1.1
+WEAPON WHEEL+  1.1.2
 ====================
 
 WHAT IT DOES
@@ -68,9 +68,6 @@ INSTALLING
 
 MORE MODS
   One of a set of mods by Taffer. Each works on its own.
-  (Some come as packs rather than one mod per change, because the remaster
-  only keeps the first 255 characters of its list of enabled mods. With a
-  mod per change the list overflows and missions fail to load.)
 
 --------------------------------------------------------------------------
 For Thief: The Dark Project Remastered (Nightdive Studios), original
@@ -79,4 +76,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [WeaponWheel].
 
-by Taffer - version 1.1.1
+by Taffer - version 1.1.2

@@ -91,9 +91,6 @@ INSTALLING
 
 MORE MODS
   One of a set of mods by Taffer. Each works on its own.
-  (Some come as packs rather than one mod per change, because the remaster
-  only keeps the first 255 characters of its list of enabled mods. With a
-  mod per change the list overflows and missions fail to load.)
 
 --------------------------------------------------------------------------
 For Thief: The Dark Project Remastered (Nightdive Studios), original

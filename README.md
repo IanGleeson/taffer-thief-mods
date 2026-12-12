@@ -22,9 +22,7 @@ Download a `.kpf` from [Releases](https://github.com/IanGleeson/taffer-thief-mod
 2. Start the game and open Extras > Mods. Select it under Available Mods,
    click Add, then Apply.
 
-Each pack has a README.txt inside with its settings. The remaster keeps only
-the first 255 characters of its list of enabled mods, which is why the mods
-come as a few packs instead of one per change.
+Each pack has a README.txt inside with its settings.
 
 ## Building
 

@@ -12,8 +12,7 @@ usage (from anywhere):
 Each package folder contains: modinfo.json, README.txt, modimage.png (Mods menu picture), sq_scripts/*.nut, dbmods/*.dml, bitmap/*, menu/*, intrface/*, obj/*, snd/* and fam/* (optional)
 Folders starting with "_" (e.g. _devtools) are dev-only and never packaged.
 
-BUNDLES: the game keeps only the first 255 characters of its enabled-mods list (cam_mod.ini
-mod_path), so the mods ship as a few bundles. A bundle folder has modinfo.json, README.txt,
+BUNDLES: the mods ship as a few bundles (one Extras > Mods entry each). A bundle folder has modinfo.json, README.txt,
 modimage.png and bundle.json ({"parts": [...]}); its .kpf holds all its parts' files. A part is
 a folder with part.json (its title/description) instead of modinfo.json; it isn't shipped on its
 own. "dev" accepts bundle or part names.
@@ -165,7 +164,7 @@ def dev(names=None):
 
 
 def kpf_name(pkg):
-    """The release file name of a package (kpf_names.json; short, for the 255-character mod list)."""
+    """The release file name of a package (kpf_names.json: short names)."""
     f = os.path.join(SRC, 'kpf_names.json')
     names = json.load(open(f, encoding='utf-8'))['names'] if os.path.exists(f) else {}
     return names.get(pkg, pkg)

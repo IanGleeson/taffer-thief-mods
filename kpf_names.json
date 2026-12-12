@@ -1,5 +1,5 @@
 {
-  "_about": "Release file names (mods/<name>.kpf) of the packages: short, because the game keeps only the first 255 characters of its enabled-mods list (each entry costs 11 + the name). The Mods menu lists the file name in capitals; selecting a mod shows its modinfo title and description.",
+  "_about": "Release file names (mods/<name>.kpf) of the packages: short and readable. The Mods menu lists the file name in capitals; selecting a mod shows its modinfo title and description.",
   "names": {
     "tptools": "tftools",
     "tpupgrades": "tfupgr",
