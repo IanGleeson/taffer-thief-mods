@@ -28,7 +28,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "WeaponWheel"   // log prefix
 
     // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
@@ -145,15 +145,19 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     //  - ~128 loaded bitmaps; layers and bitmaps both outlive the scripts
     //  - a layer can only be redrawn during DrawTOverlay, before any layer is drawn
     //    (BeginTOverlayUpdate fails elsewhere; redrawing after drawing breaks the pass)
-    // So the wheel uses 3 layers: the ring (all item pictures, drawn into one big layer
-    // when the wheel opens or the highlight moves), the revolving item and the pointer.
-    // Everything exists only while the wheel is open and is freed on close.
+    //  - destroying a layer during play can blank another mod's layer (seen: destroying
+    //    layer 1 hid layer 0, a status icon), so layers are only destroyed when the scripts end
+    // So the wheel uses 4 layers: the background, the ring (all item pictures, drawn into one
+    // big layer when the wheel opens or the highlight moves), the revolving item and the
+    // pointer. They're made at the first open and kept (drawn invisibly while the wheel is
+    // closed); the item pictures are loaded at each open and let go after it closes.
     bgLayer = -1
     ringLayer = -1
     ringSel = -2        // highlight the ring was last drawn for
     spinLayer = -1
     ptrLayer = -1
-    stillBms = []       // bitmaps behind the layers (freed after the layers on close)
+    layerBms = []       // bitmaps the layers were made from (kept with the layers)
+    stillBms = []       // item pictures for this open (let go after the wheel closes)
     frameBms = {}       // revolve frame -> bitmap, for the highlighted item (loaded as needed)
     ptrBms = {}         // pointer step -> bitmap
     hiKey = ""
@@ -306,10 +310,12 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         try { bm = DarkOverlay.GetBitmap(name, "intrface\\"); } catch (e) {}
         return bm;
     }
-    function Flush(bm) { if (bm >= 0) try { DarkOverlay.FlushBitmap(bm); } catch (e) {} }
+    // (A picture loaded twice by name is one bitmap: the pointer's and the first revolve frame's
+    // pictures are also what layers were made from. Those stay until the layers go.)
+    function Flush(bm) { if (bm >= 0 && layerBms.find(bm) == null) try { DarkOverlay.FlushBitmap(bm); } catch (e) {} }
     function Free(h) { if (h >= 0) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) {} }
 
-    // A layer made from a picture file (its bitmap is kept until the wheel closes).
+    // A layer made from a picture file (its bitmap is kept as long as the layer).
     function MakeLayer(name)
     {
         local bm = Load(name);
@@ -317,7 +323,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local h = -1;
         try { h = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, bm, true); } catch (e) {}
         if (h < 0) { Flush(bm); return -1; }
-        stillBms.append(bm);
+        layerBms.append(bm);
         return h;
     }
 
@@ -404,17 +410,28 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         if (Redraw(spinLayer, frameBms[f])) spinShown = f;
     }
 
-    function DestroyAll()
+    // The wheel has closed: let go of this open's pictures. Those drawn into the kept layers go
+    // half a second later (like revolve frames); the layers show nothing until the next open.
+    function ReleasePictures()
     {
-        Free(bgLayer); Free(ringLayer); Free(spinLayer); Free(ptrLayer);
-        bgLayer = -1; ringLayer = -1; spinLayer = -1; ptrLayer = -1; ringSel = -2;
-        foreach (bm in stillBms) Flush(bm);
-        foreach (st, bm in ptrBms) Flush(bm);
+        local at = Engine.SimTime() + 500;
+        foreach (bm in stillBms) if (bm >= 0) retired.append([bm, at]);
+        foreach (st, bm in ptrBms) if (bm >= 0) retired.append([bm, at]);
         stillBms = []; ptrBms = {};
         FlushFrames();
-        FlushRetired(true);            // the layers are gone, nothing can still draw from them
         FlushText();
-        hiKey = ""; spinShown = -1; ptrShown = -1;
+        ringSel = -2; hiKey = ""; spinShown = -1; ptrShown = -1;
+    }
+    // The scripts are ending: everything goes, layers too.
+    function DestroyAll()
+    {
+        ReleasePictures();
+        FlushRetired(true);            // no more drawing: nothing can still use them
+        Free(ptrLayer); Free(spinLayer); Free(ringLayer); Free(bgLayer);      // newest first
+        bgLayer = -1; ringLayer = -1; spinLayer = -1; ptrLayer = -1;
+        local lb = layerBms;
+        layerBms = [];
+        foreach (bm in lb) Flush(bm);
     }
 
     function Place(layer, cx, cy, size, alpha)
@@ -461,12 +478,16 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         try { OpenWheel(which); }
         catch (e) {
             Log("ERROR opening the wheel: " + e);
-            if (open) Close(false); else { DestroyAll(); slots = []; }
+            if (open) Close(false); else { ReleasePictures(); slots = []; }
         }
     }
     function OpenWheel(which)
     {
         wheel = which;
+        // pictures from the last open still waiting to go, go now: loading one again by name would
+        // give back the same bitmap, freed half a second later while this open uses it (seen when
+        // reopening at once). The layers are hidden and get redrawn before they show.
+        FlushRetired(true);
         local c = Canvas(), cx = c[0] / 2, cy = c[1] / 2;
         local inv = Inventory();
         slots = [];
@@ -479,12 +500,13 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
             slots.append({ def = d, obj = obj, count = count, bm = -1,
                            x = cx + sin(a) * RADIUS, y = cy - cos(a) * RADIUS });
         }
-        // three layers, each made from a picture file of the right pixel size
-        if (slots.len() > 0) {                                 // (tried again every open)
-            if (BG_ALPHA > 0) bgLayer = MakeLayer("TPww_bg");
-            ringLayer = MakeLayer("TPww_ring");
-            spinLayer = MakeLayer("TPww_blackjack_s00");      // any revolve frame
-            if (SHOW_POINTER) ptrLayer = MakeLayer("TPww_ptr00");
+        // the layers, each made from a picture file of the right pixel size, at the first open
+        // (a missing one is tried again at the next)
+        if (slots.len() > 0) {
+            if (BG_ALPHA > 0 && bgLayer < 0) bgLayer = MakeLayer("TPww_bg");
+            if (ringLayer < 0) ringLayer = MakeLayer("TPww_ring");
+            if (spinLayer < 0) spinLayer = MakeLayer("TPww_blackjack_s00");      // any revolve frame
+            if (SHOW_POINTER && ptrLayer < 0) ptrLayer = MakeLayer("TPww_ptr00");
             layers = (ringLayer >= 0);
             if (!layers) Log("overlay layers unavailable - using small plain pictures");
         }
@@ -517,7 +539,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
             catch (e) { Log("ERROR selecting " + s.def.label + ": " + e); }
         }
         sel = -1;
-        DestroyAll();                  // pictures only exist while the wheel is open
+        ReleasePictures();             // item pictures only exist while the wheel is open
         if (INPUT == "look") RestoreView();
         if (toggledCursor) { try { ShockGame.ToggleCursor(); } catch (e) {} toggledCursor = false; }
     }
@@ -724,6 +746,13 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         }
     }
 
+    // Wheel closed: the kept layers are still drawn every frame, invisibly (see DrawLayers).
+    function DrawHidden()
+    {
+        FlushRetired(false);
+        foreach (h in [bgLayer, ringLayer, spinLayer, ptrLayer]) if (h >= 0) Place(h, -100, -100, 16, 0);
+    }
+
     // Layer pictures: drawn during the transparent-overlay pass, after UpdateLayers.
     function DrawLayers()
     {
@@ -883,7 +912,7 @@ class TPWheelOverlay extends IDarkOverlayHandler
     }
     function DrawTOverlay()
     {
-        if (!::TPWheel.open) return;
+        if (!::TPWheel.open) { try { ::TPWheel.DrawHidden(); } catch (e) {} return; }
         try { ::TPWheel.UpdateLayers(); ::TPWheel.DrawLayers(); } catch (e) { ::TPWheel.Log("layer draw error: " + e); }
     }
     function IsMouseOver(x, y) { ::TPWheel.mouse = [x, y]; return ::TPWheel.open; }
@@ -899,9 +928,9 @@ class TPWheelCtl extends SqRootScript
         ::TPWheel.player = self;
         try { ::TPWheel.SetKeys(); } catch (e) { ::TPWheel.Log("ERROR reading the keys: " + e); }   // the controls may have changed
     }
-    // Mission ending or a save being loaded while a wheel is open: give back its
-    // pictures and cursor mode now (bitmaps outlive the scripts).
-    function OnEndScript()   { try { ::TPWheel.Close(false); } catch (e) {} }
+    // Mission ending or a save being loaded: close a wheel that's open (cursor mode), and give
+    // back its layers and pictures now (they outlive the scripts).
+    function OnEndScript()   { try { ::TPWheel.Close(false); } catch (e) {} try { ::TPWheel.DestroyAll(); } catch (e) {} }
 }
 
 if ("g_TPWheelOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPWheelOverlay); } catch (e) {} }

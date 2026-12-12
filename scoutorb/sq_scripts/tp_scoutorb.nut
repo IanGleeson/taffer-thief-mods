@@ -160,7 +160,6 @@
         Show(V.orb);
         try { if (Object.Exists(V.orb)) Physics.StopControlRotation(V.orb); } catch (e) {}
         foreach (o in [V.cam, V.rider]) if (o != 0 && Object.Exists(o)) Object.Destroy(o);
-        LensFree();
         Dbg("view back (" + why + ")");
     }
     // The orb has stopped: look from just above it, a little clear of walls (a view right against
@@ -222,6 +221,8 @@
     }
 
     // ---- The lens ------------------------------------------------------------------------
+    // Made the first time you look through the orb and kept, drawn invisibly, until the scripts
+    // end: destroying an overlay layer during play can blank another mod's (see HudIconDraw).
     lensBm = -1
     lensLayer = -1
     function LensFree()
@@ -232,9 +233,9 @@
     }
     function LensDraw()
     {
-        if (!LENS || view == null || !view.attached) return;
+        local on = LENS && view != null && view.attached;
         if (lensLayer < 0) {
-            if (lensBm == -2) return;                       // couldn't load it: no lens this time
+            if (!on || lensBm == -2) return;                       // couldn't load it: no lens this time
             try { lensBm = DarkOverlay.GetBitmap(LENS_PIC, "intrface\\"); } catch (e) { lensBm = -1; }
             if (lensBm < 0) { Log("lens picture " + LENS_PIC + " not found"); lensBm = -2; return; }
             try { lensLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, lensBm, true); } catch (e) { lensLayer = -1; }
@@ -244,7 +245,7 @@
         try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
         DarkOverlay.UpdateTOverlaySize(lensLayer, cw, ch);
         DarkOverlay.UpdateTOverlayPosition(lensLayer, 0, 0);
-        DarkOverlay.UpdateTOverlayAlpha(lensLayer, 255);
+        DarkOverlay.UpdateTOverlayAlpha(lensLayer, on ? 255 : 0);
         DarkOverlay.DrawTOverlayItem(lensLayer);
     }
 }

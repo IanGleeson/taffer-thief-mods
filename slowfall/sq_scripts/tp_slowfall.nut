@@ -120,23 +120,27 @@
 
     // ---- The HUD feather ---------------------------------------------------------
     // One overlay layer made from intrface/TPsf_feather.png, drawn scaled (sharp at any
-    // resolution) with its alpha set each frame. It exists only while the potion works.
-    // (Overlay layers outlive the scripts, so it's freed when the scripts end.)
+    // resolution) with its alpha set each frame. Made at the first draught and kept (drawn
+    // invisibly when off) until the scripts end, when it's freed: overlay layers outlive the scripts.
     iconBm = -1
     iconLayer = -1
     iconAlpha = 0            // 0..255, set by the effect each tick
     iconMade = false
+    iconOn = false           // showing (the layer is kept, and drawn invisibly, while off)
 
     function IconFree()
     {
         if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) {}
         if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {}
-        iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0;
+        iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0; iconOn = false;
     }
+    // The effect is over: the icon leaves the HUD row (its layer stays, see HudIconDraw).
+    function IconOff() { iconOn = false; iconAlpha = 0; }
     function IconMake()
     {
+        iconOn = true;
         if (iconMade || !ICON_ON) return;
-        iconMade = true;               // one try per use
+        iconMade = true;               // one try per mission
         try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
         if (iconBm < 0) { Log("HUD feather picture " + ICON + " not found"); return; }
         try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
@@ -145,14 +149,7 @@
     }
     function IconDraw()
     {
-        if (iconLayer < 0) return;
-        local cw = 853, ch = 480;
-        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
-        local s = ICON_SIZE.tointeger();
-        DarkOverlay.UpdateTOverlaySize(iconLayer, s, s);
-        DarkOverlay.UpdateTOverlayPosition(iconLayer, (cw / 2 + HudRowX(ARCH, s)).tointeger(), (ch - ICON_Y - s / 2).tointeger());
-        DarkOverlay.UpdateTOverlayAlpha(iconLayer, iconAlpha);
-        DarkOverlay.DrawTOverlayItem(iconLayer);
+        if (iconLayer >= 0) HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, iconAlpha, iconOn);
     }
 
     // The feather's alpha for this much time left (ms): fades in, then over the last WARN
@@ -323,7 +320,7 @@ class TPSlowFallCtl extends SqRootScript
         try { Physics.SetGravity(self, g.tofloat()); } catch (e) {}
         foreach (k in ["sfUntil", "sfFrom", "sfGrav"]) if (IsDataSet(k)) ClearData(k);
         ::TPSlow.SlowWalk(false);
-        ::TPSlow.IconFree();
+        ::TPSlow.IconOff();
         ::TPSlow.Dbg("worn off: gravity back to " + g);
     }
 }

@@ -233,20 +233,24 @@
 
     // ---- The HUD skull (as the Slow-Fall Potion's feather) -------------------------
     // One overlay layer made from intrface/TPgd_skull.png, drawn scaled with its alpha set each
-    // frame. It exists only while the dust works. (Layers outlive the scripts: freed on end.)
+    // frame. Made at the first pouch and kept (drawn invisibly when off) until the scripts end.
     iconBm = -1
     iconLayer = -1
     iconAlpha = 0
     iconMade = false
+    iconOn = false           // showing (the layer is kept, and drawn invisibly, while off)
 
     function IconFree()
     {
         if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) {}
         if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {}
-        iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0;
+        iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0; iconOn = false;
     }
+    // The effect is over: the icon leaves the HUD row (its layer stays, see HudIconDraw).
+    function IconOff() { iconOn = false; iconAlpha = 0; }
     function IconMake()
     {
+        iconOn = true;
         if (iconMade || !ICON_ON) return;
         iconMade = true;
         try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
@@ -256,14 +260,7 @@
     }
     function IconDraw()
     {
-        if (iconLayer < 0) return;
-        local cw = 853, ch = 480;
-        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
-        local s = ICON_SIZE.tointeger();
-        DarkOverlay.UpdateTOverlaySize(iconLayer, s, s);
-        DarkOverlay.UpdateTOverlayPosition(iconLayer, (cw / 2 + HudRowX(ARCH, s)).tointeger(), (ch - ICON_Y - s / 2).tointeger());
-        DarkOverlay.UpdateTOverlayAlpha(iconLayer, iconAlpha);
-        DarkOverlay.DrawTOverlayItem(iconLayer);
+        if (iconLayer >= 0) HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, iconAlpha, iconOn);
     }
     function IconAlphaFor(left, since)
     {
@@ -451,7 +448,7 @@ class TPGraveDustCtl extends SqRootScript
     function EndHud()
     {
         foreach (k in ["gdHud", "gdFrom"]) if (IsDataSet(k)) ClearData(k);
-        ::TPGDust.IconFree();
+        ::TPGDust.IconOff();
     }
     function End() { if (IsDataSet("gdUntil")) EndCover(); EndHud(); }
 }

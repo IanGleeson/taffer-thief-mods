@@ -321,6 +321,22 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         return x;
     }
 
+    // Draws a status icon's overlay layer, every frame from the mod's DrawTOverlay: on = in the row,
+    // at this alpha; off = drawn invisibly, out of the row. Once made, an icon's layer is kept until
+    // the scripts end: destroying a layer during play can blank another mod's icon (verified:
+    // destroying layer 1 hid layer 0), and a layer left undrawn for a while comes back once at
+    // full size.
+    function HudIconDraw(layer, id, size, up, alpha, on)
+    {
+        local cw = 853, ch = 480;
+        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
+        local s = size.tointeger();
+        DarkOverlay.UpdateTOverlaySize(layer, s, s);
+        DarkOverlay.UpdateTOverlayPosition(layer, (cw / 2 + (on ? HudRowX(id, s) : 0)).tointeger(), (ch - up - s / 2).tointeger());
+        DarkOverlay.UpdateTOverlayAlpha(layer, on ? alpha : 0);
+        DarkOverlay.DrawTOverlayItem(layer);
+    }
+
     // ---- The family's lists -------------------------------------------------------------------------
     // A tool tells the other mods about itself (each reads its list only if it's installed):
     //   carry: Persistent Equipment carries at most this many to the next mission. Listed even when

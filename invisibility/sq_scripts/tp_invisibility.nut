@@ -130,23 +130,27 @@
 
     // ---- The HUD eye -------------------------------------------------------------
     // One overlay layer made from intrface/TPiv_eye.png, drawn scaled with its alpha set each
-    // frame. It exists only while the potion works. (Overlay layers outlive the scripts, so it's
-    // freed when the scripts end.)
+    // frame. Made at the first draught and kept (drawn invisibly when off) until the scripts end,
+    // when it's freed: overlay layers outlive the scripts.
     iconBm = -1
     iconLayer = -1
     iconAlpha = 0
     iconMade = false
+    iconOn = false           // showing (the layer is kept, and drawn invisibly, while off)
 
     function IconFree()
     {
         if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) {}
         if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {}
-        iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0;
+        iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0; iconOn = false;
     }
+    // The effect is over: the icon leaves the HUD row (its layer stays, see HudIconDraw).
+    function IconOff() { iconOn = false; iconAlpha = 0; }
     function IconMake()
     {
+        iconOn = true;
         if (iconMade || !ICON_ON) return;
-        iconMade = true;               // one try per use
+        iconMade = true;               // one try per mission
         try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
         if (iconBm < 0) { Log("HUD eye picture " + ICON + " not found"); return; }
         try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
@@ -154,14 +158,7 @@
     }
     function IconDraw()
     {
-        if (iconLayer < 0) return;
-        local cw = 853, ch = 480;
-        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
-        local s = ICON_SIZE.tointeger();
-        DarkOverlay.UpdateTOverlaySize(iconLayer, s, s);
-        DarkOverlay.UpdateTOverlayPosition(iconLayer, (cw / 2 + HudRowX(ARCH, s)).tointeger(), (ch - ICON_Y - s / 2).tointeger());
-        DarkOverlay.UpdateTOverlayAlpha(iconLayer, iconAlpha);
-        DarkOverlay.DrawTOverlayItem(iconLayer);
+        if (iconLayer >= 0) HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, iconAlpha, iconOn);
     }
     // The eye's alpha for this much time left (ms): fades in, then over the last WARN seconds it
     // flickers, faster and fainter, until it's gone.
@@ -317,7 +314,7 @@ class TPInvisCtl extends SqRootScript
         foreach (k in ["ivUntil", "ivFrom"]) if (IsDataSet(k)) ClearData(k);
         ::TPInvis.Unhide(self);
         ::TPInvis.NetReport(false);
-        ::TPInvis.IconFree();
+        ::TPInvis.IconOff();
         ::TPInvis.Dbg("worn off:" + ::TPInvis.VisText(self));
         SetOneShotTimer("TPInvisCheck", 0.5, 0);     // (debug: the game has worked it out again)
     }

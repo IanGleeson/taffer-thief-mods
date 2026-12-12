@@ -169,8 +169,8 @@
         return null;
     }
 
-    // ---- The HUD flask: one overlay layer (as the Slow-Fall Potion's feather), drawn while the
-    // blade is coated, with the blows left written beside it.
+    // ---- The HUD flask: one overlay layer (as the Slow-Fall Potion's feather), shown while the
+    // blade is coated, with the blows left written over it. Kept (invisible) once made.
     iconBm = -1
     iconLayer = -1
     iconMade = false
@@ -197,26 +197,27 @@
         try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
         return [cw, ch];
     }
-    // The flask's left edge in the shared HUD row; its room takes in the count beside it.
-    function RowX(s) { return HudRowX(ARCH, s + 14); }
+    // The flask's left edge in the shared HUD row (as wide as the other icons: the count is
+    // written over the flask's lower right corner).
+    function RowX(s) { return HudRowX(ARCH, s); }
     function IconDraw()
     {
-        if (blows <= 0) return;
-        IconMake();
+        if (blows > 0) IconMake();
         if (iconLayer < 0) return;
-        local c = Canvas(), s = ICON_SIZE.tointeger();
         local a = (Engine.SimTime() < flashUntil) ? 255 : 200;
-        DarkOverlay.UpdateTOverlaySize(iconLayer, s, s);
-        DarkOverlay.UpdateTOverlayPosition(iconLayer, (c[0] / 2 + RowX(s)).tointeger(), (c[1] - ICON_Y - s / 2).tointeger());
-        DarkOverlay.UpdateTOverlayAlpha(iconLayer, a);
-        DarkOverlay.DrawTOverlayItem(iconLayer);
+        HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, a, blows > 0);   // kept, invisible, when the coat is gone
     }
     function CountDraw()
     {
         if (blows <= 0 || !ICON_ON) return;
-        local c = Canvas(), s = ICON_SIZE.tointeger();
+        local c = Canvas(), s = ICON_SIZE.tointeger(), t = "" + blows;
+        local tw = t.len() * 6, th = 12;
+        try { local w = int_ref(), h = int_ref(); DarkOverlay.GetStringSize(t, w, h); tw = w.tointeger(); th = h.tointeger(); } catch (e) {}
+        local x = (c[0] / 2 + RowX(s) + s - tw + 1).tointeger(), y = (c[1] - ICON_Y + s / 2 - th + 1).tointeger();
+        DarkOverlay.SetTextColor(0, 0, 0);                  // a shadow, so it reads over the oil
+        DarkOverlay.DrawString(t, x + 1, y + 1);
         DarkOverlay.SetTextColor(226, 232, 244);
-        DarkOverlay.DrawString("" + blows, (c[0] / 2 + RowX(s) + s - 2).tointeger(), (c[1] - ICON_Y - 6).tointeger());
+        DarkOverlay.DrawString(t, x, y);
     }
 }
 
@@ -321,7 +322,7 @@ class TPBlessedOilCtl extends SqRootScript
     function OnTPBlessedOilSpent()
     {
         local b = (IsDataSet("boBlows") ? GetData("boBlows") : 0) - 1;
-        if (b <= 0) { if (IsDataSet("boBlows")) ClearData("boBlows"); b = 0; ::TPOil.IconFree(); }
+        if (b <= 0) { if (IsDataSet("boBlows")) ClearData("boBlows"); b = 0; }
         else SetData("boBlows", b);
         ::TPOil.blows = b;
         ::TPOil.Dbg("holy blow: " + b + " left");

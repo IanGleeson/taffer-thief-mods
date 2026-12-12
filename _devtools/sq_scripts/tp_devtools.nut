@@ -32,7 +32,7 @@
     // cloud, and log for 25 s whether he spots it (the cloud lasts 10 s)
     eyeSmokeTest   = false
     // HUD row test: 3 s after load use the Invisibility, Slow-Fall, Grave Dust and Blessed Oil items
-    // one after another, log the shared icon row, then free the eye and log it again
+    // one after another; log the shared icon row and every icon's layer every 0.5 s
     hudRow         = false
     debug          = true
     autowinSeconds = 0     // was 15 (off while testing the wheel)
@@ -1588,8 +1588,8 @@ class TPDevCtl extends SqRootScript
             } catch (e) { ::TPDev.Log("rope probe ERROR: " + e); }
             return;
         }
-        // HUD row: the four status icons used one after another (eye, feather, skull, flask), then
-        // the eye taken away: the others should close up behind the gem.
+        // HUD row: the four status icons used one after another (eye, feather, skull, flask); the
+        // feather (5 s) and the eye (10 s) wear off and the others should close up behind the gem.
         if (n == "TPDevHudRow") {
             local k = message().data;
             local arches = ["TP_InvisPotion", "TP_SlowFall", "TP_GraveDust", "TP_BlessedOil"];
@@ -1604,19 +1604,47 @@ class TPDevCtl extends SqRootScript
                     Property.SetSimple(o, "StackCount", 2);
                     Container.Add(o, self);
                     SendMessage(o, "FrobInvEnd");
+                    if (arches[k] == "TP_BlessedOil" && Object.Exists(o)) SendMessage(o, "FrobInvEnd");   // 10 blows: the widest count
                     ::TPDev.Log("hud row: used " + arches[k] + "; row" + RowText());
                     SetOneShotTimer("TPDevHudRow", k + 1 < arches.len() ? 0.7 : 2.0, k + 1);
+                    if (k == 0) SetOneShotTimer("TPDevHudProbe", 0.5, 1);
                 } else if (k == arches.len()) {
                     ::TPDev.Log("hud row: all four; row" + RowText());
                     SetOneShotTimer("TPDevHudRow", 8.0, k + 1);
-                } else if (k == arches.len() + 1) {
-                    ::TPInvis.IconFree();
-                    ::TPDev.Log("hud row: eye freed");
-                    SetOneShotTimer("TPDevHudRow", 1.0, k + 1);
+                    // the wheel opened and closed twice, then a look through a scouting orb, while
+                    // the icons show (their layers must survive the others')
+                    SetOneShotTimer("TPDevHudOther", 0.2, 0);
                 } else {
-                    ::TPDev.Log("hud row: after the eye; row" + RowText());
+                    ::TPDev.Log("hud row: eye and feather worn off; row" + RowText());
                 }
             } catch (e) { ::TPDev.Log("hud row ERROR: " + e); }
+            return;
+        }
+        if (n == "TPDevHudOther") {
+            local k = message().data, W = ("TPWheel" in getroottable()) ? ::TPWheel : null;
+            try {
+                if (k == 0 || k == 2) { if (W) W.Open("tools"); ::TPDev.Log("hud other: wheel open " + (W ? W.open : "no wheel") + (W ? " layers " + W.bgLayer + "," + W.ringLayer + "," + W.spinLayer + "," + W.ptrLayer : "")); }
+                else if (k == 1 || k == 3) { if (W) W.Close(false); ::TPDev.Log("hud other: wheel closed"); }
+                else if (k == 4) {
+                    local o = Object.Create(Object.Named(::TPOrb.ARCH));
+                    Container.Add(o, self);
+                    SendMessage(o, "FrobInvEnd");
+                    ::TPDev.Log("hud other: orb thrown");
+                } else if (k == 5) { ::TPDev.Log("hud other: orb lens layer " + ::TPOrb.lensLayer + ", view " + (::TPOrb.view != null)); ::TPOrb.Stop("test"); ::TPDev.Log("hud other: orb view back"); }
+                if (k < 5) SetOneShotTimer("TPDevHudOther", k == 4 ? 1.5 : (k == 1 ? 0.2 : (k == 2 ? 1.0 : 0.5)), k + 1);
+            } catch (e) { ::TPDev.Log("hud other ERROR: " + e); }
+            return;
+        }
+        // HUD row probe: every icon's bitmap/layer handles and alpha, every 0.5 s for 12 s
+        if (n == "TPDevHudProbe") {
+            local k = message().data, t = "";
+            foreach (nm in ["TPInvis", "TPSlow", "TPGDust", "TPOil"]) {
+                if (!(nm in getroottable())) continue;
+                local T = getroottable()[nm];
+                t += " " + nm + " bm " + T.iconBm + " layer " + T.iconLayer + (("iconAlpha" in T) ? " a " + T.iconAlpha : "") + ";";
+            }
+            ::TPDev.Log("hud probe " + (k * 0.5) + "s:" + t);
+            if (k < 24) SetOneShotTimer("TPDevHudProbe", 0.5, k + 1);
             return;
         }
         if (n == "TPDevSlow") {
