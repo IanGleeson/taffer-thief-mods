@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.4.8
+TAFFER'S TOOLS  1.4.9
 =====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
@@ -17,7 +17,7 @@ TAFFER'S TOOLS  1.4.8
     Scouting Orb        - throw it and see from where it lands
   and four for the dead and the beasts:
     Grave Dust          - the undead take you for one of their own for a minute
-    Blessed Oil         - five holy sword blows; zombies cut down stay down
+    Blessed Oil         - a blessed blade for 30 s; zombies cut down stay down
     Votive Candle       - a lit candle the undead keep away from
     Meat Bait           - burricks, spiders and beasts go to it and eat
   A couple of them turn up in each mission, in a chest or footlocker or on
@@ -331,14 +331,15 @@ BLESSED OIL
 --------------------------------------------------------------------------
   WHAT IT DOES
     A flask of oil blessed by the Hammerites, for a blade. Use it to coat
-    your sword, and its next five blows against the undead are holy ones.
-    A zombie cut down by a holy blow stays down instead of getting up again,
-    and haunts go down quicker.
+    your sword, and for thirty seconds every blow it lands on the undead is
+    blessed. A zombie struck by a blessed blow can't rise again: it still
+    has to be cut down with the sword, but then it falls and stays down.
+    Haunts take the holy touch and go down quicker.
 
-    - Only sword blows that land on the undead use the coat up.
-    - A small flask by the light gem shows how many holy blows are left.
-    - A coat holds at most ten blows; a flask is refused while it does, and
-      when you have no sword.
+    - A small flask by the light gem counts the seconds left.
+    - Another flask adds thirty seconds, up to a minute. A flask is refused
+      when the coat already holds a minute, and when you have no sword.
+    - The settings file can make it a coat of five blows instead.
     - Sold in the regular shop from Cragscleft Prison: 3 per mission,
       150 gold each.
 
@@ -483,8 +484,9 @@ SETTINGS
       height and the frosted lens
     tp_gravedust.json - price, stock, when it's sold, how long it lasts, whether hurting one
       ends it for that one, and the HUD skull
-    tp_blessedoil.json - price, stock, when it's sold, blows per flask, how many a coat holds,
-      how strong the holy touch is, its sounds and the HUD flask
+    tp_blessedoil.json - price, stock, when it's sold, how long a coat lasts (or a coat of so
+      many blows instead), how hard a blessed blow wounds a zombie, how strong
+      the holy touch on haunts is, its sounds and the HUD flask
     tp_votive.json - price, stock, when it's sold, how long it burns, the ward's size, how
       fast the undead burn, whether they turn back, and the light
     tp_bait.json - price, stock, when it's sold, how far the smell reaches, how long
@@ -522,4 +524,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [GraveDust], [BlessedOil], [Votive], [Bait], [LevelFinds].
 
-by Taffer - version 1.4.8
+by Taffer - version 1.4.9

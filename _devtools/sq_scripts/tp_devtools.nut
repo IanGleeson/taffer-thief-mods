@@ -34,6 +34,7 @@
     // HUD row test: 3 s after load use the Invisibility, Slow-Fall, Grave Dust and Blessed Oil items
     // one after another; log the shared icon row and every icon's layer every 0.5 s
     hudRow         = false
+    oilProbe       = false   // Blessed Oil checks (tp_devoil.nut): undead spawned ahead and struck, coat/creature/burst/player hits logged
     debug          = true
     autowinSeconds = 0     // was 15 (off while testing the wheel)
     autowinMaps    = ["miss1.mis"]   // only these missions auto-win (empty = all)

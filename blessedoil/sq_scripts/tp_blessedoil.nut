@@ -1,21 +1,27 @@
 // ============================================================================
-//  Blessed Oil  v1.0.0
+//  Blessed Oil  v1.1.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A flask of oil blessed by the Hammerites, for a blade. Use it to coat your
-//  sword: its next five blows against the undead are holy ones. A zombie cut
-//  down by one stays down. A small flask by the light gem shows how many
-//  blows are left.
+//  sword: for thirty seconds every blow it lands on the undead is a blessed
+//  one. A zombie struck by a blessed blow can't rise again once it's cut down,
+//  and haunts take the holy touch. A small flask by the light gem counts the
+//  seconds left. (Settings: a coat of five blows instead of thirty seconds.)
 //
 //  How: a script on every undead watches the blows it takes. A sword blow
-//  (the game's slash from a sword) while the coat lasts adds the holy touch
-//  Holy Water gives (the game's own holy stimulus), which is what keeps a
-//  zombie from getting up again, and uses up one blow.
+//  (the game's slash from a sword) while the coat lasts:
+//   - on a zombie: its Slay Result becomes Normal (zombies have "No Effect",
+//     and their ZombieRegen script stands them up again or, on holy damage,
+//     bursts them into flying parts), plus a small wound. The sword then kills
+//     it like any creature: it falls and the body stays. No holy damage, so no
+//     burst next to the player.
+//   - on other undead (haunts): the holy touch Holy Water gives (the game's own
+//     holy stimulus).
 //
 //  Co-op (Taffer's Co-op): each player coats their own blade. The client's sword
 //  blows reach the host's game blamed on the client's avatar; the client tells
-//  the host how many holy blows it has (every second), the host's game makes
-//  the blow holy there and tells the client to use one up.
+//  the host how long (or how many blows) its coat has left, every second; the
+//  host's game blesses the blow there and tells the client (a blow coat uses one up).
 //
 //  Sold in the regular shop from Cragscleft, the first mission with undead.
 //
@@ -24,7 +30,7 @@
 
 ::TPOil <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.1.0"
     TAG     = "BlessedOil"   // log prefix
     ENABLED = true           // false: this part is switched off (settings file)
 
@@ -34,8 +40,12 @@
         price          = ["PRICE", "int", 0, 100000]
         shopFrom       = ["REGULAR_FROM", "mission"]
         shopStack      = ["REGULAR_STACK", "int", 0, 99]
+        coatBy         = ["COAT_BY", "text"]
+        coatSeconds    = ["COAT_SECONDS", "num", 1, 3600]
+        maxSeconds     = ["MAX_SECONDS", "num", 1, 7200]
         blowsPerFlask  = ["BLOWS", "int", 1, 100]
         maxBlows       = ["MAX_BLOWS", "int", 1, 500]
+        woundDamage    = ["WOUND", "num", 0, 100]
         holyStrength   = ["HOLY", "num", 0.1, 100]
         useSound       = ["USE_SOUND", "text"]
         hitSound       = ["HIT_SOUND", "text"]
@@ -52,12 +62,18 @@
     PRICE         = 150
     REGULAR_FROM  = 3        // campaign position: Cragscleft
     REGULAR_STACK = 3
-    BLOWS         = 5        // holy blows from one flask
-    MAX_BLOWS     = 10       // a coat holds at most this many (a flask is refused when it's full)
-    HOLY          = 9.0      // strength of the holy stimulus per blow: 9 does ~14 damage to an undead that is fighting you
-                             // (3 did only on an unaware one, through the game's sneak-attack bonus); tested
+    COAT_BY       = "time"   // "time": a flask coats the blade for COAT_SECONDS; "blows": for BLOWS blows
+    COAT_SECONDS  = 30.0     // time coat: seconds one flask adds (as long as Holy Water blesses water arrows)
+    MAX_SECONDS   = 60.0     // ...a coat holds at most this long (a flask is refused when it's full)
+    BLOWS         = 5        // blow coat: blessed blows from one flask
+    MAX_BLOWS     = 10       // ...a coat holds at most this many
+    WOUND         = 1.0      // a blessed blow on a zombie: extra slash damage on top of the sword's (a zombie has 12 hit
+                             // points and a sword blow does about 10 to one that is fighting you: two blows; an unaware
+                             // one takes the sneak-attack bonus and falls to one)
+    HOLY          = 9.0      // a blessed blow on other undead (haunts): strength of the holy stimulus; 9 does ~14 damage
+                             // to one that is fighting you (3 did only on an unaware one, through the sneak-attack bonus)
     USE_SOUND     = "frob_holyX"     // game sound when you coat the blade ("" = none)
-    HIT_SOUND     = "holyarrow_hit"  // game sound at a holy blow ("" = none)
+    HIT_SOUND     = "holyarrow_hit"  // game sound at a blessed blow ("" = none)
     ICON_Y        = 16.0     // HUD flask: up from the screen's bottom edge (the canvas is 480 tall; it sits in the shared row right of the light gem)
     ICON_SIZE     = 26.0     // ...and its size
     ICON_ON       = true     // false: no HUD flask
@@ -68,14 +84,23 @@
     MODEL = "tpboil"         // obj/tpboil.bin (+ obj/txt16/TPboil.png)
     ICON  = "TPbo_flask"     // intrface/TPbo_flask.png
     NAME  = "Blessed Oil"
-    DESC  = "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and its next five blows against the undead are holy ones. A zombie cut down by one stays down. The flask by the light gem shows how many blows are left."
+    DESC  = ""               // "" = the text below for the coat chosen (filled in once the settings are read)
+    DESC_TIME  = "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and for thirty seconds every blow it lands on the undead is blessed. A zombie struck by a blessed blow stays down once it's cut down. The flask by the light gem counts the seconds left."
+    DESC_BLOWS = "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and its next five blows against the undead are blessed. A zombie struck by a blessed blow stays down once it's cut down. The flask by the light gem shows how many blows are left."
+    WHEEL_BLOWS = "Coats your sword for five blows: a zombie it strikes stays down once it's cut down, and haunts take the holy touch."
+    function ByTime() { return COAT_BY != "blows"; }
 
     QV_STOCKED = "tp_boil_stocked"    // mission: regular shop stocked
 
     player = 0
-    blows = 0        // a copy of the player's "boBlows" (the coat), for the undead's scripts
-    // co-op, on the host's game: the other player's coat as last reported (blows, how many "used one"
-    // messages they had had by then, when it came) and how many such messages we've sent
+    blows = 0        // blow coat: a copy of the player's "boBlows", for the undead's scripts
+    until = 0        // time coat: a copy of the player's "boUntil" (sim ms the coat runs out)
+    function Left() { local l = until - Engine.SimTime(); return l > 0 ? l : 0; }    // time coat: ms left
+    function Coated() { return ByTime() ? Left() > 0 : blows > 0; }
+    // co-op, on the host's game: the other player's coat as last reported (blows, or ms left for a time
+    // coat ("t" in pMode), how many "used one" messages they had had by then, when it came) and how many
+    // such messages we've sent
+    pMode = "b"
     pBlows = 0
     pAck = 0
     pSeen = -100000
@@ -89,6 +114,12 @@
         if (pAck > pSent) pSent = pAck;                 // their count outlived ours (a reload)
         local n = pBlows - (pSent - pAck);
         return n > 0 ? n : 0;
+    }
+    function PartnerCoated()
+    {
+        local age = Engine.SimTime() - pSeen;
+        if (pMode == "t") return age <= 3000 && pBlows - age > 0;
+        return PartnerBlows() > 0;
     }
 
     // ---- Archetype setup (the archetype itself is created by tp_blessedoil.dml) --
@@ -132,27 +163,43 @@
     }
     function Say(text) { try { DarkUI.TextMessage(text, 0, 3000); } catch (e) { Dbg("message: " + e); } }
 
-    // A blow on an undead (from its script, `script` = that script): a coated sword's becomes holy.
+    // A blow on an undead (from its script, `script` = that script): a coated sword's is blessed.
     function Blow(victim, kind, culprit, script)
     {
         try {
-            if (::TPNet.On() && culprit != 0 && culprit == ::TPNet.Partner()) Dbg("co-op: the other player's blow on " + victim + ", kind " + kind + ", holds " + PartnerWeapon() + ", coat " + PartnerBlows());
+            if (::TPNet.On() && culprit != 0 && culprit == ::TPNet.Partner()) Dbg("co-op: the other player's blow on " + victim + ", kind " + kind + ", holds " + PartnerWeapon() + ", coat " + (PartnerCoated() ? "on" : "off"));
             local whose = SwordBlow(victim, kind, culprit);
             if (whose == null) return null;
             local p = player != 0 ? player : Object.Named("Player");
             if (whose == "me") {
-                blows--;                                  // at once: two blows in one frame count twice
+                if (!ByTime()) blows--;                   // at once: two blows in one frame count twice
                 flashUntil = Engine.SimTime() + 400;
             } else pSent++;
             // (the other player's: no source - this game refuses script damage put down to their avatar)
-            ActReact.Stimulate(victim, Object.Named("HolyStim"), HOLY.tofloat(), whose == "me" ? p : 0);
+            local src = whose == "me" ? p : 0, hp0 = Property.Get(victim, "HitPoints");
+            if (IsZombie(victim)) {
+                // a normal death from now on: no getting up, no burst (see the top of the file)
+                if (!Property.Possessed(victim, "SlayResult") || Property.Get(victim, "SlayResult") != 0) {
+                    Property.Add(victim, "SlayResult");
+                    Property.SetSimple(victim, "SlayResult", 0);
+                }
+                // the wound (its Damage message comes back here: not a sword's, so not a blessed blow)
+                if (WOUND > 0) Damage.Damage(victim, src, WOUND.tofloat(), Object.Named("SlashStim"));
+            } else ActReact.Stimulate(victim, Object.Named("HolyStim"), HOLY.tofloat(), src);
             if (HIT_SOUND != "") try { Sound.PlaySchemaAtObject(victim, Object.Named(HIT_SOUND), victim); } catch (e) {}
-            if (whose == "me") { if (p != 0) script.SendMessage(p, "TPBlessedOilSpent"); }
+            if (whose == "me") { if (p != 0 && !ByTime()) script.SendMessage(p, "TPBlessedOilSpent"); }
             else if (p != 0) script.SendMessage(p, "TPBlessedOilNetOut", format("%d %d %d", victim.tointeger(), pSent, Engine.SimTime()));
-            Dbg("holy blow (" + whose + ") on " + victim + " (" + Object.GetName(Object.Archetype(victim)) + "), hp now " + Property.Get(victim, "HitPoints"));
+            Dbg("blessed blow (" + whose + ") on " + victim + " (" + Object.GetName(Object.Archetype(victim)) + "), hp " + hp0 + " -> " + Property.Get(victim, "HitPoints"));
             return whose;
         } catch (e) { Log("ERROR (blow): " + e); }
         return null;
+    }
+
+    // A zombie: the game's zombies (they get up again after a sword kills them)
+    function IsZombie(o)
+    {
+        local zt = Object.Named("ZombieTypes");
+        return zt != 0 && Object.InheritsFrom(o, zt);
     }
 
     // A blow landed on an undead (its script calls this): whose sword was it, and is that blade
@@ -161,20 +208,20 @@
     // client holds a sword counts as a sword blow.
     function SwordBlow(victim, kind, culprit)
     {
-        if (culprit == 0 || ::TPNet.Client()) return null;    // the host's game makes blows holy, for both
+        if (culprit == 0 || ::TPNet.Client()) return null;    // the host's game blesses blows, for both
         local slash = Object.Named("SlashStim"), sw = Object.Named("Swords");
-        if (kind == slash && blows > 0 && sw != 0 && Object.Exists(culprit) && Object.InheritsFrom(culprit, sw)) return "me";
+        if (kind == slash && Coated() && sw != 0 && Object.Exists(culprit) && Object.InheritsFrom(culprit, sw)) return "me";
         if (::TPNet.On() && culprit == ::TPNet.Partner() && (kind == slash || kind == 0)
-            && PartnerWeapon() == "sword" && PartnerBlows() > 0) return "partner";
+            && PartnerWeapon() == "sword" && PartnerCoated()) return "partner";
         return null;
     }
 
     // ---- The HUD flask: one overlay layer (as the Slow-Fall Potion's feather), shown while the
-    // blade is coated, with the blows left written over it. Kept (invisible) once made.
+    // blade is coated, with the seconds (or blows) left written over it. Kept (invisible) once made.
     iconBm = -1
     iconLayer = -1
     iconMade = false
-    flashUntil = 0           // a holy blow: the flask brightens for a moment
+    flashUntil = 0           // a blessed blow: the flask brightens for a moment
 
     function IconFree()
     {
@@ -202,15 +249,16 @@
     function RowX(s) { return HudRowX(ARCH, s); }
     function IconDraw()
     {
-        if (blows > 0) IconMake();
+        local on = Coated();
+        if (on) IconMake();
         if (iconLayer < 0) return;
         local a = (Engine.SimTime() < flashUntil) ? 255 : 200;
-        HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, a, blows > 0);   // kept, invisible, when the coat is gone
+        HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, a, on);   // kept, invisible, when the coat is gone
     }
     function CountDraw()
     {
-        if (blows <= 0 || !ICON_ON) return;
-        local c = Canvas(), s = ICON_SIZE.tointeger(), t = "" + blows;
+        if (!ICON_ON || !Coated()) return;
+        local c = Canvas(), s = ICON_SIZE.tointeger(), t = "" + (ByTime() ? (Left() + 999) / 1000 : blows);
         local tw = t.len() * 6, th = 12;
         try { local w = int_ref(), h = int_ref(); DarkOverlay.GetStringSize(t, w, h); tw = w.tointeger(); th = h.tointeger(); } catch (e) {}
         local x = (c[0] / 2 + RowX(s) + s - tw + 1).tointeger(), y = (c[1] - ICON_Y + s / 2 - th + 1).tointeger();
@@ -230,12 +278,20 @@
     if ("settings" in cfg) ::TPConfig.Apply("[BlessedOil]", ::TPOil, ::TPOil.SETTINGS, cfg.settings);
     ::TPOil.ApplyMarket();
     if (::TPOil.MAX_BLOWS < ::TPOil.BLOWS) ::TPOil.MAX_BLOWS = ::TPOil.BLOWS;
+    if (::TPOil.MAX_SECONDS < ::TPOil.COAT_SECONDS) ::TPOil.MAX_SECONDS = ::TPOil.COAT_SECONDS;
+    if (::TPOil.COAT_BY != "time" && ::TPOil.COAT_BY != "blows") {
+        ::TPOil.Log("settings: \"coatBy\" must be \"time\" or \"blows\" - using \"time\"");
+        ::TPOil.COAT_BY = "time";
+    }
+    if (::TPOil.DESC == "") ::TPOil.DESC = ::TPOil.ByTime() ? ::TPOil.DESC_TIME : ::TPOil.DESC_BLOWS;
 }
 
 // The family's lists: Black Market offers, Persistent Equipment (carries 3), Found in the Levels
 // (weight 2, one or two at a time), and Weapon Wheel+'s tools wheel next to the Holy Water.
 ::TPOil.RegisterTool(3, [2, 1, 2], { wheel = "tools", after = ["tp_gravedust", "holyh2o"], key = "tp_blessedoil", works = [0, 0, 2],
-    desc = "Coats your sword: its next five blows against the undead are holy ones, and a zombie cut down by one stays down." });
+    desc = "Coats your sword for thirty seconds: a zombie it strikes stays down once it's cut down, and haunts take the holy touch." });
+if (!::TPOil.ByTime() && ("TPWheelRegistry" in getroottable()) && ("tp_blessedoil" in ::TPWheelRegistry))
+    ::TPWheelRegistry.tp_blessedoil.desc = ::TPOil.WHEEL_BLOWS;   // (no wheel picture for this text: the wheel writes it)
 
 // On the flask (set by tp_blessedoil.dml): using it from the inventory coats the sword.
 class TPBlessedOilFlask extends ::TPItemScript
@@ -252,7 +308,8 @@ class TPBlessedOilFlask extends ::TPItemScript
 }
 
 // On the player (set by tp_blessedoil.dml via metaproperty TP_BOilMP). The coat is its script data
-// "boBlows" (saved with the game), copied to ::TPOil.blows for the undead's scripts.
+// (saved with the game): "boUntil" (time coat: sim ms it runs out) or "boBlows" (blow coat), copied
+// to ::TPOil.until / ::TPOil.blows for the undead's scripts.
 class TPBlessedOilCtl extends SqRootScript
 {
     constructor()
@@ -267,6 +324,7 @@ class TPBlessedOilCtl extends SqRootScript
     {
         ::TPOil.player = self;
         ::TPOil.blows = IsDataSet("boBlows") ? GetData("boBlows") : 0;
+        ::TPOil.until = IsDataSet("boUntil") ? GetData("boUntil") : 0;
         if (::TPNet.Client()) {                         // one report chain (BeginScript can come several times)
             local g = (IsDataSet("boCoatGen") ? GetData("boCoatGen") : 0) + 1;
             SetData("boCoatGen", g);
@@ -275,7 +333,8 @@ class TPBlessedOilCtl extends SqRootScript
     }
     function OnEndScript() { ::TPOil.IconFree(); }
 
-    // co-op, on the client's game: our coat to the host every second ("<blows> <used-one messages had> <weapon>")
+    // co-op, on the client's game: our coat to the host every second ("<blows or ms left> <used-one
+    // messages had> <weapon> <b|t>")
     function OnTimer()
     {
         local m = message();
@@ -284,19 +343,20 @@ class TPBlessedOilCtl extends SqRootScript
             if (::TPNet.Client()) {
                 local w = "?";
                 try { if ("TfcWeaponKind" in getroottable()) w = ::TfcWeaponKind(); } catch (e) {}
-                ::TPNet.Send("TPOilCoat", format("%d %d %s", ::TPOil.blows, IsDataSet("boAck") ? GetData("boAck") : 0, w));
+                local T = ::TPOil;
+                ::TPNet.Send("TPOilCoat", format("%d %d %s %s", T.ByTime() ? T.Left() : T.blows, IsDataSet("boAck") ? GetData("boAck") : 0, w, T.ByTime() ? "t" : "b"));
                 SetOneShotTimer("TPOilCoatTick", 1.0, m.data);
             }
         } else if (m.name == "TPOilSpentNet") ::TPNet.Send(m.name, m.data);    // SendEvent's repeats
     }
-    // co-op, on the host's game: the other player's blow was made holy: tell them (TPOilSpentNet)
+    // co-op, on the host's game: the other player's blow was blessed: tell them (TPOilSpentNet)
     function OnTPBlessedOilNetOut() { ::TPNet.SendEvent(this, "TPOilSpentNet", message().data); }
-    // co-op, on the client's game: the host's game made one of our blows holy
+    // co-op, on the client's game: the host's game blessed one of our blows
     function OnTPBlessedOilNetSpent()
     {
         SetData("boAck", (IsDataSet("boAck") ? GetData("boAck") : 0) + 1);
         ::TPOil.flashUntil = Engine.SimTime() + 400;
-        OnTPBlessedOilSpent();
+        if (!::TPOil.ByTime()) OnTPBlessedOilSpent();
         local v = message().data;
         if (::TPOil.HIT_SOUND != "" && v != 0 && Object.Exists(v))
             try { Sound.PlaySchemaAtObject(self, Object.Named(::TPOil.HIT_SOUND), v); } catch (e) {}
@@ -304,33 +364,42 @@ class TPBlessedOilCtl extends SqRootScript
 
     function OnTPBlessedOilUse()
     {
-        local T = ::TPOil, flask = message().data, now = IsDataSet("boBlows") ? GetData("boBlows") : 0;
+        local T = ::TPOil, flask = message().data;
         if (!T.HasSword(self)) { T.Say("You have no sword to coat."); return; }
-        if (now >= T.MAX_BLOWS) { T.Say("Your blade is already well coated."); return; }
+        local full = T.ByTime() ? T.Left() >= T.MAX_SECONDS * 1000 - 1000 : T.blows >= T.MAX_BLOWS;
+        if (full) { T.Say("Your blade is already well coated."); return; }
         local n = 1;
         try { n = Property.Get(flask, "StackCount"); } catch (e) {}
         if (n > 1) Property.SetSimple(flask, "StackCount", n - 1);
         else Object.Destroy(flask);
-        local b = now + T.BLOWS;
-        if (b > T.MAX_BLOWS) b = T.MAX_BLOWS;
-        SetData("boBlows", b);
-        T.blows = b;
+        if (T.ByTime()) {
+            local now = Engine.SimTime(), left = T.Left() + (T.COAT_SECONDS * 1000).tointeger(), most = (T.MAX_SECONDS * 1000).tointeger();
+            if (left > most) left = most;
+            T.until = now + left;
+            SetData("boUntil", T.until);
+            T.Dbg("blade coated: " + (left / 1000) + " s");
+        } else {
+            local b = T.blows + T.BLOWS;
+            if (b > T.MAX_BLOWS) b = T.MAX_BLOWS;
+            SetData("boBlows", b);
+            T.blows = b;
+            T.Dbg("blade coated: " + b + " blessed blows");
+        }
         if (T.USE_SOUND != "") try { Sound.PlaySchemaAmbient(self, T.USE_SOUND); } catch (e) { T.Dbg("use sound: " + e); }
-        T.Dbg("blade coated: " + b + " holy blows");
     }
-    // a holy blow landed (from the undead's script)
+    // a blessed blow landed (from the undead's script; blow coat only)
     function OnTPBlessedOilSpent()
     {
         local b = (IsDataSet("boBlows") ? GetData("boBlows") : 0) - 1;
         if (b <= 0) { if (IsDataSet("boBlows")) ClearData("boBlows"); b = 0; }
         else SetData("boBlows", b);
         ::TPOil.blows = b;
-        ::TPOil.Dbg("holy blow: " + b + " left");
+        ::TPOil.Dbg("blessed blow: " + b + " left");
     }
 }
 
 // On every undead (tp_blessedoil.dml puts it on the "Undead" archetype): a sword blow while the
-// blade is coated becomes a holy one.
+// blade is coated is a blessed one.
 class TPBlessedOilUndead extends SqRootScript
 {
     function OnDamage() { local m = message(); ::TPOil.Blow(self, m.kind, m.culprit, this); }
@@ -349,8 +418,9 @@ class TPBOilNetRecv extends SqRootScript
         local T = ::TPOil;
         T.pBlows = w[0].tointeger(); T.pAck = w[1].tointeger(); T.pSeen = Engine.SimTime();
         if (w.len() >= 3) T.pWeap = w[2];
+        T.pMode = (w.len() >= 4 && w[3] == "t") ? "t" : "b";
     }
-    // on the client's game: the host's game made one of our blows holy ("<undead> <count> <time>")
+    // on the client's game: the host's game blessed one of our blows ("<undead> <count> <time>")
     function OnTPOilSpentNet()
     {
         local d = message().data;

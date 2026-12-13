@@ -95,7 +95,7 @@ ITEMS = [
      'desc': '=For a minute the undead take you for one of their own. Hurt one and that one knows you again.',
      'yaw': 210},
     {'key': 'tp_blessedoil', 'model': 'tpboil', 'own_tex': 'TPboil.png', 'name': '=Blessed Oil',
-     'desc': '=Coats your sword: its next five blows against the undead are holy ones, and a zombie cut down by one stays down.',
+     'desc': '=Coats your sword for thirty seconds: a zombie it strikes stays down once it's cut down, and haunts take the holy touch.',
      'yaw': 200},
     {'key': 'tp_votive', 'model': 'tpvotive', 'own_tex': 'TPvotive.png', 'name': '=Votive Candle',
      'desc': '=Set it down lit. For a minute the undead keep away from it, and one that comes close burns and turns back.',

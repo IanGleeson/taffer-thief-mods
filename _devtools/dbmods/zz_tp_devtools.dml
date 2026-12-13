@@ -9,6 +9,7 @@ CreateArch "MetaProperty" "TP_DevMP"
 	+ObjProp "Scripts"
 	{
 		"Script 0" "TPDevCtl"
+		"Script 1" "TPDevOilProbe"
 		"Don't Inherit" FALSE
 	}
 }

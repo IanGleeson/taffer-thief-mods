@@ -67,7 +67,7 @@ BUNDLE_INTRO = {
     Scouting Orb        - throw it and see from where it lands
   and four for the dead and the beasts:
     Grave Dust          - the undead take you for one of their own for a minute
-    Blessed Oil         - five holy sword blows; zombies cut down stay down
+    Blessed Oil         - a blessed blade for 30 s; zombies cut down stay down
     Votive Candle       - a lit candle the undead keep away from
     Meat Bait           - burricks, spiders and beasts go to it and eat
   A couple of them turn up in each mission, in a chest or footlocker or on
@@ -115,7 +115,7 @@ CONFIG = {
     'invisibility': ('tp_invisibility.json', "price, stock, when it's sold, how long it lasts and the HUD eye", '"seconds": 15'),
     'scoutorb':     ('tp_scoutorb.json', "price, stock, when they're sold, how hard you throw it, the view's\n  height and the frosted lens", '"lens": false'),
     'gravedust':    ('tp_gravedust.json', "price, stock, when it's sold, how long it lasts, whether hurting one\n  ends it for that one, and the HUD skull", '"seconds": 90'),
-    'blessedoil':   ('tp_blessedoil.json', "price, stock, when it's sold, blows per flask, how many a coat holds,\n  how strong the holy touch is, its sounds and the HUD flask", '"blowsPerFlask": 8'),
+    'blessedoil':   ('tp_blessedoil.json', "price, stock, when it's sold, how long a coat lasts (or a coat of so\n  many blows instead), how hard a blessed blow wounds a zombie, how strong\n  the holy touch on haunts is, its sounds and the HUD flask", '"coatSeconds": 45'),
     'votive':       ('tp_votive.json', "price, stock, when it's sold, how long it burns, the ward's size, how\n  fast the undead burn, whether they turn back, and the light", '"light": 0'),
     'bait':         ('tp_bait.json', "price, stock, when it's sold, how far the smell reaches, how long\n  they eat, which creatures come, whether they look up while eating, and\n  how long an untouched bait keeps calling", '"smellRadius": 60'),
     'treasurenotes': ('tp_treasurenotes.json', "whether notes are sold in the shop and put in the levels, and the\n  shop prices", '"priceScale": 50'),
@@ -748,14 +748,15 @@ SELECTING IT
   - Without it: cycle to it with the next/previous item keys."""),
 'blessedoil': ("BlessedOil", """WHAT IT DOES
   A flask of oil blessed by the Hammerites, for a blade. Use it to coat
-  your sword, and its next five blows against the undead are holy ones.
-  A zombie cut down by a holy blow stays down instead of getting up again,
-  and haunts go down quicker.
+  your sword, and for thirty seconds every blow it lands on the undead is
+  blessed. A zombie struck by a blessed blow can't rise again: it still
+  has to be cut down with the sword, but then it falls and stays down.
+  Haunts take the holy touch and go down quicker.
 
-  - Only sword blows that land on the undead use the coat up.
-  - A small flask by the light gem shows how many holy blows are left.
-  - A coat holds at most ten blows; a flask is refused while it does, and
-    when you have no sword.
+  - A small flask by the light gem counts the seconds left.
+  - Another flask adds thirty seconds, up to a minute. A flask is refused
+    when the coat already holds a minute, and when you have no sword.
+  - The settings file can make it a coat of five blows instead.
   - Sold in the regular shop from Cragscleft Prison: 3 per mission,
     {price} gold each.
 

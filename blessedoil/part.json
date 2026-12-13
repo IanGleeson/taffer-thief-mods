@@ -1,6 +1,6 @@
 {
 	"title": "Blessed Oil",
 	"author": "Taffer",
-	"version": "1.0.0",
-	"description": "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and its next five blows against the undead are holy ones: a zombie cut down by one stays down instead of getting up again. A small flask by the light gem shows how many blows are left. Every part of it can be changed in its settings file. Sold in the shop from Cragscleft (150 gold). With Weapon Wheel+ it gets a slot on the action wheels."
+	"version": "1.1.0",
+	"description": "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and for thirty seconds every blow it lands on the undead is blessed: a zombie it strikes stays down once it's cut down instead of getting up again, and haunts take the holy touch. A small flask by the light gem counts the seconds left. Every part of it can be changed in its settings file, including a coat of five blows instead of thirty seconds. Sold in the shop from Cragscleft (150 gold). With Weapon Wheel+ it gets a slot on the action wheels."
 }
