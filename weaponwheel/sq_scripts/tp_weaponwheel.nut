@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.1.2
+//  Weapon Wheel+  v1.1.5
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -28,7 +28,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.1.3"
+    VERSION = "1.1.5"
     TAG     = "WeaponWheel"   // log prefix
 
     // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
@@ -535,7 +535,18 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         open = false;
         if (choose && sel >= 0) {
             local s = slots[sel];
-            try { DarkUI.InvSelect(s.obj); Dbg("selected " + s.def.label); }
+            // After clear_item (the Backspace key, or a mod putting the item away) the game still counts the item as
+            // selected and ignores InvSelect on it; its select command (no toggle, unlike the F-keys) takes it out.
+            try {
+                if (DarkUI.InvItem() == s.obj) {
+                    Debug.Command("inv_select", Object.GetName(Object.Archetype(s.obj)));
+                    // inv_select sends no InvSelect: tell the AutoTool mod (if loaded) the item is in hand again, or its
+                    // clean-up after a lock opens keeps putting it away for up to 10 s
+                    if (("g_AutoToolAway" in getroottable()) && (s.obj in ::g_AutoToolAway)) delete ::g_AutoToolAway[s.obj];
+                }
+                else DarkUI.InvSelect(s.obj);
+                Dbg("selected " + s.def.label);
+            }
             catch (e) { Log("ERROR selecting " + s.def.label + ": " + e); }
         }
         sel = -1;
