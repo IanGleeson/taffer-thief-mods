@@ -56,6 +56,7 @@
     oggTest        = false
     mboxCheck      = false   // 2.5 s after a mission start: measure the surface under every music box, then show each (camera) 4 s
     mboxAway       = false   // Bafford: beside box 0, away at box 1, back; then wind box 0 and do it again (audio meter test)
+    fadeSweep      = []      // distance sweep variants (audio meter test), e.g. ["S:tpmb_tone", "C:tpmbt_v0@2.0"] - see TPDevSweep
     soundProbe     = false   // 3 s after load: tune / vanilla sounds played several ways, 2 s each (audio meter test)
     // flare probe: 3 s after load, a lit flare 5 ft ahead for 10 s (light, sparks, sound), visibility logged
     flareTest      = false
@@ -1512,6 +1513,10 @@ class TPDevCtl extends SqRootScript
             ::TPDevAwayArmed <- true;
             SetOneShotTimer("TPDevAway", 2.5, 0);
         }
+        if (("fadeSweep" in ::TP_DEV) && ::TP_DEV.fadeSweep.len() > 0 && !("TPDevSweepArmed" in getroottable())) {
+            ::TPDevSweepArmed <- true;
+            SetOneShotTimer("TPDevSweep", 3.0, 0);
+        }
         if (("soundProbe" in ::TP_DEV) && ::TP_DEV.soundProbe && !("TPDevSndArmed" in getroottable())) {
             ::TPDevSndArmed <- true;
             SetOneShotTimer("TPDevSnd", 3.0, 0);
@@ -1926,6 +1931,79 @@ class TPDevCtl extends SqRootScript
                 ::TPDev.Log("mbox away step " + k + (k == 1 || k == 4 ? " away" : " near") + (k == 3 ? " (wound)" : ""));
                 if (k < 6) SetOneShotTimer("TPDevAway", (k == 4 && ("awaySecs" in ::TP_DEV)) ? ::TP_DEV.awaySecs : 5.0, k + 1);
             } catch (x) { ::TPDev.Log("mbox away ERROR: " + x); }
+            return;
+        }
+        if (n == "TPDevSweep") {
+            // distance sweep (audio meter test): for each variant in TP_DEV.fadeSweep a looping sound on a
+            // marker at eye height that steps away from Garrett along the most open heading. Variants:
+            // "S:sample" = PlayAtObject loop, "C:schema" = PlaySchemaAtObject, "C:schema@2.0" = with SchAttFac 2.0,
+            // "A:schema@radius" = AmbientHacked on the marker. Log: "sweep <v> d <ft>" at each step.
+            local k = message().data, P = ::TPDev, D = ("sweepDists" in ::TP_DEV) ? ::TP_DEV.sweepDists
+                : [3, 5, 8, 11, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, 90, 100, 115, 130, 150];
+            local hold = ("sweepHold" in ::TP_DEV) ? ::TP_DEV.sweepHold : 1.0;
+            try {
+                if (k == 0) {                          // the most open heading from Garrett's eyes
+                    local cp = Camera.GetPosition(), best = 0.0, bh = 0.0, be = 0.0, hit = vector();
+                    foreach (el in [0.0, 15.0, 30.0, 45.0, 60.0]) for (local i = 0; i < 24; i++) {
+                        local h = i * 15.0 * PI / 180.0, e = el * PI / 180.0;
+                        local u = vector(cos(h) * cos(e), sin(h) * cos(e), sin(e));
+                        local far = vector(cp.x + u.x * 400.0, cp.y + u.y * 400.0, cp.z + u.z * 400.0), d = 400.0;
+                        if (Engine.PortalRaycast(cp, far, hit)) { local dx = hit.x - cp.x, dy = hit.y - cp.y, dz = hit.z - cp.z; d = sqrt(dx * dx + dy * dy + dz * dz); }
+                        if (d > best) { best = d; bh = h; be = e; }
+                    }
+                    P.sweep <- { eye = cp, h = bh, e = be, free = best, v = 0, i = -1, m = 0 };
+                    P.sweep.At <- function(d) { return vector(eye.x + cos(h) * cos(e) * d, eye.y + sin(h) * cos(e) * d, eye.z + sin(e) * d); };
+                    for (local i = 0; i < 20; i++) { local b = Object.Named("TPMusicBox" + i); if (b != 0) try { Sound.Halt(b); } catch (e) {} }
+                    P.Log(format("sweep: heading %.0f deg, elevation %.0f deg, open %.1f ft", bh * 180.0 / PI, be * 180.0 / PI, best));
+                }
+                local S = P.sweep, V = ::TP_DEV.fadeSweep;
+                if (S.v >= V.len()) { P.Log("sweep: done"); return; }
+                local spec = V[S.v], kind = spec.slice(0, 1), rest = spec.slice(2), arg = null;
+                local at = rest.find("@");
+                if (at != null) { arg = rest.slice(at + 1).tofloat(); rest = rest.slice(0, at); }
+                if (S.i == -1) {                        // marker at the first distance (a sound can't start on it this frame)
+                    S.m = Object.BeginCreate(Object.Named("Marker"));
+                    local d0 = D[0];
+                    Object.Teleport(S.m, S.At(d0), vector());
+                    Object.EndCreate(S.m);
+                    S.i = -2;
+                    SetOneShotTimer("TPDevSweep", 0.5, 1);
+                    return;
+                }
+                if (S.i == -2) {                        // start this variant
+                    local r = null;
+                    if (kind == "S") r = Sound.PlayAtObject(self, rest, S.m, ::TPMBox.LoopFlag());
+                    else if (kind == "C") {
+                        local sc = Object.Named(rest);
+                        if (arg != null) { Property.SetSimple(sc, "SchAttFac", arg); }
+                        r = Sound.PlaySchemaAtObject(self, sc, S.m);
+                        r = "" + r + " (schema " + sc + ", SchAttFac " + (Property.Possessed(sc, "SchAttFac") ? Property.Get(sc, "SchAttFac") : "-") + ")";
+                    } else if (kind == "A") {
+                        Property.Set(S.m, "AmbientHacked", "Radius", arg.tointeger());
+                        Property.Set(S.m, "AmbientHacked", "Override Volume", 0);
+                        Property.Set(S.m, "AmbientHacked", "Schema Name", rest);
+                        r = "ambient radius " + Property.Get(S.m, "AmbientHacked", "Radius");
+                    }
+                    P.Log("sweep " + spec + " start -> " + r);
+                    S.i = 0;
+                    P.Log("sweep " + spec + " d " + D[0]);
+                    SetOneShotTimer("TPDevSweep", 1.0 + hold, 1);
+                    return;
+                }
+                S.i++;
+                if (S.i < D.len()) {
+                    local d = D[S.i] < S.free - 2.0 ? D[S.i] : S.free - 2.0;
+                    Object.Teleport(S.m, S.At(d), vector());
+                    P.Log("sweep " + spec + " d " + d);
+                    SetOneShotTimer("TPDevSweep", hold, 1);
+                    return;
+                }
+                try { Sound.Halt(S.m); } catch (e) {}
+                Object.Destroy(S.m);
+                P.Log("sweep " + spec + " end (gap)");
+                S.v++; S.i = -1;
+                SetOneShotTimer("TPDevSweep", 2.0, 1);
+            } catch (e) { P.Log("sweep ERROR: " + e); }
             return;
         }
         if (n == "TPDevSnd") {
