@@ -69,6 +69,39 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
             try { Property.Remove(o, p); } catch (e) {}
     }
 
+    // ---- Remote views ---------------------------------------------------------------------------
+    // A point to look from with Camera.DynamicAttach. Mouse look turns the view only if the object
+    // it rides on has a physics model: the engine then turns that object (exe 0x1958F0). With none
+    // (a bare Marker) the view stays locked and the mouse turns Garrett instead. So the point gets a
+    // small sphere that doesn't fall, collide or move.
+    function LookPoint(name, at, heading)
+    {
+        local o = Object.BeginCreate(Object.Named("Marker"));
+        try { Object.SetName(o, name); } catch (e) {}
+        Object.Teleport(o, at, vector(0, 0, heading));
+        try {
+            Property.Set(o, "PhysType", "Type", 1);                // sphere
+            Property.Set(o, "PhysType", "# Submodels", 1);
+            Property.Set(o, "PhysDims", "Radius 1", 0.1);
+            Property.Set(o, "PhysAttr", "Gravity %", 0.0);
+            Property.SetSimple(o, "CollisionType", 0);
+        } catch (e) { Log("view point without physics (no mouse look): " + e); }
+        Object.EndCreate(o);
+        try { Physics.ControlCurrentPosition(o); } catch (e) {}
+        return o;
+    }
+    // The engine doesn't limit how far mouse look tips a look point: keep it within maxPitch degrees
+    // of level, with no roll. Call it every tick while looking.
+    function LimitPitch(o, maxPitch)
+    {
+        if (!Object.Exists(o)) return;
+        local f = Object.Facing(o), p = f.y > 180 ? f.y - 360 : f.y, b = f.x > 180 ? f.x - 360 : f.x;
+        if (p >= -maxPitch && p <= maxPitch && fabs(b) < 1) return;
+        p = p > maxPitch ? maxPitch : (p < -maxPitch ? -maxPitch : p);
+        Object.Teleport(o, Object.Position(o), vector(0, p, f.z));
+        try { Physics.ControlCurrentPosition(o); } catch (e) {}
+    }
+
     // ---- Objects and containers ---------------------------------------------------------------
     function Contents(container)
     {

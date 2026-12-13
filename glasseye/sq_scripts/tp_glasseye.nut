@@ -49,6 +49,7 @@
     EYE_HEIGHT   = 0.6       // ft above where the eye rests that the view is taken from
     MOVE_LIMIT   = 0.3       // ft you can drift before the view comes back to you
     CLEAR        = 0.8       // ft the view keeps from walls
+    PITCH_MAX    = 80.0      // degrees up or down mouse look can tip the view from the eye
     GUARDS_TAKE  = true      // guards who see the eye pick it up
     SPOT_DIST    = 25.0      // ft: guards further away than this ignore it (0 = no limit)
     SPOT_LIGHT   = 0.15      // how lit the eye must be for a guard to notice it (0 dark .. 1 bright)
@@ -224,10 +225,7 @@
                 } catch (e) {}
             }
         }
-        local cam = Object.BeginCreate(Object.Named("Marker"));
-        try { Object.SetName(cam, VIEW_NAME); } catch (e) {}
-        Object.Teleport(cam, at, vector(0, 0, h));
-        Object.EndCreate(cam);
+        local cam = LookPoint(VIEW_NAME, at, h);      // (mouse look turns it)
         view = { eye = eye, cam = cam, from = Object.Position(player), t0 = Engine.SimTime(), attached = false, guard = 0 };
         Dbg("looking through eye " + eye + " (view " + cam + ")");
     }
@@ -422,6 +420,7 @@
             return;
         }
         if (!Object.Exists(V.eye) || HolderOf(V.eye) != V.guard) { Stop("the eye moved"); return; }
+        if (V.guard == 0) LimitPitch(V.cam, PITCH_MAX);
         local pp = Object.Position(player), dx = pp.x - V.from.x, dy = pp.y - V.from.y, dz = pp.z - V.from.z;
         if (dx * dx + dy * dy + dz * dz > MOVE_LIMIT * MOVE_LIMIT) Stop("you moved");
     }
@@ -590,6 +589,8 @@ class TPGlassEyeScript extends ::TPItemScript
         T.heading[self] <- h;
         SetData("heading", h);
         T.SyncLook();
+        local look = T.Carried(T.LOOK_ARCH);              // the Look token goes in your hand, ready to use
+        if (look.len() > 0) try { DarkUI.InvSelect(look[0]); } catch (e) { T.Dbg("select look: " + e); }
         T.Dbg("eye " + self + " landed");
     }
     function OnDestroy() { ::TPEye.Forget(self); if (self in ::TPEye.eyes) delete ::TPEye.eyes[self]; }   // gone without being picked up (or merged into another eye)

@@ -58,6 +58,7 @@
     NAME      = "Scouting Orb"
     DESC      = "A ball of smoky glass in a brass cage. Use it to throw it and see from wherever it goes. Move, or press use again, to bring your view back, then pick the orb up again."
     CLEAR     = 0.6            // ft the resting view keeps from walls
+    PITCH_MAX = 80.0           // degrees up or down mouse look can tip the resting view
     MOVE_LIMIT = 0.3           // ft you can drift before the view comes back (when the game lets you move)
     TICK      = 0.05
 
@@ -178,10 +179,7 @@
                 }
             } catch (e) {}
         }
-        local cam = Object.BeginCreate(Object.Named("Marker"));
-        try { Object.SetName(cam, VIEW_NAME); } catch (e) {}
-        Object.Teleport(cam, at, vector(0, 0, Camera.GetFacing().z));
-        Object.EndCreate(cam);
+        local cam = LookPoint(VIEW_NAME, at, Camera.GetFacing().z);   // (mouse look turns it)
         V.cam = cam;
         V.camAt <- Engine.SimTime();
         Dbg("orb " + V.orb + " at rest: view " + cam);
@@ -214,7 +212,7 @@
             try { Physics.GetVelocity(V.orb, v); } catch (e) {}
             V.rest = (v.Length() < 0.5) ? V.rest + 1 : 0;
             if (V.rest >= 6) Rest(V);
-        }
+        } else LimitPitch(V.cam, PITCH_MAX);
         local pp = Object.Position(player), dx = pp.x - V.from.x, dy = pp.y - V.from.y, dz = pp.z - V.from.z;
         if (dx * dx + dy * dy + dz * dz > MOVE_LIMIT * MOVE_LIMIT) { Stop("you moved"); return false; }
         return true;
