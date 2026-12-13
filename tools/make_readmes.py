@@ -97,7 +97,7 @@ BUNDLE_INTRO = {
 }
 
 CONFIG = {
-    'thiefpurse':   ('tp_purse.json', "how much unspent gold is carried over", '"carryPercent": 50'),
+    'thiefpurse':   ('tp_purse.json', "how much unspent gold is carried over on each difficulty", '"carryPercent": { "expert": 25 }'),
     'persistentequip': ('tp_equipment.json', "which items carry over, the optional limit for each, whether the\n  mission's own gear is kept, and the missions that hold or skip them", '"capItems": true'),
     'blackmarket':  ('tp_blackmarket.json', "the number of offers, price range, deal chance, tiers and the items\n  on offer", '"maxOffers": 6'),
     'sleepdarts':   ('tp_sleepdarts.json', "price, when the shop starts selling them, stock, which guards they\n  work on, knockout strength and the Black Market offer", '"price": 60'),
@@ -132,8 +132,10 @@ BODY = {
   lost. With this mod it's kept: whatever you leave unspent is put aside
   and added to the money you have in the next mission's shop.
 
+  - How much is kept depends on the difficulty you play the mission on:
+    all of it on Normal, 75% on Hard, 50% on Expert (see SETTINGS).
   - The shop's starting gear has a "Saved gold" line showing how much of
-    your cash it is.
+    your cash it is, and an "Unspent gold kept" line with the three rates.
   - Missions without a shop keep it safe for the next one that has one.
   - Works with an existing campaign: saving starts from your next shop."""),
 'persistentequip': ("PersistEquip", """WHAT IT DOES

@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.1.8
+TAFFER'S ECONOMY  1.1.9
 =======================
 
   Three changes to the shop between missions:
@@ -15,8 +15,10 @@ PERSISTENT PURSE
     lost. With this mod it's kept: whatever you leave unspent is put aside
     and added to the money you have in the next mission's shop.
 
+    - How much is kept depends on the difficulty you play the mission on:
+      all of it on Normal, 75% on Hard, 50% on Expert (see SETTINGS).
     - The shop's starting gear has a "Saved gold" line showing how much of
-      your cash it is.
+      your cash it is, and an "Unspent gold kept" line with the three rates.
     - Missions without a shop keep it safe for the next one that has one.
     - Works with an existing campaign: saving starts from your next shop.
 
@@ -85,7 +87,7 @@ BLACK MARKET
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
   setting explained:
-    tp_purse.json - how much unspent gold is carried over
+    tp_purse.json - how much unspent gold is carried over on each difficulty
     tp_equipment.json - which items carry over, the optional limit for each, whether the
       mission's own gear is kept, and the missions that hold or skip them
     tp_blackmarket.json - the number of offers, price range, deal chance, tiers and the items
@@ -120,4 +122,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket].
 
-by Taffer - version 1.1.8
+by Taffer - version 1.1.9
