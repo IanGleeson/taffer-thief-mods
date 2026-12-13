@@ -1,6 +1,6 @@
 {
 	"title": "Persistent Purse",
 	"author": "Taffer",
-	"version": "1.3.0",
-	"description": "Unspent shop gold is no longer lost: whatever you don't spend is added to your next mission's starting cash, and the shop's starting gear shows how much of it you saved."
+	"version": "1.4.0",
+	"description": "Unspent shop gold is no longer lost: whatever you don't spend is added to your next mission's starting cash, and the shop's starting gear shows how much of it you saved. The fence takes a cut of the loot you bring out of each mission (half by default)."
 }

@@ -1,13 +1,15 @@
 {
-  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"carryPercent\": { \"expert\": 25 } } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"carryPercent\": 50 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
   "_help": {
     "enabled": "false switches this part off (unspent gold is lost, as in the original game) without removing the mod.",
-    "carryPercent": "How much of your unspent shop gold is carried to the next shop, in percent (0-100), for each difficulty. The difficulty you play the mission on decides.",
+    "carryPercent": "How much of your unspent shop gold is carried to the next shop, in percent (0-100).",
+    "fenceCut": "The fence's cut: how much of the loot you bring out of a mission the fence keeps for turning it into coin, before the next shop, in percent (0-100). Rounded in your favour. Saved gold is never cut. 0 turns it off.",
     "debug": "Log details to darkscript.log."
   },
   "settings": {
     "enabled": true,
-    "carryPercent": { "normal": 100, "hard": 75, "expert": 50 },
+    "carryPercent": 100,
+    "fenceCut": 50,
     "debug": false
   }
 }

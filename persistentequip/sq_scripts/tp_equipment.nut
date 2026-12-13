@@ -1,8 +1,8 @@
 // ============================================================================
-//  Persistent Equipment  v1.0.2
+//  Persistent Equipment  v1.1.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
-//  The arrows, potions and tools you finish a mission with are in the next
+//  Half (the fence's cut, fenceCut) of the arrows, potions and tools you finish a mission with are in the next
 //  mission's starting gear, in place of the mission's own (or, with
 //  missionGear on, added to them).
 //
@@ -11,13 +11,14 @@
 
 ::TPEquip <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.1.0"
     TAG     = "PersistEquip"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
     // ---- settings file (config/tp_equipment.json; a copy in Saved Games overrides it) ----
     SETTINGS = {
         enabled     = ["ENABLED", "bool"]
+        fenceCut    = ["FENCE_CUT", "int", 0, 100]
         capItems    = ["CAP_ITEMS", "bool"]
         missionGear = ["MISSION_GEAR", "bool"]
         itemCaps    = ["CFG_CAPS", "table"]
@@ -27,6 +28,7 @@
     }
 
     // ---- Settings ----------------------------------------------------------
+    FENCE_CUT = 50      // % of each item the fence keeps, rounded in your favour (a single one is always returned at 50 or less)
     CAP_ITEMS = false   // true: at most Caps()[arch] of each item carries over
     MISSION_GEAR = false // false: the mission's own listed items are taken out of the starting
                          // gear once the counts come from a mission played with this part
@@ -34,13 +36,17 @@
     DEBUG     = false   // verbose logging
 
     // The items that carry over (archetype names) and the most of each that does when
-    // CAP_ITEMS is on. Anything not listed (keys, quest items, loot, the sword...) never does.
+    // CAP_ITEMS is on. Every Taffer's Tools item is listed here so the settings file shows them
+    // all; a tool missing from the list still carries, with the limit it registers (Caps()).
+    // Anything else (keys, quest items, loot, the sword...) never does.
     ITEM_CAPS = {
         Broadhead = 20, Water = 8, FireArr = 4, EarthArrow = 4, GasArrow = 2, Noise = 3,
         RopeArrow = 4, Flashbomb = 4, Mine = 3, GasMine = 2, HealingPotion = 3,
         AirPotion = 2, SpeedPotion = 2, HolyH2O = 2,
         TP_SleepDart = 6, TP_SmokeBomb = 3, TP_FlareArrow = 4, TP_DecoyBell = 3,
-        TP_MarkDart = 8, TP_SlowFall = 2, TP_VineArrow = 4, TP_GlassEye = 1
+        TP_MarkDart = 8, TP_SlowFall = 2, TP_VineArrow = 4, TP_GlassEye = 1,
+        TP_FlashMine = 2, TP_Flare = 4, TP_InvisPotion = 1, TP_ScoutOrb = 2,
+        TP_GraveDust = 2, TP_BlessedOil = 3, TP_Votive = 2, TP_Bait = 3
     }
     // Missions (campaign positions) where carried items aren't given: they wait for the next
     // mission, and whatever you finish this one with is added to them.
@@ -53,6 +59,7 @@
     QV_GIVEN = "tp_igiven"  // mission:  carried items handled (given or held)
     QV_REC   = "tp_irec"    // campaign: 1 = the counts come from a mission played with this part
     QV_IN    = "tp_iin_"    // mission:  + archetype = brought into a noItemsFrom mission (for Owned)
+    LABEL_NAME = "TP_EquipLabel"   // the "Fence's cut of gear: N%" line in the shop's starting gear
 
     KNOWN = []           // every item name ever listed (defaults + settings), for resetting counts
 
@@ -112,12 +119,39 @@
         if (Q(QV_REC) != 0) SetCampaign(QV_REC, 0);
     }
 
-    // How many of an item come into this mission (after the cap).
+    // How many of an item come into this mission: what you finished the last one with, less the
+    // fence's cut (rounded in your favour), then the cap. Worked out from the stored count every time, never
+    // written back, so a save load or restart can't take the share twice.
     function Incoming(a)
     {
-        local n = Q(QV_ITEMS + a);
+        local n = (Q(QV_ITEMS + a) * (100 - FENCE_CUT) + 50) / 100;
         if (CAP_ITEMS && n > Caps()[a]) n = Caps()[a];
         return n;
+    }
+
+    // The "Fence's cut of gear" line: a label-only object in the start point (the shop lists its name).
+    function MakeLabel(target)
+    {
+        try {
+            local tz = Object.Named("Tulz");
+            if (tz == 0 || Object.Named(LABEL_NAME) != 0) return;
+            local l = Object.Create(tz);
+            Object.SetName(l, LABEL_NAME);
+            try { Property.SetSimple(l, "ModelName", Property.Get(Object.Named("Broadhead"), "ModelName")); } catch (e) {}
+            Property.SetSimple(l, "GameName", "@tpe: \"Fence's cut of gear: " + FENCE_CUT + "%\"");
+            Property.SetSimple(l, "GameDesc", "@tpe: \"The fence keeps " + FENCE_CUT + "% of the arrows, potions"
+                + " and tools you finished your last mission with, for holding them between jobs. Each count is"
+                + " rounded in your favour, so a single one comes back. Your starting gear is what's left.\"");
+            PutIn(l, target);
+        } catch (e) { Log("ERROR making the fence's-cut line: " + e); }
+    }
+
+    function RemoveLabel()
+    {
+        local l = Object.Named(LABEL_NAME);   // in Garrett's inventory by now (as the purse's line)
+        if (l == 0) return;
+        Object.Destroy(l);
+        Dbg("fence's-cut line removed");
     }
 
     // ---- Mission load (before the shop) ----------------------------------------
@@ -183,7 +217,10 @@
                 given += " " + n + "x " + a;
             } catch (e) { Log("ERROR giving " + a + ": " + e); }
         }
-        if (given != "") Log("Carried items:" + given + " (-> " + target + ")");
+        if (given != "") Log("Carried items (fence's cut " + FENCE_CUT + "%):" + given + " (-> " + target + ")");
+        // A line in the shop's starting gear gives the share kept, when the counts come from
+        // a mission played with this part. It's removed when the mission starts.
+        if (target != player && Q(QV_REC) == 1 && !Skipping() && FindStore() != 0) MakeLabel(target);
         // This mission's leftovers don't carry over (what you brought is used up here).
         if (Skipping()) {
             foreach (a, _ in Caps()) { local n = Incoming(a); if (n > 0) SetMission(QV_IN + a, n); }
@@ -261,6 +298,10 @@ class TPEquipCtl extends SqRootScript
         // Runs after the mission loads (before the shop) and again when gameplay starts.
         try { ::TPEquip.GiveItems(self); }
         catch (e) { ::TPEquip.Log("ERROR giving items: " + e); }
+        if (Quest.Exists("DrSMoneyStart")) {                     // the shop is over
+            try { ::TPEquip.RemoveLabel(); }
+            catch (e) { ::TPEquip.Log("ERROR removing the fence's-cut line: " + e); }
+        }
     }
 
     function RecItems()

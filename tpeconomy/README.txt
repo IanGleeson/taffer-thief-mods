@@ -1,5 +1,5 @@
-TAFFER'S ECONOMY  1.1.9
-=======================
+TAFFER'S ECONOMY  1.1.10
+========================
 
   Three changes to the shop between missions:
     Persistent Purse     - unspent gold carries over to the next mission
@@ -15,10 +15,12 @@ PERSISTENT PURSE
     lost. With this mod it's kept: whatever you leave unspent is put aside
     and added to the money you have in the next mission's shop.
 
-    - How much is kept depends on the difficulty you play the mission on:
-      all of it on Normal, 75% on Hard, 50% on Expert (see SETTINGS).
+    - Before each shop the fence takes a cut of the loot you brought out of
+      the last mission, for turning it into coin: half by default (fenceCut
+      in the settings, 0 turns it off). Saved gold is coin already, so it's
+      never cut. The shop's starting gear has a "Fence's cut" line.
     - The shop's starting gear has a "Saved gold" line showing how much of
-      your cash it is, and an "Unspent gold kept" line with the three rates.
+      your cash it is.
     - Missions without a shop keep it safe for the next one that has one.
     - Works with an existing campaign: saving starts from your next shop.
 
@@ -28,9 +30,13 @@ PERSISTENT EQUIPMENT
   WHAT IT DOES
     In the original game, the arrows, potions and tools you didn't use in a
     mission are lost. With this mod they're in the next mission's starting
-    gear instead of the arrows, potions and tools the mission gives you, so
-    you start with what you carried and what you buy.
+    gear, less the fence's cut, instead of the arrows, potions and tools the
+    mission gives you, so you start with what you carried and what you buy.
 
+    - The fence holds your gear between jobs and keeps half of it: 36
+      broadheads become 18, 3 become 2, and a single item always comes back.
+      The shop's starting gear has a "Fence's cut of gear" line. The share is
+      fenceCut in the settings (0 keeps everything).
     - Things you picked up during the mission count too.
     - Keys, quest items and loot are never carried over.
     - Escape! starts you with nothing, so your items wait for the mission
@@ -87,8 +93,8 @@ BLACK MARKET
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
   setting explained:
-    tp_purse.json - how much unspent gold is carried over on each difficulty
-    tp_equipment.json - which items carry over, the optional limit for each, whether the
+    tp_purse.json - how much unspent gold is carried over and the fence's cut of your loot
+    tp_equipment.json - how much of each item is kept, which items carry over, the optional limit for each, whether the
       mission's own gear is kept, and the missions that hold or skip them
     tp_blackmarket.json - the number of offers, price range, deal chance, tiers and the items
       on offer
@@ -122,4 +128,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket].
 
-by Taffer - version 1.1.9
+by Taffer - version 1.1.10
