@@ -4,8 +4,10 @@ music box comb and synthesized as a worn antique box (no recordings or third-par
 usage: python mods-src/tools/make_music.py [tune ...]     (needs numpy + ffmpeg; run WITHOUT -I)
 
 For each tune writes (Ogg Vorbis, 22.05 kHz mono) to musicbox/snd/SFX/:
-  tpmb_<id>_play.ogg   the piece once; the spring runs down over the last bars (the player winds it)
-  tpmb_<id>_loop.ogg   the piece plus a short pause, seamless loop (boxes already playing)
+  tpmb_<short>_p.ogg   the piece once; the spring runs down over the last bars (the player winds it)
+  tpmb_<short>_l.ogg   the piece plus a short pause, seamless loop (boxes already playing)
+  tpmb_<short>_<k>.ogg the once version from k * SEG seconds on (k = 1..9, a..), same loudness
+  (the game finds a sample only if its name has at most 15 characters: <short> = SHORT[id])
 and musicbox/art_src/tunes.json (id -> title, file, seconds) for tools/make_musicbox_config.py.
 
 Note text: tokens separated by spaces, "|" marks bars (checked against the bar length).
@@ -40,6 +42,13 @@ ART = os.path.join(SRC, 'musicbox', 'art_src')
 NAMES = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
 # ------------------------------------------------------------------------------------- tunes
+SEG = 6.0                           # tails start every SEG seconds
+TAIL_KEYS = '123456789abcdefghij'   # one character each (sample names are at most 15 characters)
+
+# sample name part per tune: the game's sample lookup fails for names over 15 characters
+SHORT = {'gymnopedie': 'gymnoped', 'greensleeves': 'greensl', 'mountainking': 'mtking', 'funeralmarch': 'funeral',
+         'scarborough': 'scarboro', 'auldlangsyne': 'auldlang'}
+
 TUNES = {
     'lullaby': {
         'title': 'Brahms - Lullaby (Wiegenlied, 1868)',
@@ -417,8 +426,8 @@ def tune_events(tid):
     return ev, max(total, at)
 
 
-def save_ogg(path, x):
-    x = x / (np.abs(x).max() + 1e-9) * 0.8
+def save_ogg(path, x, peak=None):
+    x = x / ((np.abs(x).max() if peak is None else peak) + 1e-9) * 0.8
     pcm = (np.clip(x, -1, 1) * 32767).astype('<i2')
     with tempfile.TemporaryDirectory() as td:
         wav_path = os.path.join(td, 'x.wav')
@@ -440,7 +449,19 @@ def make(tid, seed):
     tail = int(SR * 0.5)
     x[-tail:] *= np.linspace(1, 0, tail)
     x = age(reverb(x, rng), rng)
-    secs = save_ogg(os.path.join(OUT, 'tpmb_%s_play.ogg' % tid), x)
+    base = 'tpmb_' + SHORT.get(tid, tid)
+    assert len(base) + 2 <= 15, 'sample name too long for the game: ' + base
+    secs = save_ogg(os.path.join(OUT, base + '_p.ogg'), x)
+    # tails: the same piece from every SEG seconds on (<base>_1, _2 ...), at the same loudness. A
+    # box whose tune the engine dropped while the player was away picks it up again from one.
+    peak, fade = np.abs(x).max(), int(SR * 0.01)
+    for k in range(1, len(TAIL_KEYS) + 1):
+        a = int(k * SEG * SR)
+        if a >= len(x) - SR * 3:
+            break
+        y = x[a:].copy()
+        y[:fade] *= np.linspace(0, 1, fade)
+        save_ogg(os.path.join(OUT, '%s_%s.ogg' % (base, TAIL_KEYS[k - 1])), y, peak)
     # loop: the piece + a pause, ringing folded back over the start
     gap = tu['bar'] - (total % tu['bar']) if total % tu['bar'] else tu['bar'] / 2
     y, end = render(tu, ev, total, False, seed, gap=gap)
@@ -450,9 +471,9 @@ def make(tid, seed):
     m = len(loop)
     loop = reverb(np.concatenate([loop, loop]), rng)[m:]
     loop = age(loop, rng, start_grind=False)
-    lsecs = save_ogg(os.path.join(OUT, 'tpmb_%s_loop.ogg' % tid), loop)
+    lsecs = save_ogg(os.path.join(OUT, base + '_l.ogg'), loop)
     print('%-13s play %.1f s, loop %.1f s  (%s)' % (tid, secs, lsecs, tu['title']))
-    return {'title': tu['title'], 'file': 'tpmb_' + tid, 'seconds': round(secs, 1)}
+    return {'title': tu['title'], 'file': base, 'seconds': round(secs, 1)}
 
 
 def main():

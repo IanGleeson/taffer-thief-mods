@@ -52,6 +52,9 @@
     // (tp_devtools_mbspots.nut), then teleport the player in front of each in turn (5 s each)
     mboxTour       = false
     oggTest        = false
+    mboxCheck      = false   // 2.5 s after a mission start: measure the surface under every music box, then show each (camera) 4 s
+    mboxAway       = false   // Bafford: beside box 0, away at box 1, back; then wind box 0 and do it again (audio meter test)
+    soundProbe     = false   // 3 s after load: tune / vanilla sounds played several ways, 2 s each (audio meter test)
     // flare probe: 3 s after load, a lit flare 5 ft ahead for 10 s (light, sparks, sound), visibility logged
     flareTest      = false
     // flare arrow test: 3 s after load spawn this creature 14 ft ahead ("" = none), then shoot a
@@ -117,6 +120,7 @@
 };
 
 ::TPDev <- {
+    sndObj = 0
     function Log(msg) { print("[DEV] " + msg); }
 
     function FindStore()
@@ -206,6 +210,61 @@
         return playing;
     }
 
+    // ---- music box placement check
+    mbc = null
+    function Under(x, y, z, box)        // [kind, z, object] of what's under a point (ObjRaycast, 1 ft above to 3 ft below)
+    {
+        local hit = vector(), ho = object(), r = -1;
+        try { r = Engine.ObjRaycast(vector(x, y, z + 1.0), vector(x, y, z - 3.0), hit, ho, 0, 0, box, Object.Named("Player")); } catch (e) { return [-1, 0.0, 0]; }
+        return [r, hit.z, ho];
+    }
+    function MBoxCheck(k, ctl)
+    {
+        if (k == 0) {
+            local a = Object.Named("TP_MusicBox"), all = [];
+            for (local i = 1; i <= 20; i++) { local q = Object.Named("TPMusicBox" + (i - 1)); if (i <= 20 && q != 0) all.append(q); }
+            local cnt = 0;
+            try { for (local i = 1; i < 8192; i++) if (Object.Exists(i) && Object.InheritsFrom(i, a)) cnt++; } catch (e) { Log("mbox check count: " + e); }
+            Log("mbox check: " + cnt + " TP_MusicBox objects in all");
+            Log("mbox check: " + all.len() + " music box(es) in " + MapName());
+            try { ::TPMBox.debug = true; } catch (e) {}
+            mbc = { boxes = [], i = 0, m = 0 };
+            foreach (o in all) {
+                local P = Object.Position(o), h = Object.Facing(o).z, r = h * PI / 180.0, c = cos(r), sn = sin(r);
+                local u = Under(P.x, P.y, P.z, o), corners = "";
+                foreach (d in [[0.4, 0.8], [0.4, -0.8], [-0.4, 0.8], [-0.4, -0.8]]) {
+                    local q = Under(P.x + d[0] * c - d[1] * sn, P.y + d[0] * sn + d[1] * c, P.z, o);
+                    corners += format(" %.2f", q[0] < 0 ? 99.0 : P.z - q[1]);
+                }
+                local an = "-";
+                try { if (u[2] != 0) an = Object.GetName(Object.Archetype(u[2])); } catch (e) { an = "? " + e; }
+                Log(format("mbox check: %s [%s] at (%.2f %.2f %.3f) hdg %.0f: under r %s z %.3f gap %.3f obj %s %s; corner gaps%s",
+                    Object.GetName(o) + "", o + "", P.x, P.y, P.z, h, u[0] + "", u[1], P.z - u[1], u[2] + "", an + "", corners));
+                mbc.boxes.append(o);
+            }
+            local m = Object.BeginCreate(Object.Named("Marker"));
+            Object.EndCreate(m);
+            mbc.m = m;
+            return mbc.boxes.len() > 0;
+        }
+        if (mbc.i >= mbc.boxes.len()) { try { Camera.CameraReturn(mbc.m); } catch (e) {} Log("mbox check: done"); return false; }
+        local o = mbc.boxes[mbc.i], P = Object.Position(o), h = Object.Facing(o).z;
+        local vh = h + 35.0, r = vh * PI / 180.0, d = 3.2;      // in front (+x), a little to the side, above
+        local eye = vector(P.x + cos(r) * d, P.y + sin(r) * d, P.z + 1.6);
+        Object.Teleport(mbc.m, eye, vector(0, 25.0, vh + 180.0));
+        local pl = Object.Named("Player"), fh = vector(), fz = P.z - 3.0;
+        try { if (Engine.PortalRaycast(eye, vector(eye.x, eye.y, eye.z - 20.0), fh)) fz = fh.z; } catch (e) {}
+        if (mbc.i == 0) { local cp = Object.Position(pl), f2 = vector(); mbc.off <- 3.0; try { if (Engine.PortalRaycast(cp, vector(cp.x, cp.y, cp.z - 12.0), f2)) mbc.off = cp.z - f2.z; } catch (e) {} }
+        Object.Teleport(pl, vector(eye.x, eye.y, fz + mbc.off), vector(0, 0, vh + 180.0));
+        try { Camera.StaticAttach(mbc.m); } catch (e) { Log("cam: " + e); }
+        local label = "Box " + (mbc.i + 1) + "/" + mbc.boxes.len() + " " + Object.GetName(o);
+        try { DarkUI.TextMessage(label, 0, 3800); } catch (e) {}
+        Log("mbox check view " + label);
+        if (("mboxWind" in ::TP_DEV) && ::TP_DEV.mboxWind) ctl.SendMessage(o, "TPMBoxPlay");
+        mbc.i++;
+        return true;
+    }
+
     // ---- music box spot tour
     tour = null
     function TourStart(player)
@@ -215,6 +274,7 @@
         local cp = Camera.GetPosition(), hit = vector(), floor = cp.z - 5.0;
         try { if (Engine.PortalRaycast(cp, vector(cp.x, cp.y, cp.z - 12.0), hit)) floor = hit.z; } catch (e) {}
         tour = { i = 0, boxes = [], off = Object.Position(player).z - floor };
+        ::TPMBox.MIN_SPACING = 0.0;           // the tour shows every candidate, however close
         foreach (k, s in ::TPDevMBoxSpots[map]) {
             local o = ::TPMBox.Place(s[0], s[1], s[2], s[3], 3, null, "TPDevTour" + k);
             if (o != 0) tour.boxes.append([o, ::TPMBox.lastHeading, s[4], s]);
@@ -1432,6 +1492,18 @@ class TPDevCtl extends SqRootScript
             ::TPDevFallArmed <- true;
             SetOneShotTimer("TPDevFall", 3.0, 0);
         }
+        if (("mboxCheck" in ::TP_DEV) && ::TP_DEV.mboxCheck && !("TPDevMBCArmed" in getroottable())) {
+            ::TPDevMBCArmed <- true;
+            SetOneShotTimer("TPDevMBC", 2.5, 0);
+        }
+        if (("mboxAway" in ::TP_DEV) && ::TP_DEV.mboxAway && !("TPDevAwayArmed" in getroottable())) {
+            ::TPDevAwayArmed <- true;
+            SetOneShotTimer("TPDevAway", 2.5, 0);
+        }
+        if (("soundProbe" in ::TP_DEV) && ::TP_DEV.soundProbe && !("TPDevSndArmed" in getroottable())) {
+            ::TPDevSndArmed <- true;
+            SetOneShotTimer("TPDevSnd", 3.0, 0);
+        }
         if (("oggTest" in ::TP_DEV) && ::TP_DEV.oggTest && !("TPDevOggArmed" in getroottable())) {
             ::TPDevOggArmed <- true;
             SetOneShotTimer("TPDevOgg", 3.0);
@@ -1820,6 +1892,68 @@ class TPDevCtl extends SqRootScript
                     ::TPDev.FlareOff(self); SetOneShotTimer("TPDevFlare", 1.0, 99);
                 } else if (k == 99) { ::TPDev.Vis(self, "after"); }
             } catch (e) { ::TPDev.Log("flare probe ERROR: " + e); }
+            return;
+        }
+        if (n == "TPDevMBC") {
+            local k = message().data;
+            try { if (::TPDev.MBoxCheck(k, this)) SetOneShotTimer("TPDevMBC", 4.0, k + 1); } catch (e) { ::TPDev.Log("mbox check ERROR: " + e); }
+            return;
+        }
+        if (n == "TPDevAway") {
+            // 0 near A (loop) / 1 away / 2 near A / 3 wind A, near / 4 away / 5 near A / 6 end
+            local k = message().data, a = Object.Named("TPMusicBox0"), b = Object.Named("TPMusicBox1"), pl = Object.Named("Player");
+            try {
+                ::TPMBox.debug = true;
+                local stay = ("mboxStay" in ::TP_DEV) && ::TP_DEV.mboxStay;
+                local where = (k == 1 || (k == 4 && !stay)) ? b : a;
+                if (k == 3) { Sound.Halt(a); SendMessage(a, "TPMBoxPlay"); }
+                local P = Object.Position(where), h = Object.Facing(where).z * PI / 180.0;
+                local e = vector(P.x + cos(h) * 3.0, P.y + sin(h) * 3.0, P.z + 1.0), f = vector(), fz = P.z - 3.0;
+                try { if (Engine.PortalRaycast(e, vector(e.x, e.y, e.z - 20.0), f)) fz = f.z; } catch (x) {}
+                if (k < 6) Object.Teleport(pl, vector(e.x, e.y, fz + 3.0), vector(0, 0, Object.Facing(where).z + 180.0));
+                ::TPDev.Log("mbox away step " + k + (k == 1 || k == 4 ? " away" : " near") + (k == 3 ? " (wound)" : ""));
+                if (k < 6) SetOneShotTimer("TPDevAway", (k == 4 && ("awaySecs" in ::TP_DEV)) ? ::TP_DEV.awaySecs : 5.0, k + 1);
+            } catch (x) { ::TPDev.Log("mbox away ERROR: " + x); }
+            return;
+        }
+        if (n == "TPDevSnd") {
+            // sound probe: every 3 s one way of playing a sound for 2 s (step 0 = silence)
+            local k = message().data, r = null, P = ::TPDev;
+            local steps = ["silence", "ambient tune", "tune on Garrett", "tune on object 5 ft ahead",
+                           "ambient vanilla AAHS1", "vanilla AAHS1 on object ahead", "schema frob_holyX on object ahead", "silence"];
+            if ("sndNames" in ::TP_DEV) { steps = ["silence"]; foreach (nm in ::TP_DEV.sndNames) steps.append(nm); steps.append("silence"); }
+            if (k >= 100) { local o = k - 100; try { Sound.Halt(self); if (P.sndObj != 0) Sound.Halt(P.sndObj); } catch (e) {}
+                            P.Log("sound probe stop " + o); if (o + 1 < steps.len()) SetOneShotTimer("TPDevSnd", 1.0, o + 1); return; }
+            if (k == 0 && P.sndObj == 0) {
+                local cp = Camera.GetPosition(), h = Camera.GetFacing().z * PI / 180.0;
+                P.sndObj = Object.BeginCreate(Object.Named("Marker"));
+                Object.Teleport(P.sndObj, vector(cp.x + cos(h) * 5.0, cp.y + sin(h) * 5.0, cp.z), vector());
+                Object.EndCreate(P.sndObj);
+            }
+            if ("sndNames" in ::TP_DEV) {      // list mode: each name played ambient for 2 s
+                // "L:name" = on Garrett, looping; "O:name" = on Garrett, once; else ambient
+                if (k > 0 && k < steps.len() - 1) try {
+                    local nm = steps[k], md = (nm.len() > 2 && nm.slice(1, 2) == ":") ? nm.slice(0, 1) : "";
+                    if (md != "") nm = nm.slice(2);
+                    if (md == "L") r = Sound.PlayAtObject(self, nm, self, ::TPMBox.LoopFlag());
+                    else if (md == "O") r = Sound.PlayAtObject(self, nm, self);
+                    else r = Sound.PlayAmbient(self, nm);
+                } catch (e) { r = "error " + e; }
+                P.Log("sound probe start " + k + " " + steps[k] + " -> " + r);
+                SetOneShotTimer("TPDevSnd", ("sndHold" in ::TP_DEV) ? ::TP_DEV.sndHold : 2.0, 100 + k);
+                return;
+            }
+            local tune = ("sndTune" in ::TP_DEV) ? ::TP_DEV.sndTune : "tpmb_lullaby_play";
+            try {
+                if (k == 1) r = Sound.PlayAmbient(self, tune);
+                else if (k == 2) r = Sound.PlayAtObject(self, tune, self);
+                else if (k == 3) r = Sound.PlayAtObject(self, tune, P.sndObj);
+                else if (k == 4) r = Sound.PlayAmbient(self, "AAHS1");
+                else if (k == 5) r = Sound.PlayAtObject(self, "AAHS1", P.sndObj);
+                else if (k == 6) r = Sound.PlaySchemaAtObject(self, Object.Named("frob_holyX"), P.sndObj);
+            } catch (e) { r = "error " + e; }
+            P.Log("sound probe start " + k + " " + steps[k] + " -> " + r);
+            SetOneShotTimer("TPDevSnd", 2.0, 100 + k);
             return;
         }
         if (n == "TPDevOgg") {

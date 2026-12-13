@@ -491,17 +491,17 @@ KNOWN LIMITATIONS
     mod, on by default). With other versions of a mission the page can be
     off, and a scrap whose spot is outside the level is left out."""),
 'musicbox': ("MBOX", """WHAT IT DOES
-  Fourteen antique music boxes now stand in the grand houses of the city:
+  Eleven antique music boxes now stand in the grand houses of the city:
   Lord Bafford's manor, Ramirez's house, Constantine's mansion, the Thieves'
   Guild, the Mage Towers, the opera house, and one abandoned house in the
-  Old Quarter. Use one (frob it): the lid swings open, the pinned cylinder
+  Old Quarter. They stand well apart, so you hear one at a time. Use one (frob it): the lid swings open, the pinned cylinder
   turns and it plays its tune, slowing as the spring runs down, then the lid
   closes again. Use it again while it plays to stop it. Some of the boxes
   are already playing when you arrive.
 
   - Every box has its own tune: old public-domain pieces (Brahms, Beethoven,
-    Bach, Satie, Grieg, Chopin, Pachelbel, Bizet, Offenbach and traditional
-    songs), arranged for a worn old comb that is a little out of tune.
+    Bach, Satie, Pachelbel, Bizet, Offenbach and traditional songs),
+    arranged for a worn old comb that is a little out of tune.
   - They're only for atmosphere: guards don't react to the music, and the
     boxes can't be picked up.
   - The boxes are put in place when a mission starts, so start (or restart)
@@ -515,8 +515,9 @@ SETTINGS
   and edit the copy. For example, "enabled": false removes a box, "tune" picks
   another of the tunes listed in the file. A copy that only has a
   "settings" or "tunes" part changes just those; a "boxes" list replaces
-  the mod's whole list. Mistakes are reported in darkscript.log and
-  skipped.
+  the mod's whole list. A box with nothing under it, or closer than
+  "minSpacing" feet to a box placed before it, is left out. Mistakes are
+  reported in darkscript.log and skipped.
 
 KNOWN LIMITATIONS
   - The spots are for the remaster's standard missions (with the bundled

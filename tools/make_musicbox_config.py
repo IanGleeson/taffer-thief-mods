@@ -14,17 +14,16 @@ import os
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(SRC, 'musicbox', 'art_src')
-VERSION = 1
+VERSION = 2
 
 # code, mission number, table object, already playing, tune, description
+# Dropped 2026-12-13 (user: boxes too close together): A1 (it also floated: the spot is off the
+# table's collision shape), S2 and S3 (11-33 ft from S1).
 BOXES = [
     ('B1', 2, 92, True, 'lullaby', "Lord Bafford's Manor: the study with the blue banner"),
     ('B2', 2, 62, False, 'elise', "Lord Bafford's Manor: bedroom with paintings"),
-    ('A1', 5, 952, True, 'odetojoy', "Assassins (Ramirez's house): green sofa parlour"),
-    ('A3', 5, 451, False, 'minuet', "Assassins (Ramirez's house): his desk, by the gold"),
+    ('A3', 5, 451, True, 'minuet', "Assassins (Ramirez's house): his desk, by the gold"),
     ('S1', 6, 262, True, 'toccata', "The Sword (Constantine's house): leaf wallpaper, carved skull"),
-    ('S2', 6, 929, False, 'mountainking', "The Sword: stained glass window, lion wallpaper"),
-    ('S3', 6, 490, False, 'funeralmarch', "The Sword: bookcase, gold wallpaper"),
     ('G2', 15, 14, True, 'greensleeves', "Thieves' Guild: cabinet under a lamp"),
     ('G3', 15, 1613, False, 'scarborough', "Thieves' Guild: carved panels by a window"),
     ('G4', 15, 1256, False, 'auldlangsyne', "Thieves' Guild: study with bookshelves"),
@@ -41,8 +40,10 @@ HELP = ("Music Boxes settings. To customise, copy this file to Saved Games/Night
         "arrive; 'tune': one of the names under 'tunes'; 'enabled': false removes a box. 'map' is the "
         "mission file: miss2 Bafford, miss5 Assassins, miss6 Sword, miss7 Haunted Cathedral, miss15 "
         "Thieves' Guild, miss16 Mage Towers, miss17 Song of the Caverns, etc. Tunes are sounds in "
-        "snd/SFX: <file>_play (once, winds down; 'seconds' long) and <file>_loop. Settings: lidSpeed and "
-        "cylinderSpeed in degrees per second, tuneStartsAt = how far open the lid is (0-1) when the tune "
+        "snd/SFX: <file>_p (once, winds down; 'seconds' long) and <file>_l; the game only finds sounds whose "
+        "name is at most 15 characters long, so 'file' can be at most 13. A box with no table or shelf "
+        "right under it is left out, and so is a box closer than minSpacing feet to one placed before it. "
+        "Settings: lidSpeed and cylinderSpeed in degrees per second, tuneStartsAt = how far open the lid is (0-1) when the tune "
         "starts, debug = log details to darkscript.log.")
 
 
@@ -51,7 +52,7 @@ def main():
     tunes = json.load(open(os.path.join(ART, 'tunes.json')))
     first = next(iter(tunes))
     lines = ['{', '  "version": %d,' % VERSION, '  "_help": %s,' % json.dumps(HELP),
-             '  "settings": { "lidSpeed": 120, "cylinderSpeed": 30, "tuneStartsAt": 0.7, "debug": false },',
+             '  "settings": { "lidSpeed": 300, "cylinderSpeed": 30, "tuneStartsAt": 0.7, "minSpacing": 65, "debug": false },',
              '  "tunes": {']
     tl = []
     for tid, t in tunes.items():

@@ -1,13 +1,13 @@
 Title: Music Boxes
 
-Fourteen antique music boxes in the grand houses of the city, each with its own old tune.
+Eleven antique music boxes in the grand houses of the city, each with its own old tune.
 
 [h2]What it does[/h2]
-Lord Bafford's manor, Ramirez's house, Constantine's mansion, the Thieves' Guild, the Mage Towers and the opera house each get a few parlour music boxes, and one stands in an abandoned house in the Old Quarter.
+Lord Bafford's manor, Ramirez's house, Constantine's mansion, the Thieves' Guild, the Mage Towers and the opera house have parlour music boxes, set well apart, and one stands in an abandoned house in the Old Quarter.
 [list]
 [*]Use one and the lid opens, the cylinder turns and it plays its tune, slowing down as the spring runs out. Use it again to stop it.
 [*]Some boxes are already playing when you arrive.
-[*]Each box has its own tune: old public-domain pieces by Brahms, Beethoven, Bach, Satie, Grieg, Chopin, Pachelbel, Bizet and Offenbach, and some traditional songs, arranged for a worn and slightly out-of-tune comb.
+[*]Each box has its own tune: old public-domain pieces by Brahms, Beethoven, Bach, Satie, Pachelbel, Bizet and Offenbach, and some traditional songs, arranged for a worn and slightly out-of-tune comb.
 [*]They're only for atmosphere. Guards don't react to them, and they can't be picked up.
 [*]Boxes appear when a mission starts. Saved games keep what they already had.
 [/list]

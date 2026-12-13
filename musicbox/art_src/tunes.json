@@ -11,12 +11,12 @@
  },
  "gymnopedie": {
   "title": "Satie - Gymnopedie No. 1 (1888)",
-  "file": "tpmb_gymnopedie",
+  "file": "tpmb_gymnoped",
   "seconds": 59.0
  },
  "greensleeves": {
   "title": "Greensleeves (traditional, 16th century)",
-  "file": "tpmb_greensleeves",
+  "file": "tpmb_greensl",
   "seconds": 43.0
  },
  "odetojoy": {
@@ -36,22 +36,22 @@
  },
  "mountainking": {
   "title": "Grieg - In the Hall of the Mountain King (1875)",
-  "file": "tpmb_mountainking",
+  "file": "tpmb_mtking",
   "seconds": 38.9
  },
  "funeralmarch": {
   "title": "Chopin - Funeral March (Piano Sonata No. 2, 1839)",
-  "file": "tpmb_funeralmarch",
+  "file": "tpmb_funeral",
   "seconds": 41.6
  },
  "scarborough": {
   "title": "Scarborough Fair (traditional English ballad)",
-  "file": "tpmb_scarborough",
+  "file": "tpmb_scarboro",
   "seconds": 35.6
  },
  "auldlangsyne": {
   "title": "Auld Lang Syne (traditional Scottish, 1788)",
-  "file": "tpmb_auldlangsyne",
+  "file": "tpmb_auldlang",
   "seconds": 45.3
  },
  "canon": {

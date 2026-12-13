@@ -22,13 +22,17 @@
     NAME  = "Music Box"
 
     LID_OPEN  = 102.0           // degrees (the model's joint limit)
-    LID_SPEED = 120.0           // degrees per second            (setting "lidSpeed")
+    LID_SPEED = 300.0           // degrees per second            (setting "lidSpeed")
     CYL_SPEED = 30.0            // degrees per second            (setting "cylinderSpeed")
     TICK      = 0.04            // animation step, seconds
     FAR       = 60.0            // ft: further than this from the camera, the box animates slowly
     START_AT  = 0.7             // the tune starts when the lid is this far open ("tuneStartsAt")
+    MIN_SPACING = 65.0          // ft: a box this close to one already placed is left out ("minSpacing")
+    NAME_MAX  = 15              // the game finds a sample only by a name of at most 15 characters
+    SEG       = 6.0             // <file>_1, _2 ...: the once version from 6, 12 ... seconds on
+    TAIL_KEYS = "123456789abcdefghij"
 
-    TUNES = {}                  // id -> { file (snd/SFX/<file>_play / _loop), seconds (of _play) }
+    TUNES = {}                  // id -> { file (snd/SFX/<file>_p once / <file>_l loop), seconds (of _p) }
     FIRST_TUNE = null
     SPOTS = {}                  // map file -> [ { pos, heading, playing, tune } ]
 
@@ -37,6 +41,7 @@
         lidSpeed      = ["LID_SPEED", "num", 1, 2000]
         cylinderSpeed = ["CYL_SPEED", "num", 0, 2000]
         tuneStartsAt  = ["START_AT", "num", 0, 1]
+        minSpacing    = ["MIN_SPACING", "num", 0, 10000]
         debug         = ["debug", "bool"]
     }
 
@@ -52,6 +57,7 @@
         TUNES = {}; FIRST_TUNE = null;
         if ("tunes" in cfg) foreach (id, t in cfg.tunes) {
             if (!("file" in t)) { Warn("tune \"" + id + "\" has no \"file\""); continue; }
+            if ((t.file + "_p").len() > NAME_MAX) { Warn("tune \"" + id + "\": file name \"" + t.file + "\" is too long (at most " + (NAME_MAX - 2) + " characters) - the game won't find it"); continue; }
             TUNES[id] <- { file = t.file, seconds = Num(t, "seconds", 30.0) };
             if (FIRST_TUNE == null) FIRST_TUNE = id;
         }
@@ -97,6 +103,7 @@
 
     // ---- placement --------------------------------------------------------------------
     pending = {}                // obj -> { mode, tune } for its script to pick up when it starts
+    placed = []                 // positions of the boxes placed this mission start (spacing)
     lastHeading = 0.0
 
     function MapName()
@@ -132,6 +139,12 @@
         local inside = false;
         try { inside = Engine.PortalRaycast(eye, vector(x, y, z - 40.0), hit); } catch (e) {}
         if (!inside) { Warn("box at " + x + ", " + y + ", " + z + " is outside the level - skipped"); return 0; }
+        // it must stand on something: a table or shelf (or the floor) right under its middle
+        local top = Support(x, y, z);
+        if (top == null) { Warn("box at " + x + ", " + y + ", " + z + " has nothing under it - skipped"); return 0; }
+        z = top;
+        foreach (q in placed)
+            if (sqrt((q.x - x) * (q.x - x) + (q.y - y) * (q.y - y) + (q.z - z) * (q.z - z)) < MIN_SPACING) { Warn("box at " + x + ", " + y + ", " + z + " is within " + MIN_SPACING + " ft of another - skipped"); return 0; }
         if (Free(eye, hdg + 180, 12.0) > Free(eye, hdg, 12.0)) hdg += 180;
         lastHeading = hdg;
         local o = Object.BeginCreate(arch);
@@ -139,13 +152,24 @@
         Object.Teleport(o, vector(x, y, z + 0.005), vector(0, 0, hdg));
         pending[o.tointeger()] <- { mode = mode, tune = tune };
         Object.EndCreate(o);
+        placed.append(vector(x, y, z));
         Log("placed [" + o + "] at " + x + ", " + y + ", " + z + " facing " + hdg + " mode " + mode + " tune " + tune);
         return o;
+    }
+
+    // Top of whatever is right under (x, y, z): within 0.3 ft above or below, else null.
+    function Support(x, y, z)
+    {
+        local hit = vector(), ho = object(), r = 0;
+        try { r = Engine.ObjRaycast(vector(x, y, z + 0.3), vector(x, y, z - 0.3), hit, ho, 0, 0, Object.Named("Player"), 0); }
+        catch (e) { Log("ObjRaycast: " + e); return z; }      // can't check: trust the spot
+        return (r != 0) ? hit.z : null;
     }
 
     function PlaceMission()
     {
         local map = MapName();
+        placed = [];
         if (!(map in SPOTS) || IsFanMission()) return 0;
         local n = 0;
         foreach (i, s in SPOTS[map])
@@ -242,29 +266,56 @@ class TPMusicBox extends SqRootScript
     {
         local t = ::TPMBox.Tune(Get("tune", null));
         if (t == null) { ::TPMBox.Warn("no tunes in the settings: the box stays silent"); SetData("state", 0); Animate(); return; }
-        local ok = (kind == 2) ? Sound.PlayAtObject(self, t.file + "_loop", self, ::TPMBox.LoopFlag())
-                               : Sound.PlayAtObject(self, t.file + "_play", self);
+        local ok = (kind == 2) ? Sound.PlayAtObject(self, t.file + "_l", self, ::TPMBox.LoopFlag())
+                               : Sound.PlayAtObject(self, t.file + "_p", self);
         ::TPMBox.Log((kind == 2 ? "loop " : "play ") + t.file + " on " + self + " -> " + ok);
         local tries = Get("tries", 0);
         if (ok) {
             ClearData("tries");
             if (kind == 1) {
-                // back-up for SoundDone: after the tune's length the box runs down
+                // the box's own clock: when the spring has run down, and where the tune is
                 local g = Get("endgen", 0) + 1;
                 SetData("endgen", g);
-                SetOneShotTimer("TPMBoxEnd", t.seconds + 0.5, g);
+                SetData("t0", Engine.SimTime());
+                SetData("snd", t.file + "_p");      // (SoundDone of anything else is ignored)
+                SetData("rgen", Get("rgen", 0) + 1); // (a resume left from an earlier winding is dropped)
+                SetOneShotTimer("TPMBoxEnd", t.seconds - 0.3, g);
             }
             return;
         }
-        if (tries >= 10) { ClearData("tries"); SetData("state", 0); Animate(); return; }
+        if (tries >= 10) {
+            ::TPMBox.Warn("sound \"" + t.file + (kind == 2 ? "_l" : "_p") + "\" not found in snd/SFX - the box stays silent");
+            ClearData("tries"); SetData("state", 0); Animate(); return;
+        }
         SetData("tries", tries + 1);
         SetOneShotTimer("TPMBoxRetry", 0.5, kind);
     }
 
+    // The engine drops a one-shot sound for good once the player is out of earshot (and resumes a
+    // looping one at the wrong place, so the wound tune isn't one). A wound tune that ends before
+    // its time was dropped: the box plays on by its own clock, and the tune starts again from the
+    // next tail (<file>_1, _2 ...: from every SEG seconds on) when the clock gets there.
     function OnSoundDone()
     {
         ::TPMBox.Log("SoundDone " + self + " '" + message().name + "'");
-        if (State() == 1) { SetData("state", 0); SetData("sounding", 0); Animate(); }
+        if (State() != 1 || Get("sounding", 0) != 1 || message().name != Get("snd", "")) return;
+        local t = ::TPMBox.Tune(Get("tune", null));
+        if (t == null) return;
+        local e = (Engine.SimTime() - GetData("t0")) / 1000.0;
+        if (e >= t.seconds - 1.0) return;                     // it played to the end
+        Resume(t, (e / ::TPMBox.SEG).tointeger() + 1, e);
+    }
+
+    // The tune again from tail k when the box's clock reaches it (none left near the end: the
+    // box turns on silently until TPMBoxEnd).
+    function Resume(t, k, e)
+    {
+        local T = ::TPMBox;
+        if (k > T.TAIL_KEYS.len() || k * T.SEG >= t.seconds - 3.0) return;
+        local g = Get("rgen", 0) + 1;              // replaces any resume still waiting
+        SetData("rgen", g);
+        SetOneShotTimer("TPMBoxResume", k * T.SEG - e, g * 100 + k);
+        T.Log("dropped " + self + " at " + e + " s: again from " + (k * T.SEG) + " s");
     }
 
     // ---- animation: lid toward open (playing) or closed (silent); cylinder turns while playing
@@ -334,10 +385,22 @@ class TPMusicBox extends SqRootScript
             if (m.data == Get("gen", 0)) Tick(m.data);
         } else if (m.name == "TPMBoxRetry") {
             if (State() == m.data) Start(m.data);
+        } else if (m.name == "TPMBoxResume") {
+            local k = m.data % 100;
+            if (State() != 1 || (m.data / 100) != Get("rgen", 0)) return;
+            local t = ::TPMBox.Tune(Get("tune", null));
+            if (t == null) return;
+            local key = ::TPMBox.TAIL_KEYS.slice(k - 1, k);
+            local ok = Sound.PlayAtObject(self, t.file + "_" + key, self);     // false while out of earshot
+            ::TPMBox.Log("resume " + t.file + "_" + key + " on " + self + " -> " + ok);
+            if (ok) SetData("snd", t.file + "_" + key);
+            else Resume(t, k + 1, (Engine.SimTime() - GetData("t0")) / 1000.0);
         } else if (m.name == "TPMBoxEnd") {
             if (State() == 1 && Get("endgen", 0) == m.data) {
                 ::TPMBox.Log("tune over " + self);
-                SetData("state", 0); SetData("sounding", 0); Animate();
+                SetData("state", 0); SetData("sounding", 0);
+                Sound.Halt(self);
+                Animate();
             }
         }
     }
