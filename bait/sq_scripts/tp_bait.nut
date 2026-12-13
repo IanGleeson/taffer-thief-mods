@@ -1,20 +1,25 @@
 // ============================================================================
-//  Meat Bait  v1.0.1
+//  Meat Bait  v1.1.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A haunch of venison gone high. Throw it: once it lies still, burricks,
 //  spiders and the Trickster's beasts that catch the smell, and aren't
 //  already searching for you, go to it and eat. When they've had it for a
-//  while (20 seconds from the first one reaching it) it's gone and they go
-//  back to what they were doing. People and the undead pay it no mind.
+//  while (20 seconds from the first one reaching it) it's gone and they
+//  walk back to where they were when they caught the smell. People and the
+//  undead pay it no mind.
 //
 //  How: every second the bait lists the creatures of the kinds in "eaters"
 //  within reach of the smell and sends each one to it (the game's own "go
-//  to" order, repeated while it's on its way). While one eats it doesn't
-//  look up (its sight is off until the bait is gone; it still hears). The
-//  bait lands without a sound (the game's flesh material, which no
-//  collision sound uses). One that can't get to it is let go after 15
-//  seconds; a bait nothing comes to stops calling after 90 seconds.
+//  to" order, repeated while it's on its way), noting where each one was.
+//  While one eats it doesn't look up (its sight is off; it still hears).
+//  When the bait is gone, whatever they heard while eating is forgotten,
+//  each is sent back to where it was, and their sight stays off for a few
+//  more seconds as they go. Until they're back (or 30 seconds) the eaten
+//  bait stays as an unseen point holding their "go back" spots. The bait
+//  lands without a sound (the game's flesh material, which no collision
+//  sound uses). One that can't get to it is let go after 15 seconds; a
+//  bait nothing comes to stops calling after 90 seconds.
 //
 //  Co-op (Taffer's Co-op): a thrown bait reaches the other player's game (the
 //  co-op mod relays it). Only the host's game calls the creatures (they are
@@ -28,7 +33,7 @@
 
 ::TPBait <- {
 
-    VERSION = "1.0.1"
+    VERSION = "1.1.0"
     TAG     = "Bait"     // log prefix
     ENABLED = true       // false: this part is switched off (settings file)
 
@@ -44,7 +49,9 @@
         eaters         = ["EATERS", "list"]
         eatersBlind    = ["BLIND", "bool"]
         giveUpSeconds  = ["GIVE_UP", "num", 0, 3600]
-        eatSound       = ["EAT_SOUND", "text"]
+        goHome         = ["HOME", "bool"]
+        graceSeconds   = ["GRACE", "num", 0, 60]
+        eatSound      = ["EAT_SOUND", "text"]
         name           = ["NAME", "text"]
         description    = ["DESC", "text"]
         blackMarket    = ["CFG_BM", "table"]
@@ -61,6 +68,8 @@
     EATERS        = ["Burrick", "Spider", "ApeBeast", "BugBeast", "SpiderBeast", "CrayBeast"]   // archetypes (their kinds too)
     BLIND         = true     // while they eat they don't look up (they still hear)
     GIVE_UP       = 90.0     // seconds lying with no creature coming: it stops calling (0 = never)
+    HOME          = true     // when it's gone: they forget what they heard and walk back to where they caught the smell
+    GRACE         = 4.0      // seconds their sight stays off after it's gone, while they walk off (0 = back at once)
     EAT_SOUND     = ""       // game sound now and then while they eat ("" = none; "eat_soft" may be heard by them)
     BM_TIER = 1, BM_MIN = 1, BM_MAX = 2   // Black Market offer: tier, haunches per offer
     DEBUG         = false
@@ -76,6 +85,9 @@
     REACH      = 4.0         // ft: this close (across the floor) counts as eating
     REORDER    = 3           // ticks between "go to" orders for one on its way
     STUCK_MS   = 15000       // one on its way that gets no closer for this long is let go
+    HOME_MIN   = 8.0         // ft: a creature that caught the smell closer to the bait than this stays where it is
+    HOME_AT    = 3.0         // ft: this close to its spot counts as back
+    HOME_MS    = 30000       // the eaten bait stops sending them back after this long
 
     player = 0
 
@@ -170,12 +182,14 @@
     desc = "Throw it, and burricks, spiders and beasts nearby go to it and eat for a while." });
 
 // On the bait (set by tp_bait.dml). State in its script data: btState 0 carried or lying unused,
-// 1 thrown and settling, 2 lying and calling, 3 being eaten (btEnd = sim ms it's gone).
+// 1 thrown and settling, 2 lying and calling, 3 being eaten (btEnd = sim ms it's eaten), 4 eaten:
+// unseen, walking the eaters back (btEnd = sim ms their sight comes back, btQuit = sim ms it goes).
 class TPBaitScript extends ::TPItemScript
 {
     tickN = 0
     eaters = null        // id -> [nearest distance so far, sim ms it got that close]: sent to it (this load)
     dropped = null       // id -> true: sent but couldn't get to it, not sent again (this load)
+    homeBest = null      // state 4: id -> [nearest distance to its spot so far, sim ms] (this load)
 
     function OnBeginScript()
     {
@@ -184,7 +198,7 @@ class TPBaitScript extends ::TPItemScript
     }
     function OnEndScript() { HearCollisions(false); }
     // gone by any other way (another script, the mission): the creatures it blinded get their sight back
-    function OnDestroy() { UnblindAll(); base.OnDestroy(); }
+    function OnDestroy() { UnblindAll(); DropMarks(); base.OnDestroy(); }
 
     // the eaters it has blinded (saved): "id;id;...". Their sight is held through the family's shared
     // SightHold, so two baits eaten by one creature give it back only when both are done.
@@ -205,8 +219,35 @@ class TPBaitScript extends ::TPItemScript
         foreach (id, v in Blinded()) ::TPBait.SightRelease(id);
         if (IsDataSet("btBlind")) ClearData("btBlind");
     }
-    // its script data, before it goes
-    function Forget() { foreach (k in ["btState", "btRest", "btEnd", "btPos", "btCall", "btGen"]) if (IsDataSet(k)) ClearData(k); }
+    // where each creature it called was when it caught the smell (saved): "id x y z marker;..." (marker
+    // 0 until it's sent back there; the marker is the spot it walks to)
+    function Homes()
+    {
+        local out = {};
+        foreach (part in split(Get("btHome", ""), ";")) {
+            local w = split(part, " ");
+            if (w.len() == 5) out[w[0].tointeger()] <- [vector(w[1].tofloat(), w[2].tofloat(), w[3].tofloat()), w[4].tointeger()];
+        }
+        return out;
+    }
+    function SaveHomes(h)
+    {
+        local s = "";
+        foreach (id, e in h) s += format("%d %.2f %.2f %.2f %d;", id, e[0].x, e[0].y, e[0].z, e[1]);
+        if (s != "") SetData("btHome", s); else if (IsDataSet("btHome")) ClearData("btHome");
+    }
+    function DropMarks()
+    {
+        foreach (id, e in Homes()) if (e[1] != 0 && Object.Exists(e[1])) Object.Destroy(e[1]);
+        if (IsDataSet("btHome")) ClearData("btHome");
+    }
+
+    // its script data and markers, before it goes
+    function Forget()
+    {
+        DropMarks();
+        foreach (k in ["btState", "btRest", "btEnd", "btQuit", "btPos", "btCall", "btGen"]) if (IsDataSet(k)) ClearData(k);
+    }
 
     function OnPhysCollision()
     {
@@ -226,8 +267,9 @@ class TPBaitScript extends ::TPItemScript
         if (!InInventory()) return;
         if (IsDataSet("btPos")) Net("gone", GetData("btPos"));
         UnblindAll();
-        foreach (k in ["btState", "btRest", "btEnd", "btPos", "btCall"]) if (IsDataSet(k)) ClearData(k);
-        eaters = null; dropped = null;
+        DropMarks();
+        foreach (k in ["btState", "btRest", "btEnd", "btQuit", "btPos", "btCall"]) if (IsDataSet(k)) ClearData(k);
+        eaters = null; dropped = null; homeBest = null;
     }
     // co-op: tell the other player's game about this bait ("gone" or "eat"), through the controller
     function Net(kind, pos)
@@ -281,23 +323,33 @@ class TPBaitScript extends ::TPItemScript
         if (eaters == null) eaters = {};
         if (dropped == null) dropped = {};
         tickN++;
-        local eating = 0, blind = Blinded(), bchanged = false;
+        local eating = 0, blind = Blinded(), bchanged = false, homes = Homes(), hchanged = false;
         // one it blinded that's fighting now, or gone: its sight back (a saved game may have it alert)
         foreach (id, v in clone blind) {
             if (Object.Exists(id) && T.Alert(id) < 3) continue;
             T.SightRelease(id); delete blind[id]; bchanged = true;
             if (id in eaters) delete eaters[id];
+            if (state != 4 && (id in homes)) { delete homes[id]; hchanged = true; }
+        }
+        if (state == 4) {
+            if (bchanged) SaveBlinded(blind);
+            return After(now);
         }
         foreach (o in T.Objects("AI", 5.0)) {
             if (!Object.Exists(o) || !T.IsEater(o) || !T.Awake(o) || (o in dropped)) continue;
             local sent = (o in eaters);
             if (!sent && (T.Alert(o) > T.MAX_ALERT || !T.Near(self, o, T.RADIUS))) continue;
-            if (sent && T.Alert(o) >= 3) { delete eaters[o]; continue; }   // it found something better to do
+            if (sent && T.Alert(o) >= 3) {                           // it found something better to do
+                delete eaters[o];
+                if (o in homes) { delete homes[o]; hchanged = true; }
+                continue;
+            }
             local d = sqrt(T.Dist2(self, o)), at = d <= T.REACH;
             if (at) eating++;
             if (at && T.BLIND && !(o in blind)) { T.SightHold(o); blind[o] <- true; bchanged = true; }
             if (!sent) {
                 eaters[o] <- [d, now]; T.Goto(o, self);
+                if (!(o in homes)) { homes[o] <- [Object.Position(o), 0]; hchanged = true; }   // where it walks back to
                 T.Dbg("bait " + self + ": " + Object.GetName(Object.Archetype(o)) + " " + o + " comes");
                 continue;
             }
@@ -305,17 +357,20 @@ class TPBaitScript extends ::TPItemScript
             if (at || d < e[0] - 1.0) { e[0] = d; e[1] = now; }      // getting there (or there)
             else if (now - e[1] >= T.STUCK_MS) {                     // can't get to it: let it be
                 delete eaters[o]; dropped[o] <- true;
+                if (o in homes) { delete homes[o]; hchanged = true; }
                 T.Dbg("bait " + self + ": " + o + " can't get to it");
                 continue;
             }
             if (!at && tickN % T.REORDER == 0) T.Goto(o, self);
         }
         if (bchanged) SaveBlinded(blind);
+        if (hchanged) SaveHomes(homes);
         if (state == 2) {
             if (eaters.len() > 0) SetData("btCall", now);
             else if (T.GIVE_UP > 0 && now - Get("btCall", now) >= (T.GIVE_UP * 1000).tointeger()) {
                 // nothing came: a plain haunch again, lying where it is (thrown or knocked again, it calls again)
                 T.Dbg("bait " + self + ": nothing came, stops calling");
+                DropMarks();
                 foreach (k in ["btState", "btRest", "btCall"]) if (IsDataSet(k)) ClearData(k);
                 eaters = null; dropped = null;
                 return false;
@@ -331,16 +386,77 @@ class TPBaitScript extends ::TPItemScript
         if (Get("btState", 0) == 3) {
             if (eating > 0 && T.EAT_SOUND != "" && tickN % 3 == 0)
                 try { Sound.PlaySchemaAtObject(self, Object.Named(T.EAT_SOUND), self); } catch (e) {}
-            if (now >= Get("btEnd", now)) {
-                T.Dbg("bait " + self + " eaten");
-                Net("gone", Get("btPos", ::TPNet.VecText(Object.Position(self))));
-                UnblindAll();
-                Forget();
-                Object.Destroy(self);
-                return false;
-            }
+            if (now >= Get("btEnd", now)) return Eaten(now);
         }
         return true;
+    }
+
+    // Eaten: out of sight and reach (the other player's game takes its copy away now). Whatever the
+    // eaters heard while they ate is forgotten and each walks back to where it caught the smell; their
+    // sight stays off for GRACE seconds.
+    function Eaten(now)
+    {
+        local T = ::TPBait, homes = T.HOME ? Homes() : {}, here = Object.Position(self);
+        T.Dbg("bait " + self + " eaten");
+        Net("gone", Get("btPos", ::TPNet.VecText(here)));
+        try { Property.SetSimple(self, "RenderType", 1); } catch (e) {}      // not drawn
+        try { Property.SetSimple(self, "CollisionType", 0); } catch (e) {}   // nothing bumps into it
+        try { Physics.ControlCurrentPosition(self); } catch (e) {}           // and it doesn't move
+        foreach (id, h in clone homes) {
+            if (!Object.Exists(id) || !T.Awake(id) || T.Alert(id) >= 3) { delete homes[id]; continue; }
+            try { AI.ClearAlertness(id); } catch (e) {}
+            // it was about here anyway: it stays where it stands. Either way it gets a new order, which
+            // replaces a "go to the bait" still pending (seen in tests: one that had wandered off the bait
+            // walked back to its spot after it was gone, towards whoever threw it)
+            local dx = h[0].x - here.x, dy = h[0].y - here.y;
+            if (dx * dx + dy * dy < T.HOME_MIN * T.HOME_MIN) h[0] = Object.Position(id);
+            local mk = Object.BeginCreate(Object.Named("Marker"));
+            Object.Teleport(mk, h[0], vector(0, 0, 0));
+            Object.EndCreate(mk);
+            h[1] = mk;
+            T.Goto(id, mk);
+            T.Dbg("bait " + self + ": " + id + " walks back");
+        }
+        SaveHomes(homes);
+        homeBest = {};
+        SetData("btState", 4);
+        SetData("btEnd", now + (T.BLIND ? (T.GRACE * 1000).tointeger() : 0));
+        SetData("btQuit", now + T.HOME_MS);
+        if (!T.BLIND || T.GRACE <= 0) UnblindAll();
+        return true;
+    }
+
+    // Eaten, unseen: the eaters' sight back after GRACE; each is sent on to its spot until it's there,
+    // can't get there, turns to something else, or HOME_MS have passed. Then the bait goes for good.
+    function After(now)
+    {
+        local T = ::TPBait, homes = Homes(), changed = false;
+        if (now >= Get("btEnd", now) && IsDataSet("btBlind")) UnblindAll();
+        if (homeBest == null) homeBest = {};
+        foreach (id, h in clone homes) {
+            local back = true, d = 0.0;
+            if (Object.Exists(id) && T.Awake(id) && T.Alert(id) < 2 && h[1] != 0 && Object.Exists(h[1])) {
+                local p = Object.Position(id), dx = p.x - h[0].x, dy = p.y - h[0].y;
+                d = sqrt(dx * dx + dy * dy);
+                back = d <= T.HOME_AT;
+            }
+            if (!back) {
+                if (!(id in homeBest) || d < homeBest[id][0] - 1.0) homeBest[id] <- [d, now];   // getting there
+                else if (now - homeBest[id][1] >= T.STUCK_MS) back = true;                       // can't: let it be
+                if (!back && tickN % T.REORDER == 0) T.Goto(id, h[1]);
+            }
+            if (back) {
+                if (h[1] != 0 && Object.Exists(h[1])) Object.Destroy(h[1]);
+                delete homes[id]; changed = true;
+                T.Dbg("bait " + self + ": " + id + " is back (or let be)");
+            }
+        }
+        if (changed) SaveHomes(homes);
+        if ((homes.len() > 0 || IsDataSet("btBlind")) && now < Get("btQuit", now)) return true;
+        T.Dbg("bait " + self + " gone");
+        Forget();
+        Object.Destroy(self);
+        return false;
     }
 }
 

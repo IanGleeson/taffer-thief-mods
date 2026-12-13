@@ -117,7 +117,7 @@ CONFIG = {
     'gravedust':    ('tp_gravedust.json', "price, stock, when it's sold, how long it lasts, whether hurting one\n  ends it for that one, and the HUD skull", '"seconds": 90'),
     'blessedoil':   ('tp_blessedoil.json', "price, stock, when it's sold, how long a coat lasts (or a coat of so\n  many blows instead), how hard a blessed blow wounds a zombie, how strong\n  the holy touch on haunts is, its sounds and the HUD flask", '"coatSeconds": 45'),
     'votive':       ('tp_votive.json', "price, stock, when it's sold, how long it burns, the ward's size, how\n  fast the undead burn, whether they turn back, and the light", '"light": 0'),
-    'bait':         ('tp_bait.json', "price, stock, when it's sold, how far the smell reaches, how long\n  they eat, which creatures come, whether they look up while eating, and\n  how long an untouched bait keeps calling", '"smellRadius": 60'),
+    'bait':         ('tp_bait.json', "price, stock, when it's sold, how far the smell reaches, how long\n  they eat, which creatures come, whether they look up while eating,\n  how long an untouched bait keeps calling, whether they walk back\n  afterwards, and how long they stay heads-down after it's gone", '"smellRadius": 60'),
     'treasurenotes': ('tp_treasurenotes.json', "whether notes are sold in the shop and put in the levels, and the\n  shop prices", '"priceScale": 50'),
     'mapfragments': ('tp_mapfragments.json', "the price, whether the fragment is sold in the shop and whether the\n  scrap is put in the level", '"price": 40'),
     'routes':       ('tp_routes.json', "whether the floor-level crawlspaces can be opened and whether the\n  caches get the extra gold and tools", '"floorShortcuts": false'),
@@ -783,8 +783,10 @@ SELECTING IT
   A haunch of venison gone high. Throw it. Once it lies still, burricks,
   spiders and the Trickster's beasts within about 40 feet that aren't
   already searching for you go to it and eat. While they eat they don't
-  look up, though they can still hear you. After a while it's gone and
-  they go back to what they were doing.
+  look up, though they can still hear you. After a while it's gone. They
+  forget whatever they heard while eating and walk back to where they
+  were when they caught the smell, and they don't look up for the first
+  few seconds of the walk.
 
   - People and the undead pay it no mind. Craymen don't come to it.
   - It lands without a sound.

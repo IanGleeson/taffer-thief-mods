@@ -1,5 +1,5 @@
-TAFFER'S TOOLS  1.4.9
-=====================
+TAFFER'S TOOLS  1.4.10
+======================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
     Sleep Darts         - knock out guards who haven't noticed anything
@@ -374,8 +374,10 @@ MEAT BAIT
     A haunch of venison gone high. Throw it. Once it lies still, burricks,
     spiders and the Trickster's beasts within about 40 feet that aren't
     already searching for you go to it and eat. While they eat they don't
-    look up, though they can still hear you. After a while it's gone and
-    they go back to what they were doing.
+    look up, though they can still hear you. After a while it's gone. They
+    forget whatever they heard while eating and walk back to where they
+    were when they caught the smell, and they don't look up for the first
+    few seconds of the walk.
 
     - People and the undead pay it no mind. Craymen don't come to it.
     - It lands without a sound.
@@ -490,8 +492,9 @@ SETTINGS
     tp_votive.json - price, stock, when it's sold, how long it burns, the ward's size, how
       fast the undead burn, whether they turn back, and the light
     tp_bait.json - price, stock, when it's sold, how far the smell reaches, how long
-      they eat, which creatures come, whether they look up while eating, and
-      how long an untouched bait keeps calling
+      they eat, which creatures come, whether they look up while eating,
+      how long an untouched bait keeps calling, whether they walk back
+      afterwards, and how long they stay heads-down after it's gone
     tp_levelfinds.json - how many finds a mission has, from which mission, and how often
       each tool is the one found
   To change any, create a text file with that name in
@@ -524,4 +527,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [GraveDust], [BlessedOil], [Votive], [Bait], [LevelFinds].
 
-by Taffer - version 1.4.9
+by Taffer - version 1.4.10
