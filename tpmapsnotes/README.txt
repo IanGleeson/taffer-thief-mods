@@ -1,4 +1,4 @@
-MAPS AND NOTES  1.2.0
+MAPS AND NOTES  1.2.1
 =====================
 
   Two kinds of help for the original missions, found in the levels or
@@ -93,6 +93,32 @@ TREASURE NOTES
 
 --------------------------------------------------------------------------
 
+WAYS TO PLAY
+  The settings can make quite different campaigns. For one of these, put
+  what's shown into text files with those names in
+    %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
+  (see SETTINGS).
+
+  Bought or found (the default: nothing to change)
+    Each mission's map fragment can be bought or found. Of the 33 notes,
+    11 are sold in the shop and 22 lie in the levels.
+
+  Find them yourself
+    Nothing is sold. The map fragments are all in the levels, along with
+    22 of the notes; the 11 the shop would sell aren't anywhere.
+      tp_mapfragments.json
+        { "settings": { "sellInShop": false } }
+      tp_treasurenotes.json
+        { "settings": { "sellInShop": false } }
+
+  Shop only
+    Nothing is left in the levels. Every map fragment can be bought, along
+    with 11 of the notes; the 22 that lie in the levels aren't anywhere.
+      tp_mapfragments.json
+        { "settings": { "placeInLevel": false } }
+      tp_treasurenotes.json
+        { "settings": { "placeInLevel": false } }
+
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
   setting explained:
@@ -130,4 +156,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [MapFragments], [TreasureNotes].
 
-by Taffer - version 1.2.0
+by Taffer - version 1.2.1

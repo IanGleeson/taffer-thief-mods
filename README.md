@@ -6,12 +6,23 @@ repository: [taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop)
 
 | Pack | File | What it adds |
 |---|---|---|
-| Taffer's Tools | `tftools.kpf` | Sixteen new tools sold in the shop: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, Decoy Bell, Marking Darts, Glass Eye, Slow-Fall Potion, Grave Dust, Blessed Oil, Votive Candle, Meat Bait, and from Thief II Flares, Flash Mines, Invisibility Potion and Scouting Orb |
+| Taffer's Tools | `tftools.kpf` | Sixteen new tools sold in the shop: Sleep Darts, Smoke Bombs, Flare Arrows, Decoy Bell, Marking Darts, Glass Eye, Grave Dust, Blessed Oil, Votive Candle, Meat Bait, and from Thief II Vine Arrows, Slow-Fall Potion, Flares, Flash Mines, Invisibility Potion and Scouting Orb |
 | Taffer's Economy | `tfecon.kpf` | Persistent Purse, Persistent Equipment and the Black Market |
 | Music Boxes | `tfmusic.kpf` | Eleven music boxes in the grand houses, each with its own tune |
 | Maps and Notes | `tfmaps.kpf` | A map fragment per mission and 33 treasure notes |
 | Weapon Wheel+ | `tfwheel.kpf` | Replacement action wheels that also show items added by mods, with small icons for what each one works on (people, creatures, the undead) |
 | Taffer's Visuals | `tfvis.kpf` | Night skies, torch smoke and mist over water |
+
+## Ways to play
+
+Some packs' settings change how a whole campaign plays. Each pack's README.txt
+has the settings for its playthroughs:
+
+- **Taffer's Economy:** The fence's way (default), The old rules with a black market, Easy pickings, Lean years
+- **Taffer's Tools:** Every tool (default), Thief II's tools, Scavenger, Everything at once
+- **Maps and Notes:** Bought or found (default), Find them yourself, Shop only
+
+They can be combined: Lean years, Scavenger and Find them yourself make a hard campaign.
 
 ## Installing
 

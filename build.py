@@ -131,6 +131,10 @@ def payload(pkg):
             for f in sorted(os.listdir(md)):
                 if f.lower().endswith('.mis'):
                     yield f, os.path.join(md, f)
+    pc = os.path.join(SRC, pkg, 'config')            # a bundle's own settings for all its parts (tptools/config/tp_tools.json)
+    if os.path.exists(os.path.join(SRC, pkg, 'bundle.json')) and os.path.isdir(pc):
+        for f in sorted(os.listdir(pc)):
+            yield 'config/' + f, os.path.join(pc, f)
 
 
 def dev(names=None):

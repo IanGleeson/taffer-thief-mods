@@ -1,0 +1,12 @@
+{
+  "_about": "Settings for many tools at once. Put a file with this name in Saved Games/Nightdive Studios/Thief Remastered, e.g. { \"settings\": { \"allTools\": { \"shopFrom\": \"Bafford\" } } }. What you set here wins over the tools' own settings files (tp_sleepdarts.json and the rest), which still hold everything else about each tool. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "allTools": "Settings for every tool: enabled (false switches it off: not sold, offered or found) and shopFrom (first mission whose regular shop sells it, by name or campaign position; a number past the end of the campaign, such as 99, means never).",
+    "tools": "The same two settings for single tools, by the game's name for each, e.g. \"TP_SleepDart\": { \"enabled\": false }. These win over allTools. The names: TP_SleepDart (Sleep Darts), TP_VineArrow (Vine Arrows), TP_SmokeBomb (Smoke Bombs), TP_FlareArrow (Flare Arrows), TP_DecoyBell (Decoy Bell), TP_MarkDart (Marking Darts), TP_GlassEye (Glass Eye), TP_SlowFall (Slow-Fall Potion), TP_Flare (Flares), TP_FlashMine (Flash Mines), TP_InvisPotion (Invisibility Potion), TP_ScoutOrb (Scouting Orb), TP_GraveDust (Grave Dust), TP_BlessedOil (Blessed Oil), TP_Votive (Votive Candle), TP_Bait (Meat Bait).",
+    "missions": "Missions by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos."
+  },
+  "settings": {
+    "allTools": {},
+    "tools": {}
+  }
+}

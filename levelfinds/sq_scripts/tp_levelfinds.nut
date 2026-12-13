@@ -1,5 +1,5 @@
 // ============================================================================
-//  Found in the Levels  v1.3.0
+//  Found in the Levels  v1.3.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Now and then one of Taffer's Tools turns up in a mission: a couple of Sleep
@@ -18,7 +18,7 @@
 
 ::TPFinds <- {
 
-    VERSION = "1.3.0"
+    VERSION = "1.3.1"
     TAG     = "LevelFinds"   // log prefix
     ENABLED = true
 
@@ -290,7 +290,9 @@
 
     function Run()
     {
-        if (!ENABLED || Q(QV_DONE) == 1) return;
+        if (Q(QV_DONE) == 1) return;
+        foreach (p in ToolsFileProblems(::TPConfig.Root())) Log(TOOLS_FILE + ": " + p + " - ignored");   // reported once, here
+        if (!ENABLED) return;
         if (MissionPos() < FROM && !Dev("unlockAll")) { SetMission(QV_DONE, 1); Dbg("no finds before mission " + FROM); return; }
         local pool = Pool();                     // (before marking the mission done: if this failed, the next try runs it again)
         SetMission(QV_DONE, 1);

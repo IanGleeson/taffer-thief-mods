@@ -378,10 +378,72 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     //   wheel: its Weapon Wheel+ entry (key, angle or wheel/after...); arch, label and desc default
     //          to the tool's ARCH, NAME and DESC.
     //   more:  optional { canOffer = function, canFind = function } extra conditions.
+    // ---- tp_tools.json: settings for many Taffer's Tools at once ----------------------------------
+    // "allTools" applies to every tool, "tools" to one tool by its archetype name (TP_SleepDart...),
+    // and wins over allTools. Both win over the tool's own settings file. The mod's copy is empty,
+    // so only what a player puts in Saved Games/tp_tools.json changes anything.
+    TOOLS_FILE = "tp_tools.json"
+    TOOLS_FILE_SETTINGS = { enabled = ["ENABLED", "bool"], shopFrom = ["REGULAR_FROM", "mission"] }
+
+    // { allTools = {...}, tools = {...} }, each a table (empty when missing or the wrong kind).
+    // root: where the Taffer's Tools scripts are (their .kpf). Worked out from a tools script, never
+    // from here: this shared code may be the copy in another pack's .kpf.
+    function ToolsFile(root)
+    {
+        local cfg = ::TPConfig.Load("[" + TAG + "]", root, TOOLS_FILE, true);
+        local s = ("settings" in cfg && typeof cfg.settings == "table") ? cfg.settings : {};
+        local out = { allTools = {}, tools = {} };
+        foreach (k, _ in out) if (k in s && typeof s[k] == "table") out[k] = s[k];
+        return out;
+    }
+
+    // Called on a tool's table at the start of RegisterTool (its own settings are read by then).
+    // Names and settings it doesn't know are skipped here; Found in the Levels reports them once.
+    function ToolPackApply(root)
+    {
+        local f = ToolsFile(root), over = {};
+        foreach (k, v in f.allTools) if (k in TOOLS_FILE_SETTINGS) over[k] <- v;
+        foreach (name, t in f.tools)
+            if (typeof name == "string" && name.tolower() == ARCH.tolower() && typeof t == "table")
+                foreach (k, v in t) if (k in TOOLS_FILE_SETTINGS) over[k] <- v;
+        if (over.len() == 0) return;
+        local wasOn = ENABLED, wasFrom = REGULAR_FROM;
+        ::TPConfig.Apply("[" + TAG + "] " + TOOLS_FILE, this, TOOLS_FILE_SETTINGS, over);
+        local what = "";
+        if (ENABLED != wasOn) what += ENABLED ? " switched on" : " switched off";
+        if (REGULAR_FROM != wasFrom)
+            what += (REGULAR_FROM > MISSION_ORDER.len()) ? " never sold in the regular shop"
+                                                         : " sold from mission " + REGULAR_FROM;
+        if (what != "") Log(TOOLS_FILE + ":" + what);
+    }
+
+    // Problems in tp_tools.json that no single tool reports: names that aren't tools, unknown
+    // settings. Needs every tool registered (call it once the mission has started), and the root
+    // of a Taffer's Tools script (::TPConfig.Root() called from one).
+    function ToolsFileProblems(root)
+    {
+        local f = ToolsFile(root), out = [];
+        local known = ("TPItemRegistry" in getroottable()) ? ::TPItemRegistry : {};
+        foreach (k, _ in f.allTools)
+            if (!(k in TOOLS_FILE_SETTINGS) && k.len() > 0 && k[0] != '_') out.append("allTools: unknown setting \"" + k + "\"");
+        foreach (name, t in f.tools) {
+            if (name.len() > 0 && name[0] == '_') continue;
+            local found = false;
+            foreach (a, _ in known) if (a.tolower() == name.tolower()) found = true;
+            if (!found) out.append("no tool called \"" + name + "\" (names are like TP_SleepDart)");
+            if (typeof t != "table") { out.append("\"" + name + "\" needs { \"enabled\": false } or the like"); continue; }
+            foreach (k, _ in t)
+                if (!(k in TOOLS_FILE_SETTINGS) && k.len() > 0 && k[0] != '_') out.append(name + ": unknown setting \"" + k + "\"");
+        }
+        return out;
+    }
+
     // The Black Market offer comes from the tool's BM_TIER, BM_MIN, BM_MAX, PRICE and REGULAR_FROM.
     // Called on the tool's table (::TPDarts.RegisterTool(...)), after its settings are read.
     function RegisterTool(carry, find, wheel, more = null)
     {
+        local src = getstackinfos(2).src, k = src.find("sq_scripts");   // the tool's own script
+        ToolPackApply((k != null) ? src.slice(0, k) : "");
         local rt = getroottable();
         foreach (r in ["TPMarketRegistry", "TPItemRegistry", "TPFindRegistry", "TPWheelRegistry"])
             if (!(r in rt)) rt[r] <- {};

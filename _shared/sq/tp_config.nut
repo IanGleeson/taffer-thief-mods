@@ -166,7 +166,9 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
     }
 
     // The mod's config/<name> with the player's Saved Games/<name> laid over it.
-    function Load(tag, root, name)
+    // quiet: don't log that the Saved Games copy is used (for a file many mods read, like
+    // tp_tools.json, so the log doesn't say it once per tool).
+    function Load(tag, root, name, quiet = false)
     {
         local cfg = {};
         try { cfg = Json.Parse(ReadText(root + "config/" + name)); }
@@ -174,7 +176,7 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
         local text = null;
         try { text = ReadText("user:" + name); } catch (e) { text = null; }
         if (text != null) {
-            try { cfg = Merge(cfg, Json.Parse(text)); print(tag + " using your " + name + " from Saved Games"); }
+            try { cfg = Merge(cfg, Json.Parse(text)); if (!quiet) print(tag + " using your " + name + " from Saved Games"); }
             catch (e) { print(tag + " your " + name + " (Saved Games) has a mistake, " + e + " - it is ignored"); }
         }
         return cfg;

@@ -2,7 +2,7 @@
 
 usage: python -I mods-src/tools/make_readmes.py
 """
-import json, os, sys
+import json, os, re, sys, textwrap
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INSTALL = """INSTALLING
   1. Copy {pkg}.kpf into the game's "mods" folder, e.g.
@@ -53,14 +53,14 @@ BUNDLE_SETTINGS = """SETTINGS
 BUNDLE_INTRO = {
     'tptools': """  Sixteen new tools for a thief, each sold in the shop with its own model:
     Sleep Darts         - knock out guards who haven't noticed anything
-    Vine Arrows         - a rope arrow that catches on stone, tile and metal
     Smoke Bombs         - a thrown cloud guards can't see through
     Flare Arrows        - light up the dark and burn the undead
     Decoy Bell          - rolls away unheard by guards, then rings to draw them
     Marking Darts       - tag a guard and see where he is, through walls
     Glass Eye           - throw it, then look through it (guards may take it)
+  and six from Thief II:
+    Vine Arrows         - a rope arrow that catches on stone, tile and metal
     Slow-Fall Potion    - fall slowly (and walk slowly) for 5 s
-  and four from Thief II:
     Flares              - light one to see by, then throw it
     Flash Mines         - a mine that goes off as a Flash Bomb
     Invisibility Potion - no one can see you for 10 s
@@ -798,6 +798,184 @@ SELECTING IT
 
 
 
+# Ways to play: named sets of settings, shown in the pack's README before SETTINGS. Each is
+# (name, description, {settings file: its "settings"}). Every setting is checked against the
+# mod's own settings file when the READMEs are made, so a playthrough can't name one that isn't
+# there.
+WAYS = {
+    'tpeconomy': [
+        ("The fence's way (the default: nothing to change)",
+         "Unspent gold carries over in full. The fence keeps 40% of the loot you "
+         "bring out and of each item you have left. Each mission's own arrows, potions and tools are "
+         "taken out, so you start with what you kept and what you buy (the first "
+         "mission you play with the mod, and the one after Training, keep theirs).",
+         {}),
+        ("The old rules, with a black market",
+         "Unspent gold and leftover gear are lost after each mission, as in the "
+         "original game, and the fence takes no cut. The Black Market still turns up.",
+         {'tp_purse.json': {"enabled": False},
+          'tp_equipment.json': {"enabled": False}}),
+        ("Easy pickings",
+         "The fence takes nothing, and the mission's own gear is added to what you "
+         "carry.",
+         {'tp_purse.json': {"fenceCut": 0},
+          'tp_equipment.json': {"fenceCut": 0, "missionGear": True}}),
+        ("Lean years",
+         "The fence keeps half. Only a few of each item carry over (the itemCaps "
+         "list). The Black Market's better tiers come later, and tier 3 is six "
+         "times rarer than tier 1.",
+         {'tp_purse.json': {"fenceCut": 50},
+          'tp_equipment.json': {"fenceCut": 50, "capItems": True},
+          'tp_blackmarket.json': {"tierFrom": ["Bafford", "Bonehoard", "Thieves' Guild"],
+                                  "tierWeights": [6, 3, 1]}}),
+    ],
+    'tptools': [
+        ("Every tool (the default: nothing to change)",
+         "Each tool reaches the regular shop at its own point in the campaign, and "
+         "a couple turn up in each mission.",
+         {}),
+        ("Thief II's tools",
+         "Only the six tools that come from Thief II: Vine Arrows, Slow-Fall "
+         "Potion, Flares, Flash Mines, Invisibility Potion and Scouting Orb.",
+         {'tp_tools.json': {"allTools": {"enabled": False},
+                            "tools": {"TP_VineArrow": {"enabled": True}, "TP_SlowFall": {"enabled": True},
+                                      "TP_Flare": {"enabled": True}, "TP_FlashMine": {"enabled": True},
+                                      "TP_InvisPotion": {"enabled": True}, "TP_ScoutOrb": {"enabled": True}}}}),
+        ("Scavenger",
+         "No tool is sold in the regular shop. You find them in the missions, about "
+         "twice as often as usual (the Glass Eye only while you don't have one). "
+         "With Taffer's Economy the Black Market can still offer them, at its own "
+         "prices.",
+         {'tp_tools.json': {"allTools": {"shopFrom": 99}},
+          'tp_levelfinds.json': {"perMission": 4, "maxPerMission": 5}}),
+        ("Everything at once",
+         "Every tool is in the regular shop from Lord Bafford's Manor on.",
+         {'tp_tools.json': {"allTools": {"shopFrom": "Bafford"}}}),
+    ],
+    'tpmapsnotes': [
+        ("Bought or found (the default: nothing to change)",
+         "Each mission's map fragment can be bought or found. Of the 33 notes, 11 "
+         "are sold in the shop and 22 lie in the levels.",
+         {}),
+        ("Find them yourself",
+         "Nothing is sold. The map fragments are all in the levels, along with 22 "
+         "of the notes; the 11 the shop would sell aren't anywhere.",
+         {'tp_mapfragments.json': {"sellInShop": False},
+          'tp_treasurenotes.json': {"sellInShop": False}}),
+        ("Shop only",
+         "Nothing is left in the levels. Every map fragment can be bought, along "
+         "with 11 of the notes; the 22 that lie in the levels aren't anywhere.",
+         {'tp_mapfragments.json': {"placeInLevel": False},
+          'tp_treasurenotes.json': {"placeInLevel": False}}),
+    ],
+}
+
+WAYS_HEAD = """WAYS TO PLAY
+  The settings can make quite different campaigns. For one of these, put
+  what's shown into text files with those names in
+    %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\
+  (see SETTINGS)."""
+
+MISSION_NAMES = ["training", "bafford", "cragscleft", "bonehoard", "assassins", "guild", "sword",
+                 "haunted", "mage", "lost city", "caverns", "undercover", "return", "escape",
+                 "bedfellows", "maw"]       # as the scripts' TPConfig.Mission reads them
+TOOLS_SETTINGS = ('enabled', 'shopFrom')     # what tp_tools.json takes (tp_common.nut TOOLS_FILE_SETTINGS)
+
+
+def config_path(pkg, name):
+    """The mod's own copy of a settings file of this pack (a part's, or the bundle's own)."""
+    bundle = modinfo(pkg, 'bundle.json')
+    for d in ([pkg] + (bundle['parts'] if bundle else [])):
+        f = os.path.join(SRC, d, 'config', name)
+        if os.path.exists(f):
+            return f
+    raise SystemExit(pkg + ': no settings file called ' + name)
+
+
+def tool_archs():
+    out = set()
+    for part in modinfo('tptools', 'bundle.json')['parts']:
+        d = os.path.join(SRC, part, 'sq_scripts')
+        for f in os.listdir(d) if os.path.isdir(d) else []:
+            m = re.search(r'^\s*ARCH\s*=\s*"(\w+)"', open(os.path.join(d, f), encoding='utf-8').read(), re.M)
+            if m:
+                out.add(m.group(1))
+    return out
+
+
+def check_mission(where, v):
+    ok = (isinstance(v, int) and v > 0) or (isinstance(v, str) and any(m in v.lower() for m in MISSION_NAMES))
+    assert ok, where + ': ' + repr(v) + ' is not a mission'
+
+
+def check_value(where, v, default):
+    if isinstance(default, bool) or isinstance(v, bool):
+        assert isinstance(v, bool) and isinstance(default, bool), where + ': needs true/false'
+    elif isinstance(default, (int, float)):
+        assert isinstance(v, (int, float)), where + ': needs a number'
+    elif isinstance(default, list):
+        assert isinstance(v, list), where + ': needs a list'
+    elif isinstance(default, dict):
+        assert isinstance(v, dict), where + ': needs a table'
+    if isinstance(default, str) and 'From' in where.rsplit(' ', 1)[-1]:
+        check_mission(where, v)
+    elif isinstance(default, str):
+        assert isinstance(v, (str, int)), where + ': needs text'
+
+
+def check_ways(pkg):
+    archs = tool_archs() if pkg == 'tptools' else set()
+    for name, _, files in WAYS[pkg]:
+        for fname, settings in files.items():
+            mine = json.load(open(config_path(pkg, fname), encoding='utf-8'))['settings']
+            where = pkg + ' "' + name + '" ' + fname
+            if fname == 'tp_tools.json':
+                for k, v in settings.get('allTools', {}).items():
+                    assert k in TOOLS_SETTINGS, where + ': allTools has no ' + k
+                for arch, t in settings.get('tools', {}).items():
+                    assert arch in archs, where + ': no tool ' + arch
+                    for k in t:
+                        assert k in TOOLS_SETTINGS, where + ': ' + arch + ' has no ' + k
+                for t in [settings.get('allTools', {})] + list(settings.get('tools', {}).values()):
+                    if 'shopFrom' in t:
+                        check_mission(where + ' shopFrom', t['shopFrom'])
+                    if 'enabled' in t:
+                        assert isinstance(t['enabled'], bool), where + ': enabled needs true/false'
+                assert set(settings) <= {'allTools', 'tools'}, where
+                continue
+            for k, v in settings.items():
+                assert k in mine, where + ': no setting ' + k
+                check_value(where + ' ' + k, v, mine[k])
+                if k == 'tierFrom':
+                    for m in v:
+                        check_mission(where + ' tierFrom', m)
+
+
+def fmt_json(v, ind, width=74):
+    """JSON as the READMEs write it ({ "settings": { "enabled": false } }), split over lines,
+    two spaces deeper each level, when it doesn't fit."""
+    def one(x):
+        if isinstance(x, dict):
+            return "{ " + ", ".join(json.dumps(k) + ": " + one(y) for k, y in x.items()) + " }" if x else "{}"
+        return json.dumps(x, ensure_ascii=False)
+    if len(one(v)) + ind <= width or not isinstance(v, dict):
+        return one(v)
+    pad = " " * (ind + 2)
+    items = [pad + json.dumps(k) + ": " + fmt_json(x, ind + 2, width) for k, x in v.items()]
+    return "{\n" + ",\n".join(items) + "\n" + " " * ind + "}"
+
+
+def ways_text(pkg):
+    check_ways(pkg)
+    out = [WAYS_HEAD]
+    for name, desc, files in WAYS[pkg]:
+        out += ["", "  " + name]
+        out += textwrap.wrap(desc, 74, initial_indent="    ", subsequent_indent="    ")
+        for fname, settings in files.items():
+            out += ["      " + fname, "        " + fmt_json({"settings": settings}, 8)]
+    return "\n".join(out)
+
+
 KPF_NAMES = json.load(open(os.path.join(SRC, 'kpf_names.json'), encoding='utf-8'))['names']
 
 
@@ -846,7 +1024,14 @@ for pkg in sorted(os.listdir(SRC)):
             if part in CONFIG:
                 cfg, what, example = CONFIG[part]
                 files.append("    " + cfg + " - " + what.replace("\n  ", "\n      "))
-        parts += ["-" * 74, "", BUNDLE_SETTINGS.format(files="\n".join(files)), ""]
+        if pkg == 'tptools':
+            files.insert(0, "    tp_tools.json - settings for every tool at once, or one by one: whether\n"
+                            "      it's switched on and when the shop starts selling it (these win\n"
+                            "      over the tools' own files)")
+        parts += ["-" * 74, ""]
+        if pkg in WAYS:
+            parts += [ways_text(pkg), ""]
+        parts += [BUNDLE_SETTINGS.format(files="\n".join(files)), ""]
         tagtext = ", ".join(tags)
     else:
         tag, body = BODY[pkg]

@@ -1,16 +1,16 @@
-TAFFER'S TOOLS  1.4.7
+TAFFER'S TOOLS  1.4.8
 =====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
     Sleep Darts         - knock out guards who haven't noticed anything
-    Vine Arrows         - a rope arrow that catches on stone, tile and metal
     Smoke Bombs         - a thrown cloud guards can't see through
     Flare Arrows        - light up the dark and burn the undead
     Decoy Bell          - rolls away unheard by guards, then rings to draw them
     Marking Darts       - tag a guard and see where he is, through walls
     Glass Eye           - throw it, then look through it (guards may take it)
+  and six from Thief II:
+    Vine Arrows         - a rope arrow that catches on stone, tile and metal
     Slow-Fall Potion    - fall slowly (and walk slowly) for 5 s
-  and four from Thief II:
     Flares              - light one to see by, then throw it
     Flash Mines         - a mine that goes off as a Flash Bomb
     Invisibility Potion - no one can see you for 10 s
@@ -407,9 +407,55 @@ FOUND IN THE LEVELS
 
 --------------------------------------------------------------------------
 
+WAYS TO PLAY
+  The settings can make quite different campaigns. For one of these, put
+  what's shown into text files with those names in
+    %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
+  (see SETTINGS).
+
+  Every tool (the default: nothing to change)
+    Each tool reaches the regular shop at its own point in the campaign,
+    and a couple turn up in each mission.
+
+  Thief II's tools
+    Only the six tools that come from Thief II: Vine Arrows, Slow-Fall
+    Potion, Flares, Flash Mines, Invisibility Potion and Scouting Orb.
+      tp_tools.json
+        {
+          "settings": {
+            "allTools": { "enabled": false },
+            "tools": {
+              "TP_VineArrow": { "enabled": true },
+              "TP_SlowFall": { "enabled": true },
+              "TP_Flare": { "enabled": true },
+              "TP_FlashMine": { "enabled": true },
+              "TP_InvisPotion": { "enabled": true },
+              "TP_ScoutOrb": { "enabled": true }
+            }
+          }
+        }
+
+  Scavenger
+    No tool is sold in the regular shop. You find them in the missions,
+    about twice as often as usual (the Glass Eye only while you don't have
+    one). With Taffer's Economy the Black Market can still offer them, at
+    its own prices.
+      tp_tools.json
+        { "settings": { "allTools": { "shopFrom": 99 } } }
+      tp_levelfinds.json
+        { "settings": { "perMission": 4, "maxPerMission": 5 } }
+
+  Everything at once
+    Every tool is in the regular shop from Lord Bafford's Manor on.
+      tp_tools.json
+        { "settings": { "allTools": { "shopFrom": "Bafford" } } }
+
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
   setting explained:
+    tp_tools.json - settings for every tool at once, or one by one: whether
+      it's switched on and when the shop starts selling it (these win
+      over the tools' own files)
     tp_sleepdarts.json - price, when the shop starts selling them, stock, which guards they
       work on, knockout strength and the Black Market offer
     tp_vinearrows.json - price, stock, when they're sold, which surfaces a vine catches on,
@@ -476,4 +522,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [GraveDust], [BlessedOil], [Votive], [Bait], [LevelFinds].
 
-by Taffer - version 1.4.7
+by Taffer - version 1.4.8

@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.1.11
+TAFFER'S ECONOMY  1.1.12
 ========================
 
   Three changes to the shop between missions:
@@ -90,6 +90,52 @@ BLACK MARKET
 
 --------------------------------------------------------------------------
 
+WAYS TO PLAY
+  The settings can make quite different campaigns. For one of these, put
+  what's shown into text files with those names in
+    %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
+  (see SETTINGS).
+
+  The fence's way (the default: nothing to change)
+    Unspent gold carries over in full. The fence keeps 40% of the loot you
+    bring out and of each item you have left. Each mission's own arrows,
+    potions and tools are taken out, so you start with what you kept and
+    what you buy (the first mission you play with the mod, and the one
+    after Training, keep theirs).
+
+  The old rules, with a black market
+    Unspent gold and leftover gear are lost after each mission, as in the
+    original game, and the fence takes no cut. The Black Market still
+    turns up.
+      tp_purse.json
+        { "settings": { "enabled": false } }
+      tp_equipment.json
+        { "settings": { "enabled": false } }
+
+  Easy pickings
+    The fence takes nothing, and the mission's own gear is added to what
+    you carry.
+      tp_purse.json
+        { "settings": { "fenceCut": 0 } }
+      tp_equipment.json
+        { "settings": { "fenceCut": 0, "missionGear": true } }
+
+  Lean years
+    The fence keeps half. Only a few of each item carry over (the itemCaps
+    list). The Black Market's better tiers come later, and tier 3 is six
+    times rarer than tier 1.
+      tp_purse.json
+        { "settings": { "fenceCut": 50 } }
+      tp_equipment.json
+        { "settings": { "fenceCut": 50, "capItems": true } }
+      tp_blackmarket.json
+        {
+          "settings": {
+            "tierFrom": ["Bafford", "Bonehoard", "Thieves' Guild"],
+            "tierWeights": [6, 3, 1]
+          }
+        }
+
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
   setting explained:
@@ -128,4 +174,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket].
 
-by Taffer - version 1.1.11
+by Taffer - version 1.1.12
