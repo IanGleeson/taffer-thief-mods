@@ -1,8 +1,8 @@
 // ============================================================================
-//  Persistent Equipment  v1.1.0
+//  Persistent Equipment  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
-//  Half (the fence's cut, fenceCut) of the arrows, potions and tools you finish a mission with are in the next
+//  Most (all but the fence's cut, fenceCut) of the arrows, potions and tools you finish a mission with are in the next
 //  mission's starting gear, in place of the mission's own (or, with
 //  missionGear on, added to them).
 //
@@ -11,7 +11,7 @@
 
 ::TPEquip <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "PersistEquip"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -28,7 +28,7 @@
     }
 
     // ---- Settings ----------------------------------------------------------
-    FENCE_CUT = 50      // % of each item the fence keeps, rounded in your favour (a single one is always returned at 50 or less)
+    FENCE_CUT = 40      // % of each item the fence keeps, rounded in your favour (a single one is always returned at 50 or less)
     CAP_ITEMS = false   // true: at most Caps()[arch] of each item carries over
     MISSION_GEAR = false // false: the mission's own listed items are taken out of the starting
                          // gear once the counts come from a mission played with this part

@@ -2,7 +2,7 @@
   "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"capItems\": true } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
   "_help": {
     "enabled": "false switches this part off: unused items are lost at the end of a mission, as in the original game.",
-    "fenceCut": "The fence's cut: how much of each item you finish a mission with the fence keeps, in percent (0-100). The rest is in your next starting gear. Counts are rounded in your favour, so at 50 a single item always comes back and 3 become 2. 0 keeps everything.",
+    "fenceCut": "The fence's cut: how much of each item you finish a mission with the fence keeps, in percent (0-100). The rest is in your next starting gear. Counts are rounded in your favour, so at 40 a single item always comes back and 3 become 2. 0 keeps everything.",
     "capItems": "true: no more than the number in itemCaps of each item is carried over (the rest is lost). false: everything is carried over.",
     "missionGear": "false: the mission's own arrows, potions and tools are taken out of your starting gear, so you start with only what you carried and what you buy. true: carried items are added to the mission's own gear. The first mission you play with this part keeps its gear, and so does the mission after one listed in noItemsFrom (Training by default).",
     "itemCaps": "Every item that can be carried over, with the most of each that is when capItems is on. Names are the game's own (FireArr = Fire Arrow, EarthArrow = Moss Arrow, Noise = Noisemaker, AirPotion = Breath Potion, HolyH2O = Holy Water); the Taffer's Tools items start with TP_ (TP_InvisPotion = Invisibility Potion, TP_ScoutOrb = Scouting Orb, TP_Bait = Meat Bait, TP_Votive = Votive Candle). 0 stops an item being carried over at all (and with missionGear off, the mission's own stock of it is then kept).",
@@ -12,7 +12,7 @@
   },
   "settings": {
     "enabled": true,
-    "fenceCut": 50,
+    "fenceCut": 40,
     "capItems": false,
     "missionGear": false,
     "itemCaps": {

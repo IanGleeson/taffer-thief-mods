@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Purse  v1.4.0
+//  Persistent Purse  v1.4.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Shop cash you don't spend is carried into the next mission's shop, added
@@ -14,7 +14,7 @@
 
 ::TPPurse <- {
 
-    VERSION = "1.4.0"
+    VERSION = "1.4.1"
     TAG     = "ThiefPurse"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -28,7 +28,7 @@
 
     // ---- Settings ----------------------------------------------------------
     CARRY_PCT   = 100     // % of unspent shop cash carried to the next shop
-    FENCE_CUT   = 50      // % of the loot carried out of the last mission the fence keeps (rounded in your favour)
+    FENCE_CUT   = 40      // % of the loot carried out of the last mission the fence keeps (rounded in your favour)
     DEBUG       = false   // verbose logging
 
     // Quest variables (names kept from v1.0 so existing campaigns carry on)

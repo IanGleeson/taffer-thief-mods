@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.1.10
+TAFFER'S ECONOMY  1.1.11
 ========================
 
   Three changes to the shop between missions:
@@ -16,7 +16,7 @@ PERSISTENT PURSE
     and added to the money you have in the next mission's shop.
 
     - Before each shop the fence takes a cut of the loot you brought out of
-      the last mission, for turning it into coin: half by default (fenceCut
+      the last mission, for turning it into coin: 40% by default (fenceCut
       in the settings, 0 turns it off). Saved gold is coin already, so it's
       never cut. The shop's starting gear has a "Fence's cut" line.
     - The shop's starting gear has a "Saved gold" line showing how much of
@@ -33,8 +33,8 @@ PERSISTENT EQUIPMENT
     gear, less the fence's cut, instead of the arrows, potions and tools the
     mission gives you, so you start with what you carried and what you buy.
 
-    - The fence holds your gear between jobs and keeps half of it: 36
-      broadheads become 18, 3 become 2, and a single item always comes back.
+    - The fence holds your gear between jobs and keeps 40% of it: 36
+      broadheads become 22, 3 become 2, and a single item always comes back.
       The shop's starting gear has a "Fence's cut of gear" line. The share is
       fenceCut in the settings (0 keeps everything).
     - Things you picked up during the mission count too.
@@ -128,4 +128,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket].
 
-by Taffer - version 1.1.10
+by Taffer - version 1.1.11

@@ -9,7 +9,7 @@
   "settings": {
     "enabled": true,
     "carryPercent": 100,
-    "fenceCut": 50,
+    "fenceCut": 40,
     "debug": false
   }
 }
