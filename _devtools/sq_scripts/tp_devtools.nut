@@ -40,6 +40,7 @@
     // items handed to Garrett on every load if he hasn't got one (items wheel testing)
     giveItems      = []   // e.g. ["Key1", "FireKey", "Scroll", "Apple"] to test the items wheel
     bonusGold      = 5000
+    giveLoot       = 0      // >0: this much gold added to Garrett's loot in play (fence's cut test)
     gearDump       = false   // log each mission's start-point contents (starting-gear survey)
     carryTest      = false   // carried-items shop test: items + labelled purse in the start point
     // model check: N s after each load, float these archetypes in front of the camera, turning
@@ -1381,6 +1382,16 @@ class TPDevCtl extends SqRootScript
                     ::TPDev.Log("gave " + a);
                 } catch (e) { ::TPDev.Log("couldn't give " + a + ": " + e); }
             }
+        }
+        // giveLoot: gold added to Garrett's loot once per game (counts at mission end, e.g. for the fence's cut test)
+        if (("giveLoot" in ::TP_DEV) && ::TP_DEV.giveLoot > 0 && Quest.Exists("DrSMoneyStart") && !("TPDevLootGiven" in getroottable())) {
+            ::TPDevLootGiven <- true;
+            try {
+                local o = Object.Create(Object.Named("Purse"));
+                Property.Set(o, "Loot", "Gold", ::TP_DEV.giveLoot); Property.Set(o, "Loot", "Gems", 0); Property.Set(o, "Loot", "Art", 0);
+                Container.Add(o, self, 0, 1);   // combines with Garrett's loot (as co-op's loot stand-ins)
+                ::TPDev.Log("gave " + ::TP_DEV.giveLoot + "g of loot");
+            } catch (e) { ::TPDev.Log("couldn't give loot: " + e); }
         }
         try { ::TPDev.Inventory(self); } catch (e) { ::TPDev.Log("ERROR listing inventory: " + e); }
         if (("showcase" in ::TP_DEV) && ::TP_DEV.showcase.len() > 0) SetOneShotTimer("TPDevShow", 1.5);
