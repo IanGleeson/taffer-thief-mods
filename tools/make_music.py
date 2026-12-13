@@ -426,8 +426,11 @@ def tune_events(tid):
     return ev, max(total, at)
 
 
+LEVEL = 0.2   # peak level of the written samples (0.8 until Music Boxes 1.1.1, 0.4 in 1.1.1: the user found it too loud)
+
+
 def save_ogg(path, x, peak=None):
-    x = x / ((np.abs(x).max() if peak is None else peak) + 1e-9) * 0.8
+    x = x / ((np.abs(x).max() if peak is None else peak) + 1e-9) * LEVEL
     pcm = (np.clip(x, -1, 1) * 32767).astype('<i2')
     with tempfile.TemporaryDirectory() as td:
         wav_path = os.path.join(td, 'x.wav')
