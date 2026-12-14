@@ -14,7 +14,7 @@
   },
   "settings": {
     "enabled": true,
-    "price": 150,
+    "price": 250,
     "shopFrom": "Cragscleft",
     "shopStack": 4,
     "worksUpToAlert": 1,

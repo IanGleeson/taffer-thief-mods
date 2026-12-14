@@ -9,7 +9,7 @@ DML1
 // Look/sounds/weapon slot are copied from Broadhead by sq_scripts/tp_sleepdarts.nut.
 CreateArch "Projectile" "TP_SleepDart"
 {
-	+ObjProp "SalePrice" = 150
+	+ObjProp "SalePrice" = 250
 	+ObjProp "StackCount" = 1
 	+ObjProp "Scripts"
 	{

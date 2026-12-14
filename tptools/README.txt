@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.5.4
+TAFFER'S TOOLS  1.5.5
 =====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
@@ -39,7 +39,7 @@ SLEEP DARTS
     - It never wounds or kills. Undead and most beasts are immune, just as
       they are to the blackjack.
     - Sold in the regular shop from Break from Cragscleft Prison: 4 per
-      mission, 150 gold each. With Black Market they can turn up a mission
+      mission, 250 gold each. With Black Market they can turn up a mission
       earlier, at Lord Bafford's Manor.
 
   SELECTING IT
@@ -629,4 +629,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.5.4
+by Taffer - version 1.5.5

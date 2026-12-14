@@ -1,5 +1,5 @@
 // ============================================================================
-//  Sleep Darts  v1.0.7
+//  Sleep Darts  v1.0.8
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow: a needle dart carrying sleeping draught. It silently knocks
@@ -18,7 +18,7 @@
 
 ::TPDarts <- {
 
-    VERSION = "1.0.7"
+    VERSION = "1.0.8"
     TAG     = "SleepDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -37,7 +37,7 @@
     }
 
     // ---- Settings ----------------------------------------------------------
-    PRICE         = 150    // per dart
+    PRICE         = 250    // per dart
     REGULAR_FROM  = 3      // campaign position where the regular shop starts selling them
                            // (the Black Market's first tier opens at 2, so it can offer them first)
     REGULAR_STACK = 4      // darts available per shop
