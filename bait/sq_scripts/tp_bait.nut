@@ -1,5 +1,5 @@
 // ============================================================================
-//  Meat Bait  v1.1.0
+//  Meat Bait  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A haunch of venison gone high. Throw it: once it lies still, burricks,
@@ -33,7 +33,7 @@
 
 ::TPBait <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "Bait"     // log prefix
     ENABLED = true       // false: this part is switched off (settings file)
 
@@ -80,6 +80,8 @@
     DESC  = "A haunch of venison gone high. Throw it, and burricks, spiders and beasts that catch the smell and aren't already hunting you go to it and eat for a while. People and the undead pay it no mind."
 
     QV_STOCKED = "tp_bait_stocked"    // mission: regular shop stocked
+    SHOP_NAME  = "TP_Bait_Shop"   // the regular shop's object
+    SHOP_NOUN  = "meat baits"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     TICK       = 1.0
     REST_SPEED = 0.6         // ft/s: slower than this counts as at rest
     REACH      = 4.0         // ft: this close (across the floor) counts as eating
@@ -97,8 +99,7 @@
         local a = Object.Named(ARCH);
         if (a == 0) return false;
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         // thrown like a grenade (the engine throws Grenadz children), with the game's haunch's own
         // physics sphere (sized to its model), silent where it lands
         local src = Object.Named("DeerLeg");
@@ -109,24 +110,8 @@
         Property.SetSimple(a, "Class Tags", "Material Flesh");
         Property.SetSimple(a, "CombineType", "TPBait");
         Property.SetSimple(a, "CollisionType", 1);
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
-    }
-
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Bait_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " meat baits @ " + PRICE + "g");
     }
 
     // ---- Who eats ---------------------------------------------------------------------

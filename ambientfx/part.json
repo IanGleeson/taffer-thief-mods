@@ -1,6 +1,6 @@
 {
 	"title": "Smoke and Mist",
 	"author": "Taffer",
-	"version": "1.0.0",
-	"description": "Torches and braziers trail a thin column of smoke, with a few sparks rising from the flame, and a low mist hangs over the water in the original missions. The smoke goes out with the torch. None of it changes how well you're hidden. Everything can be changed in its settings file."
+	"version": "1.0.1",
+	"description": "Torches and braziers trail a thin column of smoke, with a few sparks rising from the flame, and a low mist hangs over the water in the original missions. The smoke goes out with the torch. None of it changes how well you're hidden. Each effect can be switched off in its settings file."
 }

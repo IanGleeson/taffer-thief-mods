@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flare Arrows  v1.0.3
+//  Flare Arrows  v1.0.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow tipped with a magnesium flare. It ignites where it lands and
@@ -20,7 +20,7 @@
 
 ::TPFlare <- {
 
-    VERSION = "1.0.3"
+    VERSION = "1.0.4"
     TAG     = "FlareArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -67,9 +67,13 @@
     LIT_ARCH = "TP_FlareLit"     // a burning flare riding a creature (the engine deletes arrows that hit one)
     MODEL = "tpflare"         // obj/tpflare.bin (+ obj/txt16/TPflare.png)
     NAME  = "Flare Arrow"
-    DESC  = "Tipped with a magnesium flare that ignites where it lands and burns blinding white for ten seconds, lighting up everything around it, you included. Undead caught in its light burn away."
+    DESC  = "Tipped with a magnesium flare that ignites where it lands and burns blinding white for {time}, lighting up everything around it, you included. Undead caught in its light burn away."
+    // the description's {time}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(SECONDS) }; }
 
     QV_STOCKED = "tp_flares_stocked"   // mission: regular shop stocked
+    SHOP_NAME  = "TP_Flares_Shop"   // the regular shop's object
+    SHOP_NOUN  = "flare arrows"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     TICK = 0.1
     UNDEAD_MIN_STIM = 200.0             // the game's undead smoke in a LightBright stimulus of at least 200
 
@@ -85,8 +89,7 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         local lit = Object.Named(LIT_ARCH);
         if (lit != 0) {
             Property.SetSimple(lit, "ModelName", MODEL);
@@ -100,26 +103,11 @@
         }
         Property.SetSimple(a, "CombineType", "TPFlareArrow");
         Property.SetSimple(a, "StackCount", 1);
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Flares_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " flare arrows @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- Attaching (the engine then carries src with dst every frame) ----------
     // A DetailAttachement link: src (must have no physics) rides dst at pos/rot in dst's frame.

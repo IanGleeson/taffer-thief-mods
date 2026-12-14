@@ -3,7 +3,7 @@
   "_help": {
     "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
     "price": "Price (sold for each mission, like other equipment).",
-    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos. A number past the end of the campaign, such as 99, means never.",
     "eyeHeight": "Feet above where the eye rests that its view is taken from.",
     "moveLimit": "Feet you can drift before the view comes back to you.",
     "guardsTakeIt": "A guard who sees the eye lying about walks over and puts it on his belt (false: guards ignore it).",
@@ -11,8 +11,8 @@
     "spotLight": "How lit the eye must be for a guard to notice it, from 0 (pitch dark) to 1 (bright). Around 0.15 is a dim corner; 0 lets them see it in darkness.",
     "guardSpeaks": "He says one of his own \"What's this?\" lines when he notices it. Drunk guards never notice it.",
     "name": "Name shown in the shop and on the HUD.",
-    "description": "Shop description.",
-    "blackMarket": "With the Black Market mod: tier and count per offer (only before the regular shop sells it: the market never sells a second one beside the shop's).",
+    "description": "Shop description. Weapon Wheel+ shows it too.",
+    "blackMarket": "With the Black Market mod: tier and count per offer (only before the regular shop sells it: the market never sells a second one beside the shop's). Tier 1 to 3, or 0 for never offered.",
     "debug": "Log details to darkscript.log."
   },
   "settings": {

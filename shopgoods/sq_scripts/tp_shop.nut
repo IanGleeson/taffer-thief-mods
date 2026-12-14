@@ -1,5 +1,5 @@
 // ============================================================================
-//  Shop Goods  v1.0.0
+//  Shop Goods  v1.1.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The game's own shop goods (arrows, potions, bombs and mines) get the same
@@ -17,17 +17,26 @@
 
 ::TPShop <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.1.0"
     TAG     = "ShopGoods"   // log prefix
     ENABLED = true          // false: the goods are as in the original game (the Black Market still offers them)
 
     // ---- settings file (config/tp_shop.json; a copy in Saved Games overrides it) ----
     SETTINGS = {
-        enabled = ["ENABLED", "bool"]
-        items   = ["CFG_ITEMS", "table"]
-        debug   = ["DEBUG", "bool"]
+        enabled  = ["ENABLED", "bool"]
+        allItems = ["CFG_ALL", "table"]
+        items    = ["CFG_ITEMS", "table"]
+        debug    = ["DEBUG", "bool"]
     }
     DEBUG = false
+
+    // "allItems": settings for every item at once (an item's own win).
+    ALL_SETTINGS = {
+        enabled    = ["enabled", "bool"]
+        shopFrom   = ["shopFrom", "mission"]
+        shopStack  = ["shopStack", "int", 0, 99]
+        priceScale = ["scale", "int", 1, 1000]
+    }
 
     // Per item in "items", by the game's name for it.
     ITEM_SETTINGS = {
@@ -37,6 +46,7 @@
         shopStack   = ["shopStack", "int", 0, 99]
         name        = ["name", "text"]
         description = ["desc", "text"]
+        priceScale  = ["scale", "int", 1, 1000]
         blackMarket = ["bm", "table"]
     }
 
@@ -63,26 +73,29 @@
 
     QV_STOCKED = "tp_shop_stocked"   // mission: the shop's goods are set
 
+    all   = {}      // the checked allItems settings
     items = {}      // item -> its checked settings (made from CFG_ITEMS on load)
 
     // ---- Settings of one item ----------------------------------------------------------------
-    function Item(a) { return (ENABLED && (a in items)) ? items[a] : {}; }
+    function Item(a)
+    {
+        if (!ENABLED) return {};
+        local c = clone all;
+        if (a in items) foreach (k, v in items[a]) c[k] <- v;
+        return c;
+    }
     // Taken out of the shops, the Black Market and the finds.
     function Off(a)
     {
         foreach (k, g in GOODS) if (k.tolower() == a.tolower()) { local c = Item(k); return ("enabled" in c) && !c.enabled; }
         return false;
     }
-    function Price(a) { local c = Item(a); return ("price" in c) ? c.price : GOODS[a].price; }
-
-    // The game's own text from its string tables (fallback: the English text kept here).
-    function GameText(table, key, fallback)
+    // The price, then priceScale (percent, rounded; never under 1)
+    function Price(a)
     {
-        try {
-            local s = Data.GetString(table, key, "");
-            if (typeof s == "string" && s != "" && s != key) return s;
-        } catch (e) {}
-        return fallback;
+        local c = Item(a), p = ("price" in c) ? c.price : GOODS[a].price;
+        if ("scale" in c) { p = (p * c.scale + 50) / 100; if (p < 1) p = 1; }
+        return p;
     }
     function Name(a)
     {
@@ -94,8 +107,7 @@
     {
         local c = Item(a);
         if ("desc" in c) return c.desc;
-        local d = GameText("objdescs", GOODS[a].descKey, GOODS[a].desc), k = d.find("Cost:");
-        return strip((k != null) ? d.slice(0, k) : d);
+        return StripCost(GameText("objdescs", GOODS[a].descKey, GOODS[a].desc));
     }
 
     // ---- The archetypes: every load (a saved game restores them as they were when saved) ------
@@ -134,30 +146,13 @@
             if (n.len() > 0) ::TPItemNames[k] <- n;
             if (Off(a)) continue;
             local m = { tier = g.tier, smin = g.smin, smax = g.smax };
-            if ((a in items) && ("bm" in items[a])) Market(a, items[a].bm, m, warn);   // (the offer is set even with the part off)
+            if ((a in items) && ("bm" in items[a]))   // (the offer is set even with the part off)
+                MarketParse("[" + TAG + "] settings: " + a, items[a].bm, m, warn);
             if (m.tier <= 0) continue;
             ::TPMarketRegistry[a] <- { arch = a, tier = m.tier, smin = m.smin, smax = m.smax, price = Price(a),
                                        name = Name(a), desc = Desc(a) };
         }
     }
-    // "blackMarket": { "tier": 1, "min": 1, "max": 2 } (tier 0 = never offered)
-    function Market(a, c, m, warn)
-    {
-        local tag = "[" + TAG + "] settings: " + a + " blackMarket";
-        foreach (k, lo in { tier = 0, smin = 1, smax = 1 }) {
-            local key = (k == "tier") ? k : k.slice(1);
-            if (!(key in c)) continue;
-            local v = c[key];
-            if (typeof v != "integer" && typeof v != "float") { if (warn) print(tag + " \"" + key + "\" needs a whole number - ignored"); continue; }
-            v = v.tointeger();
-            if (v < lo) { if (warn) print(tag + " \"" + key + "\" " + v + " is below " + lo + " - ignored"); continue; }
-            m[k] = v;
-        }
-        if (warn) foreach (key, _ in c) if (key != "tier" && key != "min" && key != "max" && key.len() > 0 && key[0] != '_')
-            print(tag + ": unknown setting \"" + key + "\" - ignored");
-        if (m.smax < m.smin) m.smax = m.smin;
-    }
-
     // ---- The shop ------------------------------------------------------------------------------
     function Count(o) { return Property.Possessed(o, "StackCount") ? Property.Get(o, "StackCount") : 1; }
 
@@ -241,6 +236,7 @@
     // Names are the same in any case. The settings files are merged name by name as written, so
     // "ropearrow" in a player's file sits beside the mod's own "RopeArrow": names spelled as the
     // game spells them are read first, any other spelling after, so the player's wins.
+    if ("CFG_ALL" in T) ::TPConfig.Apply("[ShopGoods] allItems", T.all, T.ALL_SETTINGS, T.CFG_ALL);
     if ("CFG_ITEMS" in T) foreach (exact in [true, false]) foreach (k, c in T.CFG_ITEMS) {   // bad entries are reported and skipped
         if (k.len() > 0 && k[0] == '_') continue;
         local a = null;

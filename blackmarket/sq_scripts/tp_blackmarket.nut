@@ -1,5 +1,5 @@
 // ============================================================================
-//  Black Market  v1.4.0
+//  Black Market  v1.4.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Each mission's shop gets a few extra, randomly rolled offers with
@@ -20,7 +20,7 @@
 
 ::TPMarket <- {
 
-    VERSION = "1.4.0"
+    VERSION = "1.4.1"
     TAG     = "BlackMarket"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -75,29 +75,16 @@
     // ---- Utilities (the shared ones are in tp_common.nut) ----
     function ArchName(obj) { return Object.GetName((obj < 0) ? obj : Object.Archetype(obj)); }
 
-    // ---- Text --------------------------------------------------------------
-    function LocString(table, key, fallback)
-    {
-        // Property.Get returns 0 (not text) when an item has no name/description set.
-        if (typeof key != "string" || key.len() == 0 || key[0] == '@') return fallback;
-        try {
-            local s = Data.GetString(table, key, "");
-            if (s != null && s != "" && s != key) return s;
-        } catch (e) {}
-        return fallback;
-    }
-
+    // ---- Text (GameText and StripCost are in tp_common.nut) ----------------------------------
+    // (Property.Get gives 0, not text, for an item with no name or description: GameText's fallback.)
     function LabelOffer(obj, arch, e, price, normal, lucky)
     {
         local key = "", dkey = "";
         try { key  = Property.Get(arch, "GameName"); } catch (ex) {}
         try { dkey = Property.Get(arch, "GameDesc"); } catch (ex) {}
 
-        local name = LocString("objnames", key, e.name);
-        local desc = LocString("objdescs", dkey, e.desc);
-        local c = desc.find("Cost:");          // vanilla descriptions end in "Cost: N"
-        if (c != null) desc = desc.slice(0, c);
-        desc = strip(desc);
+        local name = GameText("objnames", key, e.name);
+        local desc = StripCost(GameText("objdescs", dkey, e.desc));   // vanilla descriptions end in "Cost: N"
 
         local tag = lucky ? BM_LABEL_DEAL : BM_LABEL;
         local priceLine = (lucky ? "Black market deal: " : "Black market price: ") + price + " (normally " + normal + ")";

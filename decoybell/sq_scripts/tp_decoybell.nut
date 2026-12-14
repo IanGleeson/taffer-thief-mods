@@ -1,5 +1,5 @@
 // ============================================================================
-//  Decoy Bell  v1.1.0
+//  Decoy Bell  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ball like a sleigh bell, with a little clockwork striker inside.
@@ -23,7 +23,7 @@
 
 ::TPBell <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "DecoyBell"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -70,6 +70,8 @@
     DESC  = "A brass bell-ball with a clockwork striker. Throw it and it rolls a long way without a sound; once it stops it rings for a few seconds, and guards who hear it come to investigate. Single use."
 
     QV_STOCKED = "tp_bell_stocked"     // mission: regular shop stocked
+    SHOP_NAME  = "TP_Bell_Shop"   // the regular shop's object
+    SHOP_NOUN  = "decoy bells"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     TICK       = 0.1                   // seconds between roll updates
     STILL_SPEED  = 0.6                 // ft/s: slower than this counts as stopped...
     STILL_CHECKS = 3                   // ...for this many updates in a row
@@ -93,8 +95,7 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         // (all of this every load too: a save made with an older version restores old values)
         // Thrown like the Flash Bomb (Grenadz, its parent, does the throwing) with its physics
         // (a frictionless, bouncy sphere) - but not built on the Flash Bomb (the remaster's own
@@ -109,26 +110,11 @@
         // has (all are "anomalies"). No collision sound is made for the "Flesh" material, so
         // the bell lands and bounces unheard by guards (the player hears our own soft knock).
         Property.SetSimple(a, "Class Tags", "Material Flesh");
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Bell_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " decoy bells @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- Creatures in its way ----------------------------------------------------
     // The engine gives a creature collision spheres at its body and head only, so a ball rolling

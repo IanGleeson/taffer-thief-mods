@@ -271,6 +271,8 @@ KNOWN LIMITATIONS
   The game's own arrows, potions, bombs and mines get the settings the
   new tools have, in tp_shop.json. For each one you can set:
     price        - the shop price (its description shows the new one)
+    priceScale   - a percentage of the price, e.g. 150 for half as much
+                   again
     shopStack    - how many each shop has
     shopFrom     - the first mission whose shop sells it; shops before
                    it don't, and every shop from it on does
@@ -285,6 +287,8 @@ KNOWN LIMITATIONS
   - shopStack without shopFrom changes only the shops that already sell
     the item (0 takes it off their shelves). With shopFrom, a shop that
     has none of it gets shopStack of them, or a usual stock.
+  - allItems sets enabled, shopFrom, shopStack and priceScale for every
+    item at once. An item's own settings win over it.
   - Loading a saved game or starting a mission puts the settings into
     effect. Take a setting out and the item is back to the original.
   - Only the shop's stock changes: the missions' own gear and what you
@@ -380,7 +384,8 @@ SELECTING IT
   - Shoot it at a stone ceiling, a metal grate or a tiled roof and climb.
     Walk up to the arrow and pick it up to get it back, as with a rope arrow.
   - Ordinary rope arrows are unchanged: they still only catch in wood.
-  - It can open routes the level designers didn't plan for.
+  - A grate or beam over a gap can carry a vine where nothing could hold a
+    rope before.
   - Sold in the regular shop from The Lost City: 3 per mission, {price}
     gold each, as late in the campaign as Thief II first sells them. With
     the Black Market mod they can be offered earlier.
@@ -446,8 +451,8 @@ KNOWN LIMITATIONS
     without mods).
 
 FOR MOD AUTHORS
-  Other mods can add their own entries - see the registry notes at the end
-  of sq_scripts/tp_weaponwheel.nut."""),
+  Other mods can add their own entries. The registry notes at the end of
+  sq_scripts/tp_weaponwheel.nut explain how."""),
 'treasurenotes': ("TreasureNotes", """WHAT IT DOES
   Adds 33 notes that point at hidden loot and secret ways in the campaign:
   guards' complaints, servants' letters, a grave robber's notebook, fences'
@@ -546,9 +551,10 @@ SETTINGS
   them, open the .kpf with a zip tool (7-Zip etc.), copy that file to
     %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\
   and edit the copy. For example, "enabled": false removes a box, "tune" picks
-  another of the tunes listed in the file. A copy that only has a
-  "settings" or "tunes" part changes just those; a "boxes" list replaces
-  the mod's whole list. A box with nothing under it, or closer than
+  another of the tunes listed in the file, and a copy holding only
+    { "settings": { "enabled": false } }
+  places no boxes at all. A copy that only has a "settings" or "tunes"
+  part changes just those; a "boxes" list replaces the mod's whole list. A box with nothing under it, or closer than
   "minSpacing" feet to a box placed before it, is left out. Mistakes are
   reported in darkscript.log and skipped.
 
@@ -667,7 +673,10 @@ SELECTING IT
     restarting the mission chooses again.
   - The game's own arrows, potions, bombs and mines can be found too, if
     you give them a weight in the settings (they have none to start
-    with). They only go in chests."""),
+    with). They only go in chests.
+  - Each item can have a first mission of its own ("from" in its
+    settings), so a tool the shop sells late can be kept out of the early
+    missions' finds as well."""),
 'slowfall': ("SlowFall", """WHAT IT DOES
   A flask of pale, cloudy draught with a grey feather tied at the neck. It
   works as Thief II's does. Drink it (use it from your inventory) and for 5
@@ -886,6 +895,10 @@ WAYS = {
         ("Everything at once",
          "Every tool is in the regular shop from Lord Bafford's Manor on.",
          {'tp_tools.json': {"allTools": {"shopFrom": "Bafford"}}}),
+        ("Dear and scarce",
+         "Every tool costs half as much again, each shop has only two of each, "
+         "and the Black Market never offers them.",
+         {'tp_tools.json': {"allTools": {"priceScale": 150, "shopStack": 2, "blackMarket": {"tier": 0}}}}),
     ],
     'tpmapsnotes': [
         ("Bought or found (the default: nothing to change)",
@@ -914,7 +927,7 @@ WAYS_HEAD = """WAYS TO PLAY
 MISSION_NAMES = ["training", "bafford", "cragscleft", "bonehoard", "assassins", "guild", "sword",
                  "haunted", "mage", "lost city", "caverns", "undercover", "return", "escape",
                  "bedfellows", "maw"]       # as the scripts' TPConfig.Mission reads them
-TOOLS_SETTINGS = ('enabled', 'shopFrom')     # what tp_tools.json takes (tp_common.nut TOOLS_FILE_SETTINGS)
+TOOLS_SETTINGS = ('enabled', 'shopFrom', 'shopStack', 'price', 'priceScale', 'blackMarket')   # what tp_tools.json takes (tp_common.nut TOOLS_FILE_SETTINGS)
 
 
 def config_path(pkg, name):
@@ -1061,8 +1074,9 @@ for pkg in sorted(os.listdir(SRC)):
                 files.append("    " + cfg + " - " + what.replace("\n  ", "\n      "))
         if pkg == 'tptools':
             files.insert(0, "    tp_tools.json - settings for every tool at once, or one by one: whether\n"
-                            "      it's switched on and when the shop starts selling it (these win\n"
-                            "      over the tools' own files)")
+                            "      it's switched on, when the shop starts selling it and how many,\n"
+                            "      the price (or a percentage of it) and the Black Market's offer\n"
+                            "      (these win over the tools' own files)")
         parts += ["-" * 74, ""]
         if pkg in WAYS:
             parts += [ways_text(pkg), ""]

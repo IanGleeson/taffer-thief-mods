@@ -1,5 +1,5 @@
 // ============================================================================
-//  Found in the Levels  v1.4.0
+//  Found in the Levels  v1.5.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Now and then one of Taffer's Tools turns up in a mission: a couple of Sleep
@@ -21,7 +21,7 @@
 
 ::TPFinds <- {
 
-    VERSION = "1.4.0"
+    VERSION = "1.5.0"
     TAG     = "LevelFinds"   // log prefix
     ENABLED = true
 
@@ -44,6 +44,7 @@
     // per-tool settings in "items": { "TP_SleepDart": { "weight": 3, "min": 2, "max": 3 } }
     ITEM_SETTINGS = {
         weight = ["weight", "int", 0, 1000]
+        from   = ["from", "mission"]
         min    = ["smin", "int", 0, 99]
         max    = ["smax", "int", 0, 99]
     }
@@ -66,11 +67,14 @@
     function Chance(p) { return Rand(0, 9999) < (p * 10000).tointeger(); }
 
 
+    // Not yet: the item's own first mission ("from" in its settings) is still to come.
+    function Early(e, pos) { return ("from" in e) && pos < e.from && !Dev("unlockAll"); }
+
     // The tools that can be found (registered by each tool's own script, if switched on),
     // with any changes from the settings file; and the game's own goods given a weight there.
     function Pool()
     {
-        local out = [], rt = getroottable();
+        local out = [], rt = getroottable(), pos = MissionPos();
         foreach (k, s in itemSettings) {
             if (!("weight" in s) || s.weight <= 0) continue;
             local g = null;
@@ -79,8 +83,9 @@
             if (("TPShop" in rt) && ::TPShop.Off(g)) { Dbg(g + " is switched off in tp_shop.json"); continue; }
             if (Object.Named(g) == 0) { Dbg("no item called " + g); continue; }
             local e = { arch = g, name = g, weight = s.weight, smin = 1, smax = 1, chestOnly = true };
-            foreach (f, v in s) e[f] = v;
+            foreach (f, v in s) e[f] <- v;
             if (e.smax < e.smin) e.smax = e.smin;
+            if (Early(e, pos)) { Dbg(g + " isn't found before mission " + e.from); continue; }
             if (e.smin > 0) out.append(e);
         }
         if (!("TPFindRegistry" in rt)) return out;
@@ -91,8 +96,9 @@
                 if (!ok) { Dbg(k + " can't be found in this mission (its own rule)"); continue; }
             }
             local e = { arch = r.arch, name = r.name, weight = r.weight, smin = r.smin, smax = r.smax };
-            if (k in itemSettings) foreach (f, v in itemSettings[k]) e[f] = v;
+            if (k in itemSettings) foreach (f, v in itemSettings[k]) e[f] <- v;
             if (e.smax < e.smin) e.smax = e.smin;
+            if (Early(e, pos)) { Dbg(k + " isn't found before mission " + e.from); continue; }
             if (e.weight > 0 && e.smin > 0 && Object.Named(e.arch) != 0) out.append(e);
         }
         return out;

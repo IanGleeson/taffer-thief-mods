@@ -1,4 +1,4 @@
-MUSIC BOXES  1.1.1
+MUSIC BOXES  1.1.2
 ==================
 
 WHAT IT DOES
@@ -24,9 +24,10 @@ SETTINGS
   them, open the .kpf with a zip tool (7-Zip etc.), copy that file to
     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
   and edit the copy. For example, "enabled": false removes a box, "tune" picks
-  another of the tunes listed in the file. A copy that only has a
-  "settings" or "tunes" part changes just those; a "boxes" list replaces
-  the mod's whole list. A box with nothing under it, or closer than
+  another of the tunes listed in the file, and a copy holding only
+    { "settings": { "enabled": false } }
+  places no boxes at all. A copy that only has a "settings" or "tunes"
+  part changes just those; a "boxes" list replaces the mod's whole list. A box with nothing under it, or closer than
   "minSpacing" feet to a box placed before it, is left out. Mistakes are
   reported in darkscript.log and skipped.
 
@@ -59,4 +60,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [MBOX].
 
-by Taffer - version 1.1.1
+by Taffer - version 1.1.2

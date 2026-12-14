@@ -1,6 +1,6 @@
 {
 	"title": "Black Market",
 	"author": "Taffer",
-	"version": "1.4.0",
-	"description": "Every mission's shop gets 3 extra Black Market offers: rare gear at shifting prices, what the shop sells at a lower price, now and then something at half price. Anything can turn up from the first shop on. Offers are fixed per campaign, so reloading won't reroll them. With Taffer's Tools installed, it can also offer its tools before the regular shop sells them."
+	"version": "1.4.1",
+	"description": "Every mission's shop gets 3 extra Black Market offers at shifting prices. Some undercut what the shop already sells, and now and then one goes for half price. Anything can turn up from the first shop on. Offers are fixed per campaign, so reloading won't reroll them. With Taffer's Tools installed, it can also offer its tools before the regular shop sells them."
 }

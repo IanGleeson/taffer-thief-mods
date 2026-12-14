@@ -1,11 +1,11 @@
-"""Build helper for the ThiefPurse family of mods.
+"""Build helper for Taffer's mods.
 
 usage (from anywhere):
     python -I mods-src/build.py dev [pkg ...]  # copy packages (all, or the ones named) + devtools into <game>/res for testing
                                                # (name only packages that are NOT enabled as .kpf, or scripts load twice)
     python -I mods-src/build.py dist [pkg ...] # build <game>/mods/<name>.kpf for release packages (names: kpf_names.json)
     python -I mods-src/build.py check [pkg ...] # compile every script (shared code pasted in) with Squirrel 3.1: syntax
-                                               # errors only; and config "price" = script PRICE (dist runs this first
+                                               # errors only; config defaults = script defaults, versions agree (dist runs this first
                                                # and stops on an error)
     python -I mods-src/build.py clean          # remove <game>/res
 
@@ -229,7 +229,107 @@ def check(names=None):
                 if isinstance(p, int) and prices and p not in prices:
                     bad += 1
                     print(f'  ERROR {part}: config/{f} price {p} but the script says PRICE = {sorted(prices)}')
+    bad += check_versions(names) + check_defaults(names)
     print(f'  check: {"no errors" if bad == 0 else str(bad) + " error(s)"}')
+    return bad
+
+
+def _scripts(part):
+    d = os.path.join(SRC, part, 'sq_scripts')
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith('.nut'):
+            yield os.path.join(d, f), open(os.path.join(d, f), encoding='utf-8').read()
+
+
+def check_versions(names=None):
+    """A part's version is written three times: part.json (or modinfo.json), the script's
+    VERSION (its "loaded" log line) and the script's header comment. They must agree."""
+    import re
+    bad = 0
+    for pkg in names or packages():
+        for part in parts(pkg):
+            info = modinfo_of(part)
+            if not info:
+                continue
+            for path, text in _scripts(part):
+                m = re.search(r'^\s*VERSION\s*=\s*"([^"]+)"', text, re.M)
+                if not m:
+                    continue
+                head = re.search(r'^//.*\sv(\d+\.\d+(?:\.\d+)?)\b', '\n'.join(text.split('\n')[:4]), re.M)
+                rel = os.path.relpath(path, SRC)
+                if m.group(1) != info['version']:
+                    bad += 1
+                    print(f'  ERROR {rel}: VERSION {m.group(1)} but {part} is {info["version"]}')
+                if head and head.group(1) != m.group(1):
+                    bad += 1
+                    print(f'  ERROR {rel}: header says v{head.group(1)} but VERSION is {m.group(1)}')
+    return bad
+
+
+def modinfo_of(part):
+    for name in ('part.json', 'modinfo.json'):
+        f = os.path.join(SRC, part, name)
+        if os.path.exists(f):
+            return json.load(open(f, encoding='utf-8'))
+    return None
+
+
+MISSIONS = ["training", "bafford", "cragscleft", "bonehoard", "assassins", "guild", "sword",
+            "haunted", "mage", "lost city", "caverns", "undercover", "return", "escape",
+            "bedfellows", "maw", "blooper"]      # as tp_config.nut's TPConfig.Mission reads them
+
+
+def check_defaults(names=None):
+    """Each setting's default is written twice: the script's constant (its SETTINGS spec names
+    it) and the mod's config file (what the game uses, and what the READMEs show). They must
+    agree, so a player who deletes a setting gets what the file said. Compares numbers, true/false,
+    text, missions and the blackMarket table; skips anything not written as a plain value."""
+    import re
+    lit = r'("(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|true|false)'
+    bad = 0
+    for pkg in names or packages():
+        for part in parts(pkg):
+            cfgd = os.path.join(SRC, part, 'config')
+            if not os.path.isdir(cfgd):
+                continue
+            for path, text in _scripts(part):
+                spec = re.search(r'\n    SETTINGS = \{\n(.*?)\n    \}', text, re.S)
+                if not spec:
+                    continue
+                consts = {}
+                for line in text.split('\n'):
+                    if not line.startswith('    ') or line.startswith('     '):
+                        continue                                  # table members only (4 spaces)
+                    for c, v in re.findall(r'\b([A-Z][A-Z0-9_]*)\s*=\s*' + lit, line):
+                        consts.setdefault(c, v)
+                cfgs = [json.load(open(os.path.join(cfgd, f), encoding='utf-8')) for f in os.listdir(cfgd) if f.endswith('.json')]
+                for key, const, kind in re.findall(r'^\s*(\w+)\s*=\s*\["(\w+)",\s*"(\w+)"', spec.group(1), re.M):
+                    for cfg in cfgs:
+                        sett = cfg.get('settings', {}) if isinstance(cfg, dict) else {}
+                        if key not in sett:
+                            continue
+                        want, rel = sett[key], os.path.relpath(path, SRC)
+                        if kind == 'table' and key == 'blackMarket':
+                            for k, c in (('tier', 'BM_TIER'), ('min', 'BM_MIN'), ('max', 'BM_MAX')):
+                                if k in want and c in consts and float(consts[c]) != float(want[k]):
+                                    bad += 1
+                                    print(f'  ERROR {rel}: {c} = {consts[c]} but config blackMarket.{k} is {want[k]}')
+                            continue
+                        if const not in consts or kind not in ('int', 'num', 'bool', 'text', 'mission'):
+                            continue
+                        have = consts[const]
+                        if kind in ('int', 'num'):
+                            ok = isinstance(want, (int, float)) and not isinstance(want, bool) and float(have) == float(want)
+                        elif kind == 'bool':
+                            ok = isinstance(want, bool) and have == ('true' if want else 'false')
+                        elif kind == 'text':
+                            ok = have.startswith('"') and json.loads(have) == want
+                        else:
+                            pos = want if isinstance(want, int) else next((i + 1 for i, m in enumerate(MISSIONS) if isinstance(want, str) and m in want.lower()), 0)
+                            ok = have.lstrip('-').isdigit() and int(have) == pos
+                        if not ok:
+                            bad += 1
+                            print(f'  ERROR {rel}: {const} = {have[:60]} but config "{key}" is {json.dumps(want)[:60]}')
     return bad
 
 

@@ -180,24 +180,112 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         return out;
     }
 
+    // The game's own text from its string tables (objnames, objdescs...); fallback when there's none.
+    function GameText(table, key, fallback)
+    {
+        if (typeof key != "string" || key.len() == 0 || key[0] == '@') return fallback;
+        try {
+            local s = Data.GetString(table, key, "");
+            if (typeof s == "string" && s != "" && s != key) return s;
+        } catch (e) {}
+        return fallback;
+    }
+    // A shop description without the price at its end ("...  Cost: 25", the game's own and ours).
+    function StripCost(text)
+    {
+        local k = text.find("Cost:");
+        return strip((k != null) ? text.slice(0, k) : text);
+    }
+
+    // Numbers in descriptions, as words: NumWords(20) = "twenty", TimeWords(60) = "a minute",
+    // TimeWords(10) = "ten seconds", Many(5, "blow") = "five blows". Past 99 (or not whole): digits.
+    WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+             "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+    TENS  = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+    function NumWords(n)
+    {
+        if (typeof n == "float" && n != n.tointeger()) return format("%.1f", n);
+        n = n.tointeger();
+        if (n < 0 || n > 99) return n.tostring();
+        if (n < 20) return WORDS[n];
+        return TENS[n / 10] + ((n % 10 != 0) ? "-" + WORDS[n % 10] : "");
+    }
+    function Many(n, noun) { return NumWords(n) + " " + noun + ((n == 1) ? "" : "s"); }
+    function TimeWords(sec)
+    {
+        local whole = !(typeof sec == "float" && sec != sec.tointeger());
+        if (whole && sec.tointeger() >= 60 && sec.tointeger() % 60 == 0) {
+            local m = sec.tointeger() / 60;
+            return (m == 1) ? "a minute" : Many(m, "minute");
+        }
+        return Many(whole ? sec.tointeger() : sec, "second");
+    }
+    // A description with its {placeholders} filled in from the tool's TextValues() (e.g.
+    // { time = TimeWords(SECONDS) }), so the text follows the settings.
+    function Fill(text)
+    {
+        if (typeof text != "string" || text.find("{") == null || !("TextValues" in this)) return text;
+        foreach (k, v in TextValues()) {
+            local tag = "{" + k + "}", i;
+            while ((i = text.find(tag)) != null) text = text.slice(0, i) + v + text.slice(i + tag.len());
+        }
+        return text;
+    }
+
+    // ---- A tool's shop entry ------------------------------------------------------------------------
+    // Name, description (with its price) and price on the tool's archetype: every load, as a saved
+    // game restores the archetype as it was when saved.
+    function SetShopProps(a)
+    {
+        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
+        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(Fill(DESC)) + "  Cost: " + PRICE + "\"");
+        Property.SetSimple(a, "SalePrice", PRICE);
+    }
+    // The regular shop: REGULAR_STACK of the tool from mission REGULAR_FROM on, once per mission
+    // (QV_STOCKED). SHOP_NAME names the shop's object, SHOP_NOUN the tool in the log ("sleep darts").
+    function StockRegular()
+    {
+        if (!ENABLED) return;
+        Dbg("controller running");
+        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
+        local store = FindStore();
+        if (store == 0) return;
+        SetMission(QV_STOCKED, 1);
+        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
+        if (REGULAR_STACK <= 0) { Dbg("shopStack 0: not sold"); return; }
+        local o = Object.Create(Object.Named(ARCH));
+        Object.SetName(o, SHOP_NAME);
+        Property.SetSimple(o, "StackCount", REGULAR_STACK);
+        PutIn(o, store);
+        Log("Shop stocked: " + REGULAR_STACK + " " + SHOP_NOUN + " @ " + PRICE + "g");
+    }
+
     // ---- Settings ---------------------------------------------------------------------------------
-    // A tool's "blackMarket": { "tier": 1, "min": 1, "max": 2 } setting (read into CFG_BM) ->
-    // BM_TIER, BM_MIN, BM_MAX. Bad values are reported and skipped.
+    // A "blackMarket": { "tier": 1, "min": 1, "max": 2 } setting -> m.tier, m.smin, m.smax (tier 0:
+    // never offered; at least one per offer). Bad values are reported (when warn) and skipped.
+    function MarketParse(tag, c, m, warn = true)
+    {
+        tag += " blackMarket";
+        if (typeof c != "table") { if (warn) print(tag + " needs { \"tier\": 1, \"min\": 1, \"max\": 2 } - ignored"); return; }
+        foreach (k, f in { tier = "tier", min = "smin", max = "smax" }) {
+            if (!(k in c)) continue;
+            local v = c[k], lo = (k == "tier") ? 0 : 1;
+            if (typeof v != "integer" && typeof v != "float") { if (warn) print(tag + " \"" + k + "\" needs a whole number - ignored"); continue; }
+            v = v.tointeger();
+            if (v < lo) { if (warn) print(tag + " \"" + k + "\" " + v + " is below " + lo + " - ignored"); continue; }
+            m[f] = v;
+        }
+        if (warn) foreach (k, _ in c) if (k != "tier" && k != "min" && k != "max" && k.len() > 0 && k[0] != '_')
+            print(tag + ": unknown setting \"" + k + "\" - ignored");
+        if (m.smax < m.smin) m.smax = m.smin;
+    }
+    // A tool's "blackMarket" setting (read into CFG_BM) -> BM_TIER, BM_MIN, BM_MAX.
     function ApplyMarket()
     {
         if (!("CFG_BM" in this)) return;
-        local c = CFG_BM, tag = "[" + TAG + "] settings: blackMarket";
-        if (typeof c != "table") { print(tag + " needs { \"tier\": 1, \"min\": 1, \"max\": 2 } - ignored"); return; }
-        foreach (k, f in { tier = "BM_TIER", min = "BM_MIN", max = "BM_MAX" }) {
-            if (!(k in c)) continue;
-            local v = c[k];
-            if (typeof v != "integer" && typeof v != "float") { print(tag + " \"" + k + "\" needs a whole number - ignored"); continue; }
-            v = v.tointeger();
-            local lo = 1;                                  // tier 1+, and at least one per offer
-            if (v < lo) { print(tag + " \"" + k + "\" " + v + " is below " + lo + " - ignored"); continue; }
-            this[f] = v;
-        }
-        if (BM_MAX < BM_MIN) BM_MAX = BM_MIN;
+        local m = { tier = BM_TIER, smin = BM_MIN, smax = BM_MAX };
+        MarketParse("[" + TAG + "] settings:", CFG_BM, m);
+        BM_TIER = m.tier; BM_MIN = m.smin; BM_MAX = m.smax;
     }
 
     // ---- Creatures ---------------------------------------------------------------------------------
@@ -383,7 +471,9 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     // and wins over allTools. Both win over the tool's own settings file. The mod's copy is empty,
     // so only what a player puts in Saved Games/tp_tools.json changes anything.
     TOOLS_FILE = "tp_tools.json"
-    TOOLS_FILE_SETTINGS = { enabled = ["ENABLED", "bool"], shopFrom = ["REGULAR_FROM", "mission"] }
+    TOOLS_FILE_SETTINGS = { enabled = ["ENABLED", "bool"], shopFrom = ["REGULAR_FROM", "mission"],
+                            shopStack = ["REGULAR_STACK", "int", 0, 99], price = ["PRICE", "int", 0, 100000],
+                            priceScale = ["PRICE_SCALE", "int", 1, 1000], blackMarket = ["CFG_BM", "table"] }
 
     // { allTools = {...}, tools = {...} }, each a table (empty when missing or the wrong kind).
     // root: where the Taffer's Tools scripts are (their .kpf). Worked out from a tools script, never
@@ -407,13 +497,20 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
             if (typeof name == "string" && name.tolower() == ARCH.tolower() && typeof t == "table")
                 foreach (k, v in t) if (k in TOOLS_FILE_SETTINGS) over[k] <- v;
         if (over.len() == 0) return;
-        local wasOn = ENABLED, wasFrom = REGULAR_FROM;
+        if (!("REGULAR_STACK" in this) && ("shopStack" in over)) delete over.shopStack;    // (one of a kind: the Glass Eye)
+        local wasOn = ENABLED, wasFrom = REGULAR_FROM, wasPrice = PRICE;
         ::TPConfig.Apply("[" + TAG + "] " + TOOLS_FILE, this, TOOLS_FILE_SETTINGS, over);
+        if ("blackMarket" in over) ApplyMarket();
+        if ("PRICE_SCALE" in this) {                                    // percent of the price, rounded
+            PRICE = (PRICE * PRICE_SCALE + 50) / 100;
+            if (PRICE < 1) PRICE = 1;
+        }
         local what = "";
         if (ENABLED != wasOn) what += ENABLED ? " switched on" : " switched off";
         if (REGULAR_FROM != wasFrom)
             what += (REGULAR_FROM > MISSION_ORDER.len()) ? " never sold in the regular shop"
                                                          : " sold from mission " + REGULAR_FROM;
+        if (PRICE != wasPrice) what += " price " + PRICE;
         if (what != "") Log(TOOLS_FILE + ":" + what);
     }
 
@@ -440,6 +537,9 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
 
     // The Black Market offer comes from the tool's BM_TIER, BM_MIN, BM_MAX, PRICE and REGULAR_FROM.
     // Called on the tool's table (::TPDarts.RegisterTool(...)), after its settings are read.
+    // A setting the settings files changed from the script's default (::TPConfig.Apply notes them).
+    function Changed(field) { return ("CHANGED" in this) && (field in CHANGED); }
+
     function RegisterTool(carry, find, wheel, more = null)
     {
         local src = getstackinfos(2).src, k = src.find("sq_scripts");   // the tool's own script
@@ -450,16 +550,19 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         ::TPItemRegistry[ARCH] <- { arch = ARCH, enabled = ENABLED, carry = carry };
         if (!ENABLED) return;
         local m = { arch = ARCH, tier = BM_TIER, smin = BM_MIN, smax = BM_MAX, price = PRICE,
-                    name = NAME, desc = DESC, regularFrom = REGULAR_FROM };
+                    name = NAME, desc = Fill(DESC), regularFrom = REGULAR_FROM };
         local f = { arch = ARCH, name = NAME, weight = find[0], smin = find[1], smax = find[2] };
         if (more != null && ("canOffer" in more)) m.canOffer <- more.canOffer;
         if (more != null && ("canFind" in more)) f.canFind <- more.canFind;
-        ::TPMarketRegistry[ARCH] <- m;
+        if (BM_TIER > 0) ::TPMarketRegistry[ARCH] <- m;               // (tier 0: never offered)
+        else if (ARCH in ::TPMarketRegistry) delete ::TPMarketRegistry[ARCH];
         ::TPFindRegistry[ARCH] <- f;
         local w = clone wheel;
         if (!("arch" in w)) w.arch <- ARCH;
         if (!("label" in w)) w.label <- NAME;
-        if (!("desc" in w)) w.desc <- DESC;
+        // the wheel's own shorter text, unless the player wrote a description of their own
+        if (!("desc" in w) || Changed("DESC")) w.desc <- DESC;
+        w.desc = Fill(w.desc);
         ::TPWheelRegistry[w.key] <- w;
     }
 });

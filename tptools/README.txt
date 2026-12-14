@@ -1,5 +1,5 @@
-TAFFER'S TOOLS  1.4.11
-======================
+TAFFER'S TOOLS  1.5.0
+=====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
     Sleep Darts         - knock out guards who haven't noticed anything
@@ -59,7 +59,8 @@ VINE ARROWS
     - Shoot it at a stone ceiling, a metal grate or a tiled roof and climb.
       Walk up to the arrow and pick it up to get it back, as with a rope arrow.
     - Ordinary rope arrows are unchanged: they still only catch in wood.
-    - It can open routes the level designers didn't plan for.
+    - A grate or beam over a gap can carry a vine where nothing could hold a
+      rope before.
     - Sold in the regular shop from The Lost City: 3 per mission, 200
       gold each, as late in the campaign as Thief II first sells them. With
       the Black Market mod they can be offered earlier.
@@ -410,6 +411,9 @@ FOUND IN THE LEVELS
     - The game's own arrows, potions, bombs and mines can be found too, if
       you give them a weight in the settings (they have none to start
       with). They only go in chests.
+    - Each item can have a first mission of its own ("from" in its
+      settings), so a tool the shop sells late can be kept out of the early
+      missions' finds as well.
 
 --------------------------------------------------------------------------
 
@@ -456,12 +460,27 @@ WAYS TO PLAY
       tp_tools.json
         { "settings": { "allTools": { "shopFrom": "Bafford" } } }
 
+  Dear and scarce
+    Every tool costs half as much again, each shop has only two of each,
+    and the Black Market never offers them.
+      tp_tools.json
+        {
+          "settings": {
+            "allTools": {
+              "priceScale": 150,
+              "shopStack": 2,
+              "blackMarket": { "tier": 0 }
+            }
+          }
+        }
+
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
   setting explained:
     tp_tools.json - settings for every tool at once, or one by one: whether
-      it's switched on and when the shop starts selling it (these win
-      over the tools' own files)
+      it's switched on, when the shop starts selling it and how many,
+      the price (or a percentage of it) and the Black Market's offer
+      (these win over the tools' own files)
     tp_sleepdarts.json - price, when the shop starts selling them, stock, which guards they
       work on, knockout strength and the Black Market offer
     tp_vinearrows.json - price, stock, when they're sold, which surfaces a vine catches on,
@@ -530,4 +549,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [GraveDust], [BlessedOil], [Votive], [Bait], [LevelFinds].
 
-by Taffer - version 1.4.11
+by Taffer - version 1.5.0

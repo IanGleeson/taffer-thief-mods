@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.1.7
+//  Weapon Wheel+  v1.1.8
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -28,7 +28,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.1.7"
+    VERSION = "1.1.8"
     TAG     = "WeaponWheel"   // log prefix
 
     // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
@@ -292,16 +292,12 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     {
         local s = "";
         try { s = Data.GetObjString(o, table); } catch (e) {}
-        if (typeof s == "string" && s != "" && s.find("_") == null) return s;
+        if (typeof s == "string" && s != "" && s.find("_") == null) return StripCost(s);   // shop descriptions end with a price
         try {
             local g = Property.Get(o, prop);
             if (typeof g == "string") {
                 local q = g.find("\""), r = (q != null) ? g.find("\"", q + 1) : null;
-                if (r != null) {
-                    local t = g.slice(q + 1, r);
-                    local cost = t.find("  Cost:");                  // shop descriptions end with a price
-                    return (cost != null) ? t.slice(0, cost) : t;
-                }
+                if (r != null) return StripCost(g.slice(q + 1, r));
             }
         } catch (e) {}
         return "";

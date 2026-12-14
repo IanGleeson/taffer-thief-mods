@@ -1,5 +1,5 @@
 // ============================================================================
-//  Sleep Darts  v1.0.4
+//  Sleep Darts  v1.0.5
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow: a needle dart carrying sleeping draught. It silently knocks
@@ -18,7 +18,7 @@
 
 ::TPDarts <- {
 
-    VERSION = "1.0.4"
+    VERSION = "1.0.5"
     TAG     = "SleepDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -53,6 +53,8 @@
     DESC  = "A needle dart carrying a vial of sleeping draught. Silently knocks out anyone who hasn't noticed something is wrong. It does nothing to a guard who is searching or alert."
 
     QV_STOCKED = "tp_darts_stocked"   // mission: regular shop stocked
+    SHOP_NAME  = "TP_Darts_Shop"   // the regular shop's object
+    SHOP_NOUN  = "sleep darts"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
 
     // A dart that hits a guard on alert glances off his armour: it drops from where it struck and
     // breaks when it lands (the game's own sounds), and he flinches as if stung.
@@ -71,8 +73,7 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);       // obj/tpdart.bin
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         // (all of this every load too: a save made with an older version restores old values)
         // A plain projectile with a broadhead's impact sounds, sticking and
         // weapon-cycle slot (next/prev weapon reaches it), and our own model.
@@ -84,28 +85,11 @@
         // Its own name, price and stack, so it never merges with broadheads.
         Property.SetSimple(a, "CombineType", "TPSleepDart");
         Property.SetSimple(a, "StackCount", 1);
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        Dbg("controller running");
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Darts_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " sleep darts @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- The dart hits something ------------------------------------------
     // (where the guards think: single player, or the co-op host)

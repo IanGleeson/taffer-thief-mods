@@ -3,8 +3,8 @@
   "_help": {
     "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
     "price": "Price per dart.",
-    "shopFrom": "First mission whose regular shop sells them. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
-    "shopStack": "Darts for sale in each shop.",
+    "shopFrom": "First mission whose regular shop sells them. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos. A number past the end of the campaign, such as 99, means never.",
+    "shopStack": "Darts for sale in each shop. 0: not sold in the regular shop.",
     "markSeconds": "How long a marked creature shows, in seconds.",
     "sting": "The hit makes the guard briefly suspicious (he looks round but doesn't search).",
     "stingSound": "The game sound he reacts to (a \"minor anomaly\" one keeps it to suspicion).",
@@ -18,8 +18,8 @@
     "showDistance": "true: each marker shows the guard's distance in feet.",
     "maxRange": "Marks of guards further away than this many feet fade out until they come closer (0 = no limit).",
     "name": "Name shown in the shop and on the HUD.",
-    "description": "Shop description.",
-    "blackMarket": "With the Black Market mod: tier and darts per offer. Sold from the first shop, so the market only offers them cheaper, in a row of their own.",
+    "description": "Shop description. {time} stands for how long it lasts (markSeconds), in words: ten seconds, a minute. Weapon Wheel+ shows it too.",
+    "blackMarket": "With the Black Market mod: tier and darts per offer. Sold from the first shop, so the market only offers them cheaper, in a row of their own. Tier 1 to 3, or 0 for never offered.",
     "debug": "Log details to darkscript.log."
   },
   "settings": {
@@ -40,7 +40,7 @@
     "showDistance": false,
     "maxRange": 0.0,
     "name": "Marking Dart",
-    "description": "A pen-nib dart dipped in purple phosphor paste. Hit a guard and for three minutes you can see where he is, even through walls. He feels the sting, though.",
+    "description": "A pen-nib dart dipped in purple phosphor paste. Hit a guard and for {time} you can see where he is, even through walls. He feels the sting, though.",
     "blackMarket": {"tier": 1, "min": 2, "max": 4},
     "debug": false
   }

@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Purse  v1.4.1
+//  Persistent Purse  v1.4.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Shop cash you don't spend is carried into the next mission's shop, added
@@ -14,7 +14,7 @@
 
 ::TPPurse <- {
 
-    VERSION = "1.4.1"
+    VERSION = "1.4.2"
     TAG     = "ThiefPurse"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 

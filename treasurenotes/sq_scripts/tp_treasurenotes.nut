@@ -1,5 +1,5 @@
 // ============================================================================
-//  Treasure Notes  v1.0.3
+//  Treasure Notes  v1.0.5
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Notes that point at loot nobody tells you about: a guard's grumble, a dead
@@ -18,7 +18,7 @@
 
 ::TPTNotes <- {
 
-    VERSION = "1.0.3"
+    VERSION = "1.0.5"
     TAG     = "TreasureNotes"   // log prefix
     ENABLED = true
 

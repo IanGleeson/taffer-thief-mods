@@ -1,5 +1,5 @@
 // ============================================================================
-//  Marking Darts  v1.1.0
+//  Marking Darts  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A dart tipped with phosphor paste. Hit a guard (or any creature) and for
@@ -17,7 +17,7 @@
 
 ::TPMarkDart <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "MarkingDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -67,10 +67,14 @@
     ARCH  = "TP_MarkDart"
     MODEL = "tpmdart"         // obj/tpmdart.bin (+ obj/txt16/TPmdart.png)
     NAME  = "Marking Dart"
-    DESC  = "A pen-nib dart dipped in purple phosphor paste. Hit a guard and for three minutes you can see where he is, even through walls. He feels the sting, though."
+    DESC  = "A pen-nib dart dipped in purple phosphor paste. Hit a guard and for {time} you can see where he is, even through walls. He feels the sting, though."
+    // the description's {time}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(MARK_SECONDS) }; }
     SOURCE = "markdart"       // our marks in ::TPMarks
 
     QV_STOCKED = "tp_mark_stocked"   // mission: regular shop stocked
+    SHOP_NAME  = "TP_Mark_Shop"   // the regular shop's object
+    SHOP_NOUN  = "marking darts"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
 
     player = 0
 
@@ -93,8 +97,7 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         // (all of this every load too: a save made with an older version restores old values)
         // A plain projectile that sticks like a broadhead and sits in the weapon cycle...
         local src = Object.Named("Broadhead");
@@ -107,26 +110,11 @@
         Property.SetSimple(a, "Class Tags", "Material Flesh");
         Property.SetSimple(a, "CombineType", "TPMarkDart");
         Property.SetSimple(a, "StackCount", 1);
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Mark_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " marking darts @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- The dart hits something ------------------------------------------
     // (at: where the dart struck. Co-op: called with the dart's spot from the shooter's copy.)

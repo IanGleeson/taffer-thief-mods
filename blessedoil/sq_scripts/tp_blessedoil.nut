@@ -1,5 +1,5 @@
 // ============================================================================
-//  Blessed Oil  v1.1.0
+//  Blessed Oil  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A flask of oil blessed by the Hammerites, for a blade. Use it to coat your
@@ -30,7 +30,7 @@
 
 ::TPOil <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "BlessedOil"   // log prefix
     ENABLED = true           // false: this part is switched off (settings file)
 
@@ -85,12 +85,16 @@
     ICON  = "TPbo_flask"     // intrface/TPbo_flask.png
     NAME  = "Blessed Oil"
     DESC  = ""               // "" = the text below for the coat chosen (filled in once the settings are read)
-    DESC_TIME  = "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and for thirty seconds every blow it lands on the undead is blessed. A zombie struck by a blessed blow stays down once it's cut down. The flask by the light gem counts the seconds left."
-    DESC_BLOWS = "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and its next five blows against the undead are blessed. A zombie struck by a blessed blow stays down once it's cut down. The flask by the light gem shows how many blows are left."
-    WHEEL_BLOWS = "Coats your sword for five blows: a zombie it strikes stays down once it's cut down, and haunts take the holy touch."
+    DESC_TIME  = "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and for {time} every blow it lands on the undead is blessed. A zombie struck by a blessed blow stays down once it's cut down. The flask by the light gem counts the seconds left."
+    DESC_BLOWS = "Oil blessed by the Hammerites, for a blade. Use it to coat your sword, and its next {blows} against the undead are blessed. A zombie struck by a blessed blow stays down once it's cut down. The flask by the light gem shows how many blows are left."
+    WHEEL_BLOWS = "Coats your sword for {blows}: a zombie it strikes stays down once it's cut down, and haunts take the holy touch."
+    // the description's {time} and {blows}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(COAT_SECONDS), blows = Many(BLOWS, "blow") }; }
     function ByTime() { return COAT_BY != "blows"; }
 
     QV_STOCKED = "tp_boil_stocked"    // mission: regular shop stocked
+    SHOP_NAME  = "TP_BOil_Shop"   // the regular shop's object
+    SHOP_NOUN  = "flasks of blessed oil"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
 
     player = 0
     blows = 0        // blow coat: a copy of the player's "boBlows", for the undead's scripts
@@ -128,29 +132,12 @@
         local a = Object.Named(ARCH);
         if (a == 0) return false;
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(a, "CombineType", "TPBlessedOil");
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
-    }
-
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_BOil_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " flasks of blessed oil @ " + PRICE + "g");
     }
 
     // Does the player carry a sword (any of the game's swords)?
@@ -289,9 +276,9 @@
 // The family's lists: Black Market offers, Persistent Equipment (carries 3), Found in the Levels
 // (weight 2, one or two at a time), and Weapon Wheel+'s tools wheel next to the Holy Water.
 ::TPOil.RegisterTool(3, [2, 1, 2], { wheel = "tools", after = ["tp_gravedust", "holyh2o"], key = "tp_blessedoil", works = [0, 0, 2],
-    desc = "Coats your sword for thirty seconds: a zombie it strikes stays down once it's cut down, and haunts take the holy touch." });
-if (!::TPOil.ByTime() && ("TPWheelRegistry" in getroottable()) && ("tp_blessedoil" in ::TPWheelRegistry))
-    ::TPWheelRegistry.tp_blessedoil.desc = ::TPOil.WHEEL_BLOWS;   // (no wheel picture for this text: the wheel writes it)
+    desc = "Coats your sword for {time}: a zombie it strikes stays down once it's cut down, and haunts take the holy touch." });
+if (!::TPOil.ByTime() && !::TPOil.Changed("DESC") && ("TPWheelRegistry" in getroottable()) && ("tp_blessedoil" in ::TPWheelRegistry))
+    ::TPWheelRegistry.tp_blessedoil.desc = ::TPOil.Fill(::TPOil.WHEEL_BLOWS);   // (no wheel picture for this text: the wheel writes it)
 
 // On the flask (set by tp_blessedoil.dml): using it from the inventory coats the sword.
 class TPBlessedOilFlask extends ::TPItemScript

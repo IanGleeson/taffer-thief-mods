@@ -1,5 +1,5 @@
 // ============================================================================
-//  Grave Dust  v1.0.0
+//  Grave Dust  v1.0.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Dust swept from a crypt floor, in a small leather pouch. Use it and for a
@@ -16,11 +16,12 @@
 //  so the Votive Candle can hold the same undead at the same time).
 //
 //  Co-op (Taffer's Co-op): the undead live in the host's game, so the client's
-//  pouch is sent to it. With the co-op mod's proxy v24 or later the dust covers
+//  pouch is sent to it. With the co-op mod's proxy hooks in, the dust covers
 //  only the player who used it: the proxy answers the game's own "is this AI
 //  hostile to that player?" for the undead (tfcoop_dust: who is dusted, and
-//  which undead each has hurt since). With an older proxy the undead are made
-//  Neutral as in single player, which covers both players.
+//  which undead each has hurt since). If the proxy's hooks aren't in (they can
+//  fail to install after a game update) the undead are made Neutral as in single
+//  player, which covers both players.
 //
 //  Sold in the regular shop from Cragscleft, the first mission with undead.
 //
@@ -29,7 +30,7 @@
 
 ::TPGDust <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.0.1"
     TAG     = "GraveDust"   // log prefix
     ENABLED = true          // false: this part is switched off (settings file)
 
@@ -70,9 +71,13 @@
     MODEL = "tpgdust"        // obj/tpgdust.bin (+ obj/txt16/TPgdust.png)
     ICON  = "TPgd_skull"     // intrface/TPgd_skull.png
     NAME  = "Grave Dust"
-    DESC  = "Dust swept from a crypt floor, in a small leather pouch. Rub it on and for a minute the undead take you for one of their own. Hurt one and that one knows you again. The skull by the light gem fades as it wears off."
+    DESC  = "Dust swept from a crypt floor, in a small leather pouch. Rub it on and for {time} the undead take you for one of their own. Hurt one and that one knows you again. The skull by the light gem fades as it wears off."
+    // the description's {time}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(SECONDS) }; }
 
     QV_STOCKED = "tp_gdust_stocked"    // mission: regular shop stocked
+    SHOP_NAME  = "TP_GDust_Shop"   // the regular shop's object
+    SHOP_NOUN  = "pouches of grave dust"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     TEAM_BIT   = 1                     // its bit in the shared TeamHold (the Votive Candle's is 2)
     TICK       = 0.5
 
@@ -90,7 +95,7 @@
         return 0;
     }
 
-    // ---- Co-op with proxy v24+: only the dusted player is spared (host's game) ------------------
+    // ---- Co-op through the proxy: only the dusted player is spared (host's game) ----------------
     // The list is the host's: kept in its controller's script data (gdDustList), so a load brings it back;
     // sent to the proxy every second while anyone is dusted (the proxy forgets a list not refreshed for
     // 3 s, so none outlives the session or the scripts).
@@ -183,32 +188,16 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(a, "CombineType", "TPGraveDust");     // pouches bought or found stack
         // used from the inventory: run our script only (it uses one from the stack itself)
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_GDust_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " pouches of grave dust @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- The undead -------------------------------------------------------------
     function Undead() { return Objects("Undead", 5.0); }
@@ -300,7 +289,7 @@
 // The family's lists: Black Market offers, Persistent Equipment (carries 2), Found in the Levels
 // (weight 1, one at a time), and Weapon Wheel+'s tools wheel next to the Holy Water.
 ::TPGDust.RegisterTool(2, [1, 1, 1], { wheel = "tools", after = "holyh2o", key = "tp_gravedust", works = [0, 0, 2],
-    desc = "For a minute the undead take you for one of their own. Hurt one and that one knows you again." });
+    desc = "For {time} the undead take you for one of their own. Hurt one and that one knows you again." });
 
 // On the pouch (set by tp_gravedust.dml): using it from the inventory uses one.
 class TPGraveDustPouch extends ::TPItemScript

@@ -1,5 +1,5 @@
 // ============================================================================
-//  Smoke Bombs  v1.0.4
+//  Smoke Bombs  v1.0.5
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A thrown bomb that rolls to a stop and bursts into a smoke cloud for 10
@@ -16,7 +16,7 @@
 
 ::TPSmoke <- {
 
-    VERSION = "1.0.4"
+    VERSION = "1.0.5"
     TAG     = "SmokeBombs"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -87,9 +87,13 @@
     MODEL     = "tpsmkpot"      // obj/tpsmkpot.bin (+ obj/txt16/TPsmkpot.png)
     PUFF_ARCH = "TP_SmokeCloudFX"
     NAME      = "Smoke Bomb"
-    DESC      = "Bursts into a thick cloud of smoke. For ten seconds guards can't see into, out of or through it, and inside it you're as hidden as in a dark corner. They can still hear you, and spot you up close."
+    DESC      = "Bursts into a thick cloud of smoke. For {time} guards can't see into, out of or through it, and inside it you're as hidden as in a dark corner. They can still hear you, and spot you up close."
+    // the description's {time}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(DURATION) }; }
 
     QV_STOCKED = "tp_smoke_stocked"   // mission: regular shop stocked
+    SHOP_NAME  = "TP_Smoke_Shop"   // the regular shop's object
+    SHOP_NOUN  = "smoke bombs"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
 
     // Runtime state (also saved on the player via SetData, see TPSmokeCtl)
     player  = 0
@@ -129,8 +133,7 @@
         if (a == 0 || p == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);       // our clay pot (obj/tpsmkpot.bin)
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         // (all of this every load too: a save made with an older version restores old values)
         ConfigureSmokeFX(p);
         // Bomb: a grenade like the Flash Bomb (throwing and the tools/items family come from
@@ -145,7 +148,6 @@
         // ...with its own name, price and stacking (so it never merges with flash bombs).
         Property.SetSimple(a, "CombineType", "TPSmokeBomb");
         Property.SetSimple(a, "CollisionType", 1);   // bounce, don't self-destroy (= no flash)
-        Property.SetSimple(a, "SalePrice", PRICE);
         return true;
     }
 
@@ -208,23 +210,7 @@
         Dbg("smoke effect configured: " + FX_COUNT + " particles x " + EMITTERS.len() + " positions, " + LAYERS + " emitters each");
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        Dbg("controller running");
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Smoke_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " smoke bombs @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- Clouds ----------------------------------------------------------------
     // Which smoke effect a bomb uses (dev tools can map test bombs to other looks).

@@ -3,8 +3,8 @@
   "_help": {
     "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
     "price": "Price per flask.",
-    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
-    "shopStack": "Flasks for sale in each shop.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos. A number past the end of the campaign, such as 99, means never.",
+    "shopStack": "Flasks for sale in each shop. 0: not sold in the regular shop.",
     "coatBy": "\"time\": a flask coats the blade for coatSeconds, and every blow it lands on the undead in that time is blessed. \"blows\": a flask coats it for blowsPerFlask blessed blows instead.",
     "coatSeconds": "Time coat: seconds one flask adds.",
     "maxSeconds": "Time coat: a coat lasts at most this long; a flask is refused while it does.",
@@ -18,8 +18,8 @@
     "iconY": "HUD flask height: up from the bottom of the screen. Across, it takes its place in the row of icons right of the light gem, after any already showing.",
     "iconSize": "HUD flask size.",
     "name": "Name shown in the shop and on the HUD.",
-    "description": "Shop description. \"\" = the standard text for the coat chosen in coatBy.",
-    "blackMarket": "With the Black Market mod: tier and flasks per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own).",
+    "description": "Shop description. \"\" = the standard text for the coat chosen in coatBy. In your own text, {time} stands for coatSeconds and {blows} for blowsPerFlask, in words. Weapon Wheel+ shows your own text in place of its shorter one.",
+    "blackMarket": "With the Black Market mod: tier and flasks per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own). Tier 1 to 3, or 0 for never offered.",
     "debug": "Log details to darkscript.log."
   },
   "settings": {

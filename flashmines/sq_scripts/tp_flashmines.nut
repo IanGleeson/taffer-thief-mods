@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flash Mines  v1.0.0
+//  Flash Mines  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass mine with a frosted glass dome over a charge of flash powder. Throw
@@ -26,7 +26,7 @@
 
 ::TPFMine <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.1.1"
     TAG     = "FlashMine"   // log prefix
     ENABLED = true          // false: this part is switched off (settings file)
 
@@ -65,6 +65,8 @@
     DESC  = "A mine packed with flash powder. Once it has armed, anyone who comes near sets it off, and it blinds everyone looking at it, you included. It can't be picked up again once armed."
 
     QV_STOCKED = "tp_fmine_stocked"    // mission: regular shop stocked
+    SHOP_NAME  = "TP_FMine_Shop"   // the regular shop's object
+    SHOP_NOUN  = "flash mines"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     TICK       = 0.1
     REST_SPEED = 0.6         // ft/s: slower than this counts as at rest
 
@@ -77,8 +79,7 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         // thrown, and lands, like the game's mine
         local src = Object.Named("Mine");
         foreach (p in ["PhysAttr", "PhysDims", "Class Tags", "FrobInfo", "InvType"]) {
@@ -87,26 +88,11 @@
         }
         Property.SetSimple(a, "CombineType", "TPFlashMine");
         Property.SetSimple(a, "CollisionType", 1);
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_FMine_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " flash mines @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- Watching --------------------------------------------------------------------
     // Who sets it off: anyone awake (people, beasts, the undead...) close enough, and you, once

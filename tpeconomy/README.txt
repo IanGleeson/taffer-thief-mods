@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.2.0
+TAFFER'S ECONOMY  1.3.0
 =======================
 
   Four changes to the shop between missions:
@@ -97,6 +97,8 @@ SHOP GOODS
     The game's own arrows, potions, bombs and mines get the settings the
     new tools have, in tp_shop.json. For each one you can set:
       price        - the shop price (its description shows the new one)
+      priceScale   - a percentage of the price, e.g. 150 for half as much
+                     again
       shopStack    - how many each shop has
       shopFrom     - the first mission whose shop sells it; shops before
                      it don't, and every shop from it on does
@@ -111,6 +113,8 @@ SHOP GOODS
     - shopStack without shopFrom changes only the shops that already sell
       the item (0 takes it off their shelves). With shopFrom, a shop that
       has none of it gets shopStack of them, or a usual stock.
+    - allItems sets enabled, shopFrom, shopStack and priceScale for every
+      item at once. An item's own settings win over it.
     - Loading a saved game or starting a mission puts the settings into
       effect. Take a setting out and the item is back to the original.
     - Only the shop's stock changes: the missions' own gear and what you
@@ -217,4 +221,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket], [ShopGoods].
 
-by Taffer - version 1.2.0
+by Taffer - version 1.3.0

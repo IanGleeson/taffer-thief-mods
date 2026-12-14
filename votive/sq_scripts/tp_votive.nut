@@ -1,5 +1,5 @@
 // ============================================================================
-//  Votive Candle  v1.0.0
+//  Votive Candle  v1.0.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A short church candle in a brass cup, blessed for a vigil. Use it to set it
@@ -26,7 +26,7 @@
 
 ::TPVotive <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.0.1"
     TAG     = "Votive"   // log prefix
     ENABLED = true       // false: this part is switched off (settings file)
 
@@ -73,9 +73,13 @@
     FLAME     = "CandleFlameSmall"  // the game's candle flame
     WICK      = 0.43                // ft above the candle's base: where the flame sits
     NAME      = "Votive Candle"
-    DESC      = "A short church candle in a brass cup, blessed for a vigil. Use it to set it down lit in front of you. For a minute the undead keep away from it, and one that comes close burns and turns back. Its light can show you to anyone else nearby."
+    DESC      = "A short church candle in a brass cup, blessed for a vigil. Use it to set it down lit in front of you. For {time} the undead keep away from it, and one that comes close burns and turns back. Its light can show you to anyone else nearby."
+    // the description's {time}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(SECONDS) }; }
 
     QV_STOCKED = "tp_votive_stocked"   // mission: regular shop stocked
+    SHOP_NAME  = "TP_Votive_Shop"   // the regular shop's object
+    SHOP_NOUN  = "votive candles"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     TEAM_BIT   = 2                     // its bit in the shared TeamHold (Grave Dust's is 1); several candles
                                        // share it, counted per undead (mission variable tp_vth_<id>)
     TICK       = 0.5
@@ -90,31 +94,14 @@
         local a = Object.Named(ARCH), lit = Object.Named(LIT_ARCH);
         if (a == 0 || lit == 0) return false;
         foreach (o in [a, lit]) Property.SetSimple(o, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(lit, "GameName", "@tp: \"" + Quote(NAME) + "\"");
         Property.SetSimple(a, "CombineType", "TPVotive");
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
         try { Property.Set(lit, "FrobInfo", "World Action", 0); } catch (e) {}   // a lit one stays where it is
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetypes " + ARCH + " [" + a + "], " + LIT_ARCH + " [" + lit + "] configured");
         return true;
-    }
-
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Votive_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " votive candles @ " + PRICE + "g");
     }
 
     function Say(text) { try { DarkUI.TextMessage(text, 0, 3000); } catch (e) { Dbg("message: " + e); } }
@@ -221,7 +208,7 @@
 // The family's lists: Black Market offers, Persistent Equipment (carries 2), Found in the Levels
 // (weight 1, one at a time), and Weapon Wheel+'s tools wheel next to the Holy Water.
 ::TPVotive.RegisterTool(2, [1, 1, 1], { wheel = "tools", after = ["tp_blessedoil", "holyh2o"], key = "tp_votive", works = [0, 0, 2],
-    desc = "Set it down lit. For a minute the undead keep away from it, and one that comes close burns and turns back." });
+    desc = "Set it down lit. For {time} the undead keep away from it, and one that comes close burns and turns back." });
 
 // On the candle you carry (set by tp_votive.dml): using it sets one down lit.
 class TPVotiveCandle extends ::TPItemScript

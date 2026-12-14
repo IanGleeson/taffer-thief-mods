@@ -3,14 +3,14 @@
   "_help": {
     "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
     "price": "Price per orb.",
-    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
-    "shopStack": "Orbs for sale in each shop.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos. A number past the end of the campaign, such as 99, means never.",
+    "shopStack": "Orbs for sale in each shop. 0: not sold in the regular shop.",
     "throwSpeed": "How hard you throw it, in feet per second.",
     "eyeHeight": "Once the orb stops, the view is taken from this far above it (feet).",
     "lens": "true: the view is framed by the orb's frosted glass. false: a clear view.",
     "name": "Name shown in the shop and on the HUD.",
-    "description": "Shop description.",
-    "blackMarket": "With the Black Market mod: tier and orbs per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own).",
+    "description": "Shop description. Weapon Wheel+ shows your own text in place of its shorter one.",
+    "blackMarket": "With the Black Market mod: tier and orbs per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own). Tier 1 to 3, or 0 for never offered.",
     "debug": "Log details to darkscript.log."
   },
   "settings": {

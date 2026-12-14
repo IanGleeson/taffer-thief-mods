@@ -3,8 +3,8 @@
   "_help": {
     "enabled": "false switches this part off (its items aren't sold or offered) without removing the mod.",
     "price": "Price per flare.",
-    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos.",
-    "shopStack": "Flares for sale in each shop.",
+    "shopFrom": "First mission whose regular shop sells it. Missions can be given by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos. A number past the end of the campaign, such as 99, means never.",
+    "shopStack": "Flares for sale in each shop. 0: not sold in the regular shop.",
     "seconds": "How long a flare burns once lit, in seconds.",
     "heldBrightness": "How bright a flare in your hand is (the game's light units: a fire arrow is 40, a Flare Arrow 800).",
     "heldRadius": "How far the light of a flare in your hand reaches, in feet.",
@@ -17,8 +17,8 @@
     "sound": "Game sound a thrown flare makes while it burns (\"\" for none).",
     "lightSound": "Game sound played as you light one (\"\" for none).",
     "name": "Name shown in the shop and on the HUD.",
-    "description": "Shop description.",
-    "blackMarket": "With the Black Market mod: tier and flares per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own).",
+    "description": "Shop description. {time} stands for how long it lasts (seconds), in words: ten seconds, a minute. Weapon Wheel+ shows your own text in place of its shorter one.",
+    "blackMarket": "With the Black Market mod: tier and flares per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own). Tier 1 to 3, or 0 for never offered.",
     "debug": "Log details to darkscript.log."
   },
   "settings": {
@@ -38,7 +38,7 @@
     "sound": "torch_flame",
     "lightSound": "garfire_sm",
     "name": "Flare",
-    "description": "A short red flare. Use it to light it: it lights the room round you, and you with it. Use it again to throw it. It burns for twenty seconds.",
+    "description": "A short red flare. Use it to light it: it lights the room round you, and you with it. Use it again to throw it. It burns for {time}.",
     "blackMarket": {"tier": 1, "min": 2, "max": 4},
     "debug": false
   }

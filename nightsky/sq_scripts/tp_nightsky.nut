@@ -1,5 +1,5 @@
 // ============================================================================
-//  Night Skies  v1.0.0   (part of Taffer's Visuals)
+//  Night Skies  v1.0.1   (part of Taffer's Visuals)
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Gives the original missions that have open sky a night sky of their own: a
@@ -37,7 +37,7 @@
 
 ::TPSky <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.0.1"
     TAG     = "NightSkies"   // log prefix
     ENABLED = true
 
@@ -360,6 +360,7 @@
         }
         T.skyFor[pos] <- sky;
     }
+    T.Log("Night Skies v" + T.VERSION + " loaded");
     if (!T.ENABLED) T.Log("switched off in the settings file");
 }
 

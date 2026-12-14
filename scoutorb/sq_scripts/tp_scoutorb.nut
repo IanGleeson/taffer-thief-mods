@@ -1,5 +1,5 @@
 // ============================================================================
-//  Scouting Orb  v1.0.0
+//  Scouting Orb  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A ball of smoky glass in a brass cage. Use it and you throw it, and your
@@ -23,7 +23,7 @@
 
 ::TPOrb <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.1.2"
     TAG     = "ScoutOrb"   // log prefix
     ENABLED = true         // false: this part is switched off (settings file)
 
@@ -63,6 +63,8 @@
     TICK      = 0.05
 
     QV_STOCKED = "tp_orb_stocked"    // mission: regular shop stocked
+    SHOP_NAME  = "TP_Orb_Shop"   // the regular shop's object
+    SHOP_NOUN  = "scouting orbs"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     VIEW_NAME  = "TP_OrbView"        // the point the view rests on once the orb stops
 
     player = 0
@@ -75,8 +77,7 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(a, "CombineType", "TPScoutOrb");
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) {}
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) {}
@@ -88,26 +89,11 @@
         }
         try { Property.Set(a, "PhysAttr", "Elasticity", 0.35); } catch (e) {}
         Property.SetSimple(a, "Class Tags", "Material Flesh");
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Orb_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " scouting orbs @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- Throwing --------------------------------------------------------------------
     function Use(stack, script)

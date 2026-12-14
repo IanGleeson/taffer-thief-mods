@@ -1,4 +1,4 @@
-// ---- Taffer's Thief Tweaks: shared settings reader (mods-src/_shared/sq/tp_config.nut) --------
+// ---- Taffer's mods: shared settings reader (mods-src/_shared/sq/tp_config.nut) --------
 // Pasted into each mod's script by mods-src/build.py (//@include tp_config.nut), so every mod
 // works on its own. Whichever mod loads first defines ::TPConfig; newer copies replace older
 // (build.py stamps VERSION from this file's last change).
@@ -210,6 +210,12 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
                     break;
             }
             if (!ok) { print(tag + " settings: \"" + key + "\" has the wrong kind of value - ignored"); continue; }
+            // a value that differs from the script's own default is noted (target.CHANGED), e.g. so a
+            // player's own description can be used where the mod has shorter text of its own
+            if ((sp[0] in target) && typeof v != "table" && typeof v != "array" && target[sp[0]] != v) {
+                if (!("CHANGED" in target)) target.CHANGED <- {};
+                target.CHANGED[sp[0]] <- true;
+            }
             target[sp[0]] <- v;
         }
     }

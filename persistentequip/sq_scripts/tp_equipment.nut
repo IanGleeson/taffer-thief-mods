@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Equipment  v1.1.1
+//  Persistent Equipment  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Most (all but the fence's cut, fenceCut) of the arrows, potions and tools you finish a mission with are in the next
@@ -11,7 +11,7 @@
 
 ::TPEquip <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "PersistEquip"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 

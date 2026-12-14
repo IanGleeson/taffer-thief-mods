@@ -1,5 +1,5 @@
 // ============================================================================
-//  Slow-Fall Potion  v1.1.0
+//  Slow-Fall Potion  v1.2.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A flask of pale, cloudy draught with a grey feather tied at the neck. It
@@ -24,7 +24,7 @@
 
 ::TPSlow <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.2.1"
     TAG     = "SlowFall"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -73,9 +73,13 @@
     MODEL = "tpslowf"        // obj/tpslowf.bin (+ obj/txt16/TPslowf.png)
     ICON  = "TPsf_feather"   // intrface/TPsf_feather.png
     NAME  = "Slow-Fall Potion"
-    DESC  = "A pale, cloudy draught with a feather tied at the neck. For five seconds after you drink it you fall slowly, and walk slowly too. A fall already under way is checked. The feather by the light gem fades as it wears off."
+    DESC  = "A pale, cloudy draught with a feather tied at the neck. For {time} after you drink it you fall slowly, and walk slowly too. A fall already under way is checked. The feather by the light gem fades as it wears off."
+    // the description's {time}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(SECONDS) }; }
 
     QV_STOCKED = "tp_slow_stocked"     // mission: regular shop stocked
+    SHOP_NAME  = "TP_Slow_Shop"   // the regular shop's object
+    SHOP_NOUN  = "slow-fall potions"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     SPEED_NAME = "TPSlowFall"          // our speed control's name (the Speed Potion's is its own)
     TICK       = 0.05                  // seconds between checks while it works
 
@@ -90,33 +94,17 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         // (all of this every load too: a save made with an older version restores old values)
         Property.SetSimple(a, "CombineType", "TPSlowFall");     // potions bought or found stack
         // used from the inventory: run our script only (it drinks one from the stack itself)
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Slow_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " slow-fall potions @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- The HUD feather ---------------------------------------------------------
     // One overlay layer made from intrface/TPsf_feather.png, drawn scaled (sharp at any
@@ -211,7 +199,7 @@
 // mission by Persistent Equipment (at most 2), found in the levels (weight 2, one at a time), and on
 // Weapon Wheel+'s tools wheel next to the Speed Potion.
 ::TPSlow.RegisterTool(2, [2, 1, 1], { wheel = "tools", after = "speedpotion", key = "tp_slowfall",
-    desc = "For five seconds you fall slowly and move slowly. A fall already under way is checked." });
+    desc = "For {time} you fall slowly and move slowly. A fall already under way is checked." });
 
 // On the potion (set by tp_slowfall.dml): using it from the inventory drinks one.
 class TPSlowFallPotion extends ::TPItemScript

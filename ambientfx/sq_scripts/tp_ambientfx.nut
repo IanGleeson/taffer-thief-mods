@@ -1,5 +1,5 @@
 // ============================================================================
-//  Smoke and Mist  v1.0.0   (part of Taffer's Visuals)
+//  Smoke and Mist  v1.0.1   (part of Taffer's Visuals)
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Torches and braziers trail a thin column of smoke, with a few sparks
@@ -27,7 +27,7 @@
 
 ::TPAmbient <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.0.1"
     TAG     = "SmokeMist"
     ENABLED = true
 
@@ -280,6 +280,7 @@
         if (how != "all" && how != "outdoors") { T.Log("settings: mistMissions: \"" + m + "\" needs \"all\", \"outdoors\" or false - ignored"); continue; }
         T.mistFor[pos] <- how;
     }
+    T.Log("Smoke and Mist v" + T.VERSION + " loaded");
     if (!T.ENABLED) T.Log("switched off in the settings file");
 }
 

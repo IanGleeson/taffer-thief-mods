@@ -1,5 +1,5 @@
 // ============================================================================
-//  Vine Arrows  v1.1.2
+//  Vine Arrows  v1.2.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A rope arrow whose head is a coil of tough green vine behind an iron hook.
@@ -23,7 +23,7 @@
 
 ::TPVine <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.2.1"
     TAG     = "VineArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -57,6 +57,8 @@
     DESC  = "A rope arrow with a coil of tough vine behind an iron hook. It catches in stone, tile and metal as well as wood, and drops a vine you can climb."
 
     QV_STOCKED = "tp_vine_stocked"     // mission: regular shop stocked
+    SHOP_NAME  = "TP_Vine_Shop"   // the regular shop's object
+    SHOP_NOUN  = "vine arrows"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
 
     player = 0
 
@@ -69,8 +71,7 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         // (all of this every load too: a save made with an older version restores old values)
         // shot, picked back up and sorted like the Rope Arrow
         local src = Object.Named("RopeArrow");
@@ -80,26 +81,11 @@
         }
         Property.SetSimple(a, "CombineType", "TPVineArrow");
         Property.SetSimple(a, "StackCount", 1);
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Vine_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " vine arrows @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- Where a vine holds --------------------------------------------------------
     function Flags(o)

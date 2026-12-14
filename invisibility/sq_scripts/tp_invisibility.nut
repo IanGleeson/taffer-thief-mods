@@ -1,5 +1,5 @@
 // ============================================================================
-//  Invisibility Potion  v1.0.0
+//  Invisibility Potion  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A slim vial of a draught so clear it's hard to see. Drink it and for 10
@@ -26,7 +26,7 @@
 
 ::TPInvis <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.1.1"
     TAG     = "Invisibility"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -65,9 +65,13 @@
     MODEL = "tpinvis"        // obj/tpinvis.bin (+ obj/txt16/TPinvis.png)
     ICON  = "TPiv_eye"       // intrface/TPiv_eye.png
     NAME  = "Invisibility Potion"
-    DESC  = "A draught so clear you can hardly see it in the vial. For ten seconds after you drink it no one can see you, though they can still hear you. The eye by the light gem fades as it wears off."
+    DESC  = "A draught so clear you can hardly see it in the vial. For {time} after you drink it no one can see you, though they can still hear you. The eye by the light gem fades as it wears off."
+    // the description's {time}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(SECONDS) }; }
 
     QV_STOCKED = "tp_invis_stocked"    // mission: regular shop stocked
+    SHOP_NAME  = "TP_Invis_Shop"   // the regular shop's object
+    SHOP_NOUN  = "invisibility potions"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     TICK       = 0.1                   // seconds between checks while it works
     HOLD_MS    = 1000                  // the "last worked out" time is kept this far ahead of now
     FIELDS     = ["Level", "Light rating", "Movement rating", "Exposure rating"]
@@ -81,32 +85,16 @@
         if (a == 0) return false;
         // every load: a saved game restores the archetype as it was when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(a, "CombineType", "TPInvisPotion");  // potions bought or found stack
         // used from the inventory: run our script only (it drinks one from the stack itself)
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        Property.SetSimple(a, "SalePrice", PRICE);
         Dbg("archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_Invis_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " invisibility potions @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- Unseen ----------------------------------------------------------------
     // Hold the player's visibility at nothing until "until" (sim ms). The game skips working it
@@ -219,7 +207,7 @@
 // mission by Persistent Equipment (at most 1), found in the levels (weight 1, one at a time), and on
 // Weapon Wheel+'s tools wheel next to the Slow-Fall Potion.
 ::TPInvis.RegisterTool(1, [1, 1, 1], { wheel = "tools", after = ["tp_slowfall", "speedpotion"], key = "tp_invispotion", works = [2, 2, 2],
-    desc = "For ten seconds no one can see you, though they can still hear you." });
+    desc = "For {time} no one can see you, though they can still hear you." });
 
 // On the potion (set by tp_invisibility.dml): using it from the inventory drinks one.
 class TPInvisPotion extends ::TPItemScript

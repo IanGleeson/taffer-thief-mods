@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flares  v1.0.0
+//  Flares  v1.0.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A short red flare. Use one and it lights in your hand: it lights the room
@@ -24,7 +24,7 @@
 
 ::TPHFlare <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.0.1"
     TAG     = "Flares"     // log prefix
     ENABLED = true         // false: this part is switched off (settings file)
 
@@ -74,11 +74,15 @@
     GLOW_ARCH = "TP_FlareGlow"
     MODEL     = "tphflare"   // obj/tphflare.bin (+ obj/txt16/TPhflare.png)
     NAME      = "Flare"
-    DESC      = "A short red flare. Use it to light it: it lights the room round you, and you with it. Use it again to throw it. It burns for twenty seconds."
+    DESC      = "A short red flare. Use it to light it: it lights the room round you, and you with it. Use it again to throw it. It burns for {time}."
+    // the description's {time}, from the settings (Fill in tp_common.nut)
+    function TextValues() { return { time = TimeWords(SECONDS) }; }
     LIT_NAME  = "Burning Flare"
     LIT_DESC  = "Use it to throw it. It lights wherever it lands until it burns out, and you can pick it up again."
 
     QV_STOCKED = "tp_hflare_stocked"   // mission: regular shop stocked
+    SHOP_NAME  = "TP_HFlare_Shop"   // the regular shop's object
+    SHOP_NOUN  = "flares"   // ...and the tool in the log ("Shop stocked: 4 sleep darts")
     TICK       = 0.1
     GUTTER     = 1.5         // seconds it dims over before going out
     GLOW_AT    = [0.9, -0.5, 0.4]       // the light in your hand: ft ahead, to the right, up (from your middle)
@@ -92,12 +96,10 @@
         if (a == 0 || l == 0) return false;
         // every load: a saved game restores the archetypes as they were when saved
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(a, "CombineType", "TPFlare");
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) {}
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) {}
-        Property.SetSimple(a, "SalePrice", PRICE);
         Property.SetSimple(l, "ModelName", MODEL);
         Property.SetSimple(l, "GameName", "@tp: \"" + Quote(LIT_NAME) + "\"");
         Property.SetSimple(l, "GameDesc", "@tp: \"" + Quote(LIT_DESC) + "\"");
@@ -109,21 +111,7 @@
         return true;
     }
 
-    // ---- Regular shop --------------------------------------------------------
-    function StockRegular()
-    {
-        if (!ENABLED) return;
-        if (Q(QV_STOCKED) == 1) return;
-        local store = FindStore();
-        if (store == 0) return;
-        SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, "TP_HFlare_Shop");
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
-        PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " flares @ " + PRICE + "g");
-    }
+    // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- Lighting one ------------------------------------------------------------
     function Light(flare)
@@ -213,7 +201,7 @@
 // one in your hand is picked first, so the wheel throws it).
 ::TPHFlare.RegisterTool(4, [2, 2, 4], { wheel = "tools", after = ["flashbomb"], key = "tp_flare",
     arch = [::TPHFlare.LIT_ARCH, ::TPHFlare.ARCH],
-    desc = "Use it to light it, and again to throw it. It burns for twenty seconds." });
+    desc = "Use it to light it, and again to throw it. It burns for {time}." });
 
 // On a flare in your pack (set by tp_flares.dml): using it lights one.
 class TPFlareScript extends ::TPItemScript

@@ -1,5 +1,5 @@
 // ============================================================================
-//  Glass Eye  v1.1.5
+//  Glass Eye  v1.1.7
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A copper-cased scrying eye with a glass lens. Throw it (like a Flash Bomb) round a corner or into
@@ -22,7 +22,7 @@
 
 ::TPEye <- {
 
-    VERSION = "1.1.5"
+    VERSION = "1.1.7"
     TAG     = "GlassEye"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -103,8 +103,7 @@
         local a = Object.Named(ARCH), l = Object.Named(LOOK_ARCH);
         if (a == 0 || l == 0) return false;
         Property.SetSimple(a, "ModelName", MODEL);
-        Property.SetSimple(a, "GameName", "@tp: \"" + Quote(NAME) + "\"");
-        Property.SetSimple(a, "GameDesc", "@tp: \"" + Quote(DESC) + "  Cost: " + PRICE + "\"");
+        SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(l, "ModelName", MODEL);
         Property.SetSimple(l, "GameName", "@tp: \"" + LOOK_NAME + "\"");
         Property.SetSimple(l, "GameDesc", "@tp: \"" + LOOK_DESC + "\"");
@@ -117,7 +116,6 @@
         Property.SetSimple(a, "Class Tags", "Material Flesh");
         Property.SetSimple(a, "CombineType", "TPGlassEye");
         Property.SetSimple(a, "CollisionType", 9);
-        Property.SetSimple(a, "SalePrice", PRICE);
         // the look token: can't be dropped, "use" runs its script
         try { Property.Set(l, "FrobInfo", "World Action", 0); } catch (e) {}
         try { Property.Set(l, "FrobInfo", "Inv Action", 2); } catch (e) {}

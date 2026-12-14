@@ -1,4 +1,4 @@
-WEAPON WHEEL+  1.1.7
+WEAPON WHEEL+  1.1.8
 ====================
 
 WHAT IT DOES
@@ -40,8 +40,8 @@ KNOWN LIMITATIONS
     without mods).
 
 FOR MOD AUTHORS
-  Other mods can add their own entries - see the registry notes at the end
-  of sq_scripts/tp_weaponwheel.nut.
+  Other mods can add their own entries. The registry notes at the end of
+  sq_scripts/tp_weaponwheel.nut explain how.
 
 SETTINGS
   config/tp_weaponwheel.json inside the mod holds the settings, each one explained:
@@ -76,4 +76,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [WeaponWheel].
 
-by Taffer - version 1.1.7
+by Taffer - version 1.1.8
