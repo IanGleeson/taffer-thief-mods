@@ -1,4 +1,4 @@
-MUSIC BOXES  1.1.2
+MUSIC BOXES  1.1.3
 ==================
 
 WHAT IT DOES
@@ -60,4 +60,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [MBOX].
 
-by Taffer - version 1.1.2
+by Taffer - version 1.1.3

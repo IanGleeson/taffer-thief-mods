@@ -173,13 +173,35 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
         local cfg = {};
         try { cfg = Json.Parse(ReadText(root + "config/" + name)); }
         catch (e) { print(tag + " can't read the mod's settings (" + root + "config/" + name + "): " + e); }
+        // In a co-op game the client uses the host's files (so both shops and items match), not its own
+        local src = "user:" + name, whose = "your", co = (name in PERSONAL) ? null : CoopSet();
+        if (co != null) { src = (name in co) ? "user:tfcoop_cfg_" + name : null; whose = "the host's"; }
         local text = null;
-        try { text = ReadText("user:" + name); } catch (e) { text = null; }
+        if (src != null) try { text = ReadText(src); } catch (e) { text = null; }
         if (text != null) {
-            try { cfg = Merge(cfg, Json.Parse(text)); if (!quiet) print(tag + " using your " + name + " from Saved Games"); }
-            catch (e) { print(tag + " your " + name + " (Saved Games) has a mistake, " + e + " - it is ignored"); }
+            try { cfg = Merge(cfg, Json.Parse(text)); if (!quiet) print(tag + " using " + whose + " " + name + (co != null ? " (co-op)" : " from Saved Games")); }
+            catch (e) { print(tag + " " + whose + " " + name + " (Saved Games) has a mistake, " + e + " - it is ignored"); }
         }
         return cfg;
+    }
+
+    // Taffer's Co-op: while a client is in a session, its co-op proxy keeps the host's settings files as
+    // tfcoop_cfg_<name>, listed in tfcoop_cfg.txt (line 1: when the list was last written, rewritten every
+    // minute while connected). The names in it, or null when there's no live session (no list, or one too old:
+    // a set left by a crash is ignored). Files that are each player's own choice aren't taken from the host.
+    PERSONAL = { ["tp_coop.json"] = 1, ["tp_weaponwheel.json"] = 1, ["tp_nightsky.json"] = 1, ["tp_ambientfx.json"] = 1 }
+    function CoopSet()
+    {
+        local t = null;
+        try { t = ReadText("user:tfcoop_cfg.txt"); } catch (e) { return null; }
+        local lines = split(t, "\r\n");
+        if (lines.len() == 0) return null;
+        local age = 0;
+        try { age = time() - strip(lines[0]).tointeger(); } catch (e) { return null; }
+        if (age < -60 || age > 150) return null;     // (the proxy rewrites it every minute while connected)
+        local set = {};
+        for (local i = 1; i < lines.len(); i++) { local n = strip(lines[i]); if (n != "") set[n] <- true; }
+        return set;
     }
 
     // Copies settings into a mod's table. spec: "jsonName": [field, kind, min, max]

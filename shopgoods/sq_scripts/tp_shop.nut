@@ -1,5 +1,5 @@
 // ============================================================================
-//  Shop Goods  v1.2.0
+//  Shop Goods  v1.3.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The game's own shop goods (arrows, potions, bombs and mines) get the same
@@ -22,7 +22,7 @@
 
 ::TPShop <- {
 
-    VERSION = "1.2.0"
+    VERSION = "1.3.0"
     TAG     = "ShopGoods"   // log prefix
     ENABLED = true          // false: the goods are as in the original game (the Black Market still offers them)
 
@@ -31,9 +31,19 @@
         enabled  = ["ENABLED", "bool"]
         allItems = ["CFG_ALL", "table"]
         items    = ["CFG_ITEMS", "table"]
+        lockpickSpeed = ["PICK_SPEED", "int", 10, 1000]
+        showIcons   = ["ICON_ON", "bool"]
+        iconY       = ["ICON_Y", "num", 0, 480]
+        iconSize    = ["ICON_SIZE", "num", 4, 200]
+        warnSeconds = ["WARN", "num", 0, 60]
         debug    = ["DEBUG", "bool"]
     }
     DEBUG = false
+    PICK_SPEED = 100     // lock picking speed, percent of the game's (each pin: 2 s at 100)
+    ICON_ON   = true     // HUD icons for the Speed Potion and Holy Water while they work (the tools' row)
+    ICON_Y    = 16.0     // up from the screen's bottom edge (the canvas is 480 tall)
+    ICON_SIZE = 26.0
+    WARN      = 2.0      // they flicker and fade over the last few seconds
 
     // "allItems": settings for every item at once (an item's own win).
     ALL_SETTINGS = {
@@ -63,6 +73,9 @@
         speed        = ["speed", "num", 0.1, 10]
         seconds      = ["secs", "num", 0.5, 3600]
         air          = ["air", "int", 0, 100]
+        turnSpeed    = ["turn", "num", 0.1, 10]
+        screenFlash  = ["flash", "int", 0, 1000]
+        reach        = ["reach", "int", 10, 1000]
     }
 
     // Which item takes which of those, and the game's own value of each (= no change).
@@ -71,16 +84,20 @@
         Mine          = { damage = 100, triggerSize = 4.5 }
         GasArrow      = { gasRadius = 6.5 }
         GasMine       = { gasRadius = 6.5, triggerSize = 4.5 }
-        Flashbomb     = { undeadDamage = 100 }
+        Flashbomb     = { undeadDamage = 100, screenFlash = 100 }
         HealingPotion = { heal = 4.0 }
         RopeArrow     = { ropeLength = 30.0 }
-        SpeedPotion   = { speed = 1.75, seconds = 8.6 }
+        EarthArrow    = { seconds = 30.0 }
+        Noise         = { reach = 100 }
+        Sword         = { damage = 100 }
+        SpeedPotion   = { speed = 1.75, turnSpeed = 1.25, seconds = 8.6 }
         HolyH2O       = { seconds = 30.0 }
         AirPotion     = { air = 100 }
     }
     // setting name -> its field in an item's checked settings
     FIELD = { damage = "damage", undeadDamage = "undead", heal = "heal", gasRadius = "gas", triggerSize = "trigger",
-              ropeLength = "rope", speed = "speed", seconds = "secs", air = "air" }
+              ropeLength = "rope", speed = "speed", seconds = "secs", air = "air", turnSpeed = "turn",
+              screenFlash = "flash", reach = "reach" }
 
     // The game's own stimulus strengths the damage and heal settings scale (link "Intensity"):
     // archetype, stimulus, values. An archetype with two sources of one stimulus has both scaled
@@ -90,7 +107,13 @@
         Mine          = [["LandMineExplosion", "FireStim", [6.0, 20.0]]]
         Flashbomb     = [["FlashSource", "LightBright", [800.0]]]
         HealingPotion = [["HealingPotion", "RestoreStim", [1.0]]]
+        Sword         = [["Sword", "SlashStim", [4.0, 2.0, 6.0]]]          // one per kind of swing
     }
+    // The flash on your own screen (property RenderFlash on "renderflash", the Flash Bomb's): ms
+    FLASH = { arch = "renderflash", fields = { ["world flash duration"] = 300, ["max screen flash duration (ms)"] = 500,
+                                               ["after-effect duration (ms)"] = 5000 } }
+    MOSS = "mosslump"                            // a moss arrow's patch: deleted after CfgTweqDelete Rate ms (30000)
+    NOISE_SCHEMA = "noisemaker"                  // the noisemaker's sound: a reach through its attenuation (none: 1)
     GAS_PUFF   = "GasArrPuff"                    // the game's gas cloud (KO gas 3 within 6.5 ft, once)
     GAS_CLOUDS = { GasArrow = "TP_GasArrowCloud", GasMine = "TP_GasMineCloud" }   // ours (tp_shop.dml)
     GAS_FROM   = { GasArrow = ["GasArrow"], GasMine = ["GasMine", "ActiveGasMine"] }   // their Corpse links
@@ -210,10 +233,20 @@
             foreach (s in list) ScaleSources(s[0], s[1], s[2], f);
         }
         SetRope();
+        SetMoss();
+        SetFlash();
+        SetNoise();
         foreach (a, cn in GAS_CLOUDS) SetGas(a, cn);
         SetBounds(BEHAVIOUR.Mine.triggerSize);     // the game's own; each mine sets its own as it arms
-        SetScript("M-SpeedyPlayer", "SpeedyPlayer", "TPSpeedyPlayer", Differs("SpeedPotion", "speed") || Differs("SpeedPotion", "seconds"));
-        SetScript("Garrett", "Sanctifier", "TPSanctifier", Differs("HolyH2O", "seconds"));
+        SetScript("M-SpeedyPlayer", "SpeedyPlayer", "TPSpeedyPlayer",
+                  Differs("SpeedPotion", "speed") || Differs("SpeedPotion", "turnSpeed") || Differs("SpeedPotion", "seconds"));
+        // Holy water's script is on Garrett's own archetype: swapping it in a co-op game crashed the
+        // other player's game as the mission loaded (2026-12-14, runs cfg4/cfg5), so co-op keeps the game's
+        local mp = false;
+        try { mp = Networking.IsMultiplayer(); } catch (e) {}
+        if (mp && Differs("HolyH2O", "seconds")) Log("co-op: Holy Water lasts the game's own 30 seconds (its time can't be changed in a co-op game)");
+        // (nor is it put back in co-op: a single-player save may carry ours, which works there too)
+        if (!mp) SetScript("Garrett", "Sanctifier", "TPSanctifier", Differs("HolyH2O", "seconds"));
         SetScript("AirPotion", "AirPotion", "TPAirPotion", Differs("AirPotion", "air"));
     }
 
@@ -225,6 +258,43 @@
         local want = B("RopeArrow", "ropeLength").tofloat(), now = -1.0;
         try { now = Property.Get(rope, "PhysRope", "Desired Length").tofloat(); } catch (e) {}
         if (fabs(now - want) > 0.001) { Property.Set(rope, "PhysRope", "Desired Length", want); Dbg("rope " + now + " -> " + want); }
+    }
+
+    // The moss patch's life: the delete tweq's Rate, a signed 16-bit number of ms (at most 32.7 s).
+    MOSS_MAX = 32767
+    function SetMoss()
+    {
+        local m = Object.Named(MOSS);
+        if (m == 0) return;
+        local want = (B("EarthArrow", "seconds") * 1000).tointeger(), now = -1;
+        if (want > MOSS_MAX) want = MOSS_MAX;
+        try { now = Property.Get(m, "CfgTweqDelete", "Rate").tointeger(); } catch (e) {}
+        if (now != want) { Property.Set(m, "CfgTweqDelete", "Rate", want); Dbg("moss " + now + " -> " + want + " ms"); }
+    }
+    // The Flash Bomb's flash on your own screen: its durations, in percent of the game's.
+    function SetFlash()
+    {
+        local o = Object.Named(FLASH.arch);
+        if (o == 0) return;
+        local f = B("Flashbomb", "screenFlash") / 100.0;
+        foreach (k, v in FLASH.fields) {
+            local want = (v * f).tointeger(), now = -1;
+            try { now = Property.Get(o, "RenderFlash", k).tointeger(); } catch (e) {}
+            if (now != want) { Property.Set(o, "RenderFlash", k, want); Dbg("flash " + k + " " + now + " -> " + want); }
+        }
+    }
+    // How far the noisemaker carries: its sound's attenuation (the game's sound has none of its own).
+    function SetNoise()
+    {
+        local o = Object.Named(NOISE_SCHEMA);
+        if (o == 0) return;
+        local own = Property.Possessed(o, "SchAttFac");
+        if (!Differs("Noise", "reach")) {
+            if (own) { Property.Remove(o, "SchAttFac"); Dbg("noisemaker reach back to the game's"); }
+            return;
+        }
+        local want = 100.0 / B("Noise", "reach"), now = own ? Property.Get(o, "SchAttFac").tofloat() : -1.0;
+        if (fabs(now - want) > 0.0001) { Property.SetSimple(o, "SchAttFac", want); Dbg("noisemaker attenuation " + want); }
     }
 
     // Gas: with a reach of its own, the item's corpse is our cloud (the game's look, scaled; our
@@ -361,6 +431,73 @@
                                        name = Name(a), desc = Desc(a) };
         }
     }
+    // ---- HUD icons for the timed potions (the tools' row, right of the light gem) ------------------
+    // Shown while the effect works: Speed while the player has M-SpeedyPlayer, Holy Water while the
+    // water arrows are holy. The time left is counted from the drink (the player's controller hears
+    // the potions' "Speedy" / "Sanctify" messages and keeps when, in its saved data).
+    ICONS = { speed = { pic = "TPsg_speed", id = "SpeedPotion", bm = -1, layer = -1, made = false, from = -1 },
+              holy  = { pic = "TPsg_holy",  id = "HolyH2O",     bm = -1, layer = -1, made = false, from = -1 } }
+    function IconLength(k) { return (k == "speed" ? B("SpeedPotion", "seconds") : HolySeconds()) * 1000.0; }
+    // Holy water's time: the setting, but in a co-op game always the game's (see ApplyBehaviour)
+    function HolySeconds()
+    {
+        local mp = false;
+        try { mp = Networking.IsMultiplayer(); } catch (e) {}
+        return mp ? BEHAVIOUR.HolyH2O.seconds : B("HolyH2O", "seconds");
+    }
+    player = 0           // the local player (set by TPShopCtl, on that player)
+    function IconMake(k)
+    {
+        local c = ICONS[k];
+        if (c.made || !ICON_ON) return;
+        c.made = true;                          // one try per load
+        try { c.bm = DarkOverlay.GetBitmap(c.pic, "intrface\\"); } catch (e) { c.bm = -1; }
+        if (c.bm < 0) { Log("HUD picture " + c.pic + " not found"); return; }
+        try { c.layer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, c.bm, true); } catch (e) { c.layer = -1; }
+        if (c.layer < 0) { Log("couldn't make the HUD layer for " + c.pic); try { DarkOverlay.FlushBitmap(c.bm); } catch (e) {} c.bm = -1; }
+    }
+    function IconsFree()
+    {
+        foreach (k, c in ICONS) {
+            if (c.layer >= 0) try { DarkOverlay.DestroyTOverlayItem(c.layer); } catch (e) {}
+            if (c.bm >= 0) try { DarkOverlay.FlushBitmap(c.bm); } catch (e) {}
+            c.layer = -1; c.bm = -1; c.made = false;
+        }
+    }
+    function IconOn(k, p)
+    {
+        if (k == "speed") return Object.HasMetaProperty(p, Object.Named("M-SpeedyPlayer"));
+        local w = WaterStack(p);
+        return w != 0 && Object.HasMetaProperty(w, Object.Named("ArrowIsHoly"));
+    }
+    // fades in, then over the last WARN seconds flickers, faster and fainter (as the tools' icons)
+    function IconAlpha(left, since)
+    {
+        local a = 215.0;
+        if (since < 400) a *= since / 400.0;
+        local warn = WARN * 1000.0;
+        if (warn > 0 && left < warn) {
+            local f = left / warn, t = (warn - left) / 1000.0, hz = 1.5 + 3.5 * (1.0 - f);
+            a *= sqrt(f) * (0.35 + 0.65 * (0.5 + 0.5 * cos(2 * PI * hz * t)));
+        }
+        return a < 0 ? 0 : (a > 255 ? 255 : a.tointeger());
+    }
+    function IconsDraw()
+    {
+        local p = (player != 0) ? player : Object.Named("Player"), now = Engine.SimTime();
+        if (p == 0) return;
+        foreach (k, c in ICONS) {
+            if (c.layer < 0) continue;
+            local on = IconOn(k, p), alpha = 0;
+            if (on) {
+                local from = (c.from >= 0) ? c.from : now;
+                local left = IconLength(k) - (now - from);
+                alpha = IconAlpha(left < 0 ? 0.0 : left.tofloat(), (now - from).tofloat());
+            }
+            HudIconDraw(c.layer, c.id, ICON_SIZE, ICON_Y, alpha, on);
+        }
+    }
+
     // ---- The shop ------------------------------------------------------------------------------
     function Count(o) { return Property.Possessed(o, "StackCount") ? Property.Get(o, "StackCount") : 1; }
 
@@ -381,8 +518,39 @@
     // lists (the string tables can be read by now) and the shop. Called by this part's script and
     // by the Black Market's (which must see the shop, prices and names as they will be), whichever
     // runs first.
+    // ---- Lock picking -----------------------------------------------------------------------------
+    // A lock can be picked only if the mission gave it a PickCfg (the others need their key). Each pin
+    // takes 2 s x (100 + TimePct) / 100; every lock of the original campaign has TimePct 0. The speed
+    // setting writes TimePct (the same value every load: the lock's data is saved with the game, so it
+    // must never be scaled from what's there); mission quest variable QV_PICKS remembers that it did,
+    // so the game's 0 goes back once the setting is taken out.
+    QV_PICKS = "tp_shop_picks"
+    function SetPicks()
+    {
+        local want = (PICK_SPEED == 100 || !ENABLED) ? 0 : ((10000.0 / PICK_SPEED) + 0.5).tointeger() - 100;
+        if (want == 0 && Q(QV_PICKS) == 0) return;
+        local n = 0;
+        for (local o = 1; o <= MAX_OBJ; o++) {
+            if (!Object.Exists(o) || !Property.Possessed(o, "PickCfg")) continue;
+            foreach (k in ["TimePct 1", "TimePct 2", "TimePct 3"]) {
+                local now = 0;
+                try { now = Property.Get(o, "PickCfg", k); } catch (e) {}
+                if (now != want) Property.Set(o, "PickCfg", k, want);
+            }
+            n++;
+        }
+        SetMission(QV_PICKS, want == 0 ? 0 : 1);
+        Dbg("lock picking: TimePct " + want + " on " + n + " lock(s)");
+    }
+
+    // (The player's scripts are constructed over and over while a mission starts, about once a frame
+    // for half a second, so this does its work once per load: the table is made afresh with each.)
+    prepared = false
     function Prepare()
     {
+        if (prepared) return;
+        prepared = true;
+        try { SetPicks(); } catch (e) { Log("ERROR (locks): " + e); }
         ApplyArchetypes();
         Register();
         StockShop();
@@ -449,6 +617,7 @@
         if (k.len() > 0 && k[0] == '_') continue;
         local a = null;
         foreach (g, _ in T.GOODS) if (g.tolower() == k.tolower()) a = g;
+        foreach (g, _ in T.BEHAVIOUR) if (g.tolower() == k.tolower()) a = g;     // (the Sword: no shop settings)
         if (a == null) {
             if (exact) print("[ShopGoods] settings: items \"" + k + "\" isn't one of the game's shop goods"
                   + (k.tolower().find("tp_") == 0 ? " (Taffer's Tools items have their own settings files)" : "") + " - ignored");
@@ -458,6 +627,8 @@
         if (typeof c != "table") { print("[ShopGoods] settings: items \"" + k + "\" needs { \"price\": 30 } or the like - ignored"); continue; }
         if (!(a in T.items)) T.items[a] <- {};
         local own = clone c;
+        if (!(a in T.GOODS)) foreach (key, _ in c)        // (the Sword: no shop settings)
+            if (key.len() > 0 && key[0] != '_' && !(key in T.FIELD)) { print("[ShopGoods] settings: items \"" + k + "\": \"" + key + "\" isn't a setting for " + a + " - ignored"); delete own[key]; }
         foreach (key, f in T.FIELD)
             if ((key in own) && !((a in T.BEHAVIOUR) && (key in T.BEHAVIOUR[a]))) {
                 print("[ShopGoods] settings: items \"" + k + "\": \"" + key + "\" isn't a setting for " + a + " - ignored");
@@ -477,7 +648,35 @@ class TPShopCtl extends SqRootScript
         // Runs after the mission (or saved game) loads, before the shop opens.
         try { ::TPShop.Prepare(); } catch (e) { ::TPShop.Log("ERROR: " + e); }
     }
+    // HUD icons: the potions' own messages to the player start (or restart) the time.
+    function Started(k)
+    {
+        local T = ::TPShop, now = Engine.SimTime();
+        SetData("tpIcon_" + k, now);
+        T.ICONS[k].from = now;
+        T.IconMake(k);
+    }
+    function OnSpeedy() { Started("speed"); }
+    function OnSanctify() { Started("holy"); }
+    function OnBeginScript()
+    {
+        local T = ::TPShop;
+        T.player = self;
+        foreach (k, c in T.ICONS) {
+            if (IsDataSet("tpIcon_" + k)) c.from = GetData("tpIcon_" + k);
+            if (T.IconOn(k, self)) T.IconMake(k);         // (a game saved while one worked)
+        }
+    }
+    function OnEndScript() { ::TPShop.IconsFree(); }
 }
+
+class TPShopOverlay extends IDarkOverlayHandler
+{
+    function DrawTOverlay() { try { ::TPShop.IconsDraw(); } catch (e) {} }
+}
+if ("g_TPShopOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPShopOverlay); } catch (e) {} }
+::g_TPShopOverlay <- TPShopOverlay();
+DarkOverlay.AddHandler(::g_TPShopOverlay);
 
 // ---- Our copies of the game's scripts, used only while a setting differs from the game's ----
 
@@ -521,7 +720,7 @@ class TPSpeedyPlayer extends SqRootScript
     function OnSpeedy()
     {
         try { DrkInv.RemoveSpeedControl("Speedy"); } catch (e) {}
-        try { DrkInv.AddSpeedControl("Speedy", ::TPShop.B("SpeedPotion", "speed").tofloat(), 1.25); }
+        try { DrkInv.AddSpeedControl("Speedy", ::TPShop.B("SpeedPotion", "speed").tofloat(), ::TPShop.B("SpeedPotion", "turnSpeed").tofloat()); }
         catch (e) { ::TPShop.Log("ERROR (speed): " + e); }
         if (!IsDataSet("Timeout")) SetOneShotTimer("Pokey", 1.0);
         SetData("Timeout", Until());
@@ -545,7 +744,7 @@ class TPSanctifier extends SqRootScript
     {
         ::TPShop.Holy(this, self, true);
         local was = IsDataSet("Ticks") ? GetData("Ticks") : 0;
-        SetData("Ticks", ceil(::TPShop.B("HolyH2O", "seconds")).tointeger());
+        SetData("Ticks", ceil(::TPShop.HolySeconds()).tointeger());
         if (was < 1) Tick();
     }
     function Tick()

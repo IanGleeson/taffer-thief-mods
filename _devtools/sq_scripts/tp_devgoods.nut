@@ -40,6 +40,20 @@
         foreach (a in ["M-SpeedyPlayer", "Garrett", "AirPotion"]) Log(Script0(a));
         foreach (a in ["GasArrow", "GasMine", "ActiveGasMine"]) Log(Corpse(a));
         Log("MineBounds size " + V(Property.Get(Object.Named("MineBounds"), "PhysDims", "Size")));
+        Log(Strengths("Sword", "SlashStim"));
+        try { Log("moss lasts " + Property.Get(Object.Named("mosslump"), "CfgTweqDelete", "Rate") + " ms"); } catch (e) { Log("moss ?" + e); }
+        local rf = Object.Named("renderflash"), fs = "";
+        foreach (k in ["world flash duration", "max screen flash duration (ms)", "after-effect duration (ms)"])
+            try { fs += " " + Property.Get(rf, "RenderFlash", k); } catch (e) { fs += " ?"; }
+        Log("screen flash" + fs);
+        local nm = Object.Named("noisemaker");
+        Log("noisemaker attenuation " + (Property.Possessed(nm, "SchAttFac") ? Property.Get(nm, "SchAttFac") : "(none: the game's)"));
+        local locks = 0, tp = "";
+        for (local o = 1; o < 8192; o++) if (Object.Exists(o) && Property.Possessed(o, "PickCfg")) {
+            if (locks == 0) tp = " first [" + o + "] TimePct " + Property.Get(o, "PickCfg", "TimePct 1") + " " + Property.Get(o, "PickCfg", "TimePct 2") + " " + Property.Get(o, "PickCfg", "TimePct 3");
+            locks++;
+        }
+        Log("pickable locks " + locks + tp);
         local c = Object.Named("TP_GasArrowCloud");
         try { Log("arrow cloud spread " + V(Property.Get(c, "PGLaunchInfo", "Velocity Max"))); } catch (e) { Log("arrow cloud spread ?" + e); }
     }
@@ -74,6 +88,19 @@
         if (!Object.Exists(z)) return "gone";
         local mp = Object.Named("M-KnockedOut");
         return Object.HasMetaProperty(z, mp) ? "KNOCKED OUT" : "awake";
+    }
+    function Alert(z) { local l = "?"; try { l = Property.Get(z, "AI_Alertness", "Level"); } catch (e) {} return l; }
+    noiseAt = 0
+    function Noise(self_, d)
+    {
+        local z = Servant(d);
+        local m = Object.BeginCreate(Object.Named("Marker"));
+        Object.Teleport(m, Ahead(2.0), vector(0, 0, 0));
+        Object.EndCreate(m);
+        local ok = false;
+        try { ok = Sound.PlaySchemaAtObject(self_, Object.Named("noisemaker"), m); } catch (e) { Log("noise: " + e); }
+        Log("  noisemaker played (" + ok + ") " + (d - 2.0) + " ft from a servant (alert " + Alert(z) + ")");
+        noiseAt = z;
     }
     function Water() { foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), Player(), 0)) { local o = sLink(l).dest; if (Object.InheritsFrom(o, Object.Named("water"))) return o; } return 0; }
     function HolyState()
@@ -134,6 +161,14 @@ class TPDevGoodsProbe extends SqRootScript
                 Object.Destroy(m);
                 foreach (z in T.srv) if (Object.Exists(z)) Object.Destroy(z);
                 SetOneShotTimer("TPDevGoods", 1.0, 4); return;
+            case 5:       // the noisemaker, 43 ft from a servant who can hear (reach 300% in the test file)
+                T.Noise(self, 45.0);
+                T.Log("  " + T.Now() + ": speedy " + Object.HasMetaProperty(p, Object.Named("M-SpeedyPlayer")) + ", water " + T.HolyState());
+                SetOneShotTimer("TPDevGoods", 1.0, ph + 1); return;
+            case 8:
+                T.Log("  noise: servant alert after 3 s: " + T.Alert(T.noiseAt));
+                T.Log("  " + T.Now() + ": speedy " + Object.HasMetaProperty(p, Object.Named("M-SpeedyPlayer")) + ", water " + T.HolyState());
+                SetOneShotTimer("TPDevGoods", 1.0, ph + 1); return;
             default:      // speed set to 5 s, holy water to 10 s (the game's: 8.6 s and 30 s)
                 T.Log("  " + T.Now() + ": speedy " + Object.HasMetaProperty(p, Object.Named("M-SpeedyPlayer")) + ", water " + T.HolyState());
                 if (ph < 14) { SetOneShotTimer("TPDevGoods", 1.0, ph + 1); return; }

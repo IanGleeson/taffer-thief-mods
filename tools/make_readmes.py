@@ -298,14 +298,24 @@ KNOWN LIMITATIONS
   Some of the game's goods also take settings for what they do. The file
   shows each at the game's own value:
     Fire Arrow, Mine    damage (percent of the game's)
+    Sword               damage (percent of the game's)
     Mine, Gas Mine      triggerSize: the area that sets an armed mine off
     Gas Arrow, Gas Mine gasRadius: how far the gas reaches
-    Flash Bomb          undeadDamage: how hard the flash burns the undead
+    Flash Bomb          undeadDamage: how hard the flash burns the undead;
+                        screenFlash: how long it whites out your screen
     Healing Potion      heal: hit points per potion
+    Moss Arrow          seconds a moss patch lasts (up to 32)
+    Noisemaker          reach: how far its racket carries
     Rope Arrow          ropeLength
-    Speed Potion        speed and seconds
-    Holy Water          seconds the water arrows stay holy
+    Speed Potion        speed, turnSpeed and seconds
+    Holy Water          seconds the water arrows stay holy (not in co-op)
     Breath Potion       air: share of a full breath
+
+  - lockpickSpeed sets how fast you pick locks (each pin takes 2 seconds
+    in the game). Locks that need their key still need it.
+  - While a Speed Potion or Holy Water works, an icon shows in the row
+    right of the light gem, beside Taffer's Tools' icons, and flickers
+    out over its last seconds (showIcons in the settings).
 
   - The game's own data is changed only while a setting differs from the
     game's value, and is put back the next time a game is loaded.
@@ -889,6 +899,14 @@ WAYS = {
           'tp_equipment.json': {"fenceCut": 50, "capItems": True},
           'tp_blackmarket.json': {"tierFrom": ["Bafford", "Bonehoard", "Thieves' Guild"],
                                   "tierWeights": [6, 3, 1]}}),
+        ("Hard steel",
+         "Fire arrows and mines do two thirds of their damage, gas clouds reach "
+         "half as far, healing potions give back 3 hit points instead of 4, and "
+         "the game's own goods cost a quarter more.",
+         {'tp_shop.json': {"allItems": {"priceScale": 125},
+                           "items": {"FireArr": {"damage": 67}, "Mine": {"damage": 67},
+                                     "GasArrow": {"gasRadius": 3.25}, "GasMine": {"gasRadius": 3.25},
+                                     "HealingPotion": {"heal": 3}}}}),
         ("Rope from the start",
          "Every shop sells rope arrows from Lord Bafford's Manor on, four at a "
          "time. Lord Bafford's and Cragscleft's shops sell none in the original game.",

@@ -1,6 +1,6 @@
 {
 	"title": "Shop Goods",
 	"author": "Taffer",
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"description": "The game's own arrows, potions, bombs and mines get the settings Taffer's Tools have: price, how many each shop has, the first mission whose shop sells them, name and description, and the Black Market's offer, and for some what they do: fire arrow and mine damage, how far gas reaches, healing, rope length, the Speed Potion, Holy Water and Breath Potion. Anything you don't set is as in the original game."
 }

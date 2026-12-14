@@ -1,4 +1,4 @@
-TAFFER'S VISUALS  1.1.2
+TAFFER'S VISUALS  1.1.3
 =======================
 
   Changes to how the original missions look. Each part can be switched
@@ -99,4 +99,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [NightSkies], [SmokeMist].
 
-by Taffer - version 1.1.2
+by Taffer - version 1.1.3

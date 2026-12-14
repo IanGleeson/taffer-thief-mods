@@ -1,6 +1,6 @@
 {
 	"title": "Taffer's Tools",
 	"author": "Taffer",
-	"version": "1.5.0",
+	"version": "1.5.1",
 	"description": "New tools for a thief: Sleep Darts, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts and the Glass Eye; from Thief II Vine Arrows, the Slow-Fall Potion, Flares, Flash Mines, the Invisibility Potion and the Scouting Orb; and for the dead and the beasts, Grave Dust, Blessed Oil, the Votive Candle and Meat Bait. Each is sold in the shop (and a couple are found in each mission), has its own model, and can be switched off in its settings file (or many at once in tp_tools.json). With Weapon Wheel+ they get their own slots on the action wheels."
 }
