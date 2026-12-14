@@ -14,3 +14,38 @@ CreateArch "MetaProperty" "TP_ShopMP"
 }
 
 +MetaProp "Garrett" "TP_ShopMP"
+
+// Gas clouds for a Gas Arrow / Gas Mine whose reach is set in tp_shop.json. Not children of the
+// game's GasArrPuff (they'd inherit its KO gas, whose reach can't be changed): their script gives
+// the gas, and the game cloud's look is copied onto them when a game loads. Only used as the
+// item's corpse while its gasRadius differs from the game's.
+CreateArch "SmokePuff" "TP_GasArrowCloud"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPGasCloud"
+		"Don't Inherit" FALSE
+	}
+}
+
+CreateArch "SmokePuff" "TP_GasMineCloud"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPGasCloud"
+		"Don't Inherit" FALSE
+	}
+}
+
+// Armed mines: their kind's trigger box size (triggerSize), set before the game makes the box.
+CreateArch "MetaProperty" "TP_MineArmMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPMineArm"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "ActiveMine" "TP_MineArmMP"
++MetaProp "ActiveGasMine" "TP_MineArmMP"

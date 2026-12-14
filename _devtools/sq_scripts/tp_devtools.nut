@@ -35,6 +35,8 @@
     // one after another; log the shared icon row and every icon's layer every 0.5 s
     hudRow         = false
     oilProbe       = false   // Blessed Oil checks (tp_devoil.nut): undead spawned ahead and struck, coat/creature/burst/player hits logged
+    srcProbe       = false   // stimulus sources (tp_devsrc.nut): arSrcDesc field names at load; KO gas changed at run time vs a spawned servant
+    goodsProbe     = false   // Shop Goods behaviour (tp_devgoods.nut): strengths, scripts, gas reach, speed/holy timing, mine box; needs a test tp_shop.json
     debug          = true
     autowinSeconds = 0     // was 15 (off while testing the wheel)
     autowinMaps    = ["miss1.mis"]   // only these missions auto-win (empty = all)

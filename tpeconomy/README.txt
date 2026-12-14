@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.3.0
+TAFFER'S ECONOMY  1.4.0
 =======================
 
   Four changes to the shop between missions:
@@ -120,6 +120,27 @@ SHOP GOODS
     - Only the shop's stock changes: the missions' own gear and what you
       carry keep their numbers. A new name shows on them too.
 
+    WHAT THE ITEMS DO
+    Some of the game's goods also take settings for what they do. The file
+    shows each at the game's own value:
+      Fire Arrow, Mine    damage (percent of the game's)
+      Mine, Gas Mine      triggerSize: the area that sets an armed mine off
+      Gas Arrow, Gas Mine gasRadius: how far the gas reaches
+      Flash Bomb          undeadDamage: how hard the flash burns the undead
+      Healing Potion      heal: hit points per potion
+      Rope Arrow          ropeLength
+      Speed Potion        speed and seconds
+      Holy Water          seconds the water arrows stay holy
+      Breath Potion       air: share of a full breath
+
+    - The game's own data is changed only while a setting differs from the
+      game's value, and is put back the next time a game is loaded.
+    - The gas, Speed Potion, Holy Water and Breath Potion settings work
+      through copies of the game's own scripts, made to behave the same.
+      Those copies are only used while such a setting is changed.
+    - Before taking Taffer's Economy out in the middle of a campaign, set
+      these back (or switch this part off) and load your game once.
+
 --------------------------------------------------------------------------
 
 WAYS TO PLAY
@@ -188,8 +209,9 @@ SETTINGS
     tp_blackmarket.json - the number of offers, price range, deal chance and when each tier
       can be offered
     tp_shop.json - for each of the game's own goods: its price, how many each shop has,
-      the first mission whose shop sells it, its name and description, and
-      the Black Market's offer
+      the first mission whose shop sells it, its name and description, the
+      Black Market's offer, and for some what they do (damage, gas reach,
+      healing, rope length, the potions)
   To change any, create a text file with that name in
     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
   holding only what you want to change, for example
@@ -221,4 +243,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket], [ShopGoods].
 
-by Taffer - version 1.3.0
+by Taffer - version 1.4.0

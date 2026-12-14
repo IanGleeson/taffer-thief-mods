@@ -10,6 +10,8 @@ CreateArch "MetaProperty" "TP_DevMP"
 	{
 		"Script 0" "TPDevCtl"
 		"Script 1" "TPDevOilProbe"
+		"Script 2" "TPDevSrcProbe"
+		"Script 3" "TPDevGoodsProbe"
 		"Don't Inherit" FALSE
 	}
 }

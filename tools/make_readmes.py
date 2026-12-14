@@ -101,7 +101,7 @@ CONFIG = {
     'thiefpurse':   ('tp_purse.json', "how much unspent gold is carried over and the fence's cut of your loot", '"fenceCut": 25'),
     'persistentequip': ('tp_equipment.json', "how much of each item is kept, which items carry over, the optional limit for each, whether the\n  mission's own gear is kept, and the missions that hold or skip them", '"capItems": true'),
     'blackmarket':  ('tp_blackmarket.json', "the number of offers, price range, deal chance and when each tier\n  can be offered", '"maxOffers": 6'),
-    'shopgoods':    ('tp_shop.json', "for each of the game's own goods: its price, how many each shop has,\n  the first mission whose shop sells it, its name and description, and\n  the Black Market's offer", '"items": { "RopeArrow": { "shopFrom": "Bafford" } }'),
+    'shopgoods':    ('tp_shop.json', "for each of the game's own goods: its price, how many each shop has,\n  the first mission whose shop sells it, its name and description, the\n  Black Market's offer, and for some what they do (damage, gas reach,\n  healing, rope length, the potions)", '"items": { "RopeArrow": { "shopFrom": "Bafford" } }'),
     'sleepdarts':   ('tp_sleepdarts.json', "price, when the shop starts selling them, stock, which guards they\n  work on, knockout strength and the Black Market offer", '"price": 60'),
     'ropeupgrades': ('tp_ropeupgrades.json', "rope length, and the upgrade's price and first shop", '"ropeLength": 60'),
     'smokebombs':   ('tp_smokebombs.json', "price, stock, when they're sold, the cloud's size and duration, the\n  burst sound and the smoke's look", '"seconds": 15'),
@@ -292,7 +292,28 @@ KNOWN LIMITATIONS
   - Loading a saved game or starting a mission puts the settings into
     effect. Take a setting out and the item is back to the original.
   - Only the shop's stock changes: the missions' own gear and what you
-    carry keep their numbers. A new name shows on them too."""),
+    carry keep their numbers. A new name shows on them too.
+
+  WHAT THE ITEMS DO
+  Some of the game's goods also take settings for what they do. The file
+  shows each at the game's own value:
+    Fire Arrow, Mine    damage (percent of the game's)
+    Mine, Gas Mine      triggerSize: the area that sets an armed mine off
+    Gas Arrow, Gas Mine gasRadius: how far the gas reaches
+    Flash Bomb          undeadDamage: how hard the flash burns the undead
+    Healing Potion      heal: hit points per potion
+    Rope Arrow          ropeLength
+    Speed Potion        speed and seconds
+    Holy Water          seconds the water arrows stay holy
+    Breath Potion       air: share of a full breath
+
+  - The game's own data is changed only while a setting differs from the
+    game's value, and is put back the next time a game is loaded.
+  - The gas, Speed Potion, Holy Water and Breath Potion settings work
+    through copies of the game's own scripts, made to behave the same.
+    Those copies are only used while such a setting is changed.
+  - Before taking Taffer's Economy out in the middle of a campaign, set
+    these back (or switch this part off) and load your game once."""),
 
 'sleepdarts': ("SleepDarts", """WHAT IT DOES
   A new arrow: a needle dart with a small vial of sleeping draught. Shoot an

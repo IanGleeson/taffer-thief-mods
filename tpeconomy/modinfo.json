@@ -1,6 +1,6 @@
 {
 	"title": "Taffer's Economy",
 	"author": "Taffer",
-	"version": "1.3.0",
-	"description": "Persistent Purse (unspent shop gold carries over to the next mission, and the fence takes a cut of your loot), Persistent Equipment (unused arrows, potions and tools carry over too, less the fence's cut), the Black Market (extra, randomly rolled shop offers each mission, at shifting prices) and Shop Goods (prices, stock and names of the game's own arrows, potions, bombs and mines). Each can be switched off in its settings file."
+	"version": "1.4.0",
+	"description": "Persistent Purse (unspent shop gold carries over to the next mission, and the fence takes a cut of your loot), Persistent Equipment (unused arrows, potions and tools carry over too, less the fence's cut), the Black Market (extra, randomly rolled shop offers each mission, at shifting prices) and Shop Goods (prices, stock and names of the game's own arrows, potions, bombs and mines, and settings for what some of them do). Each can be switched off in its settings file."
 }
