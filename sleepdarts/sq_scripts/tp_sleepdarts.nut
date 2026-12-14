@@ -1,5 +1,5 @@
 // ============================================================================
-//  Sleep Darts  v1.0.5
+//  Sleep Darts  v1.0.6
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow: a needle dart carrying sleeping draught. It silently knocks
@@ -18,7 +18,7 @@
 
 ::TPDarts <- {
 
-    VERSION = "1.0.5"
+    VERSION = "1.0.6"
     TAG     = "SleepDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -50,7 +50,13 @@
     ARCH  = "TP_SleepDart"
     MODEL = "tpdart"          // obj/tpdart.bin (+ obj/txt16/TPdart.png)
     NAME  = "Sleep Dart"
-    DESC  = "A needle dart carrying a vial of sleeping draught. Silently knocks out anyone who hasn't noticed something is wrong. It does nothing to a guard who is searching or alert."
+    DESC  = "A needle dart carrying a vial of sleeping draught. {works}"
+    // {works}: who the darts work on, by worksUpToAlert (0-3); at the default it reads as it always has
+    WORKS = ["Silently knocks out anyone who is completely calm. It does nothing to a guard who has heard something, is searching or is alert.",
+             "Silently knocks out anyone who hasn't noticed something is wrong. It does nothing to a guard who is searching or alert.",
+             "Silently knocks out anyone who isn't yet fighting, even a guard who is searching. It does nothing to one who is alert.",
+             "Silently knocks out anyone, even a guard who is alert."]
+    function TextValues() { return { works = WORKS[MAX_ALERT] }; }
 
     QV_STOCKED = "tp_darts_stocked"   // mission: regular shop stocked
     SHOP_NAME  = "TP_Darts_Shop"   // the regular shop's object

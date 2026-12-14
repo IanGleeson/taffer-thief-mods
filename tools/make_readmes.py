@@ -898,11 +898,6 @@ WAYS = {
          "taken out, so you start with what you kept and what you buy (the first "
          "mission you play with the mod, and the one after Training, keep theirs).",
          {}),
-        ("The old rules, with a black market",
-         "Unspent gold and leftover gear are lost after each mission, as in the "
-         "original game, and the fence takes no cut. The Black Market still turns up.",
-         {'tp_purse.json': {"enabled": False},
-          'tp_equipment.json': {"enabled": False}}),
         ("Easy pickings",
          "The fence takes nothing, and the mission's own gear is added to what you "
          "carry.",
@@ -916,6 +911,27 @@ WAYS = {
           'tp_equipment.json': {"fenceCut": 50, "capItems": True},
           'tp_blackmarket.json': {"tierFrom": ["Bafford", "Bonehoard", "Thieves' Guild"],
                                   "tierWeights": [6, 3, 1]}}),
+        ("The old rules, with a black market",
+         "Unspent gold and leftover gear are lost after each mission, as in the "
+         "original game, and the fence takes no cut. The Black Market still turns up.",
+         {'tp_purse.json': {"enabled": False},
+          'tp_equipment.json': {"enabled": False}}),
+        ("The smuggler's market",
+         "The regular shop sells none of the game's own goods. The Black Market "
+         "comes every mission with five to seven offers, at anywhere from 70% to "
+         "160% of the usual price, and broadheads are among what it can offer.",
+         {'tp_shop.json': {"allItems": {"shopFrom": 99},
+                           "items": {"Broadhead": {"blackMarket": {"tier": 1, "min": 5, "max": 10}}}},
+          'tp_blackmarket.json': {"minOffers": 5, "maxOffers": 7,
+                                  "priceMinPercent": 70, "priceMaxPercent": 160}}),
+        ("Living off the land",
+         "None of the game's own goods are sold, and the Black Market never comes. "
+         "Each mission starts with its own arrows and potions plus everything you "
+         "brought out of the last one, and the fence keeps none of it. With "
+         "Taffer's Tools the tools are still sold.",
+         {'tp_shop.json': {"allItems": {"shopFrom": 99}},
+          'tp_blackmarket.json': {"enabled": False},
+          'tp_equipment.json': {"fenceCut": 0, "missionGear": True}}),
         ("Hard steel",
          "Fire arrows and mines do two thirds of their damage, gas clouds reach "
          "half as far, healing potions give back 3 hit points instead of 4, and "
@@ -924,6 +940,24 @@ WAYS = {
                            "items": {"FireArr": {"damage": 67}, "Mine": {"damage": 67},
                                      "GasArrow": {"gasRadius": 3.25}, "GasMine": {"gasRadius": 3.25},
                                      "HealingPotion": {"heal": 3}}}}),
+        ("The master's arsenal",
+         "Fire arrows and mines do half as much damage again, gas clouds reach 10 "
+         "feet, healing potions give back 6 hit points, speed potions last 15 "
+         "seconds and holy water a minute (in co-op it keeps the game's 30 "
+         "seconds), locks pick twice as fast, and the game's own goods cost a "
+         "quarter less.",
+         {'tp_shop.json': {"allItems": {"priceScale": 75}, "lockpickSpeed": 200,
+                           "items": {"FireArr": {"damage": 150}, "Mine": {"damage": 150},
+                                     "GasArrow": {"gasRadius": 10}, "GasMine": {"gasRadius": 10},
+                                     "HealingPotion": {"heal": 6}, "SpeedPotion": {"seconds": 15},
+                                     "HolyH2O": {"seconds": 60}}}}),
+        ("A gentleman's trade",
+         "Broadheads, fire arrows and mines are never sold, and the sword does half "
+         "its damage. Gas arrows cost 350 and moss arrows 75. Any the missions "
+         "leave lying about can still be picked up.",
+         {'tp_shop.json': {"items": {"Broadhead": {"enabled": False}, "FireArr": {"enabled": False},
+                                     "Mine": {"enabled": False}, "Sword": {"damage": 50},
+                                     "GasArrow": {"price": 350}, "EarthArrow": {"price": 75}}}}),
         ("Rope from the start",
          "Every shop sells rope arrows from Lord Bafford's Manor on, four at a "
          "time. Lord Bafford's and Cragscleft's shops sell none in the original game.",
@@ -941,6 +975,23 @@ WAYS = {
                             "tools": {"TP_VineArrow": {"enabled": True}, "TP_SlowFall": {"enabled": True},
                                       "TP_Flare": {"enabled": True}, "TP_FlashMine": {"enabled": True},
                                       "TP_InvisPotion": {"enabled": True}, "TP_ScoutOrb": {"enabled": True}}}}),
+        ("The ghost's kit",
+         "Only the tools that keep you out of sight or show you where the guards "
+         "are: Sleep Darts, Smoke Bombs, the Decoy Bell, Flash Mines, the "
+         "Invisibility Potion, Marking Darts, the Glass Eye and the Scouting Orb.",
+         {'tp_tools.json': {"allTools": {"enabled": False},
+                            "tools": {"TP_SleepDart": {"enabled": True}, "TP_SmokeBomb": {"enabled": True},
+                                      "TP_DecoyBell": {"enabled": True}, "TP_FlashMine": {"enabled": True},
+                                      "TP_InvisPotion": {"enabled": True}, "TP_MarkDart": {"enabled": True},
+                                      "TP_GlassEye": {"enabled": True}, "TP_ScoutOrb": {"enabled": True}}}}),
+        ("Beasts and the dead",
+         "Only the tools for what isn't human: Grave Dust, Blessed Oil, the Votive "
+         "Candle and Flare Arrows against the undead, and Meat Bait for burricks "
+         "and spiders.",
+         {'tp_tools.json': {"allTools": {"enabled": False},
+                            "tools": {"TP_GraveDust": {"enabled": True}, "TP_BlessedOil": {"enabled": True},
+                                      "TP_Votive": {"enabled": True}, "TP_FlareArrow": {"enabled": True},
+                                      "TP_Bait": {"enabled": True}}}}),
         ("Scavenger",
          "No tool is sold in the regular shop. You find them in the missions, about "
          "twice as often as usual (the Glass Eye only while you don't have one). "
@@ -955,6 +1006,22 @@ WAYS = {
          "Every tool costs half as much again, each shop has only two of each, "
          "and the Black Market never offers them.",
          {'tp_tools.json': {"allTools": {"priceScale": 150, "shopStack": 2, "blackMarket": {"tier": 0}}}}),
+        ("Master-made",
+         "The tools work for longer. The Invisibility Potion and Smoke Bombs last "
+         "20 seconds, Grave Dust two minutes and Flares 40 seconds, and a marking "
+         "dart's mark stays for six minutes. Sleep Darts also knock out guards who "
+         "are searching for you. The shop descriptions change to match.",
+         {'tp_invisibility.json': {"seconds": 20}, 'tp_smokebombs.json': {"seconds": 20},
+          'tp_gravedust.json': {"seconds": 120}, 'tp_flares.json': {"seconds": 40},
+          'tp_markingdarts.json': {"markSeconds": 360}, 'tp_sleepdarts.json': {"worksUpToAlert": 2}}),
+        ("Rough-made",
+         "The tools give out sooner. The Invisibility Potion and Smoke Bombs last "
+         "5 seconds, Grave Dust 30 seconds and Flares 10 seconds, and a mark fades "
+         "after a minute and a half. Sleep Darts work only on guards who are "
+         "completely calm.",
+         {'tp_invisibility.json': {"seconds": 5}, 'tp_smokebombs.json': {"seconds": 5},
+          'tp_gravedust.json': {"seconds": 30}, 'tp_flares.json': {"seconds": 10},
+          'tp_markingdarts.json': {"markSeconds": 90}, 'tp_sleepdarts.json': {"worksUpToAlert": 0}}),
     ],
     'tpmapsnotes': [
         ("Bought or found (the default: nothing to change)",

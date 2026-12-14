@@ -18,8 +18,8 @@ repository: [taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop)
 Some packs' settings change how a whole campaign plays. Each pack's README.txt
 has the settings for its playthroughs:
 
-- **Taffer's Economy:** The fence's way (default), The old rules with a black market, Easy pickings, Lean years
-- **Taffer's Tools:** Every tool (default), Thief II's tools, Scavenger, Everything at once
+- **Taffer's Economy:** The fence's way (default), Easy pickings, Lean years, The old rules with a black market, The smuggler's market, Living off the land, Hard steel, The master's arsenal, A gentleman's trade, Rope from the start
+- **Taffer's Tools:** Every tool (default), Thief II's tools, The ghost's kit, Beasts and the dead, Scavenger, Everything at once, Dear and scarce, Master-made, Rough-made
 - **Maps and Notes:** Bought or found (default), Find them yourself, Shop only
 
 They can be combined: Lean years, Scavenger and Find them yourself make a hard campaign.

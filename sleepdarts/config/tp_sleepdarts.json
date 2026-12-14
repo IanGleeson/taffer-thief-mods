@@ -8,7 +8,7 @@
     "worksUpToAlert": "Highest alert level a guard can be at and still be knocked out: 0 = only completely calm, 1 = has heard something (default), 2 = searching, 3 = even in combat.",
     "knockoutPower": "Strength of the knockout (the blackjack's is 6).",
     "name": "Name shown in the shop and on the HUD.",
-    "description": "Shop description. Weapon Wheel+ shows it too.",
+    "description": "Shop description. {works} stands for who the darts work on, which follows worksUpToAlert. Weapon Wheel+ shows it too.",
     "blackMarket": "With the Black Market mod: tier and darts per offer (before the regular shop sells them, at any price; after that only cheaper, in a row of their own). Tier 1 to 3, or 0 for never offered.",
     "debug": "Log details to darkscript.log."
   },
@@ -20,7 +20,7 @@
     "worksUpToAlert": 1,
     "knockoutPower": 6.0,
     "name": "Sleep Dart",
-    "description": "A needle dart carrying a vial of sleeping draught. Silently knocks out anyone who hasn't noticed something is wrong. It does nothing to a guard who is searching or alert.",
+    "description": "A needle dart carrying a vial of sleeping draught. {works}",
     "blackMarket": {"tier": 1, "min": 2, "max": 3},
     "debug": false
   }

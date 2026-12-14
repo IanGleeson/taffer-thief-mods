@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.5.1
+TAFFER'S ECONOMY  1.5.2
 =======================
 
   Four changes to the shop between missions:
@@ -166,15 +166,6 @@ WAYS TO PLAY
     what you buy (the first mission you play with the mod, and the one
     after Training, keep theirs).
 
-  The old rules, with a black market
-    Unspent gold and leftover gear are lost after each mission, as in the
-    original game, and the fence takes no cut. The Black Market still
-    turns up.
-      tp_purse.json
-        { "settings": { "enabled": false } }
-      tp_equipment.json
-        { "settings": { "enabled": false } }
-
   Easy pickings
     The fence takes nothing, and the mission's own gear is added to what
     you carry.
@@ -199,6 +190,50 @@ WAYS TO PLAY
           }
         }
 
+  The old rules, with a black market
+    Unspent gold and leftover gear are lost after each mission, as in the
+    original game, and the fence takes no cut. The Black Market still
+    turns up.
+      tp_purse.json
+        { "settings": { "enabled": false } }
+      tp_equipment.json
+        { "settings": { "enabled": false } }
+
+  The smuggler's market
+    The regular shop sells none of the game's own goods. The Black Market
+    comes every mission with five to seven offers, at anywhere from 70% to
+    160% of the usual price, and broadheads are among what it can offer.
+      tp_shop.json
+        {
+          "settings": {
+            "allItems": { "shopFrom": 99 },
+            "items": {
+              "Broadhead": { "blackMarket": { "tier": 1, "min": 5, "max": 10 } }
+            }
+          }
+        }
+      tp_blackmarket.json
+        {
+          "settings": {
+            "minOffers": 5,
+            "maxOffers": 7,
+            "priceMinPercent": 70,
+            "priceMaxPercent": 160
+          }
+        }
+
+  Living off the land
+    None of the game's own goods are sold, and the Black Market never
+    comes. Each mission starts with its own arrows and potions plus
+    everything you brought out of the last one, and the fence keeps none
+    of it. With Taffer's Tools the tools are still sold.
+      tp_shop.json
+        { "settings": { "allItems": { "shopFrom": 99 } } }
+      tp_blackmarket.json
+        { "settings": { "enabled": false } }
+      tp_equipment.json
+        { "settings": { "fenceCut": 0, "missionGear": true } }
+
   Hard steel
     Fire arrows and mines do two thirds of their damage, gas clouds reach
     half as far, healing potions give back 3 hit points instead of 4, and
@@ -213,6 +248,47 @@ WAYS TO PLAY
               "GasArrow": { "gasRadius": 3.25 },
               "GasMine": { "gasRadius": 3.25 },
               "HealingPotion": { "heal": 3 }
+            }
+          }
+        }
+
+  The master's arsenal
+    Fire arrows and mines do half as much damage again, gas clouds reach
+    10 feet, healing potions give back 6 hit points, speed potions last 15
+    seconds and holy water a minute (in co-op it keeps the game's 30
+    seconds), locks pick twice as fast, and the game's own goods cost a
+    quarter less.
+      tp_shop.json
+        {
+          "settings": {
+            "allItems": { "priceScale": 75 },
+            "lockpickSpeed": 200,
+            "items": {
+              "FireArr": { "damage": 150 },
+              "Mine": { "damage": 150 },
+              "GasArrow": { "gasRadius": 10 },
+              "GasMine": { "gasRadius": 10 },
+              "HealingPotion": { "heal": 6 },
+              "SpeedPotion": { "seconds": 15 },
+              "HolyH2O": { "seconds": 60 }
+            }
+          }
+        }
+
+  A gentleman's trade
+    Broadheads, fire arrows and mines are never sold, and the sword does
+    half its damage. Gas arrows cost 350 and moss arrows 75. Any the
+    missions leave lying about can still be picked up.
+      tp_shop.json
+        {
+          "settings": {
+            "items": {
+              "Broadhead": { "enabled": false },
+              "FireArr": { "enabled": false },
+              "Mine": { "enabled": false },
+              "Sword": { "damage": 50 },
+              "GasArrow": { "price": 350 },
+              "EarthArrow": { "price": 75 }
             }
           }
         }
@@ -271,4 +347,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket], [ShopGoods].
 
-by Taffer - version 1.5.1
+by Taffer - version 1.5.2

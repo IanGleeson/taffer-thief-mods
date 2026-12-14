@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.5.2
+TAFFER'S TOOLS  1.5.3
 =====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
@@ -445,6 +445,46 @@ WAYS TO PLAY
           }
         }
 
+  The ghost's kit
+    Only the tools that keep you out of sight or show you where the guards
+    are: Sleep Darts, Smoke Bombs, the Decoy Bell, Flash Mines, the
+    Invisibility Potion, Marking Darts, the Glass Eye and the Scouting
+    Orb.
+      tp_tools.json
+        {
+          "settings": {
+            "allTools": { "enabled": false },
+            "tools": {
+              "TP_SleepDart": { "enabled": true },
+              "TP_SmokeBomb": { "enabled": true },
+              "TP_DecoyBell": { "enabled": true },
+              "TP_FlashMine": { "enabled": true },
+              "TP_InvisPotion": { "enabled": true },
+              "TP_MarkDart": { "enabled": true },
+              "TP_GlassEye": { "enabled": true },
+              "TP_ScoutOrb": { "enabled": true }
+            }
+          }
+        }
+
+  Beasts and the dead
+    Only the tools for what isn't human: Grave Dust, Blessed Oil, the
+    Votive Candle and Flare Arrows against the undead, and Meat Bait for
+    burricks and spiders.
+      tp_tools.json
+        {
+          "settings": {
+            "allTools": { "enabled": false },
+            "tools": {
+              "TP_GraveDust": { "enabled": true },
+              "TP_BlessedOil": { "enabled": true },
+              "TP_Votive": { "enabled": true },
+              "TP_FlareArrow": { "enabled": true },
+              "TP_Bait": { "enabled": true }
+            }
+          }
+        }
+
   Scavenger
     No tool is sold in the regular shop. You find them in the missions,
     about twice as often as usual (the Glass Eye only while you don't have
@@ -473,6 +513,43 @@ WAYS TO PLAY
             }
           }
         }
+
+  Master-made
+    The tools work for longer. The Invisibility Potion and Smoke Bombs
+    last 20 seconds, Grave Dust two minutes and Flares 40 seconds, and a
+    marking dart's mark stays for six minutes. Sleep Darts also knock out
+    guards who are searching for you. The shop descriptions change to
+    match.
+      tp_invisibility.json
+        { "settings": { "seconds": 20 } }
+      tp_smokebombs.json
+        { "settings": { "seconds": 20 } }
+      tp_gravedust.json
+        { "settings": { "seconds": 120 } }
+      tp_flares.json
+        { "settings": { "seconds": 40 } }
+      tp_markingdarts.json
+        { "settings": { "markSeconds": 360 } }
+      tp_sleepdarts.json
+        { "settings": { "worksUpToAlert": 2 } }
+
+  Rough-made
+    The tools give out sooner. The Invisibility Potion and Smoke Bombs
+    last 5 seconds, Grave Dust 30 seconds and Flares 10 seconds, and a
+    mark fades after a minute and a half. Sleep Darts work only on guards
+    who are completely calm.
+      tp_invisibility.json
+        { "settings": { "seconds": 5 } }
+      tp_smokebombs.json
+        { "settings": { "seconds": 5 } }
+      tp_gravedust.json
+        { "settings": { "seconds": 30 } }
+      tp_flares.json
+        { "settings": { "seconds": 10 } }
+      tp_markingdarts.json
+        { "settings": { "markSeconds": 90 } }
+      tp_sleepdarts.json
+        { "settings": { "worksUpToAlert": 0 } }
 
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
@@ -549,4 +626,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [GraveDust], [BlessedOil], [Votive], [Bait], [LevelFinds].
 
-by Taffer - version 1.5.2
+by Taffer - version 1.5.3
