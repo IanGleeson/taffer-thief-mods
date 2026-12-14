@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.5.3
+TAFFER'S ECONOMY  1.5.4
 =======================
 
   Four changes to the shop between missions:
@@ -293,6 +293,89 @@ WAYS TO PLAY
           }
         }
 
+  Clean hands
+    Priced for Expert, where you may not kill people. Anything that knocks
+    a guard out or destroys the undead costs far more and is scarce; the
+    rest keeps its usual price. Gas arrows cost 800 and gas mines 700.
+    Flashbombs cost 450 and flash mines 400, since a blinded guard is easy
+    to blackjack, and sleep darts 400. Fire arrows cost 600, mines 500 and
+    broadheads 50. Holy water costs 450, and flare arrows and blessed oil
+    400 each. The Votive Candle comes down to 150, the noisemaker to 175
+    and moss arrows to 100. A shop that sells them has one of each at
+    most, except two sleep darts, holy waters, flare arrows and flasks of
+    oil, and eight broadheads. The Black Market offers them less often.
+    The tools' prices need Taffer's Tools.
+      tp_shop.json
+        {
+          "settings": {
+            "items": {
+              "Broadhead": { "price": 50, "shopStack": 8 },
+              "FireArr": {
+                "price": 600,
+                "shopStack": 1,
+                "blackMarket": { "tier": 3, "min": 1, "max": 1 }
+              },
+              "Mine": {
+                "price": 500,
+                "shopStack": 1,
+                "blackMarket": { "tier": 3, "min": 1, "max": 1 }
+              },
+              "GasArrow": {
+                "price": 800,
+                "shopStack": 1,
+                "blackMarket": { "tier": 3, "min": 1, "max": 1 }
+              },
+              "GasMine": {
+                "price": 700,
+                "shopStack": 1,
+                "blackMarket": { "tier": 3, "min": 1, "max": 1 }
+              },
+              "Flashbomb": {
+                "price": 450,
+                "shopStack": 1,
+                "blackMarket": { "tier": 3, "min": 1, "max": 1 }
+              },
+              "HolyH2O": {
+                "price": 450,
+                "shopStack": 2,
+                "blackMarket": { "tier": 2, "min": 1, "max": 1 }
+              },
+              "Noise": { "price": 175 },
+              "EarthArrow": { "price": 100 }
+            }
+          }
+        }
+      tp_tools.json
+        {
+          "settings": {
+            "tools": {
+              "TP_SleepDart": {
+                "price": 400,
+                "shopStack": 2,
+                "blackMarket": { "tier": 2, "min": 1, "max": 2 }
+              },
+              "TP_FlashMine": {
+                "price": 400,
+                "shopStack": 1,
+                "blackMarket": { "tier": 3, "min": 1, "max": 1 }
+              },
+              "TP_FlareArrow": {
+                "price": 400,
+                "shopStack": 2,
+                "blackMarket": { "tier": 2, "min": 1, "max": 1 }
+              },
+              "TP_BlessedOil": {
+                "price": 400,
+                "shopStack": 2,
+                "blackMarket": { "tier": 2, "min": 1, "max": 1 }
+              },
+              "TP_Votive": { "price": 150 }
+            }
+          }
+        }
+      tp_blackmarket.json
+        { "settings": { "tierWeights": [6, 3, 1] } }
+
   Rope from the start
     Every shop sells rope arrows from Lord Bafford's Manor on, four at a
     time. Lord Bafford's and Cragscleft's shops sell none in the original
@@ -350,4 +433,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.5.3
+by Taffer - version 1.5.4

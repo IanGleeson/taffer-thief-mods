@@ -966,6 +966,35 @@ WAYS = {
          {'tp_shop.json': {"items": {"Broadhead": {"enabled": False}, "FireArr": {"enabled": False},
                                      "Mine": {"enabled": False}, "Sword": {"damage": 50},
                                      "GasArrow": {"price": 350}, "EarthArrow": {"price": 75}}}}),
+        ("Clean hands",
+         "Priced for Expert, where you may not kill people. Anything that knocks "
+         "a guard out or destroys the undead costs far more and is scarce; the "
+         "rest keeps its usual price. Gas arrows cost 800 and gas mines 700. "
+         "Flashbombs cost 450 and flash mines 400, since a blinded guard is easy "
+         "to blackjack, and sleep darts 400. Fire arrows cost 600, mines 500 and "
+         "broadheads 50. Holy water costs 450, and flare arrows and blessed oil "
+         "400 each. The Votive Candle comes down to 150, the noisemaker to 175 "
+         "and moss arrows to 100. A shop that sells them has one of each at "
+         "most, except two sleep darts, holy waters, flare arrows and flasks of "
+         "oil, and eight broadheads. The Black Market offers them less often. "
+         "The tools' prices need Taffer's Tools.",
+         {'tp_shop.json': {"items": {
+              "Broadhead": {"price": 50, "shopStack": 8},
+              "FireArr": {"price": 600, "shopStack": 1, "blackMarket": {"tier": 3, "min": 1, "max": 1}},
+              "Mine": {"price": 500, "shopStack": 1, "blackMarket": {"tier": 3, "min": 1, "max": 1}},
+              "GasArrow": {"price": 800, "shopStack": 1, "blackMarket": {"tier": 3, "min": 1, "max": 1}},
+              "GasMine": {"price": 700, "shopStack": 1, "blackMarket": {"tier": 3, "min": 1, "max": 1}},
+              "Flashbomb": {"price": 450, "shopStack": 1, "blackMarket": {"tier": 3, "min": 1, "max": 1}},
+              "HolyH2O": {"price": 450, "shopStack": 2, "blackMarket": {"tier": 2, "min": 1, "max": 1}},
+              "Noise": {"price": 175},
+              "EarthArrow": {"price": 100}}},
+          'tp_tools.json': {"tools": {
+              "TP_SleepDart": {"price": 400, "shopStack": 2, "blackMarket": {"tier": 2, "min": 1, "max": 2}},
+              "TP_FlashMine": {"price": 400, "shopStack": 1, "blackMarket": {"tier": 3, "min": 1, "max": 1}},
+              "TP_FlareArrow": {"price": 400, "shopStack": 2, "blackMarket": {"tier": 2, "min": 1, "max": 1}},
+              "TP_BlessedOil": {"price": 400, "shopStack": 2, "blackMarket": {"tier": 2, "min": 1, "max": 1}},
+              "TP_Votive": {"price": 150}}},
+          'tp_blackmarket.json': {"tierWeights": [6, 3, 1]}}),
         ("Rope from the start",
          "Every shop sells rope arrows from Lord Bafford's Manor on, four at a "
          "time. Lord Bafford's and Cragscleft's shops sell none in the original game.",
@@ -1103,12 +1132,12 @@ def check_value(where, v, default):
 
 
 def check_ways(pkg):
-    archs = tool_archs() if pkg == 'tptools' else set()
+    archs = None
     for name, _, files in WAYS[pkg]:
         for fname, settings in files.items():
-            mine = json.load(open(config_path(pkg, fname), encoding='utf-8'))['settings']
             where = pkg + ' "' + name + '" ' + fname
-            if fname == 'tp_tools.json':
+            if fname == 'tp_tools.json':                # Taffer's Tools' file (other packs' ways may use it too)
+                archs = archs or tool_archs()
                 for k, v in settings.get('allTools', {}).items():
                     assert k in TOOLS_SETTINGS, where + ': allTools has no ' + k
                 for arch, t in settings.get('tools', {}).items():
@@ -1122,6 +1151,7 @@ def check_ways(pkg):
                         assert isinstance(t['enabled'], bool), where + ': enabled needs true/false'
                 assert set(settings) <= {'allTools', 'tools'}, where
                 continue
+            mine = json.load(open(config_path(pkg, fname), encoding='utf-8'))['settings']
             for k, v in settings.items():
                 assert k in mine, where + ': no setting ' + k
                 check_value(where + ' ' + k, v, mine[k])
