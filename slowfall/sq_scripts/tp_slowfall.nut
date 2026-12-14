@@ -1,5 +1,5 @@
 // ============================================================================
-//  Slow-Fall Potion  v1.2.1
+//  Slow-Fall Potion  v1.2.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A flask of pale, cloudy draught with a grey feather tied at the neck. It
@@ -24,7 +24,7 @@
 
 ::TPSlow <- {
 
-    VERSION = "1.2.1"
+    VERSION = "1.2.2"
     TAG     = "SlowFall"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -100,7 +100,7 @@
         // used from the inventory: run our script only (it drinks one from the stack itself)
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -118,8 +118,8 @@
 
     function IconFree()
     {
-        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) {}
-        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {}
+        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
+        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
         iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0; iconOn = false;
     }
     // The effect is over: the icon leaves the HUD row (its layer stays, see HudIconDraw).
@@ -132,7 +132,7 @@
         try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
         if (iconBm < 0) { Log("HUD feather picture " + ICON + " not found"); return; }
         try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
-        if (iconLayer < 0) { Log("couldn't make the HUD feather layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {} iconBm = -1; return; }
+        if (iconLayer < 0) { Log("couldn't make the HUD feather layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); } iconBm = -1; return; }
         Dbg("HUD feather: bitmap " + iconBm + ", layer " + iconLayer);
     }
     function IconDraw()
@@ -164,7 +164,7 @@
     // (both can apply at once). Taken off at the end, and put back after a saved game loads.
     function SlowWalk(on)
     {
-        try { DrkInv.RemoveSpeedControl(SPEED_NAME); } catch (e) {}
+        try { DrkInv.RemoveSpeedControl(SPEED_NAME); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
         if (!on || (MOVE_SPEED == 1.0 && TURN_SPEED == 1.0)) return;
         try { DrkInv.AddSpeedControl(SPEED_NAME, MOVE_SPEED.tofloat(), TURN_SPEED.tofloat()); } catch (e) { Dbg("speed control: " + e); }
     }
@@ -174,7 +174,7 @@
     function Drunk(potion, p)
     {
         local n = 1;
-        try { n = Property.Get(potion, "StackCount"); } catch (e) {}
+        try { n = Property.Get(potion, "StackCount"); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
         if (n > 1) Property.SetSimple(potion, "StackCount", n - 1);
         else Object.Destroy(potion);
         if (DRINK_SOUND != "") {
@@ -189,8 +189,8 @@
 //@include tp_common.nut
 ::TPSlow.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[SlowFall]", ::TPConfig.Root(), "tp_slowfall.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[SlowFall]", ::TPSlow, ::TPSlow.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPSlow.TAG + "]", ::TPConfig.Root(), "tp_slowfall.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPSlow.TAG + "]", ::TPSlow, ::TPSlow.SETTINGS, cfg.settings);
     local T = ::TPSlow;
     T.ApplyMarket();
 }
@@ -221,6 +221,7 @@ class TPSlowFallCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPSlow.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPSlow.player = self;
             if (!::TPSlow.EnsureArchetype()) ::TPSlow.Log("ERROR: archetype " + ::TPSlow.ARCH + " missing - is tp_slowfall.dml loaded?");
@@ -229,15 +230,16 @@ class TPSlowFallCtl extends SqRootScript
     }
 
     function Get(k, d) { return IsDataSet(k) ? GetData(k) : d; }
-    function Grav() { local g = 1.0; try { g = Physics.GetGravity(self); } catch (e) {} return g; }
+    function Grav() { local g = 1.0; try { g = Physics.GetGravity(self); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); } return g; }
 
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPSlow.player = self;
         // a saved game while it worked: timers are saved but the scripts restarted - pick it up again
         if (!IsDataSet("sfUntil")) return;
         if (GetData("sfUntil") > Engine.SimTime()) {
-            try { Physics.SetGravity(self, ::TPSlow.GRAVITY.tofloat()); } catch (e) {}
+            try { Physics.SetGravity(self, ::TPSlow.GRAVITY.tofloat()); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
             ::TPSlow.SlowWalk(true);
             Chain();
             ::TPSlow.Dbg("resumed: " + ((GetData("sfUntil") - Engine.SimTime()) / 1000.0) + " s left");
@@ -263,8 +265,8 @@ class TPSlowFallCtl extends SqRootScript
         try { r = Physics.SetGravity(self, T.GRAVITY.tofloat()); } catch (e) { r = "ERR " + e; }
         // drunk in mid-fall: the fall is checked at once
         local v = vector();
-        try { Physics.GetVelocity(self, v); } catch (e) {}
-        if (v.z < 0 && T.CHECK_FALL < 1.0) try { Physics.SetVelocity(self, vector(v.x, v.y, v.z * T.CHECK_FALL)); } catch (e) {}
+        try { Physics.GetVelocity(self, v); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
+        if (v.z < 0 && T.CHECK_FALL < 1.0) try { Physics.SetVelocity(self, vector(v.x, v.y, v.z * T.CHECK_FALL)); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
         T.SlowWalk(true);
         T.Dbg("drunk: gravity " + T.GRAVITY + " (" + r + ", now " + Grav() + "), walking x" + T.MOVE_SPEED + ", fall " + format("%.1f", v.z) + " ft/s, " + T.SECONDS + " s" + (fresh ? "" : " (again: time reset)"));
         T.IconMake();
@@ -278,7 +280,7 @@ class TPSlowFallCtl extends SqRootScript
         local more = false;
         try { more = Tick(); } catch (e) {
             ::TPSlow.Log("ERROR: " + e + " - ending the effect");
-            try { End(); } catch (e2) {}
+            try { End(); } catch (e2) { ::TPSlow.Quiet(e2, __WHERE__); }
         }
         if (more) SetOneShotTimer("TPSlowTick", ::TPSlow.TICK, m.data);
     }
@@ -291,9 +293,9 @@ class TPSlowFallCtl extends SqRootScript
         if (left <= 0) { End(); return false; }
         if (T.MAX_FALL > 0) {
             local v = vector();
-            try { Physics.GetVelocity(self, v); } catch (e) {}
+            try { Physics.GetVelocity(self, v); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
             if (v.z < -T.MAX_FALL) {
-                try { Physics.SetVelocity(self, vector(v.x, v.y, -T.MAX_FALL)); } catch (e) {}
+                try { Physics.SetVelocity(self, vector(v.x, v.y, -T.MAX_FALL)); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
             }
         }
         T.IconMake();
@@ -305,7 +307,7 @@ class TPSlowFallCtl extends SqRootScript
     {
         local g = Get("sfGrav", 1.0);
         if (g <= 0.0) g = 1.0;
-        try { Physics.SetGravity(self, g.tofloat()); } catch (e) {}
+        try { Physics.SetGravity(self, g.tofloat()); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
         foreach (k in ["sfUntil", "sfFrom", "sfGrav"]) if (IsDataSet(k)) ClearData(k);
         ::TPSlow.SlowWalk(false);
         ::TPSlow.IconOff();
@@ -315,12 +317,12 @@ class TPSlowFallCtl extends SqRootScript
 
 class TPSlowOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPSlow.IconDraw(); } catch (e) {} }
+    function DrawTOverlay() { try { ::TPSlow.IconDraw(); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); } }
 }
-if ("g_TPSlowOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPSlowOverlay); } catch (e) {} }
+if ("g_TPSlowOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPSlowOverlay); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); } }
 ::g_TPSlowOverlay <- TPSlowOverlay();
 DarkOverlay.AddHandler(::g_TPSlowOverlay);
 
-try { ::TPSlow.EnsureArchetype(); } catch (e) {}
+try { ::TPSlow.EnsureArchetype(); } catch (e) { ::TPSlow.Quiet(e, __WHERE__); }
 ::TPSlow.Log("Slow-Fall Potion v" + ::TPSlow.VERSION + " loaded");
 if (!::TPSlow.ENABLED) ::TPSlow.Log("switched off in the settings file");

@@ -1,5 +1,5 @@
 // ============================================================================
-//  Invisibility Potion  v1.1.1
+//  Invisibility Potion  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A slim vial of a draught so clear it's hard to see. Drink it and for 10
@@ -26,7 +26,7 @@
 
 ::TPInvis <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "Invisibility"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -90,7 +90,7 @@
         // used from the inventory: run our script only (it drinks one from the stack itself)
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -101,18 +101,18 @@
     // out again while its last-worked-out time is ahead of now.
     function Hide(p)
     {
-        foreach (f in FIELDS) try { Property.Set(p, "AI_Visibility", f, 0); } catch (e) {}
-        try { Property.Set(p, "AI_Visibility", "Last update time", Engine.SimTime() + HOLD_MS); } catch (e) {}
+        foreach (f in FIELDS) try { Property.Set(p, "AI_Visibility", f, 0); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
+        try { Property.Set(p, "AI_Visibility", "Last update time", Engine.SimTime() + HOLD_MS); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
     }
     // Let the game work it out again straight away.
     function Unhide(p)
     {
-        try { Property.Set(p, "AI_Visibility", "Last update time", 0); } catch (e) {}
+        try { Property.Set(p, "AI_Visibility", "Last update time", 0); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
     }
     function VisText(p)
     {
         local s = "";
-        foreach (f in ["Level", "Light rating", "Last update time"]) try { s += " " + f + "=" + Property.Get(p, "AI_Visibility", f); } catch (e) {}
+        foreach (f in ["Level", "Light rating", "Last update time"]) try { s += " " + f + "=" + Property.Get(p, "AI_Visibility", f); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
         return s;
     }
 
@@ -128,8 +128,8 @@
 
     function IconFree()
     {
-        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) {}
-        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {}
+        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
+        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
         iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0; iconOn = false;
     }
     // The effect is over: the icon leaves the HUD row (its layer stays, see HudIconDraw).
@@ -142,7 +142,7 @@
         try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
         if (iconBm < 0) { Log("HUD eye picture " + ICON + " not found"); return; }
         try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
-        if (iconLayer < 0) { Log("couldn't make the HUD eye layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {} iconBm = -1; return; }
+        if (iconLayer < 0) { Log("couldn't make the HUD eye layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); } iconBm = -1; return; }
     }
     function IconDraw()
     {
@@ -178,7 +178,7 @@
     }
     function Team(av, team)
     {
-        try { Property.SetLocal(av, "AI_Team", "", team); } catch (e) { try { Property.SetLocal(av, "AI_Team", team); } catch (e2) { Log("co-op team: " + e2); } }
+        try { Property.SetLocal(av, "AI_Team", "", team); } catch (e) { try { Property.SetLocal(av, "AI_Team", team); } catch (e2) { Log("ERROR (co-op): team: " + e2); } }
     }
 
     // Drinking: the potion's script tells the player's controller (which runs the effect), then
@@ -186,7 +186,7 @@
     function Drunk(potion, p)
     {
         local n = 1;
-        try { n = Property.Get(potion, "StackCount"); } catch (e) {}
+        try { n = Property.Get(potion, "StackCount"); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
         if (n > 1) Property.SetSimple(potion, "StackCount", n - 1);
         else Object.Destroy(potion);
         if (DRINK_SOUND != "") try { Sound.PlaySchemaAmbient(p, DRINK_SOUND); } catch (e) { Dbg("drink sound: " + e); }
@@ -198,8 +198,8 @@
 //@include tp_net.nut
 ::TPInvis.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[Invisibility]", ::TPConfig.Root(), "tp_invisibility.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[Invisibility]", ::TPInvis, ::TPInvis.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPInvis.TAG + "]", ::TPConfig.Root(), "tp_invisibility.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPInvis.TAG + "]", ::TPInvis, ::TPInvis.SETTINGS, cfg.settings);
     ::TPInvis.ApplyMarket();
 }
 
@@ -229,6 +229,7 @@ class TPInvisCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPInvis.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPInvis.player = self;
             if (!::TPInvis.EnsureArchetype()) ::TPInvis.Log("ERROR: archetype " + ::TPInvis.ARCH + " missing - is tp_invisibility.dml loaded?");
@@ -240,6 +241,7 @@ class TPInvisCtl extends SqRootScript
 
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPInvis.player = self;
         // a saved game while it worked: pick it up again
         if (!IsDataSet("ivUntil")) return;
@@ -279,7 +281,7 @@ class TPInvisCtl extends SqRootScript
         local more = false;
         try { more = Tick(); } catch (e) {
             ::TPInvis.Log("ERROR: " + e + " - ending the effect");
-            try { End(); } catch (e2) {}
+            try { End(); } catch (e2) { ::TPInvis.Quiet(e2, __WHERE__); }
         }
         if (more) SetOneShotTimer("TPInvisTick", ::TPInvis.TICK, m.data);
     }
@@ -344,12 +346,12 @@ class TPInvisNet extends SqRootScript
 
 class TPInvisOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPInvis.IconDraw(); } catch (e) {} }
+    function DrawTOverlay() { try { ::TPInvis.IconDraw(); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); } }
 }
-if ("g_TPInvisOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPInvisOverlay); } catch (e) {} }
+if ("g_TPInvisOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPInvisOverlay); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); } }
 ::g_TPInvisOverlay <- TPInvisOverlay();
 DarkOverlay.AddHandler(::g_TPInvisOverlay);
 
-try { ::TPInvis.EnsureArchetype(); } catch (e) {}
+try { ::TPInvis.EnsureArchetype(); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
 ::TPInvis.Log("Invisibility Potion v" + ::TPInvis.VERSION + " loaded");
 if (!::TPInvis.ENABLED) ::TPInvis.Log("switched off in the settings file");

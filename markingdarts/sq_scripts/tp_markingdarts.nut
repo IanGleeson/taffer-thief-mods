@@ -1,5 +1,5 @@
 // ============================================================================
-//  Marking Darts  v1.1.1
+//  Marking Darts  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A dart tipped with phosphor paste. Hit a guard (or any creature) and for
@@ -17,7 +17,7 @@
 
 ::TPMarkDart <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "MarkingDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -110,7 +110,7 @@
         Property.SetSimple(a, "Class Tags", "Material Flesh");
         Property.SetSimple(a, "CombineType", "TPMarkDart");
         Property.SetSimple(a, "StackCount", 1);
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -125,7 +125,7 @@
         if (!Property.Possessed(hit, "AI")) { Dbg("dart hit non-AI " + hit); return false; }
         ::TPMarks.Set(SOURCE, hit, MARK_SECONDS);
         local before = -1, sting = "off";
-        try { before = Property.Get(hit, "AI_Alertness", "Level"); } catch (e) {}
+        try { before = Property.Get(hit, "AI_Alertness", "Level"); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); }
         if (at == null) at = Object.Position(dart);
         if (STING && !::TPNet.Host()) sting = "on the host's copy";   // co-op: the guards hear it there
         else if (STING) {
@@ -140,8 +140,8 @@
                     if (d < 0.01) { dx = 1.0; dy = 0.0; d = 1.0; }
                     at = vector(gp.x + dx / d * 1.5, gp.y + dy / d * 1.5, at.z);
                 }
-                try { ok = Sound.PlaySchemaAtLocation(cb, s, at); } catch (e) {}
-                if (!STING_AUDIBLE) try { Sound.HaltSchema(cb, STING_SCHEMA); } catch (e) {}
+                try { ok = Sound.PlaySchemaAtLocation(cb, s, at); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); }
+                if (!STING_AUDIBLE) try { Sound.HaltSchema(cb, STING_SCHEMA); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); }
                 sting = STING_SCHEMA + " -> " + ok;
             } else sting = "schema " + STING_SCHEMA + " not found";
         }
@@ -177,8 +177,8 @@
 ::TPMarkDart.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 //@include tp_marks.nut
 {
-    local cfg = ::TPConfig.Load("[MarkingDarts]", ::TPConfig.Root(), "tp_markingdarts.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[MarkingDarts]", ::TPMarkDart, ::TPMarkDart.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPMarkDart.TAG + "]", ::TPConfig.Root(), "tp_markingdarts.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPMarkDart.TAG + "]", ::TPMarkDart, ::TPMarkDart.SETTINGS, cfg.settings);
     local T = ::TPMarkDart;
     T.ApplyMarket();
     // the markers' look
@@ -221,6 +221,7 @@ class TPMarkCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPMarkDart.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPMarkDart.player = self;
             if (!::TPMarkDart.EnsureArchetype()) ::TPMarkDart.Log("ERROR: archetype " + ::TPMarkDart.ARCH + " missing - is tp_markingdarts.dml loaded?");
@@ -229,6 +230,7 @@ class TPMarkCtl extends SqRootScript
     }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPMarkDart.player = self;
         // a saved game: put its marks back (stored as "obj,msLeft;obj,msLeft")
         if (IsDataSet("marks") && !::TPMarks.Remaining(::TPMarkDart.SOURCE).len()) {
@@ -244,21 +246,21 @@ class TPMarkCtl extends SqRootScript
         SetData("markChain", chain);
         SetOneShotTimer("TPMarkSave", 2.0, chain);
     }
-    function OnEndScript() { try { ::TPMarks.Free(); } catch (e) {} }   // (overlay pictures outlive the scripts)
+    function OnEndScript() { try { ::TPMarks.Free(); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); } }   // (overlay pictures outlive the scripts)
     function Persist()
     {
         local s = "";
         foreach (m in ::TPMarks.Remaining(::TPMarkDart.SOURCE)) s += (s.len() ? ";" : "") + m[0] + "," + m[1];
         if (s.len()) SetData("marks", s); else if (IsDataSet("marks")) ClearData("marks");
     }
-    function OnTPMarkPersist() { try { Persist(); } catch (e) {} }
+    function OnTPMarkPersist() { try { Persist(); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); } }
     // co-op: repeats of our dart's report (a single one can be lost; the other copy drops repeats)
     function OnTPMarkNetRepeat() { SetOneShotTimer("TPMarkHit", 0.5, message().data + ""); SetOneShotTimer("TPMarkHit", 1.5, message().data + ""); }
     function OnTimer()
     {
         if (message().name == "TPMarkHit") { ::TPNet.Send("TPMarkHit", message().data); return; }
         if (message().name != "TPMarkSave" || message().data != GetData("markChain")) return;
-        try { Persist(); } catch (e) {}
+        try { Persist(); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); }
         SetOneShotTimer("TPMarkSave", 2.0, message().data);
     }
 }
@@ -270,6 +272,6 @@ class TPMarkNet extends SqRootScript
     function OnTPMarkHit() { try { if (::TPMarkDart.NetHit(message().data)) ::TPMarkDart.Persist(this); } catch (e) { ::TPMarkDart.Log("ERROR (co-op mark): " + e); } }
 }
 
-try { ::TPMarkDart.EnsureArchetype(); } catch (e) {}
+try { ::TPMarkDart.EnsureArchetype(); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); }
 ::TPMarkDart.Log("Marking Darts v" + ::TPMarkDart.VERSION + " loaded");
 if (!::TPMarkDart.ENABLED) ::TPMarkDart.Log("switched off in the settings file");

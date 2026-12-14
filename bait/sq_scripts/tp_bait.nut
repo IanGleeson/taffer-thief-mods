@@ -1,5 +1,5 @@
 // ============================================================================
-//  Meat Bait  v1.1.1
+//  Meat Bait  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A haunch of venison gone high. Throw it: once it lies still, burricks,
@@ -33,8 +33,8 @@
 
 ::TPBait <- {
 
-    VERSION = "1.1.1"
-    TAG     = "Bait"     // log prefix
+    VERSION = "1.1.2"
+    TAG     = "MeatBait"     // log prefix
     ENABLED = true       // false: this part is switched off (settings file)
 
     // ---- settings file (config/tp_bait.json; a copy in Saved Games overrides it) ----
@@ -110,7 +110,7 @@
         Property.SetSimple(a, "Class Tags", "Material Flesh");
         Property.SetSimple(a, "CombineType", "TPBait");
         Property.SetSimple(a, "CollisionType", 1);
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -125,7 +125,7 @@
         foreach (a in eaterArchs) if (Object.InheritsFrom(o, a)) return true;
         return false;
     }
-    function Alert(o) { local l = 0; try { l = Property.Get(o, "AI_Alertness", "Level"); } catch (e) {} return l; }
+    function Alert(o) { local l = 0; try { l = Property.Get(o, "AI_Alertness", "Level"); } catch (e) { ::TPBait.Quiet(e, __WHERE__); } return l; }
     function Dist2(a, b) { local p = Object.Position(a), q = Object.Position(b); local dx = p.x - q.x, dy = p.y - q.y; return dx * dx + dy * dy; }
     function Near(bait, o, r)
     {
@@ -156,8 +156,8 @@
 //@include tp_net.nut
 ::TPBait.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[Bait]", ::TPConfig.Root(), "tp_bait.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[Bait]", ::TPBait, ::TPBait.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPBait.TAG + "]", ::TPConfig.Root(), "tp_bait.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPBait.TAG + "]", ::TPBait, ::TPBait.SETTINGS, cfg.settings);
     ::TPBait.ApplyMarket();
 }
 
@@ -294,7 +294,7 @@ class TPBaitScript extends ::TPItemScript
         if (state == 0 || InInventory()) return false;
         if (state == 1) {                                     // settling
             local v = vector();
-            try { Physics.GetVelocity(self, v); } catch (e) {}
+            try { Physics.GetVelocity(self, v); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
             local n = (v.Length() < T.REST_SPEED) ? Get("btRest", 0) + 1 : 0;
             SetData("btRest", n);
             if (n < 2) return true;
@@ -364,13 +364,13 @@ class TPBaitScript extends ::TPItemScript
         if (state == 2 && eating > 0) {
             SetData("btState", 3);
             SetData("btEnd", now + (T.FEED * 1000).tointeger());
-            try { Property.Set(self, "FrobInfo", "World Action", 0); } catch (e) {}   // being eaten: can't be picked up
+            try { Property.Set(self, "FrobInfo", "World Action", 0); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }   // being eaten: can't be picked up
             Net("eat", Get("btPos", ::TPNet.VecText(Object.Position(self))));
             T.Dbg("bait " + self + ": eating starts");
         }
         if (Get("btState", 0) == 3) {
             if (eating > 0 && T.EAT_SOUND != "" && tickN % 3 == 0)
-                try { Sound.PlaySchemaAtObject(self, Object.Named(T.EAT_SOUND), self); } catch (e) {}
+                try { Sound.PlaySchemaAtObject(self, Object.Named(T.EAT_SOUND), self); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
             if (now >= Get("btEnd", now)) return Eaten(now);
         }
         return true;
@@ -384,12 +384,12 @@ class TPBaitScript extends ::TPItemScript
         local T = ::TPBait, homes = T.HOME ? Homes() : {}, here = Object.Position(self);
         T.Dbg("bait " + self + " eaten");
         Net("gone", Get("btPos", ::TPNet.VecText(here)));
-        try { Property.SetSimple(self, "RenderType", 1); } catch (e) {}      // not drawn
-        try { Property.SetSimple(self, "CollisionType", 0); } catch (e) {}   // nothing bumps into it
-        try { Physics.ControlCurrentPosition(self); } catch (e) {}           // and it doesn't move
+        try { Property.SetSimple(self, "RenderType", 1); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }      // not drawn
+        try { Property.SetSimple(self, "CollisionType", 0); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }   // nothing bumps into it
+        try { Physics.ControlCurrentPosition(self); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }           // and it doesn't move
         foreach (id, h in clone homes) {
             if (!Object.Exists(id) || !T.Awake(id) || T.Alert(id) >= 3) { delete homes[id]; continue; }
-            try { AI.ClearAlertness(id); } catch (e) {}
+            try { AI.ClearAlertness(id); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
             // it was about here anyway: it stays where it stands. Either way it gets a new order, which
             // replaces a "go to the bait" still pending (seen in tests: one that had wandered off the bait
             // walked back to its spot after it was gone, towards whoever threw it)
@@ -450,13 +450,14 @@ class TPBaitCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPBait.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPBait.player = self;
             if (!::TPBait.EnsureArchetype()) ::TPBait.Log("ERROR: archetype " + ::TPBait.ARCH + " missing - is tp_bait.dml loaded?");
             ::TPBait.StockRegular();
         } catch (e) { ::TPBait.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPBait.player = self; }
+    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPBait.player = self; }
     // co-op: a bait's news to the other player's game (TPBaitNet; SendEvent's repeats below)
     function OnTPBaitNetOut() { ::TPNet.SendEvent(this, "TPBaitNet", message().data); }
     function OnTimer() { local m = message(); if (m.name == "TPBaitNet") ::TPNet.Send(m.name, m.data); }
@@ -483,15 +484,15 @@ class TPBaitNetRecv extends SqRootScript
             try { px = Networking.IsProxy(b); } catch (e) { px = "? (" + e + ")"; }
             try { Object.Destroy(b); } catch (e) { ::TPBait.Dbg("co-op: destroy failed: " + e); }
             if (Object.Exists(b)) {                          // the game keeps it (a network copy): out of sight and reach
-                try { Property.SetSimple(b, "RenderType", 1); } catch (e) {}
-                try { Property.Set(b, "FrobInfo", "World Action", 0); } catch (e) {}
+                try { Property.SetSimple(b, "RenderType", 1); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
+                try { Property.Set(b, "FrobInfo", "World Action", 0); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
             }
             ::TPBait.Dbg("co-op: our copy " + b + " (proxy " + px + ") " + (Object.Exists(b) ? "kept by the game: hidden" : "removed"));
         }
-        else if (w[0] == "eat") try { Property.Set(b, "FrobInfo", "World Action", 0); } catch (e) {}
+        else if (w[0] == "eat") try { Property.Set(b, "FrobInfo", "World Action", 0); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
     }
 }
 
-try { ::TPBait.EnsureArchetype(); } catch (e) {}
+try { ::TPBait.EnsureArchetype(); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
 ::TPBait.Log("Meat Bait v" + ::TPBait.VERSION + " loaded");
 if (!::TPBait.ENABLED) ::TPBait.Log("switched off in the settings file");

@@ -26,9 +26,79 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     cache = {}            // shared by every mod: looked-up things, keyed with the map's name
 
     // ---- Log ---------------------------------------------------------------------------------
+    // Lines in darkscript.log start with [TAG]. Log: always written. Dbg: only with debug on, which is
+    // the mod's own "debug" setting, or for every mod at once a file called tp_debug.txt in the
+    // Saved Games folder (whatever it holds; looked for again at every mission or saved game loaded),
+    // or the dev tools' debug. Failures start "ERROR"; mistakes in settings files start "settings:".
     function Log(msg) { print("[" + TAG + "] " + msg); }
     function Dev(key) { return ("TP_DEV" in getroottable()) && (key in ::TP_DEV) && ::TP_DEV[key]; }
-    function Dbg(msg) { if (DEBUG || Dev("debug")) print("[" + TAG + "] " + msg); }
+    debugAll = null       // tp_debug.txt is there (null: not looked for yet)
+    function DebugAll()
+    {
+        local c = ::TPCommon;
+        if (c.debugAll == null) {
+            c.debugAll = false;
+            try { file("user:tp_debug.txt", "rb").close(); c.debugAll = true; } catch (e) { c.debugAll = false; }   // no file
+        }
+        return c.debugAll || Dev("debug");
+    }
+    function DebugOn() { return DEBUG || DebugAll(); }
+    function Dbg(msg) { if (DebugOn()) print("[" + TAG + "] " + msg); }
+    // A debug line for code the engine runs many times in a row: as a mission or saved game loads,
+    // the controllers' constructors run about 94 times within a second. Written once per run of
+    // calls: again only after 3 s without one (so once per load).
+    // For the work in a controller's constructor (stocking the shop, setting up archetypes): the engine
+    // builds every script on the player ~94 times in a row as a mission or saved game loads, about 1 ms
+    // apart, and keeps only the last one. True for the first call of such a run; a call in a later
+    // second starts a new run (a new mission runs the controllers before the shop and again when play
+    // starts). A run that crosses into the next second does the work twice, which is harmless.
+    burstAt = {}
+    function FirstOfBurst(key)
+    {
+        local k = TAG + ":" + key, now = time(), seen = ::TPCommon.burstAt, again = (k in seen) && seen[k] == now;
+        seen[k] <- now;
+        return !again;
+    }
+    dbgOnceAt = {}
+    function DbgOnce(key, msg)
+    {
+        if (!DebugOn()) return;
+        local k = TAG + ":" + key, now = time(), seen = ::TPCommon.dbgOnceAt, quiet = (k in seen) && now - seen[k] <= 3;
+        seen[k] <- now;
+        if (!quiet) print("[" + TAG + "] " + msg);
+    }
+
+    // A failure the code expects and carries on from (a property an object may not have, a call some
+    // objects refuse). Nothing is written unless debug is on; then each place reports its first one.
+    // where: "file:line" in mods-src, written in by build.py in place of __WHERE__.
+    quietSeen = {}
+    function Quiet(e, where)
+    {
+        try {
+            if (!DebugOn() || (where in ::TPCommon.quietSeen)) return;
+            ::TPCommon.quietSeen[where] <- true;
+            local fn = "";
+            try { fn = " in " + getstackinfos(2).func; } catch (x) { fn = ""; }   // (2: the function that caught it)
+            print("[" + TAG + "] (ignored, shown once) " + where + fn + ": " + e);
+        } catch (x) { return; }   // logging must never be what breaks a mod
+    }
+
+    // One line when a mission or saved game is loaded, before the mods' own lines about it. Every
+    // mod's controller calls it as it starts; the first call of a load writes it.
+    lastLoad = null
+    function MissionLine()
+    {
+        try {
+            local map = MapName(), now = time(), c = ::TPCommon;
+            if (c.lastLoad != null && c.lastLoad.map == map && now - c.lastLoad.t <= 3 && c.lastLoad.t - now <= 3) return;
+            c.lastLoad = { map = map, t = now };
+            c.debugAll = null;                                    // tp_debug.txt may have been added or removed
+            local pos = MissionPos(), d = Q("difficulty", -1);
+            local diff = (d >= 0 && d <= 2) ? ", " + ["Normal", "Hard", "Expert"][d] : "";
+            print("[Taffer] ---- " + (map != "" ? map : "a mission") + " loaded (campaign mission " + pos + diff + ")"
+                + (DebugAll() ? ", debug on for every mod (" + (c.debugAll ? "tp_debug.txt" : "dev tools") + ")" : "") + " ----");
+        } catch (e) { return; }   // logging must never be what breaks a mod
+    }
 
     // ---- Quest variables -----------------------------------------------------------------------
     function Q(name, dflt = 0) { return Quest.Exists(name) ? Quest.Get(name) : dflt; }
@@ -54,7 +124,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     // query that comes first (if this engine doesn't name those events, any message counts).
     function ContainedMsg(o, msg)
     {
-        try { if (msg.event == eContainsEvent.kContainQueryAdd || msg.event == eContainsEvent.kContainQueryCombine) return; } catch (e) {}
+        try { if (msg.event == eContainsEvent.kContainQueryAdd || msg.event == eContainsEvent.kContainQueryCombine) return; } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         Unplace(o);
     }
     // Destroyed without being picked up: drop its mark, so a later object given its number isn't
@@ -66,7 +136,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         SetMission(PlacedVar(o), 0);
         if (!Object.Exists(o)) return;
         foreach (p in ["CollisionType", "PhysControl"])           // its resting bounce, and the hold that kept it still
-            try { Property.Remove(o, p); } catch (e) {}
+            try { Property.Remove(o, p); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
     }
 
     // ---- Remote views ---------------------------------------------------------------------------
@@ -77,7 +147,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     function LookPoint(name, at, heading)
     {
         local o = Object.BeginCreate(Object.Named("Marker"));
-        try { Object.SetName(o, name); } catch (e) {}
+        try { Object.SetName(o, name); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         Object.Teleport(o, at, vector(0, 0, heading));
         try {
             Property.Set(o, "PhysType", "Type", 1);                // sphere
@@ -85,9 +155,9 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
             Property.Set(o, "PhysDims", "Radius 1", 0.1);
             Property.Set(o, "PhysAttr", "Gravity %", 0.0);
             Property.SetSimple(o, "CollisionType", 0);
-        } catch (e) { Log("view point without physics (no mouse look): " + e); }
+        } catch (e) { Log("ERROR: view point without physics (no mouse look): " + e); }
         Object.EndCreate(o);
-        try { Physics.ControlCurrentPosition(o); } catch (e) {}
+        try { Physics.ControlCurrentPosition(o); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         return o;
     }
     // The engine doesn't limit how far mouse look tips a look point: keep it within maxPitch degrees
@@ -99,7 +169,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         if (p >= -maxPitch && p <= maxPitch && fabs(b) < 1) return;
         p = p > maxPitch ? maxPitch : (p < -maxPitch ? -maxPitch : p);
         Object.Teleport(o, Object.Position(o), vector(0, p, f.z));
-        try { Physics.ControlCurrentPosition(o); } catch (e) {}
+        try { Physics.ControlCurrentPosition(o); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
     }
 
     // ---- Objects and containers ---------------------------------------------------------------
@@ -187,7 +257,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         try {
             local s = Data.GetString(table, key, "");
             if (typeof s == "string" && s != "" && s != key) return s;
-        } catch (e) {}
+        } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         return fallback;
     }
     // A shop description without the price at its end ("...  Cost: 25", the game's own and ours).
@@ -246,7 +316,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     function StockRegular()
     {
         if (!ENABLED) return;
-        Dbg("controller running");
+        DbgOnce("controller", "controller running");
         if (Q(QV_STOCKED) == 1) return;   // already stocked (a save loaded)
         local store = FindStore();
         if (store == 0) return;
@@ -295,9 +365,9 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     {
         if (!Object.Exists(o)) return false;
         local mode = 0;
-        try { mode = Property.Get(o, "AI_Mode"); } catch (e) {}
+        try { mode = Property.Get(o, "AI_Mode"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         if (mode == 5) return false;
-        try { if (Property.Possessed(o, "HitPoints") && Property.Get(o, "HitPoints") <= 0) return false; } catch (e) {}
+        try { if (Property.Possessed(o, "HitPoints") && Property.Get(o, "HitPoints") <= 0) return false; } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         local ko = Object.Named("M-KnockedOut");
         return !(ko != 0 && Object.HasMetaProperty(o, ko));
     }
@@ -308,10 +378,10 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     // tp_teamh_<id> = the holders' bits, both saved with the game) and given back only when the
     // last holder lets go, so no tool ever takes another's Neutral for the creature's own team.
     TEAM_NEUTRAL = 1
-    function TeamOf(o) { local t = -1; try { t = Property.Get(o, "AI_Team"); } catch (e) {} return t; }
+    function TeamOf(o) { local t = -1; try { t = Property.Get(o, "AI_Team"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); } return t; }
     function TeamSet(o, t)
     {
-        try { Property.SetLocal(o, "AI_Team", "", t); } catch (e) { try { Property.SetLocal(o, "AI_Team", t); } catch (e2) {} }
+        try { Property.SetLocal(o, "AI_Team", "", t); } catch (e) { try { Property.SetLocal(o, "AI_Team", t); } catch (e2) { ::TPCommon.Quiet(e2, __WHERE__); } }
     }
     function TeamHeld(o, bit = 0)
     {
@@ -337,7 +407,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         if (h != 0) return true;
         local t = Q("tp_team_" + id) - 1;
         SetMission("tp_team_" + id, 0);
-        try { Property.Remove(o, "AI_Team"); } catch (e) {}
+        try { Property.Remove(o, "AI_Team"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         if (t >= 0 && TeamOf(o) != t) TeamSet(o, t);          // it had a team of its own here
         return true;
     }
@@ -357,9 +427,9 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         local id = o.tointeger(), n = Q("tp_sighth_" + id);
         if (n == 0) {
             local v = -1;
-            try { if (Property.Possessed(o, "AI_Vision")) { v = Property.Get(o, "AI_Vision"); if (typeof v != "integer") v = -1; } } catch (e) {}
+            try { if (Property.Possessed(o, "AI_Vision")) { v = Property.Get(o, "AI_Vision"); if (typeof v != "integer") v = -1; } } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
             SetMission("tp_sight_" + id, v + 2);
-            try { Property.SetSimple(o, "AI_Vision", 0); } catch (e) {}
+            try { Property.SetSimple(o, "AI_Vision", 0); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         }
         SetMission("tp_sighth_" + id, n + 1);
     }
@@ -371,8 +441,8 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         local v = Q("tp_sight_" + id) - 2;
         SetMission("tp_sighth_" + id, 0); SetMission("tp_sight_" + id, 0);
         if (!Object.Exists(o)) return;
-        try { Property.Remove(o, "AI_Vision"); } catch (e) {}
-        if (v >= 0) try { Property.SetSimple(o, "AI_Vision", v); } catch (e) {}   // it had its own value here
+        try { Property.Remove(o, "AI_Vision"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+        if (v >= 0) try { Property.SetSimple(o, "AI_Vision", v); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }   // it had its own value here
     }
 
     // ---- Who is to blame ------------------------------------------------------------------------------
@@ -381,7 +451,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     function Blame(o)
     {
         local k = 0;
-        try { k = LinkTools.LinkKindNamed("CulpableFor"); } catch (e) {}
+        try { k = LinkTools.LinkKindNamed("CulpableFor"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         for (local i = 0; i < 4 && o != 0 && k != 0; i++) {
             local l = 0;
             try { l = Link.GetOne(k, 0, o); } catch (e) { l = 0; }
@@ -450,7 +520,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     function HudIconDraw(layer, id, size, up, alpha, on)
     {
         local cw = 853, ch = 480;
-        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
+        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         local s = size.tointeger();
         DarkOverlay.UpdateTOverlaySize(layer, s, s);
         DarkOverlay.UpdateTOverlayPosition(layer, (cw / 2 + (on ? HudRowX(id, s) : 0)).tointeger(), (ch - up - s / 2).tointeger());
@@ -582,10 +652,10 @@ if (!("TPItemScriptVersion" in getroottable()) || ::TPItemScriptVersion < __SHAR
             try {
                 if (on) Physics.SubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg);
                 else Physics.UnsubscribeMsg(self, ePhysScriptMsgType.kCollisionMsg);
-            } catch (e) {}
+            } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         }
         function OnContained() { ::TPCommon.ContainedMsg(self, message()); }   // picked up: no longer a placed one
         function OnDestroy() { ::TPCommon.Forget(self); }                     // gone without being picked up
-        function OnCombine() { try { ::TPCommon.Unplace(message().combiner); } catch (e) {} }   // a found one added to this stack
+        function OnCombine() { try { ::TPCommon.Unplace(message().combiner); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); } }   // a found one added to this stack
     };
 }

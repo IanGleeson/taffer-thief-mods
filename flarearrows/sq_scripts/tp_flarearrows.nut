@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flare Arrows  v1.0.4
+//  Flare Arrows  v1.0.5
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow tipped with a magnesium flare. It ignites where it lands and
@@ -20,7 +20,7 @@
 
 ::TPFlare <- {
 
-    VERSION = "1.0.4"
+    VERSION = "1.0.5"
     TAG     = "FlareArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -93,7 +93,7 @@
         local lit = Object.Named(LIT_ARCH);
         if (lit != 0) {
             Property.SetSimple(lit, "ModelName", MODEL);
-            try { Property.Set(lit, "FrobInfo", "World Action", 8); } catch (e) {}
+            try { Property.Set(lit, "FrobInfo", "World Action", 8); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
         }
         // (all of this every load too: a save made with an older version restores old values)
         local src = Object.Named("Broadhead");
@@ -103,7 +103,7 @@
         }
         Property.SetSimple(a, "CombineType", "TPFlareArrow");
         Property.SetSimple(a, "StackCount", 1);
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -120,7 +120,7 @@
             LinkTools.LinkSetData(l, "rel pos", pos);
             LinkTools.LinkSetData(l, "rel rot", rot);
         } catch (e) { Dbg("attach " + src + " -> " + dst + " failed: " + e); return 0; }
-        if (DEBUG || Dev("debug")) {
+        if (DebugOn()) {
             local info = "attached " + src + " -> " + dst + ":";
             foreach (f in ["Type", "vhot/sub #", "joint", "rel pos", "rel rot", "Flags"]) {
                 try { info += " " + f + "=" + LinkTools.LinkGetData(l, f); } catch (e) { info += " " + f + "=?"; }
@@ -136,7 +136,7 @@
     function Hurt(ai, amount, flare, stim)
     {
         Damage.Damage(ai, flare, amount, stim);
-        try { ActReact.Stimulate(ai, stim, UNDEAD_MIN_STIM, flare); } catch (e) {}
+        try { ActReact.Stimulate(ai, stim, UNDEAD_MIN_STIM, flare); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
     }
 
     // Every half second while a flare burns: the undead in its light take their share of damage.
@@ -156,15 +156,15 @@
             local dx = p.x - fp.x, dy = p.y - fp.y, dz = p.z - fp.z;
             if (dx * dx + dy * dy + dz * dz > r2) continue;
             local hit = vector(), blocked = false;
-            try { blocked = Engine.PortalRaycast(eye, vector(p.x, p.y, p.z + 1.0), hit); } catch (e) {}
+            try { blocked = Engine.PortalRaycast(eye, vector(p.x, p.y, p.z + 1.0), hit); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
             if (blocked) continue;                       // a wall in between: not in the light
             local hp = 0;
-            try { hp = Property.Get(ai, "HitPoints"); } catch (e) {}
+            try { hp = Property.Get(ai, "HitPoints"); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
             if (typeof hp != "integer" || hp <= 0) continue;
             local id = ai.tointeger();
             if (!(id in seen)) {
                 local mx = hp;
-                try { local m = Property.Get(ai, "MAX_HP"); if (typeof m == "integer" && m > 0) mx = m; } catch (e) {}
+                try { local m = Property.Get(ai, "MAX_HP"); if (typeof m == "integer" && m > 0) mx = m; } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
                 seen[id] <- { t = 0.0, dealt = 0.0, max = mx };
             }
             local v = seen[id];
@@ -177,7 +177,7 @@
             Hurt(ai, owed, flare, stim);
             v.dealt += owed;
             local after = -1;
-            try { after = Property.Get(ai, "HitPoints"); } catch (e) {}
+            try { after = Property.Get(ai, "HitPoints"); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
             Dbg("flare " + flare + " burns " + Object.GetName(Object.Archetype(ai)) + " [" + ai + "] "
                 + owed + " (" + format("%.1f", v.t) + " s in the light) hp " + hp + " -> " + after);
         }
@@ -237,8 +237,8 @@
 //@include tp_net.nut
 ::TPFlare.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[FlareArrows]", ::TPConfig.Root(), "tp_flarearrows.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[FlareArrows]", ::TPFlare, ::TPFlare.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPFlare.TAG + "]", ::TPConfig.Root(), "tp_flarearrows.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPFlare.TAG + "]", ::TPFlare, ::TPFlare.SETTINGS, cfg.settings);
     local T = ::TPFlare;
     T.ApplyMarket();
 }
@@ -330,7 +330,7 @@ class TPFlareArrowScript extends ::TPItemScript
         // its sparks and burning sound go with it; the new flare carries on without a second ignite
         local sp = Get("sparks", 0);
         if (sp != 0 && Object.Exists(sp)) Object.Destroy(sp);
-        if (::TPFlare.SOUND != "") try { Sound.HaltSchema(self, ::TPFlare.SOUND); } catch (e) {}
+        if (::TPFlare.SOUND != "") try { Sound.HaltSchema(self, ::TPFlare.SOUND); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
         local o = Object.BeginCreate(a);
         Object.Teleport(o, Object.Position(self), Object.Facing(self));
         ::TPFlare.pending[o.tointeger()] <- { host = 0, ox = 0.0, oy = 0.0, oz = 0.0, oh = 0.0, attached = false, relit = true };
@@ -345,8 +345,8 @@ class TPFlareArrowScript extends ::TPItemScript
         if (host == 0 || IsDataSet("attached")) return;          // the engine carries an attached one
         if (!Object.Exists(host)) {                                   // gone: drop to the floor
             ClearData("host");
-            try { Physics.StopControlPosition(self); } catch (e) {}
-            try { Physics.StopControlRotation(self); } catch (e) {}
+            try { Physics.StopControlPosition(self); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
+            try { Physics.StopControlRotation(self); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
             return;
         }
         local hp = Object.Position(host), hf = Object.Facing(host).z;
@@ -354,7 +354,7 @@ class TPFlareArrowScript extends ::TPItemScript
         local p = vector(hp.x + ox * cos(h) - oy * sin(h), hp.y + ox * sin(h) + oy * cos(h), hp.z + Get("oz", 0.0));
         local f = Object.Facing(self);
         Object.Teleport(self, p, vector(f.x, f.y, hf + Get("oh", 0.0)));
-        try { Physics.ControlCurrentPosition(self); Physics.ControlCurrentRotation(self); } catch (e) {}
+        try { Physics.ControlCurrentPosition(self); Physics.ControlCurrentRotation(self); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
     }
 
     function StartSound(ignite)
@@ -362,11 +362,11 @@ class TPFlareArrowScript extends ::TPItemScript
         local T = ::TPFlare;
         if (ignite && T.IGNITE_SOUND != "") {
             local s = Object.Named(T.IGNITE_SOUND);
-            if (s != 0) try { Sound.PlaySchemaAtObject(self, s, self); } catch (e) {}
+            if (s != 0) try { Sound.PlaySchemaAtObject(self, s, self); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
         }
         if (T.SOUND != "") {
             local s = Object.Named(T.SOUND);
-            if (s != 0) try { Sound.PlaySchemaAtObject(self, s, self); } catch (e) {}
+            if (s != 0) try { Sound.PlaySchemaAtObject(self, s, self); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
         }
     }
 
@@ -376,7 +376,7 @@ class TPFlareArrowScript extends ::TPItemScript
         SetData("lit", 1);
         SetData("n", 0);
         // a burning flare can't be picked back up
-        try { Property.Set(self, "FrobInfo", "World Action", 8); } catch (e) {}   // 8 = Ignore
+        try { Property.Set(self, "FrobInfo", "World Action", 8); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }   // 8 = Ignore
         if (!Property.Possessed(self, "SelfLit")) Property.Add(self, "SelfLit");
         if (!Property.Possessed(self, "SelfLitRad")) Property.Add(self, "SelfLitRad");
         Property.SetSimple(self, "SelfLit", T.BRIGHTNESS);
@@ -436,7 +436,7 @@ class TPFlareArrowScript extends ::TPItemScript
         local T = ::TPFlare;
         local sp = Get("sparks", 0);
         if (sp != 0 && Object.Exists(sp)) Object.Destroy(sp);
-        if (T.SOUND != "") try { Sound.HaltSchema(self, T.SOUND); } catch (e) {}
+        if (T.SOUND != "") try { Sound.HaltSchema(self, T.SOUND); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
         local key = self.tointeger();
         if (key in T.burns) delete T.burns[key];
         T.Dbg("flare " + self + " burnt out");
@@ -470,6 +470,7 @@ class TPFlareCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPFlare.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             if (!::TPFlare.EnsureArchetype()) ::TPFlare.Log("ERROR: archetype " + ::TPFlare.ARCH + " missing - is tp_flarearrows.dml loaded?");
             ::TPFlare.StockRegular();
@@ -487,6 +488,6 @@ class TPFlareNet extends SqRootScript
     function OnTPFlareLit() { try { ::TPFlare.NetLit(message().data); } catch (e) { ::TPFlare.Log("ERROR (co-op flare): " + e); } }
 }
 
-try { ::TPFlare.EnsureArchetype(); } catch (e) {}
+try { ::TPFlare.EnsureArchetype(); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
 ::TPFlare.Log("Flare Arrows v" + ::TPFlare.VERSION + " loaded");
 if (!::TPFlare.ENABLED) ::TPFlare.Log("switched off in the settings file");

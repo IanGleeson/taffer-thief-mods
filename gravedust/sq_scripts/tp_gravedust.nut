@@ -1,5 +1,5 @@
 // ============================================================================
-//  Grave Dust  v1.0.1
+//  Grave Dust  v1.0.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Dust swept from a crypt floor, in a small leather pouch. Use it and for a
@@ -30,7 +30,7 @@
 
 ::TPGDust <- {
 
-    VERSION = "1.0.1"
+    VERSION = "1.0.2"
     TAG     = "GraveDust"   // log prefix
     ENABLED = true          // false: this part is switched off (settings file)
 
@@ -107,7 +107,7 @@
     function DustSend(force = false)
     {
         local team = 6;
-        try { local t = Property.Get(Object.Named("Undead"), "AI_Team"); if (typeof t == "integer") team = t; } catch (e) {}
+        try { local t = Property.Get(Object.Named("Undead"), "AI_Team"); if (typeof t == "integer") team = t; } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
         local s = "" + team;
         foreach (id, d in dusted) {
             local k = "";
@@ -116,7 +116,7 @@
         }
         if (s == lastSent && !force) return;
         lastSent = s;
-        try { Debug.Command("tfcoop_dust", s); } catch (e) { Log("co-op: tfcoop_dust failed: " + e); }
+        try { Debug.Command("tfcoop_dust", s); } catch (e) { Log("ERROR (co-op): tfcoop_dust failed: " + e); }
         Dbg("co-op: the undead leave alone: " + s);
     }
     function DustOn(who, ms)
@@ -193,7 +193,7 @@
         // used from the inventory: run our script only (it uses one from the stack itself)
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -231,8 +231,8 @@
 
     function IconFree()
     {
-        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) {}
-        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {}
+        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
+        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
         iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0; iconOn = false;
     }
     // The effect is over: the icon leaves the HUD row (its layer stays, see HudIconDraw).
@@ -245,7 +245,7 @@
         try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
         if (iconBm < 0) { Log("HUD skull picture " + ICON + " not found"); return; }
         try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
-        if (iconLayer < 0) { Log("couldn't make the HUD skull layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {} iconBm = -1; return; }
+        if (iconLayer < 0) { Log("couldn't make the HUD skull layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); } iconBm = -1; return; }
     }
     function IconDraw()
     {
@@ -269,7 +269,7 @@
     function Used(pouch, p)
     {
         local n = 1;
-        try { n = Property.Get(pouch, "StackCount"); } catch (e) {}
+        try { n = Property.Get(pouch, "StackCount"); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
         if (n > 1) Property.SetSimple(pouch, "StackCount", n - 1);
         else Object.Destroy(pouch);
         if (USE_SOUND != "") try { Sound.PlaySchemaAmbient(p, USE_SOUND); } catch (e) { Dbg("use sound: " + e); }
@@ -281,8 +281,8 @@
 //@include tp_net.nut
 ::TPGDust.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[GraveDust]", ::TPConfig.Root(), "tp_gravedust.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[GraveDust]", ::TPGDust, ::TPGDust.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPGDust.TAG + "]", ::TPConfig.Root(), "tp_gravedust.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPGDust.TAG + "]", ::TPGDust, ::TPGDust.SETTINGS, cfg.settings);
     ::TPGDust.ApplyMarket();
 }
 
@@ -315,6 +315,7 @@ class TPGraveDustCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPGDust.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPGDust.player = self;
             if (!::TPGDust.EnsureArchetype()) ::TPGDust.Log("ERROR: archetype " + ::TPGDust.ARCH + " missing - is tp_gravedust.dml loaded?");
@@ -326,6 +327,7 @@ class TPGraveDustCtl extends SqRootScript
 
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPGDust.player = self;
         ::TPGDust.sent = {};
         // co-op, per player (the host's list, saved with the game): back after a load
@@ -333,7 +335,7 @@ class TPGraveDustCtl extends SqRootScript
             ::TPGDust.lastSent = "-";
             ::TPGDust.DustRestore(Get("gdDustList", ""));
             if (::TPGDust.dusted.len() > 0 || ::TPGDust.pendingPartner != null) { ::TPGDust.DustSend(true); DustChain(); ::TPGDust.Dbg("co-op: dust list back after a load"); }
-            else try { Debug.Command("tfcoop_dust", ""); } catch (e) {}
+            else try { Debug.Command("tfcoop_dust", ""); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
         }
         if (!IsDataSet("gdUntil") && !IsDataSet("gdHud")) return;
         // a saved game while it worked: the undead kept their state; carry on
@@ -409,7 +411,7 @@ class TPGraveDustCtl extends SqRootScript
         local more = false;
         try { more = Tick(); } catch (e) {
             ::TPGDust.Log("ERROR: " + e + " - ending the effect");
-            try { End(); } catch (e2) {}
+            try { End(); } catch (e2) { ::TPGDust.Quiet(e2, __WHERE__); }
         }
         if (more) SetOneShotTimer("TPGDustTick", ::TPGDust.TICK, m.data);
     }
@@ -465,7 +467,7 @@ class TPGraveDustUndead extends SqRootScript
     {
         local T = ::TPGDust;
         if (IsDataSet("gdBroken") || !T.TeamHold(self, T.TEAM_BIT)) return;
-        try { AI.ClearAlertness(self); } catch (e) {}
+        try { AI.ClearAlertness(self); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
         T.Dbg("undead " + self + " (" + Object.GetName(Object.Archetype(self)) + "): Neutral, own team " + (T.Q("tp_team_" + self.tointeger()) - 1));
     }
     function OnTPGDustOff()
@@ -491,12 +493,12 @@ class TPGraveDustUndead extends SqRootScript
 
 class TPGDustOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPGDust.IconDraw(); } catch (e) {} }
+    function DrawTOverlay() { try { ::TPGDust.IconDraw(); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); } }
 }
-if ("g_TPGDustOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPGDustOverlay); } catch (e) {} }
+if ("g_TPGDustOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPGDustOverlay); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); } }
 ::g_TPGDustOverlay <- TPGDustOverlay();
 DarkOverlay.AddHandler(::g_TPGDustOverlay);
 
-try { ::TPGDust.EnsureArchetype(); } catch (e) {}
+try { ::TPGDust.EnsureArchetype(); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
 ::TPGDust.Log("Grave Dust v" + ::TPGDust.VERSION + " loaded");
 if (!::TPGDust.ENABLED) ::TPGDust.Log("switched off in the settings file");

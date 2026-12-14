@@ -1,5 +1,5 @@
 // ============================================================================
-//  Decoy Bell  v1.1.1
+//  Decoy Bell  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ball like a sleigh bell, with a little clockwork striker inside.
@@ -23,7 +23,7 @@
 
 ::TPBell <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "DecoyBell"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -110,7 +110,7 @@
         // has (all are "anomalies"). No collision sound is made for the "Flesh" material, so
         // the bell lands and bounces unheard by guards (the player hears our own soft knock).
         Property.SetSimple(a, "Class Tags", "Material Flesh");
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -199,8 +199,8 @@
 //@include tp_net.nut
 ::TPBell.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[DecoyBell]", ::TPConfig.Root(), "tp_decoybell.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[DecoyBell]", ::TPBell, ::TPBell.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPBell.TAG + "]", ::TPConfig.Root(), "tp_decoybell.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPBell.TAG + "]", ::TPBell, ::TPBell.SETTINGS, cfg.settings);
     local T = ::TPBell;
     T.ApplyMarket();
 }
@@ -220,7 +220,7 @@ class TPDecoyBellScript extends ::TPItemScript
     {
         local r = ::TPBell.RADIUS;
         try { Property.Set(self, "PhysState", "Rot Velocity", vector(-vy / r, vx / r, 0.0)); }
-        catch (e) {}
+        catch (e) { ::TPBell.Quiet(e, __WHERE__); }
     }
 
     function OnBeginScript()
@@ -250,7 +250,7 @@ class TPDecoyBellScript extends ::TPItemScript
         if (::TPNet.IsTwin(self)) return;      // co-op: the other player's bell rings where theirs stops (TPBellRingAt)
         // Landed: start rolling, away from the thrower
         local p = Object.Position(self), v = vector();
-        try { Physics.GetVelocity(self, v); } catch (e) {}
+        try { Physics.GetVelocity(self, v); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
         local hs = sqrt(v.x * v.x + v.y * v.y), dx = 0.0, dy = 0.0;
         if (hs > 0.5) { dx = v.x / hs; dy = v.y / hs; }
         else if (::TPBell.player > 0) {
@@ -274,7 +274,7 @@ class TPDecoyBellScript extends ::TPItemScript
     function Land()
     {
         SetData("bumpAt", Engine.SimTime());          // (no knock on top of it)
-        if (::TPBell.LAND_SOUND != "") try { Sound.PlayAtObject(self, ::TPBell.LAND_SOUND, self); } catch (e) {}
+        if (::TPBell.LAND_SOUND != "") try { Sound.PlayAtObject(self, ::TPBell.LAND_SOUND, self); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
     }
     // The rolling sound, played again as each one runs out while it still rolls fast enough.
     function RollSound(hs)
@@ -283,7 +283,7 @@ class TPDecoyBellScript extends ::TPItemScript
         local now = Engine.SimTime();
         if (now - Get("rollAt", -100000) < ::TPBell.ROLL_GAP) return;
         SetData("rollAt", now);
-        try { Sound.PlayAtObject(self, ::TPBell.ROLL_SOUND, self); } catch (e) {}
+        try { Sound.PlayAtObject(self, ::TPBell.ROLL_SOUND, self); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
     }
 
     // A soft knock for the player when it hits something (guards don't hear it).
@@ -296,7 +296,7 @@ class TPDecoyBellScript extends ::TPItemScript
         try { Physics.GetVelocity(self, v); } catch (e) { return; }
         if (sqrt(v.x * v.x + v.y * v.y + v.z * v.z) < ::TPBell.BUMP_MIN_SPEED) return;
         SetData("bumpAt", now);
-        try { Sound.PlayAtObject(self, ::TPBell.BUMP_SOUND, self); } catch (e) {}
+        try { Sound.PlayAtObject(self, ::TPBell.BUMP_SOUND, self); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
     }
 
     // co-op, on a twin (or a stand-in): the thrower's bell stopped here and rings
@@ -304,7 +304,7 @@ class TPDecoyBellScript extends ::TPItemScript
     {
         if (Get("state", 0) >= 2 || InInventory()) return;
         local pos = ::TPNet.Vec(::TPNet.Words(message().data), 0);
-        try { Object.Teleport(self, pos, Object.Facing(self)); Physics.SetVelocity(self, vector(0, 0, 0)); } catch (e) {}
+        try { Object.Teleport(self, pos, Object.Facing(self)); Physics.SetVelocity(self, vector(0, 0, 0)); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
         StartRinging();
         local g = Get("gen", 0) + 1;
         SetData("gen", g);
@@ -331,7 +331,7 @@ class TPDecoyBellScript extends ::TPItemScript
             return false;
         }
         local p = Object.Position(self), v = vector();
-        try { Physics.GetVelocity(self, v); } catch (e) {}
+        try { Physics.GetVelocity(self, v); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
         local mx = p.x - GetData("lx"), my = p.y - GetData("ly");
         local dist = GetData("dist") + sqrt(mx * mx + my * my);
         SetData("dist", dist); SetData("lx", p.x); SetData("ly", p.y);
@@ -387,7 +387,7 @@ class TPDecoyBellScript extends ::TPItemScript
         SetData("rung", Engine.SimTime());
         SetData("lured", -1);
         // spent: stays where it stopped, and can't be picked up
-        try { Property.Set(self, "FrobInfo", "World Action", 8); } catch (e) {}   // 8 = Ignore
+        try { Property.Set(self, "FrobInfo", "World Action", 8); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }   // 8 = Ignore
         try {
             Physics.SetVelocity(self, vector(0, 0, 0));
             Physics.ControlCurrentPosition(self);
@@ -405,7 +405,7 @@ class TPDecoyBellScript extends ::TPItemScript
         local T = ::TPBell;
         if (T.RING_SOUND == "") return;
         local ok = false;
-        try { ok = Sound.PlayAtObject(self, T.RING_SOUND, self); } catch (e) {}
+        try { ok = Sound.PlayAtObject(self, T.RING_SOUND, self); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
         T.Dbg("bell " + self + " rings (" + T.RING_SOUND + " -> " + ok + ")");
     }
 
@@ -430,13 +430,14 @@ class TPBellCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPBell.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPBell.player = self;
             if (!::TPBell.EnsureArchetype()) ::TPBell.Log("ERROR: archetype " + ::TPBell.ARCH + " missing - is tp_decoybell.dml loaded?");
             ::TPBell.StockRegular();
         } catch (e) { ::TPBell.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPBell.player = self; }
+    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPBell.player = self; }
 }
 
 // On every avatar (tp_decoybell.dml puts it on the "Avatar" archetype): in a co-op game the other
@@ -446,6 +447,6 @@ class TPBellNet extends SqRootScript
     function OnTPBellRing() { try { ::TPBell.NetRing(this, message().data); } catch (e) { ::TPBell.Log("ERROR (co-op bell): " + e); } }
 }
 
-try { ::TPBell.EnsureArchetype(); } catch (e) {}
+try { ::TPBell.EnsureArchetype(); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
 ::TPBell.Log("Decoy Bell v" + ::TPBell.VERSION + " loaded");
 if (!::TPBell.ENABLED) ::TPBell.Log("switched off in the settings file");

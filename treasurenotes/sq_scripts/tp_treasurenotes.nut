@@ -1,5 +1,5 @@
 // ============================================================================
-//  Treasure Notes  v1.0.5
+//  Treasure Notes  v1.0.6
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Notes that point at loot nobody tells you about: a guard's grumble, a dead
@@ -18,7 +18,7 @@
 
 ::TPTNotes <- {
 
-    VERSION = "1.0.5"
+    VERSION = "1.0.6"
     TAG     = "TreasureNotes"   // log prefix
     ENABLED = true
 
@@ -126,7 +126,7 @@
 
     function IsFanMission()
     {
-        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) { ::TPTNotes.Quiet(e, __WHERE__); }
         return false;
     }
     // This mission's notes (none in a fan mission: its missN files aren't the original missions).
@@ -177,7 +177,7 @@
             if (notes[i].how != "bought") continue;
             local o = Object.Create(Object.Named(ARCH + (i + 1)));
             PutIn(o, store);
-            Log("shop stocked: " + notes[i].title + " @ " + Price(notes[i]) + "g");
+            Log("Shop stocked: " + notes[i].title + " @ " + Price(notes[i]) + "g");
         }
     }
 
@@ -189,7 +189,7 @@
     function Ray(a, b)
     {
         local hit = vector();
-        try { if (Engine.PortalRaycast(a, b, hit)) return hit; } catch (e) {}     // true = hit the level
+        try { if (Engine.PortalRaycast(a, b, hit)) return hit; } catch (e) { ::TPTNotes.Quiet(e, __WHERE__); }     // true = hit the level
         return null;
     }
     function WallSpot(p, model)
@@ -235,7 +235,7 @@
             // spot: x, y, z, heading[, "floor"]. A table top is given exactly (the engine's ray
             // test only sees the level, not furniture); "floor" = drop onto the floor below z.
             local s = n.spot, hit = vector(), inside = false;
-            try { inside = Engine.PortalRaycast(vector(s[0], s[1], s[2] + 1.0), vector(s[0], s[1], s[2] - 30.0), hit); } catch (e) {}
+            try { inside = Engine.PortalRaycast(vector(s[0], s[1], s[2] + 1.0), vector(s[0], s[1], s[2] - 30.0), hit); } catch (e) { ::TPTNotes.Quiet(e, __WHERE__); }
             if (!inside) { Log("WARNING: note " + n.id + " spot is outside the level - not placed"); continue; }
             local kind = s.len() > 4 ? s[4] : "";
             local mdl = ("model" in n) ? n.model : "scroll";
@@ -265,8 +265,8 @@
 //@include tp_net.nut
 ::TPTNotes.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[TreasureNotes]", ::TPConfig.Root(), "tp_treasurenotes.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[TreasureNotes]", ::TPTNotes, ::TPTNotes.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPTNotes.TAG + "]", ::TPConfig.Root(), "tp_treasurenotes.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPTNotes.TAG + "]", ::TPTNotes, ::TPTNotes.SETTINGS, cfg.settings);
 }
 
 
@@ -275,6 +275,7 @@ class TPTNotesCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPTNotes.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPTNotes.player = self;
             ::TPTNotes.EnsureArchetypes();
@@ -283,6 +284,7 @@ class TPTNotesCtl extends SqRootScript
     }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPTNotes.player = self;
         SetOneShotTimer("TPTNotesStart", 0.6);
     }
@@ -293,6 +295,6 @@ class TPTNotesCtl extends SqRootScript
     }
 }
 
-try { ::TPTNotes.EnsureArchetypes(); } catch (e) {}
+try { ::TPTNotes.EnsureArchetypes(); } catch (e) { ::TPTNotes.Quiet(e, __WHERE__); }
 ::TPTNotes.Log("Treasure Notes v" + ::TPTNotes.VERSION + " loaded");
 if (!::TPTNotes.ENABLED) ::TPTNotes.Log("switched off in the settings file");

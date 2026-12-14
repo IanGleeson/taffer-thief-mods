@@ -1,5 +1,5 @@
 // ============================================================================
-//  Vine Arrows  v1.2.1
+//  Vine Arrows  v1.2.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A rope arrow whose head is a coil of tough green vine behind an iron hook.
@@ -23,7 +23,7 @@
 
 ::TPVine <- {
 
-    VERSION = "1.2.1"
+    VERSION = "1.2.2"
     TAG     = "VineArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -81,7 +81,7 @@
         }
         Property.SetSimple(a, "CombineType", "TPVineArrow");
         Property.SetSimple(a, "StackCount", 1);
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -91,7 +91,7 @@
     function Flags(o)
     {
         local f = 0;
-        try { f = Property.Get(o, "CanAttach", "Flags"); } catch (e) { try { f = Property.Get(o, "CanAttach"); } catch (e2) {} }
+        try { f = Property.Get(o, "CanAttach", "Flags"); } catch (e) { try { f = Property.Get(o, "CanAttach"); } catch (e2) { ::TPVine.Quiet(e2, __WHERE__); } }
         return (typeof f == "integer") ? f : 0;
     }
     function Has(o, prop) { try { return Property.Possessed(o, prop); } catch (e) { return false; } }
@@ -108,7 +108,7 @@
         local tex = Object.Named("Texture");
         if (tex != 0 && Object.InheritsFrom(c, tex)) return true;
         local fixed = false;
-        try { fixed = Property.Get(c, "Immobile") ? true : false; } catch (e) {}
+        try { fixed = Property.Get(c, "Immobile") ? true : false; } catch (e) { ::TPVine.Quiet(e, __WHERE__); }
         return fixed && !Has(c, "RotDoor") && !Has(c, "TransDoor") && !Has(c, "MovingTerrain");
     }
     // Hang the vine from an arrow that holds, as the game's rope script does: made by the arrow, owned by it (so
@@ -178,8 +178,8 @@
         refired[o] <- true;
         Object.Teleport(o, vector(pos.x - fwd.x * 2.0, pos.y - fwd.y * 2.0, pos.z - fwd.z * 2.0), fac);
         Object.EndCreate(o);
-        try { Debug.Command("tfcoop_shot", o + ""); } catch (e) {}
-        try { Physics.SetVelocity(o, vector(fwd.x * 60.0, fwd.y * 60.0, fwd.z * 60.0)); } catch (e) {}
+        try { Debug.Command("tfcoop_shot", o + ""); } catch (e) { ::TPVine.Quiet(e, __WHERE__); }
+        try { Physics.SetVelocity(o, vector(fwd.x * 60.0, fwd.y * 60.0, fwd.z * 60.0)); } catch (e) { ::TPVine.Quiet(e, __WHERE__); }
         Log("co-op: fired a vine arrow (" + o + ") where the other player's vine hangs");
         return o;
     }
@@ -190,8 +190,8 @@
 //@include tp_net.nut
 ::TPVine.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[VineArrows]", ::TPConfig.Root(), "tp_vinearrows.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[VineArrows]", ::TPVine, ::TPVine.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPVine.TAG + "]", ::TPConfig.Root(), "tp_vinearrows.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPVine.TAG + "]", ::TPVine, ::TPVine.SETTINGS, cfg.settings);
     local T = ::TPVine;
     T.ApplyMarket();
 }
@@ -250,7 +250,7 @@ class TPVineArrowScript extends ::TPItemScript
         HearCollisions(false);
         local holds = false;
         try { holds = T.Holds(c); } catch (e) { T.Log("ERROR: " + e); }
-        if (T.DEBUG) try { T.Dbg("arrow " + self + " hit " + c + " (" + Object.GetName(Object.Archetype(c)) + "): " + (holds ? "holds" : "breaks")); } catch (e) {}
+        if (T.DebugOn()) try { T.Dbg("arrow " + self + " hit " + c + " (" + Object.GetName(Object.Archetype(c)) + "): " + (holds ? "holds" : "breaks")); } catch (e) { ::TPVine.Quiet(e, __WHERE__); }
         local net = ::TPNet.On() && !::TPNet.IsTwin(self);
         if (!holds) {
             // co-op twin: the shooter's vine hangs, so ours must too - fire a fresh twin into that spot
@@ -260,7 +260,7 @@ class TPVineArrowScript extends ::TPItemScript
             return;
         }
         // one arrow comes back when the vine is taken down, even if this one left the bow as a copy of the stack
-        try { if (Property.Get(self, "StackCount") != 1) Property.SetSimple(self, "StackCount", 1); } catch (e) {}
+        try { if (Property.Get(self, "StackCount") != 1) Property.SetSimple(self, "StackCount", 1); } catch (e) { ::TPVine.Quiet(e, __WHERE__); }
         local r = 0;
         try { r = T.Deploy(self); } catch (e) { T.Log("ERROR: " + e); }
         Reply(ePhysMessageResult.kPM_NonPhys);                      // stops where it hit
@@ -271,7 +271,7 @@ class TPVineArrowScript extends ::TPItemScript
     function OnFrobWorldEnd()
     {
         local r = ::TPVine.RopeOf(self);
-        if (r != 0) try { Damage.Slay(r, self); } catch (e) { try { Object.Destroy(r); } catch (e2) {} }
+        if (r != 0) try { Damage.Slay(r, self); } catch (e) { try { Object.Destroy(r); } catch (e2) { ::TPVine.Quiet(e2, __WHERE__); } }
     }
     function OnTimer()
     {
@@ -320,13 +320,14 @@ class TPVineCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPVine.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPVine.player = self;
             if (!::TPVine.EnsureArchetype()) ::TPVine.Log("ERROR: archetype " + ::TPVine.ARCH + " missing - is tp_vinearrows.dml loaded?");
             ::TPVine.StockRegular();
         } catch (e) { ::TPVine.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPVine.player = self; }
+    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPVine.player = self; }
 }
 
 // On every avatar (tp_vinearrows.dml puts it on the "Avatar" archetype): in a co-op game the other
@@ -336,6 +337,6 @@ class TPVineNet extends SqRootScript
     function OnTPVineDeploy() { try { ::TPVine.NetDeploy(this, message().data); } catch (e) { ::TPVine.Log("ERROR (co-op vine): " + e); } }
 }
 
-try { ::TPVine.EnsureArchetype(); } catch (e) {}
+try { ::TPVine.EnsureArchetype(); } catch (e) { ::TPVine.Quiet(e, __WHERE__); }
 ::TPVine.Log("Vine Arrows v" + ::TPVine.VERSION + " loaded");
 if (!::TPVine.ENABLED) ::TPVine.Log("switched off in the settings file");

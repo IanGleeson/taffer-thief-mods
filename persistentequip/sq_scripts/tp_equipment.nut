@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Equipment  v1.1.2
+//  Persistent Equipment  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Most (all but the fence's cut, fenceCut) of the arrows, potions and tools you finish a mission with are in the next
@@ -11,8 +11,8 @@
 
 ::TPEquip <- {
 
-    VERSION = "1.1.2"
-    TAG     = "PersistEquip"   // log prefix
+    VERSION = "1.1.3"
+    TAG     = "PersistentEquipment"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
     // ---- settings file (config/tp_equipment.json; a copy in Saved Games overrides it) ----
@@ -137,7 +137,7 @@
             if (tz == 0 || Object.Named(LABEL_NAME) != 0) return;
             local l = Object.Create(tz);
             Object.SetName(l, LABEL_NAME);
-            try { Property.SetSimple(l, "ModelName", Property.Get(Object.Named("Broadhead"), "ModelName")); } catch (e) {}
+            try { Property.SetSimple(l, "ModelName", Property.Get(Object.Named("Broadhead"), "ModelName")); } catch (e) { ::TPEquip.Quiet(e, __WHERE__); }
             Property.SetSimple(l, "GameName", "@tpe: \"Fence's cut of gear: " + FENCE_CUT + "%\"");
             Property.SetSimple(l, "GameDesc", "@tpe: \"The fence keeps " + FENCE_CUT + "% of the arrows, potions"
                 + " and tools you finished your last mission with, for holding them between jobs. Each count is"
@@ -262,8 +262,8 @@
 //@include tp_common.nut
 ::TPEquip.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[PersistEquip]", ::TPConfig.Root(), "tp_equipment.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[PersistEquip]", ::TPEquip, ::TPEquip.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPEquip.TAG + "]", ::TPConfig.Root(), "tp_equipment.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPEquip.TAG + "]", ::TPEquip, ::TPEquip.SETTINGS, cfg.settings);
     local T = ::TPEquip;
     foreach (a, _ in T.ITEM_CAPS) T.KNOWN.append(a);
     if ("CFG_CAPS" in T) {                         // { "Water": 8, ... } (0 = never carried)
@@ -295,6 +295,7 @@ class TPEquipCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPEquip.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         // Runs after the mission loads (before the shop) and again when gameplay starts.
         try { ::TPEquip.GiveItems(self); }
         catch (e) { ::TPEquip.Log("ERROR giving items: " + e); }
@@ -312,6 +313,7 @@ class TPEquipCtl extends SqRootScript
 
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         local chain = (IsDataSet("itemChain") ? GetData("itemChain") : 0) + 1;
         SetData("itemChain", chain);
         SetOneShotTimer("TPEquipRec", 1.0, chain);                // delay in SECONDS

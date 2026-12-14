@@ -1,5 +1,5 @@
 // ============================================================================
-//  Item Looks  v1.0.0   (part of Taffer's Visuals)
+//  Item Looks  v1.0.1   (part of Taffer's Visuals)
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The Rope Arrow gets a coil of rope round its shaft (obj/tpropear.bin, made by
@@ -13,7 +13,7 @@
 
 ::TPLooks <- {
 
-    VERSION = "1.0.0"
+    VERSION = "1.0.1"
     TAG     = "ItemLooks"
     ENABLED = true
 
@@ -32,7 +32,7 @@
 
     function IsFanMission()
     {
-        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) { ::TPLooks.Quiet(e, __WHERE__); }
         return false;
     }
 
@@ -45,7 +45,7 @@
         if (a == 0) return;
         local remastered = "ND" in getroottable();             // the remaster's ThiefEE models are loaded
         local fm = IsFanMission(), now = "";
-        try { now = Property.Get(a, "ModelName"); } catch (e) {}
+        try { now = Property.Get(a, "ModelName"); } catch (e) { ::TPLooks.Quiet(e, __WHERE__); }
         local want = (ENABLED && ROPE_ARROW && remastered && !fm) ? ROPE_MODEL : GAME_MODEL;
         if (now == want || (want == GAME_MODEL && now != ROPE_MODEL)) return;
         Property.SetSimple(a, "ModelName", want);
@@ -58,8 +58,8 @@
 //@include tp_common.nut
 ::TPLooks.setdelegate(::TPCommon);   // shared helpers (Log, Dbg...)
 {
-    local cfg = ::TPConfig.Load("[ItemLooks]", ::TPConfig.Root(), "tp_itemlooks.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[ItemLooks]", ::TPLooks, ::TPLooks.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPLooks.TAG + "]", ::TPConfig.Root(), "tp_itemlooks.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPLooks.TAG + "]", ::TPLooks, ::TPLooks.SETTINGS, cfg.settings);
 }
 
 // On the player (tp_itemlooks.dml): after the mission or saved game has loaded (every script is in

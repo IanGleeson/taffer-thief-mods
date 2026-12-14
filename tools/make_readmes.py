@@ -15,6 +15,11 @@ INSTALL = """INSTALLING
   off in the middle of a campaign, anything it added may vanish from your
   inventory."""
 
+DEBUG_TEXT = """For more detail, put a file called tp_debug.txt (it can be empty) in
+that same folder and load a mission or saved game: every one of
+Taffer's mods then writes what it is doing. Delete the file when done.
+"""
+
 FAMILY = """MORE MODS
   One of a set of mods by Taffer. Each works on its own."""
 
@@ -23,6 +28,9 @@ campaign. Fan missions should work but haven't been tested.
 Problems? The game's script log is
   %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\darkscript.log
 - lines from this mod start with [{tag}].
+For more detail, put a file called tp_debug.txt (it can be empty) in
+that same folder and load a mission or saved game: every one of
+Taffer's mods then writes what it is doing. Delete the file when done.
 
 by Taffer - version {version}"""
 
@@ -131,7 +139,7 @@ CONFIG = {
 }
 
 BODY = {
-'thiefpurse': ("ThiefPurse", """WHAT IT DOES
+'thiefpurse': ("PersistentPurse", """WHAT IT DOES
   In the original game, gold you don't spend in the shop before a mission is
   lost. With this mod it's kept: whatever you leave unspent is put aside
   and added to the money you have in the next mission's shop.
@@ -144,7 +152,7 @@ BODY = {
     your cash it is.
   - Missions without a shop keep it safe for the next one that has one.
   - Works with an existing campaign: saving starts from your next shop."""),
-'persistentequip': ("PersistEquip", """WHAT IT DOES
+'persistentequip': ("PersistentEquipment", """WHAT IT DOES
   In the original game, the arrows, potions and tools you didn't use in a
   mission are lost. With this mod they're in the next mission's starting
   gear, less the fence's cut, instead of the arrows, potions and tools the
@@ -394,7 +402,7 @@ SELECTING IT
     Switching it off brings back each mission's own sky.
   - Fan missions are left alone."""),
 
-'ambientfx': ("SmokeMist", """WHAT IT DOES
+'ambientfx': ("SmokeAndMist", """WHAT IT DOES
   Every torch and brazier in the original missions trails a thin column of
   smoke, and a few sparks rise out of the flame. A low mist lies over the
   water: the canals, the flooded caves and the sewers.
@@ -576,7 +584,7 @@ KNOWN LIMITATIONS
   - Made for the remaster's standard missions (with the bundled "T1 Fixed"
     mod, on by default). With other versions of a mission the page can be
     off, and a scrap whose spot is outside the level is left out."""),
-'musicbox': ("MBOX", """WHAT IT DOES
+'musicbox': ("MusicBoxes", """WHAT IT DOES
   Eleven antique music boxes now stand in the grand houses of the city:
   Lord Bafford's manor, Ramirez's house, Constantine's mansion, the Thieves'
   Guild, the Mage Towers, the opera house, and one abandoned house in the
@@ -704,7 +712,7 @@ SELECTING IT
   - With Weapon Wheel+: hold X. The eye and its Look sit beside the
     Compass.
   - Without it: cycle to it with the next/previous item keys."""),
-'levelfinds': ("LevelFinds", """WHAT IT DOES
+'levelfinds': ("FoundInTheLevels", """WHAT IT DOES
   Some of the tools turn up in the missions: a few Sleep Darts in a
   footlocker, a Slow-Fall Potion on the floor beside a candlestick. Two
   finds per mission on average (one to three, now and then none), from
@@ -762,7 +770,7 @@ SELECTING IT
   - With Weapon Wheel+: hold X. It sits beside the Flash Bomb. While you
     hold a burning one, that slot picks it, ready to throw.
   - Without it: cycle to it with the next/previous item keys."""),
-'flashmines': ("FlashMine", """WHAT IT DOES
+'flashmines': ("FlashMines", """WHAT IT DOES
   A squat brass mine with a frosted glass dome over a charge of flash
   powder, as in Thief II. Throw it like the game's own mine. Once it has
   come to rest it ticks while it arms (2 seconds); after that, anyone who
@@ -798,7 +806,7 @@ SELECTING IT
 SELECTING IT
   - With Weapon Wheel+: hold X. It sits beside the Slow-Fall Potion.
   - Without it: cycle to it with the next/previous item keys."""),
-'scoutorb': ("ScoutOrb", """WHAT IT DOES
+'scoutorb': ("ScoutingOrb", """WHAT IT DOES
   A ball of smoky violet glass in a brass cage, as in Thief II. Use it and
   you throw it, and your view goes with it: you see from the orb as it
   flies and rolls, and from just above it once it stops. The view is
@@ -848,7 +856,7 @@ SELECTING IT
 SELECTING IT
   - With Weapon Wheel+: hold X. It sits beside the Holy Water.
   - Without it: cycle to it with the next/previous item keys."""),
-'votive': ("Votive", """WHAT IT DOES
+'votive': ("VotiveCandle", """WHAT IT DOES
   A short church candle in a brass cup, blessed for a vigil. Use it to set
   it down lit on the floor in front of you. For a minute the undead keep
   away from it: one that comes within about 8 feet burns, as in a flare's
@@ -864,7 +872,7 @@ SELECTING IT
 SELECTING IT
   - With Weapon Wheel+: hold X. It sits beside the Holy Water.
   - Without it: cycle to it with the next/previous item keys."""),
-'bait': ("Bait", """WHAT IT DOES
+'bait': ("MeatBait", """WHAT IT DOES
   A haunch of venison gone high. Throw it. Once it lies still, burricks,
   spiders and the Trickster's beasts within about 40 feet that aren't
   already searching for you go to it and eat. While they eat they don't
@@ -1241,7 +1249,7 @@ for pkg in sorted(os.listdir(SRC)):
                 "campaign. It changes only the campaign's own missions.\n"
                 "Problems? The game's script log is\n"
                 "  %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\darkscript.log\n"
-                "- lines from this mod start with " + tagtext + ".\n\nby Taffer - version {version}")
+                "- lines from this mod start with " + tagtext + ".\n" + DEBUG_TEXT + "\nby Taffer - version {version}")
     parts += [install, "", FAMILY, "", "-" * 74, foot.format(tag=tagtext, version=info['version'])]
     text = "\n".join(parts) + "\n"
     open(os.path.join(SRC, pkg, 'README.txt'), 'w', encoding='utf-8', newline='\r\n').write(text)

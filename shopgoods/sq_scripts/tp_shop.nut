@@ -1,5 +1,5 @@
 // ============================================================================
-//  Shop Goods  v1.3.0
+//  Shop Goods  v1.3.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The game's own shop goods (arrows, potions, bombs and mines) get the same
@@ -22,7 +22,7 @@
 
 ::TPShop <- {
 
-    VERSION = "1.3.0"
+    VERSION = "1.3.1"
     TAG     = "ShopGoods"   // log prefix
     ENABLED = true          // false: the goods are as in the original game (the Black Market still offers them)
 
@@ -218,7 +218,7 @@
         local a = Object.Named(arch);
         if (a == 0) return;
         local cur = "", want = use ? mine : native;
-        try { cur = Property.Get(a, "Scripts", "Script 0"); } catch (e) {}
+        try { cur = Property.Get(a, "Scripts", "Script 0"); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         if (cur == want) return;
         Property.Set(a, "Scripts", "Script 0", want);
         Log(arch + ": script " + cur + " -> " + want);
@@ -243,7 +243,7 @@
         // Holy water's script is on Garrett's own archetype: swapping it in a co-op game crashed the
         // other player's game as the mission loaded (2026-12-14, runs cfg4/cfg5), so co-op keeps the game's
         local mp = false;
-        try { mp = Networking.IsMultiplayer(); } catch (e) {}
+        try { mp = Networking.IsMultiplayer(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         if (mp && Differs("HolyH2O", "seconds")) Log("co-op: Holy Water lasts the game's own 30 seconds (its time can't be changed in a co-op game)");
         // (nor is it put back in co-op: a single-player save may carry ours, which works there too)
         if (!mp) SetScript("Garrett", "Sanctifier", "TPSanctifier", Differs("HolyH2O", "seconds"));
@@ -256,7 +256,7 @@
         local rope = Object.Named("RopeArrowRope");
         if (rope == 0) return;
         local want = B("RopeArrow", "ropeLength").tofloat(), now = -1.0;
-        try { now = Property.Get(rope, "PhysRope", "Desired Length").tofloat(); } catch (e) {}
+        try { now = Property.Get(rope, "PhysRope", "Desired Length").tofloat(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         if (fabs(now - want) > 0.001) { Property.Set(rope, "PhysRope", "Desired Length", want); Dbg("rope " + now + " -> " + want); }
     }
 
@@ -268,7 +268,7 @@
         if (m == 0) return;
         local want = (B("EarthArrow", "seconds") * 1000).tointeger(), now = -1;
         if (want > MOSS_MAX) want = MOSS_MAX;
-        try { now = Property.Get(m, "CfgTweqDelete", "Rate").tointeger(); } catch (e) {}
+        try { now = Property.Get(m, "CfgTweqDelete", "Rate").tointeger(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         if (now != want) { Property.Set(m, "CfgTweqDelete", "Rate", want); Dbg("moss " + now + " -> " + want + " ms"); }
     }
     // The Flash Bomb's flash on your own screen: its durations, in percent of the game's.
@@ -279,7 +279,7 @@
         local f = B("Flashbomb", "screenFlash") / 100.0;
         foreach (k, v in FLASH.fields) {
             local want = (v * f).tointeger(), now = -1;
-            try { now = Property.Get(o, "RenderFlash", k).tointeger(); } catch (e) {}
+            try { now = Property.Get(o, "RenderFlash", k).tointeger(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
             if (now != want) { Property.Set(o, "RenderFlash", k, want); Dbg("flash " + k + " " + now + " -> " + want); }
         }
     }
@@ -347,7 +347,7 @@
         local mb = Object.Named("MineBounds");
         if (mb == 0) return;
         local want = vector(size.tofloat(), size.tofloat(), BOUNDS_HIGH), now = null;
-        try { now = Property.Get(mb, "PhysDims", "Size"); } catch (e) {}
+        try { now = Property.Get(mb, "PhysDims", "Size"); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         if (now != null && fabs(now.x - want.x) < 0.001 && fabs(now.y - want.y) < 0.001 && fabs(now.z - want.z) < 0.001) return;
         Property.Set(mb, "PhysDims", "Size", want);
         Dbg("mine trigger box -> " + want.x + " ft");
@@ -372,19 +372,19 @@
         }
         if (stack != 0) {
             if (Object.HasMetaProperty(stack, mp)) Object.RemoveMetaProperty(stack, mp);
-            try { Property.Remove(stack, "GameName"); } catch (e) {}
+            try { Property.Remove(stack, "GameName"); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         }
         local wpn = 0;
-        try { wpn = DarkUI.InvWeapon(); } catch (e) {}
+        try { wpn = DarkUI.InvWeapon(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         if (wpn != 0 && Object.InheritsFrom(wpn, Object.Named("water"))) Debug.Command("clear_weapon");
     }
 
     // The potion's "use" sound, as the game's own potions play it.
     function UseSound(item, user)
     {
-        try { Object.Teleport(item, Object.Position(user), vector(0, 0, 0)); } catch (e) {}
+        try { Object.Teleport(item, Object.Position(user), vector(0, 0, 0)); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         try { Sound.PlayEnvSchema(item, "Event Activate", item, 0, (user == Object.Named("Player")) ? eEnvSoundLoc.kEnvSoundAmbient : eEnvSoundLoc.kEnvSoundOnObj); }
-        catch (e) { try { Sound.PlayEnvSchema(item, "Event Activate", item); } catch (e2) {} }
+        catch (e) { try { Sound.PlayEnvSchema(item, "Event Activate", item); } catch (e2) { ::TPShop.Quiet(e2, __WHERE__); } }
     }
 
     // ---- The archetypes: every load (a saved game restores them as they were when saved) ------
@@ -442,7 +442,7 @@
     function HolySeconds()
     {
         local mp = false;
-        try { mp = Networking.IsMultiplayer(); } catch (e) {}
+        try { mp = Networking.IsMultiplayer(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         return mp ? BEHAVIOUR.HolyH2O.seconds : B("HolyH2O", "seconds");
     }
     player = 0           // the local player (set by TPShopCtl, on that player)
@@ -454,13 +454,13 @@
         try { c.bm = DarkOverlay.GetBitmap(c.pic, "intrface\\"); } catch (e) { c.bm = -1; }
         if (c.bm < 0) { Log("HUD picture " + c.pic + " not found"); return; }
         try { c.layer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, c.bm, true); } catch (e) { c.layer = -1; }
-        if (c.layer < 0) { Log("couldn't make the HUD layer for " + c.pic); try { DarkOverlay.FlushBitmap(c.bm); } catch (e) {} c.bm = -1; }
+        if (c.layer < 0) { Log("couldn't make the HUD layer for " + c.pic); try { DarkOverlay.FlushBitmap(c.bm); } catch (e) { ::TPShop.Quiet(e, __WHERE__); } c.bm = -1; }
     }
     function IconsFree()
     {
         foreach (k, c in ICONS) {
-            if (c.layer >= 0) try { DarkOverlay.DestroyTOverlayItem(c.layer); } catch (e) {}
-            if (c.bm >= 0) try { DarkOverlay.FlushBitmap(c.bm); } catch (e) {}
+            if (c.layer >= 0) try { DarkOverlay.DestroyTOverlayItem(c.layer); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
+            if (c.bm >= 0) try { DarkOverlay.FlushBitmap(c.bm); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
             c.layer = -1; c.bm = -1; c.made = false;
         }
     }
@@ -534,7 +534,7 @@
             if (!Object.Exists(o) || !Property.Possessed(o, "PickCfg")) continue;
             foreach (k in ["TimePct 1", "TimePct 2", "TimePct 3"]) {
                 local now = 0;
-                try { now = Property.Get(o, "PickCfg", k); } catch (e) {}
+                try { now = Property.Get(o, "PickCfg", k); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
                 if (now != want) Property.Set(o, "PickCfg", k, want);
             }
             n++;
@@ -606,38 +606,38 @@
 //@include tp_common.nut
 ::TPShop.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[ShopGoods]", ::TPConfig.Root(), "tp_shop.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[ShopGoods]", ::TPShop, ::TPShop.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPShop.TAG + "]", ::TPConfig.Root(), "tp_shop.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPShop.TAG + "]", ::TPShop, ::TPShop.SETTINGS, cfg.settings);
     local T = ::TPShop;
     // Names are the same in any case. The settings files are merged name by name as written, so
     // "ropearrow" in a player's file sits beside the mod's own "RopeArrow": names spelled as the
     // game spells them are read first, any other spelling after, so the player's wins.
-    if ("CFG_ALL" in T) ::TPConfig.Apply("[ShopGoods] allItems", T.all, T.ALL_SETTINGS, T.CFG_ALL);
+    if ("CFG_ALL" in T) ::TPConfig.Apply("[" + ::TPShop.TAG + "] allItems", T.all, T.ALL_SETTINGS, T.CFG_ALL);
     if ("CFG_ITEMS" in T) foreach (exact in [true, false]) foreach (k, c in T.CFG_ITEMS) {   // bad entries are reported and skipped
         if (k.len() > 0 && k[0] == '_') continue;
         local a = null;
         foreach (g, _ in T.GOODS) if (g.tolower() == k.tolower()) a = g;
         foreach (g, _ in T.BEHAVIOUR) if (g.tolower() == k.tolower()) a = g;     // (the Sword: no shop settings)
         if (a == null) {
-            if (exact) print("[ShopGoods] settings: items \"" + k + "\" isn't one of the game's shop goods"
+            if (exact) print("[" + ::TPShop.TAG + "] settings: items \"" + k + "\" isn't one of the game's shop goods"
                   + (k.tolower().find("tp_") == 0 ? " (Taffer's Tools items have their own settings files)" : "") + " - ignored");
             continue;
         }
         if ((a == k) != exact) continue;
-        if (typeof c != "table") { print("[ShopGoods] settings: items \"" + k + "\" needs { \"price\": 30 } or the like - ignored"); continue; }
+        if (typeof c != "table") { print("[" + ::TPShop.TAG + "] settings: items \"" + k + "\" needs { \"price\": 30 } or the like - ignored"); continue; }
         if (!(a in T.items)) T.items[a] <- {};
         local own = clone c;
         if (!(a in T.GOODS)) foreach (key, _ in c)        // (the Sword: no shop settings)
-            if (key.len() > 0 && key[0] != '_' && !(key in T.FIELD)) { print("[ShopGoods] settings: items \"" + k + "\": \"" + key + "\" isn't a setting for " + a + " - ignored"); delete own[key]; }
+            if (key.len() > 0 && key[0] != '_' && !(key in T.FIELD)) { print("[" + ::TPShop.TAG + "] settings: items \"" + k + "\": \"" + key + "\" isn't a setting for " + a + " - ignored"); delete own[key]; }
         foreach (key, f in T.FIELD)
             if ((key in own) && !((a in T.BEHAVIOUR) && (key in T.BEHAVIOUR[a]))) {
-                print("[ShopGoods] settings: items \"" + k + "\": \"" + key + "\" isn't a setting for " + a + " - ignored");
+                print("[" + ::TPShop.TAG + "] settings: items \"" + k + "\": \"" + key + "\" isn't a setting for " + a + " - ignored");
                 delete own[key];
             }
-        ::TPConfig.Apply("[ShopGoods] items \"" + k + "\"", T.items[a], T.ITEM_SETTINGS, own);
+        ::TPConfig.Apply("[" + ::TPShop.TAG + "] items \"" + k + "\"", T.items[a], T.ITEM_SETTINGS, own);
     }
     T.Register(true);
-    try { T.ApplyArchetypes(); } catch (e) {}
+    try { T.ApplyArchetypes(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
 }
 
 // On the player (set by tp_shop.dml via metaproperty TP_ShopMP).
@@ -645,6 +645,7 @@ class TPShopCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPShop.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         // Runs after the mission (or saved game) loads, before the shop opens.
         try { ::TPShop.Prepare(); } catch (e) { ::TPShop.Log("ERROR: " + e); }
     }
@@ -660,6 +661,7 @@ class TPShopCtl extends SqRootScript
     function OnSanctify() { Started("holy"); }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         local T = ::TPShop;
         T.player = self;
         foreach (k, c in T.ICONS) {
@@ -672,9 +674,9 @@ class TPShopCtl extends SqRootScript
 
 class TPShopOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPShop.IconsDraw(); } catch (e) {} }
+    function DrawTOverlay() { try { ::TPShop.IconsDraw(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); } }
 }
-if ("g_TPShopOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPShopOverlay); } catch (e) {} }
+if ("g_TPShopOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPShopOverlay); } catch (e) { ::TPShop.Quiet(e, __WHERE__); } }
 ::g_TPShopOverlay <- TPShopOverlay();
 DarkOverlay.AddHandler(::g_TPShopOverlay);
 
@@ -719,7 +721,7 @@ class TPSpeedyPlayer extends SqRootScript
     }
     function OnSpeedy()
     {
-        try { DrkInv.RemoveSpeedControl("Speedy"); } catch (e) {}
+        try { DrkInv.RemoveSpeedControl("Speedy"); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         try { DrkInv.AddSpeedControl("Speedy", ::TPShop.B("SpeedPotion", "speed").tofloat(), ::TPShop.B("SpeedPotion", "turnSpeed").tofloat()); }
         catch (e) { ::TPShop.Log("ERROR (speed): " + e); }
         if (!IsDataSet("Timeout")) SetOneShotTimer("Pokey", 1.0);
@@ -730,7 +732,7 @@ class TPSpeedyPlayer extends SqRootScript
         if (message().name != "Pokey") return;
         if (IsDataSet("Timeout") && Engine.SimTime() < GetData("Timeout")) { SetOneShotTimer("Pokey", 1.0); return; }
         ClearData("Timeout");
-        try { DrkInv.RemoveSpeedControl("Speedy"); } catch (e) {}
+        try { DrkInv.RemoveSpeedControl("Speedy"); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
         Object.RemoveMetaProperty(self, Object.Named("M-SpeedyPlayer"));
     }
 }
@@ -739,7 +741,7 @@ class TPSpeedyPlayer extends SqRootScript
 // counted down on their name each second; another flask starts the time again. The game's: 30 s.
 class TPSanctifier extends SqRootScript
 {
-    function OnSim() { try { if (message().starting) SetData("Ticks", 0); } catch (e) {} }
+    function OnSim() { try { if (message().starting) SetData("Ticks", 0); } catch (e) { ::TPShop.Quiet(e, __WHERE__); } }
     function OnSanctify()
     {
         ::TPShop.Holy(this, self, true);
@@ -773,7 +775,7 @@ class TPAirPotion extends SqRootScript
         try {
             if (Property.Possessed(who, "BreathConfig")) {
                 local most = Property.Get(who, "BreathConfig", "Max Air (ms)").tointeger(), now = 0;
-                try { now = Property.Get(who, "AirSupply").tointeger(); } catch (e) {}
+                try { now = Property.Get(who, "AirSupply").tointeger(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
                 local air = now + most * ::TPShop.B("AirPotion", "air") / 100;
                 Property.SetSimple(who, "AirSupply", (air > most) ? most : air);
             }

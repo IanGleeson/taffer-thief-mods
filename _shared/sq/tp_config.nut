@@ -172,7 +172,7 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
     {
         local cfg = {};
         try { cfg = Json.Parse(ReadText(root + "config/" + name)); }
-        catch (e) { print(tag + " can't read the mod's settings (" + root + "config/" + name + "): " + e); }
+        catch (e) { print(tag + " ERROR: can't read the mod's settings (" + root + "config/" + name + "): " + e); }
         // In a co-op game the client uses the host's files (so both shops and items match), not its own
         local src = "user:" + name, whose = "your", co = (name in PERSONAL) ? null : CoopSet();
         if (co != null) { src = (name in co) ? "user:tfcoop_cfg_" + name : null; whose = "the host's"; }

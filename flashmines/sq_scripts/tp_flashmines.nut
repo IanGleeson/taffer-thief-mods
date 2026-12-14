@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flash Mines  v1.1.1
+//  Flash Mines  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass mine with a frosted glass dome over a charge of flash powder. Throw
@@ -26,8 +26,8 @@
 
 ::TPFMine <- {
 
-    VERSION = "1.1.1"
-    TAG     = "FlashMine"   // log prefix
+    VERSION = "1.1.2"
+    TAG     = "FlashMines"   // log prefix
     ENABLED = true          // false: this part is switched off (settings file)
 
     // ---- settings file (config/tp_flashmines.json; a copy in Saved Games overrides it) ----
@@ -88,7 +88,7 @@
         }
         Property.SetSimple(a, "CombineType", "TPFlashMine");
         Property.SetSimple(a, "CollisionType", 1);
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -129,7 +129,7 @@
         local fb = Object.BeginCreate(fa);
         Object.Teleport(fb, vector(p.x, p.y, p.z + 0.4), vector(0, 0, 0));
         Object.EndCreate(fb);
-        try { Physics.SetVelocity(fb, vector(0, 0, -6)); } catch (e) {}
+        try { Physics.SetVelocity(fb, vector(0, 0, -6)); } catch (e) { ::TPFMine.Quiet(e, __WHERE__); }
         return fb;
     }
     // Off it goes (and, in co-op, on the other player's game too: TPFMineBurst via the controller).
@@ -163,8 +163,8 @@
 //@include tp_net.nut
 ::TPFMine.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[FlashMine]", ::TPConfig.Root(), "tp_flashmines.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[FlashMine]", ::TPFMine, ::TPFMine.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPFMine.TAG + "]", ::TPConfig.Root(), "tp_flashmines.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPFMine.TAG + "]", ::TPFMine, ::TPFMine.SETTINGS, cfg.settings);
     ::TPFMine.ApplyMarket();
 }
 
@@ -224,7 +224,7 @@ class TPFlashMineScript extends ::TPItemScript
         if (state == 0 || InInventory()) return false;
         if (state == 1) {                                     // settling
             local v = vector();
-            try { Physics.GetVelocity(self, v); } catch (e) {}
+            try { Physics.GetVelocity(self, v); } catch (e) { ::TPFMine.Quiet(e, __WHERE__); }
             local n = (v.Length() < T.REST_SPEED) ? Get("fmRest", 0) + 1 : 0;
             SetData("fmRest", n);
             if (n < 3) return true;
@@ -237,7 +237,7 @@ class TPFlashMineScript extends ::TPItemScript
         if (state == 2) {
             if (now < Get("fmArmAt", now)) return true;
             SetData("fmState", 3);
-            try { Property.Set(self, "FrobInfo", "World Action", 0); } catch (e) {}   // armed: can't be picked up
+            try { Property.Set(self, "FrobInfo", "World Action", 0); } catch (e) { ::TPFMine.Quiet(e, __WHERE__); }   // armed: can't be picked up
             T.Dbg("mine " + self + " armed");
             return true;
         }
@@ -253,13 +253,14 @@ class TPFlashMineCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPFMine.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPFMine.player = self;
             if (!::TPFMine.EnsureArchetype()) ::TPFMine.Log("ERROR: archetype " + ::TPFMine.ARCH + " missing - is tp_flashmines.dml loaded?");
             ::TPFMine.StockRegular();
         } catch (e) { ::TPFMine.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPFMine.player = self; }
+    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPFMine.player = self; }
     // co-op: tell the other game a mine went off (three times: a single message can be lost)
     function OnTPFMineNet() { ::TPNet.SendEvent(this, "TPFMineBurst", message().data); }
     function OnTimer() { if (message().name == "TPFMineBurst") ::TPNet.Send("TPFMineBurst", message().data); }
@@ -271,6 +272,6 @@ class TPFMineNet extends SqRootScript
     function OnTPFMineBurst() { try { ::TPFMine.NetBurst(message().data); } catch (e) { ::TPFMine.Log("ERROR (co-op burst): " + e); } }
 }
 
-try { ::TPFMine.EnsureArchetype(); } catch (e) {}
+try { ::TPFMine.EnsureArchetype(); } catch (e) { ::TPFMine.Quiet(e, __WHERE__); }
 ::TPFMine.Log("Flash Mines v" + ::TPFMine.VERSION + " loaded");
 if (!::TPFMine.ENABLED) ::TPFMine.Log("switched off in the settings file");

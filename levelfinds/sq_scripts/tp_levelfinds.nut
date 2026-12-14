@@ -1,5 +1,5 @@
 // ============================================================================
-//  Found in the Levels  v1.5.0
+//  Found in the Levels  v1.5.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Now and then one of Taffer's Tools turns up in a mission: a couple of Sleep
@@ -21,8 +21,8 @@
 
 ::TPFinds <- {
 
-    VERSION = "1.5.0"
-    TAG     = "LevelFinds"   // log prefix
+    VERSION = "1.5.1"
+    TAG     = "FoundInTheLevels"   // log prefix
     ENABLED = true
 
     SETTINGS = {
@@ -61,7 +61,7 @@
     function Rand(lo, hi)            // lo..hi inclusive
     {
         if (hi <= lo) return lo;
-        try { return Data.RandInt(lo, hi); } catch (e) {}
+        try { return Data.RandInt(lo, hi); } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
         return lo + (rand() % (hi - lo + 1));
     }
     function Chance(p) { return Rand(0, 9999) < (p * 10000).tointeger(); }
@@ -92,7 +92,7 @@
         foreach (k, r in ::TPFindRegistry) {
             if ("canFind" in r) {                   // optional: the tool's own condition
                 local ok = true;
-                try { ok = r.canFind(); } catch (ex) { Log("canFind for " + k + " failed: " + ex); }
+                try { ok = r.canFind(); } catch (ex) { Log("ERROR: canFind for " + k + " failed: " + ex); }
                 if (!ok) { Dbg(k + " can't be found in this mission (its own rule)"); continue; }
             }
             local e = { arch = r.arch, name = r.name, weight = r.weight, smin = r.smin, smax = r.smax };
@@ -126,7 +126,7 @@
             if (HasContents(o)) { filled.append(o); continue; }
             // an empty one must be something the player can open (not set dressing)
             local wa = 1;
-            try { wa = Property.Get(o, "FrobInfo", "World Action"); } catch (e) {}
+            try { wa = Property.Get(o, "FrobInfo", "World Action"); } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
             if (wa == 0 || Property.Possessed(o, "BlockFrob")) continue;
             empty.append(o);
         }
@@ -155,7 +155,7 @@
         local pre = SLOT_PREFIX + key + "_";
         for (local o = 1; o <= MAX_OBJ; o++) {
             if (!Object.Exists(o) || !Object.InheritsFrom(o, mk)) continue;
-            local n = ""; try { n = Object.GetName(o); } catch (e) {}
+            local n = ""; try { n = Object.GetName(o); } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
             if (typeof n == "string" && n.find(pre) == 0) out.append(Object.Position(o));
         }
         return out;
@@ -165,7 +165,7 @@
     function GroundAt(x, y, z)          // the floor itself under a point, within 4 ft (null if none)
     {
         local hit = vector();
-        try { if (Engine.PortalRaycast(vector(x, y, z), vector(x, y, z - 4.0), hit)) return hit.z; } catch (e) {}
+        try { if (Engine.PortalRaycast(vector(x, y, z), vector(x, y, z - 4.0), hit)) return hit.z; } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
         return null;
     }
     // What's under a point, within 4 ft: the floor, or a rug or table on it (null if nothing).
@@ -173,19 +173,19 @@
     function FloorAt(x, y, z, bare = false)
     {
         local a = vector(x, y, z), b = vector(x, y, z - 4.0), hit = vector(), ground = null;
-        try { if (Engine.PortalRaycast(a, b, hit)) ground = hit.z; } catch (e) {}
+        try { if (Engine.PortalRaycast(a, b, hit)) ground = hit.z; } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
         try {
             local ho = object(), oh = vector();
             local r = Engine.ObjRaycast(a, b, oh, ho, 1, 0, Object.Named("Player"), 0);   // 1 = the floor, 2+ = an object
             if (r > 1) return bare ? null : oh.z;          // something lies on the floor here, however flat
             if (r == 1) return oh.z;
-        } catch (e) {}
+        } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
         return ground;
     }
     function Open(ax, ay, az, bx, by, bz)   // no wall or post between two points
     {
         local hit = vector();
-        try { return !Engine.PortalRaycast(vector(ax, ay, az), vector(bx, by, bz), hit); } catch (e) {}
+        try { return !Engine.PortalRaycast(vector(ax, ay, az), vector(bx, by, bz), hit); } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
         return false;
     }
     // Nothing at all between two points: no wall, and no object either (a grate or door,
@@ -193,7 +193,7 @@
     function Clear(ax, ay, az, bx, by, bz)
     {
         local hit = vector();
-        try { local ho = object(); return Engine.ObjRaycast(vector(ax, ay, az), vector(bx, by, bz), hit, ho, 1, 0, Object.Named("Player"), 0) == 0; } catch (e) {}
+        try { local ho = object(); return Engine.ObjRaycast(vector(ax, ay, az), vector(bx, by, bz), hit, ho, 1, 0, Object.Named("Player"), 0) == 0; } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
         return Open(ax, ay, az, bx, by, bz);
     }
     // Things lying round a point (loot, other finds, a ladder's top...): [x, y, ladder?]
@@ -204,7 +204,7 @@
             if (!Object.Exists(o) || Contained(o) || (mk != 0 && Object.InheritsFrom(o, mk))) continue;
             local p = Object.Position(o);
             if (fabs(p.x - c.x) > 4.5 || fabs(p.y - c.y) > 4.5) continue;
-            local an = ""; try { an = Object.GetName(Object.Archetype(o)).tolower(); } catch (e) {}
+            local an = ""; try { an = Object.GetName(Object.Archetype(o)).tolower(); } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
             local ladder = an.find("ladder") != null;            // a ladder's origin is half way up it
             if (!ladder && fabs(p.z - c.z) > 3.0) continue;
             out.append([p.x, p.y, ladder]);
@@ -262,10 +262,10 @@
         try { o = Object.BeginCreate(arch); MarkPlaced(o); } catch (ex) { Log("ERROR making " + e.name + ": " + ex); }
         ::TPCommon.placingNow = false;
         if (o == 0) return false;
-        try { Property.SetSimple(o, "StackCount", n); } catch (ex) {}
+        try { Property.SetSimple(o, "StackCount", n); } catch (ex) { ::TPFinds.Quiet(ex, __WHERE__); }
         if (proj) {                                       // an arrow or dart lies still, like the game's own loose arrows
-            try { Property.SetSimple(o, "CollisionType", 1); } catch (ex) {}
-            try { Property.SetSimple(o, "PhysFaceVel", true); } catch (ex) {}
+            try { Property.SetSimple(o, "CollisionType", 1); } catch (ex) { ::TPFinds.Quiet(ex, __WHERE__); }
+            try { Property.SetSimple(o, "PhysFaceVel", true); } catch (ex) { ::TPFinds.Quiet(ex, __WHERE__); }
         }
         Object.Teleport(o, vector(s[0], s[1], s[2] + (proj ? 0.14 : 0.3)), vector(0, 0, s[3]));
         Object.EndCreate(o);
@@ -275,7 +275,7 @@
             catch (ex) { Dbg("couldn't hold " + e.name + " still: " + ex); }
         } else {          // a grenade's physics ball can be bigger than it looks: rest it on that
             local r = 0.0;
-            try { r = Property.Get(o, "PhysDims", "Radius 1"); } catch (ex) {}
+            try { r = Property.Get(o, "PhysDims", "Radius 1"); } catch (ex) { ::TPFinds.Quiet(ex, __WHERE__); }
             if (r > 0.25) Object.Teleport(o, vector(s[0], s[1], s[2] + r + 0.05), vector(0, 0, s[3]));
             Dbg(e.name + ": ball radius " + r);
         }
@@ -350,18 +350,18 @@
 //@include tp_common.nut
 ::TPFinds.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[LevelFinds]", ::TPConfig.Root(), "tp_levelfinds.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[LevelFinds]", ::TPFinds, ::TPFinds.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPFinds.TAG + "]", ::TPConfig.Root(), "tp_levelfinds.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPFinds.TAG + "]", ::TPFinds, ::TPFinds.SETTINGS, cfg.settings);
     local T = ::TPFinds;
     if ("CFG_ITEMS" in T) foreach (k, c in T.CFG_ITEMS) {   // bad entries are reported and skipped
-        if (typeof c != "table") { print("[LevelFinds] settings: items \"" + k + "\" needs { \"weight\": 1, \"min\": 1, \"max\": 1 } - ignored"); continue; }
+        if (typeof c != "table") { print("[" + ::TPFinds.TAG + "] settings: items \"" + k + "\" needs { \"weight\": 1, \"min\": 1, \"max\": 1 } - ignored"); continue; }
         if (k.tolower().find("tp_") != 0 && k.len() > 0 && k[0] != '_') {
             local ok = false;
             foreach (n in T.GOODS) if (n.tolower() == k.tolower()) ok = true;
-            if (!ok) { print("[LevelFinds] settings: items \"" + k + "\" is neither a tool nor one of the game's shop goods - ignored"); continue; }
+            if (!ok) { print("[" + ::TPFinds.TAG + "] settings: items \"" + k + "\" is neither a tool nor one of the game's shop goods - ignored"); continue; }
         }
         local t = {};
-        ::TPConfig.Apply("[LevelFinds] items \"" + k + "\"", t, T.ITEM_SETTINGS, c);
+        ::TPConfig.Apply("[" + ::TPFinds.TAG + "] items \"" + k + "\"", t, T.ITEM_SETTINGS, c);
         T.itemSettings[k] <- t;
     }
 }
@@ -372,10 +372,12 @@ class TPFindsCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPFinds.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try { ::TPFinds.Run(); } catch (e) { ::TPFinds.Log("ERROR: " + e); }
     }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         try { ::TPFinds.Run(); } catch (e) { ::TPFinds.Log("ERROR: " + e); }
     }
 }

@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.5.2
+TAFFER'S ECONOMY  1.5.3
 =======================
 
   Four changes to the shop between missions:
@@ -345,6 +345,9 @@ For Thief: The Dark Project Remastered (Nightdive Studios), original
 campaign. Fan missions should work but haven't been tested.
 Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
-- lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket], [ShopGoods].
+- lines from this mod start with [PersistentPurse], [PersistentEquipment], [BlackMarket], [ShopGoods].
+For more detail, put a file called tp_debug.txt (it can be empty) in
+that same folder and load a mission or saved game: every one of
+Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.5.2
+by Taffer - version 1.5.3

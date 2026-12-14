@@ -1,5 +1,5 @@
 // ============================================================================
-//  Music Boxes  v1.1.5
+//  Music Boxes  v1.1.6
 //    Parlour music boxes (TP_MusicBox, see dbmods/tp_musicbox.dml), placed in the
 //    grand houses when a mission starts.
 //    Use one: the lid opens, its tune plays once and winds down while the cylinder
@@ -10,15 +10,15 @@
 //  SETTINGS: config/tp_musicbox.json in this mod. A file of the same name in the game's
 //    Saved Games folder (Saved Games/Nightdive Studios/Thief Remastered) is laid over it:
 //    "settings" and "tunes" key by key, the "boxes" list as a whole. Mistakes are
-//    reported in darkscript.log ([MBOX]) and skipped.
+//    reported in darkscript.log ([MusicBoxes]) and skipped.
 //
 //  Animation: the model's lid is JointPos "Joint 1" (0 closed .. 102 open, degrees),
 //  the cylinder "Joint 2" (0..360); driven from here by a short timer while moving.
 // ============================================================================
 
 ::TPMBox <- {
-    VERSION = "1.1.5"
-    TAG     = "MBOX"          // log prefix
+    VERSION = "1.1.6"
+    TAG     = "MusicBoxes"          // log prefix
     ENABLED = true            // false: no boxes are placed (settings file)
     DEBUG   = false
     MODEL = "tpmbox"            // obj/tpmbox.bin (tools/make_item_models.py): base at z=0, front +x
@@ -55,7 +55,7 @@
     // tunes and boxes from the settings file (lists: a copy in Saved Games replaces the mod's)
     function Apply(cfg)
     {
-        if ("settings" in cfg) ::TPConfig.Apply("[MBOX]", this, SETTINGS, cfg.settings);
+        if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPMBox.TAG + "]", this, SETTINGS, cfg.settings);
         TUNES = {}; FIRST_TUNE = null;
         if ("tunes" in cfg) foreach (id, t in cfg.tunes) {
             if (!("file" in t)) { Log("tune \"" + id + "\" has no \"file\""); continue; }
@@ -115,7 +115,7 @@
     // The spots are for the original missions: a fan mission can use the same map names.
     function IsFanMission()
     {
-        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) { ::TPMBox.Quiet(e, __WHERE__); }
         return false;
     }
 
@@ -124,7 +124,7 @@
     {
         local r = hdg * PI / 180.0, hit = vector(p.x, p.y, p.z);
         local to = vector(p.x + cos(r) * maxd, p.y + sin(r) * maxd, p.z);
-        try { if (Engine.PortalRaycast(p, to, hit)) return sqrt((hit.x - p.x) * (hit.x - p.x) + (hit.y - p.y) * (hit.y - p.y)); } catch (e) {}
+        try { if (Engine.PortalRaycast(p, to, hit)) return sqrt((hit.x - p.x) * (hit.x - p.x) + (hit.y - p.y) * (hit.y - p.y)); } catch (e) { ::TPMBox.Quiet(e, __WHERE__); }
         return maxd;
     }
 
@@ -139,7 +139,7 @@
         // the game ships; a different version of a mission could have moved things)
         local eye = vector(x, y, z + 1.2), hit = vector();
         local inside = false;
-        try { inside = Engine.PortalRaycast(eye, vector(x, y, z - 40.0), hit); } catch (e) {}
+        try { inside = Engine.PortalRaycast(eye, vector(x, y, z - 40.0), hit); } catch (e) { ::TPMBox.Quiet(e, __WHERE__); }
         if (!inside) { Log("box at " + x + ", " + y + ", " + z + " is outside the level - skipped"); return 0; }
         // it must stand on something: a table or shelf (or the floor) right under its middle
         local top = Support(x, y, z);
@@ -201,7 +201,7 @@
 //@include tp_net.nut
 ::TPMBox.setdelegate(::TPCommon);   // shared helpers (Log, Dbg...); its own MapName etc. win
 {
-    local cfg = ::TPConfig.Load("[MBOX]", ::TPConfig.Root(), "tp_musicbox.json");
+    local cfg = ::TPConfig.Load("[" + ::TPMBox.TAG + "]", ::TPConfig.Root(), "tp_musicbox.json");
     ::TPMBox.Apply(cfg);
 }
 ::TPMBox.SetupArchetype();
@@ -351,7 +351,7 @@ class TPMusicBox extends SqRootScript
                 local c = Camera.GetPosition(), b = Object.Position(self);
                 local dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z;
                 far = dx * dx + dy * dy + dz * dz > T.FAR * T.FAR;
-            } catch (e) {}
+            } catch (e) { ::TPMBox.Quiet(e, __WHERE__); }
         }
         local dt = far ? T.TICK * 12 : T.TICK;
         local step = T.LID_SPEED * dt;
@@ -415,7 +415,7 @@ class TPMusicBox extends SqRootScript
 // player's messages arrive at their avatar here.
 class TPMBoxNet extends SqRootScript
 {
-    function OnTPMBoxSet() { try { ::TPMBox.NetSet(this, message().data); } catch (e) { ::TPMBox.Log("co-op: " + e); } }
+    function OnTPMBoxSet() { try { ::TPMBox.NetSet(this, message().data); } catch (e) { ::TPMBox.Log("ERROR (co-op): " + e); } }
 }
 
 
@@ -424,6 +424,7 @@ class TPMBoxCtl extends SqRootScript
 {
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPMBox.lastSeq = {};               // (a loaded game restarts the other player's clock too)
         if (!("TPMBoxCtlArmed" in getroottable())) { ::TPMBoxCtlArmed <- true; SetOneShotTimer("TPMBoxPlace", 0.5); }
     }

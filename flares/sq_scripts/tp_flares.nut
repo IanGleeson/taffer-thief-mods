@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flares  v1.0.1
+//  Flares  v1.0.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A short red flare. Use one and it lights in your hand: it lights the room
@@ -24,7 +24,7 @@
 
 ::TPHFlare <- {
 
-    VERSION = "1.0.1"
+    VERSION = "1.0.2"
     TAG     = "Flares"     // log prefix
     ENABLED = true         // false: this part is switched off (settings file)
 
@@ -98,16 +98,16 @@
         Property.SetSimple(a, "ModelName", MODEL);
         SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(a, "CombineType", "TPFlare");
-        try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) {}
-        try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) {}
+        try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
+        try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
         Property.SetSimple(l, "ModelName", MODEL);
         Property.SetSimple(l, "GameName", "@tp: \"" + Quote(LIT_NAME) + "\"");
         Property.SetSimple(l, "GameDesc", "@tp: \"" + Quote(LIT_DESC) + "\"");
         local fb = Object.Named("Flashbomb");     // thrown like a Flash Bomb
-        try { if (fb != 0 && Property.Possessed(fb, "PhysAttr")) Property.CopyFrom(l, "PhysAttr", fb); } catch (e) {}
-        try { Property.Set(l, "PhysAttr", "Elasticity", 0.25); } catch (e) {}
+        try { if (fb != 0 && Property.Possessed(fb, "PhysAttr")) Property.CopyFrom(l, "PhysAttr", fb); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
+        try { Property.Set(l, "PhysAttr", "Elasticity", 0.25); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
         Property.SetSimple(l, "CollisionType", 1);
-        Dbg("archetypes configured");
+        DbgOnce("archetype", "archetypes configured");
         return true;
     }
 
@@ -122,7 +122,7 @@
         local la = Object.Named(LIT_ARCH);
         if (la == 0) { Log("ERROR: no " + LIT_ARCH + " archetype"); return; }
         local n = 1;
-        try { n = Property.Get(flare, "StackCount"); } catch (e) {}
+        try { n = Property.Get(flare, "StackCount"); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
         local lit = Object.Create(la);          // (it starts burning as its script starts)
         PutIn(lit, p);
         try { DarkUI.InvSelect(lit); } catch (e) { Dbg("select: " + e); }
@@ -191,8 +191,8 @@
 //@include tp_net.nut
 ::TPHFlare.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[Flares]", ::TPConfig.Root(), "tp_flares.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[Flares]", ::TPHFlare, ::TPHFlare.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPHFlare.TAG + "]", ::TPConfig.Root(), "tp_flares.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPHFlare.TAG + "]", ::TPHFlare, ::TPHFlare.SETTINGS, cfg.settings);
     ::TPHFlare.ApplyMarket();
 }
 
@@ -250,7 +250,7 @@ class TPLitFlareScript extends ::TPItemScript
             local sp = Get("lfSparks", 0);
             if (sp != 0 && Object.Exists(sp)) Object.Destroy(sp);
             if (IsDataSet("lfSparks")) ClearData("lfSparks");
-            if (IsDataSet("lfSound")) { try { Sound.HaltSchema(self, T.SOUND); } catch (e) {} ClearData("lfSound"); }
+            if (IsDataSet("lfSound")) { try { Sound.HaltSchema(self, T.SOUND); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); } ClearData("lfSound"); }
             return;
         }
         if (!Property.Possessed(self, "SelfLit")) { Property.Add(self, "SelfLit"); T.Tint(self); }
@@ -269,12 +269,12 @@ class TPLitFlareScript extends ::TPItemScript
                     LinkTools.LinkSetData(l, "Type", 0);
                     LinkTools.LinkSetData(l, "rel pos", vector(0.33, 0, 0));
                     LinkTools.LinkSetData(l, "rel rot", vector(0, 0, 0));
-                } catch (e) {}
+                } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
             }
         }
         if (T.SOUND != "" && !IsDataSet("lfSound")) {
             local s = Object.Named(T.SOUND);
-            if (s != 0) try { Sound.PlaySchemaAtObject(self, s, self); SetData("lfSound", 1); } catch (e) {}
+            if (s != 0) try { Sound.PlaySchemaAtObject(self, s, self); SetData("lfSound", 1); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
         }
     }
 
@@ -303,7 +303,7 @@ class TPLitFlareScript extends ::TPItemScript
         Glow(false, 0);
         Own(false, 0);
         local h = ::TPHFlare.Holder(self);
-        if (h != 0) try { Container.Remove(self, h); } catch (e) {}
+        if (h != 0) try { Container.Remove(self, h); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
         ::TPHFlare.Dbg("flare " + self + " burnt out");
         Object.Destroy(self);
     }
@@ -314,13 +314,14 @@ class TPHFlareCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPHFlare.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPHFlare.player = self;
             if (!::TPHFlare.EnsureArchetypes()) ::TPHFlare.Log("ERROR: archetypes missing - is tp_flares.dml loaded?");
             ::TPHFlare.StockRegular();
         } catch (e) { ::TPHFlare.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPHFlare.player = self; if (::TPNet.On()) SetOneShotTimer("TPHFlareNet", 1.0); }
+    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPHFlare.player = self; if (::TPNet.On()) SetOneShotTimer("TPHFlareNet", 1.0); }
     function OnTimer()
     {
         if (message().name != "TPHFlareNet") return;
@@ -365,6 +366,6 @@ class TPHFlareNet extends SqRootScript
     }
 }
 
-try { ::TPHFlare.EnsureArchetypes(); } catch (e) {}
+try { ::TPHFlare.EnsureArchetypes(); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
 ::TPHFlare.Log("Flares v" + ::TPHFlare.VERSION + " loaded");
 if (!::TPHFlare.ENABLED) ::TPHFlare.Log("switched off in the settings file");

@@ -1,6 +1,6 @@
 {
 	"title": "Weapon Wheel+",
 	"author": "Taffer",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"description": "Look-alike replacements for the remaster's three action wheels (weapons on Z, tools on X, items on V) that also show items added by mods: Sleep Darts get the free bottom slot of the weapon wheel, and Smoke Bombs sit beside the Flash Bomb. Same layout as the original: point at an item and release the key to select it, or press Esc to cancel. Items you don't carry are dimmed and the highlighted one revolves. Keyboard and mouse only; gamepads keep the original wheels."
 }

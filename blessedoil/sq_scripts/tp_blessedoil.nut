@@ -1,5 +1,5 @@
 // ============================================================================
-//  Blessed Oil  v1.1.1
+//  Blessed Oil  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A flask of oil blessed by the Hammerites, for a blade. Use it to coat your
@@ -30,7 +30,7 @@
 
 ::TPOil <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "BlessedOil"   // log prefix
     ENABLED = true           // false: this part is switched off (settings file)
 
@@ -136,7 +136,7 @@
         Property.SetSimple(a, "CombineType", "TPBlessedOil");
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -173,7 +173,7 @@
                 // the wound (its Damage message comes back here: not a sword's, so not a blessed blow)
                 if (WOUND > 0) Damage.Damage(victim, src, WOUND.tofloat(), Object.Named("SlashStim"));
             } else ActReact.Stimulate(victim, Object.Named("HolyStim"), HOLY.tofloat(), src);
-            if (HIT_SOUND != "") try { Sound.PlaySchemaAtObject(victim, Object.Named(HIT_SOUND), victim); } catch (e) {}
+            if (HIT_SOUND != "") try { Sound.PlaySchemaAtObject(victim, Object.Named(HIT_SOUND), victim); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
             if (whose == "me") { if (p != 0 && !ByTime()) script.SendMessage(p, "TPBlessedOilSpent"); }
             else if (p != 0) script.SendMessage(p, "TPBlessedOilNetOut", format("%d %d %d", victim.tointeger(), pSent, Engine.SimTime()));
             Dbg("blessed blow (" + whose + ") on " + victim + " (" + Object.GetName(Object.Archetype(victim)) + "), hp " + hp0 + " -> " + Property.Get(victim, "HitPoints"));
@@ -212,8 +212,8 @@
 
     function IconFree()
     {
-        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) {}
-        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {}
+        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
+        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
         iconLayer = -1; iconBm = -1; iconMade = false;
     }
     function IconMake()
@@ -223,12 +223,12 @@
         try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
         if (iconBm < 0) { Log("HUD flask picture " + ICON + " not found"); return; }
         try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
-        if (iconLayer < 0) { Log("couldn't make the HUD flask layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) {} iconBm = -1; }
+        if (iconLayer < 0) { Log("couldn't make the HUD flask layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } iconBm = -1; }
     }
     function Canvas()
     {
         local cw = 853, ch = 480;
-        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
+        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
         return [cw, ch];
     }
     // The flask's left edge in the shared HUD row (as wide as the other icons: the count is
@@ -247,7 +247,7 @@
         if (!ICON_ON || !Coated()) return;
         local c = Canvas(), s = ICON_SIZE.tointeger(), t = "" + (ByTime() ? (Left() + 999) / 1000 : blows);
         local tw = t.len() * 6, th = 12;
-        try { local w = int_ref(), h = int_ref(); DarkOverlay.GetStringSize(t, w, h); tw = w.tointeger(); th = h.tointeger(); } catch (e) {}
+        try { local w = int_ref(), h = int_ref(); DarkOverlay.GetStringSize(t, w, h); tw = w.tointeger(); th = h.tointeger(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
         local x = (c[0] / 2 + RowX(s) + s - tw + 1).tointeger(), y = (c[1] - ICON_Y + s / 2 - th + 1).tointeger();
         DarkOverlay.SetTextColor(0, 0, 0);                  // a shadow, so it reads over the oil
         DarkOverlay.DrawString(t, x + 1, y + 1);
@@ -261,8 +261,8 @@
 //@include tp_net.nut
 ::TPOil.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[BlessedOil]", ::TPConfig.Root(), "tp_blessedoil.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[BlessedOil]", ::TPOil, ::TPOil.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPOil.TAG + "]", ::TPConfig.Root(), "tp_blessedoil.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPOil.TAG + "]", ::TPOil, ::TPOil.SETTINGS, cfg.settings);
     ::TPOil.ApplyMarket();
     if (::TPOil.MAX_BLOWS < ::TPOil.BLOWS) ::TPOil.MAX_BLOWS = ::TPOil.BLOWS;
     if (::TPOil.MAX_SECONDS < ::TPOil.COAT_SECONDS) ::TPOil.MAX_SECONDS = ::TPOil.COAT_SECONDS;
@@ -301,6 +301,7 @@ class TPBlessedOilCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPOil.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPOil.player = self;
             if (!::TPOil.EnsureArchetype()) ::TPOil.Log("ERROR: archetype " + ::TPOil.ARCH + " missing - is tp_blessedoil.dml loaded?");
@@ -309,6 +310,7 @@ class TPBlessedOilCtl extends SqRootScript
     }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPOil.player = self;
         ::TPOil.blows = IsDataSet("boBlows") ? GetData("boBlows") : 0;
         ::TPOil.until = IsDataSet("boUntil") ? GetData("boUntil") : 0;
@@ -329,7 +331,7 @@ class TPBlessedOilCtl extends SqRootScript
             if (m.data != (IsDataSet("boCoatGen") ? GetData("boCoatGen") : 0)) return;   // an older chain
             if (::TPNet.Client()) {
                 local w = "?";
-                try { if ("TfcWeaponKind" in getroottable()) w = ::TfcWeaponKind(); } catch (e) {}
+                try { if ("TfcWeaponKind" in getroottable()) w = ::TfcWeaponKind(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
                 local T = ::TPOil;
                 ::TPNet.Send("TPOilCoat", format("%d %d %s %s", T.ByTime() ? T.Left() : T.blows, IsDataSet("boAck") ? GetData("boAck") : 0, w, T.ByTime() ? "t" : "b"));
                 SetOneShotTimer("TPOilCoatTick", 1.0, m.data);
@@ -346,7 +348,7 @@ class TPBlessedOilCtl extends SqRootScript
         if (!::TPOil.ByTime()) OnTPBlessedOilSpent();
         local v = message().data;
         if (::TPOil.HIT_SOUND != "" && v != 0 && Object.Exists(v))
-            try { Sound.PlaySchemaAtObject(self, Object.Named(::TPOil.HIT_SOUND), v); } catch (e) {}
+            try { Sound.PlaySchemaAtObject(self, Object.Named(::TPOil.HIT_SOUND), v); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
     }
 
     function OnTPBlessedOilUse()
@@ -356,7 +358,7 @@ class TPBlessedOilCtl extends SqRootScript
         local full = T.ByTime() ? T.Left() >= T.MAX_SECONDS * 1000 - 1000 : T.blows >= T.MAX_BLOWS;
         if (full) { T.Say("Your blade is already well coated."); return; }
         local n = 1;
-        try { n = Property.Get(flask, "StackCount"); } catch (e) {}
+        try { n = Property.Get(flask, "StackCount"); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
         if (n > 1) Property.SetSimple(flask, "StackCount", n - 1);
         else Object.Destroy(flask);
         if (T.ByTime()) {
@@ -420,13 +422,13 @@ class TPBOilNetRecv extends SqRootScript
 
 class TPBOilOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPOil.IconDraw(); } catch (e) {} }
-    function DrawHUD() { try { ::TPOil.CountDraw(); } catch (e) {} }
+    function DrawTOverlay() { try { ::TPOil.IconDraw(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } }
+    function DrawHUD() { try { ::TPOil.CountDraw(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } }
 }
-if ("g_TPBOilOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPBOilOverlay); } catch (e) {} }
+if ("g_TPBOilOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPBOilOverlay); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } }
 ::g_TPBOilOverlay <- TPBOilOverlay();
 DarkOverlay.AddHandler(::g_TPBOilOverlay);
 
-try { ::TPOil.EnsureArchetype(); } catch (e) {}
+try { ::TPOil.EnsureArchetype(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
 ::TPOil.Log("Blessed Oil v" + ::TPOil.VERSION + " loaded");
 if (!::TPOil.ENABLED) ::TPOil.Log("switched off in the settings file");

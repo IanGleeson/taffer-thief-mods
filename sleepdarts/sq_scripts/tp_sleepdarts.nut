@@ -1,5 +1,5 @@
 // ============================================================================
-//  Sleep Darts  v1.0.6
+//  Sleep Darts  v1.0.7
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow: a needle dart carrying sleeping draught. It silently knocks
@@ -18,7 +18,7 @@
 
 ::TPDarts <- {
 
-    VERSION = "1.0.6"
+    VERSION = "1.0.7"
     TAG     = "SleepDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -91,7 +91,7 @@
         // Its own name, price and stack, so it never merges with broadheads.
         Property.SetSimple(a, "CombineType", "TPSleepDart");
         Property.SetSimple(a, "StackCount", 1);
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -105,7 +105,7 @@
         if (!Property.Possessed(hit, "AI")) { Dbg("dart hit non-AI " + hit); return; }
 
         local level = Alert(hit), mode = -1;
-        try { mode  = Property.Get(hit, "AI_Mode"); } catch (e) {}
+        try { mode  = Property.Get(hit, "AI_Mode"); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
 
         if (level > MAX_ALERT) {
             Log("Dart hit " + Object.GetName(Object.Archetype(hit)) + " [" + hit + "] - on alert (" + level + "), no effect: " + Sting(dart, hit));
@@ -113,14 +113,14 @@
         }
         ActReact.Stimulate(hit, Object.Named("Knockout"), KO_INTENSITY, dart);
         local after = -1;
-        try { after = Property.Get(hit, "AI_Mode"); } catch (e) {}
+        try { after = Property.Get(hit, "AI_Mode"); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
         Log("Dart hit " + Object.GetName(Object.Archetype(hit)) + " [" + hit + "] alert=" + level
             + " -> Knockout x" + KO_INTENSITY + " (AI_Mode " + mode + " -> " + after + ")");
     }
     function Alert(ai)
     {
         local level = 0;
-        try { level = Property.Get(ai, "AI_Alertness", "Level"); } catch (e) {}
+        try { level = Property.Get(ai, "AI_Alertness", "Level"); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
         return level;
     }
 
@@ -133,7 +133,7 @@
         if (hp <= 1) return "no flinch (hp " + hp + ")";
         try { Damage.Damage(guard, dart, 1, 0); } catch (e) { return "flinch failed: " + e; }   // no stimulus: an arrow's poke would bleed
         local after = hp;
-        try { after = Property.Get(guard, "HitPoints"); } catch (e) {}
+        try { after = Property.Get(guard, "HitPoints"); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
         Property.SetSimple(guard, "HitPoints", hp);
         return "flinch (hp " + hp + " -> " + after + " -> " + hp + ")";
     }
@@ -146,11 +146,11 @@
         local dx = at.x - g.x, dy = at.y - g.y, d = sqrt(dx * dx + dy * dy);
         if (d < 0.01) { dx = 1.0; dy = 0.0; d = 1.0; }
         local s = Object.Named(GLANCE_SOUND);
-        if (s != 0) try { Sound.PlaySchemaAtLocation(::TPNet.Me(), s, at); } catch (e) {}
+        if (s != 0) try { Sound.PlaySchemaAtLocation(::TPNet.Me(), s, at); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
         local o = Object.BeginCreate(Object.Named(ARCH));
         Object.SetName(o, GLANCE_NAME + "_" + o);
         Object.Teleport(o, vector(at.x + dx / d * 0.6, at.y + dy / d * 0.6, at.z), Object.Facing(dart));
-        try { Property.Set(o, "FrobInfo", "World Action", 8); } catch (e) {}   // can't be picked up on its way down
+        try { Property.Set(o, "FrobInfo", "World Action", 8); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }   // can't be picked up on its way down
         Object.EndCreate(o);
         Physics.SetVelocity(o, vector(dx / d * GLANCE_SPEED, dy / d * GLANCE_SPEED, GLANCE_LIFT));
         Dbg("dart glanced off [" + guard + "]: dropping dart [" + o + "]");
@@ -163,7 +163,7 @@
     function BreakSound(o)
     {
         local s = Object.Named(BREAK_SOUND);
-        if (s != 0) try { Sound.PlaySchemaAtLocation(::TPNet.Me(), s, Object.Position(o)); } catch (e) {}
+        if (s != 0) try { Sound.PlaySchemaAtLocation(::TPNet.Me(), s, Object.Position(o)); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
     }
 
     // ---- Co-op (Taffer's Co-op) ----------------------------------------------------------------
@@ -189,8 +189,8 @@
 //@include tp_net.nut
 ::TPDarts.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[SleepDarts]", ::TPConfig.Root(), "tp_sleepdarts.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[SleepDarts]", ::TPDarts, ::TPDarts.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPDarts.TAG + "]", ::TPConfig.Root(), "tp_sleepdarts.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPDarts.TAG + "]", ::TPDarts, ::TPDarts.SETTINGS, cfg.settings);
     local T = ::TPDarts;
     T.ApplyMarket();
 }
@@ -246,6 +246,7 @@ class TPDartsCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPDarts.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             if (!::TPDarts.EnsureArchetype()) ::TPDarts.Log("ERROR: archetype " + ::TPDarts.ARCH + " missing - is tp_sleepdarts.dml loaded?");
             ::TPDarts.StockRegular();
@@ -263,6 +264,6 @@ class TPDartsNet extends SqRootScript
     function OnTPDartHit() { try { ::TPDarts.NetHit(message().data); } catch (e) { ::TPDarts.Log("ERROR (co-op dart): " + e); } }
 }
 
-try { ::TPDarts.EnsureArchetype(); } catch (e) {}
+try { ::TPDarts.EnsureArchetype(); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
 ::TPDarts.Log("Sleep Darts v" + ::TPDarts.VERSION + " loaded");
 if (!::TPDarts.ENABLED) ::TPDarts.Log("switched off in the settings file");

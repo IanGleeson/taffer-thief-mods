@@ -1,5 +1,5 @@
 // ============================================================================
-//  Glass Eye  v1.1.7
+//  Glass Eye  v1.1.8
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A copper-cased scrying eye with a glass lens. Throw it (like a Flash Bomb) round a corner or into
@@ -22,7 +22,7 @@
 
 ::TPEye <- {
 
-    VERSION = "1.1.7"
+    VERSION = "1.1.8"
     TAG     = "GlassEye"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -111,17 +111,17 @@
         // the eye: thrown like the Flash Bomb (its physics), lands without a sound guards
         // notice (they hear every collision sound the game has; none is made for "Flesh")
         local fb = Object.Named("Flashbomb");
-        try { if (fb != 0 && Property.Possessed(fb, "PhysAttr")) Property.CopyFrom(a, "PhysAttr", fb); } catch (e) {}
-        try { Property.Set(a, "PhysAttr", "Elasticity", 0.3); } catch (e) {}
+        try { if (fb != 0 && Property.Possessed(fb, "PhysAttr")) Property.CopyFrom(a, "PhysAttr", fb); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
+        try { Property.Set(a, "PhysAttr", "Elasticity", 0.3); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         Property.SetSimple(a, "Class Tags", "Material Flesh");
         Property.SetSimple(a, "CombineType", "TPGlassEye");
         Property.SetSimple(a, "CollisionType", 9);
         // the look token: can't be dropped, "use" runs its script
-        try { Property.Set(l, "FrobInfo", "World Action", 0); } catch (e) {}
-        try { Property.Set(l, "FrobInfo", "Inv Action", 2); } catch (e) {}
-        try { Property.SetSimple(l, "NoDrop", true); } catch (e) {}
+        try { Property.Set(l, "FrobInfo", "World Action", 0); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
+        try { Property.Set(l, "FrobInfo", "Inv Action", 2); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
+        try { Property.SetSimple(l, "NoDrop", true); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         Property.SetSimple(l, "CombineType", "TPEyeLook");
-        Dbg("archetypes configured");
+        DbgOnce("archetype", "archetypes configured");
         return true;
     }
 
@@ -208,10 +208,10 @@
         local eye = le.eye;
         // the view sits a little above the eye, facing the way it was thrown
         local p = Object.Position(eye), h = 0.0;
-        try { h = GetHeading(eye); } catch (e) {}
+        try { h = GetHeading(eye); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         // ...and kept a little clear of walls (a view right against one shows the void behind it)
         local at = vector(p.x, p.y, p.z + EYE_HEIGHT), hit = vector();
-        try { if (Engine.PortalRaycast(vector(p.x, p.y, p.z + 0.1), at, hit)) at = vector(p.x, p.y, hit.z - 0.15); } catch (e) {}
+        try { if (Engine.PortalRaycast(vector(p.x, p.y, p.z + 0.1), at, hit)) at = vector(p.x, p.y, hit.z - 0.15); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         for (local pass = 0; pass < 2; pass++) {
             for (local k = 0; k < 8; k++) {
                 local a = k * PI / 4, to = vector(at.x + cos(a) * CLEAR, at.y + sin(a) * CLEAR, at.z);
@@ -220,7 +220,7 @@
                         local d = sqrt((hit.x - at.x) * (hit.x - at.x) + (hit.y - at.y) * (hit.y - at.y));
                         at = vector(at.x - cos(a) * (CLEAR - d), at.y - sin(a) * (CLEAR - d), at.z);
                     }
-                } catch (e) {}
+                } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
             }
         }
         local cam = LookPoint(VIEW_NAME, at, h);      // (mouse look turns it)
@@ -231,7 +231,7 @@
     function StartBelt(eye, guard)
     {
         local cam = Object.BeginCreate(Object.Named("Marker"));
-        try { Object.SetName(cam, VIEW_NAME); } catch (e) {}
+        try { Object.SetName(cam, VIEW_NAME); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         Object.Teleport(cam, Object.Position(guard), Object.Facing(guard));
         Object.EndCreate(cam);
         local l = 0;
@@ -240,7 +240,7 @@
             LinkTools.LinkSetData(l, "Type", 0);
             LinkTools.LinkSetData(l, "rel pos", vector(BELT_VIEW[0], -BELT_VIEW[1], BELT_VIEW[2]));
             LinkTools.LinkSetData(l, "rel rot", vector(0, 0, 0));
-        } catch (e) { Log("couldn't ride on guard " + guard + ": " + e); Object.Destroy(cam); return; }
+        } catch (e) { Log("ERROR: couldn't ride on guard " + guard + ": " + e); Object.Destroy(cam); return; }
         view = { eye = eye, cam = cam, from = Object.Position(player), t0 = Engine.SimTime(), attached = false, guard = guard };
         Dbg("looking from guard " + guard + "'s belt (eye " + eye + ", view " + cam + ")");
     }
@@ -250,13 +250,13 @@
     // An eye is hidden while you look through it (you'd see it in front of the view). Shown again
     // when the look ends, and whenever it could have been left hidden: after a load, when it's
     // picked up (by you or a guard) and when it lands.
-    function Show(eye) { try { if (Object.Exists(eye)) Property.Remove(eye, "RenderType"); } catch (e) {} }
+    function Show(eye) { try { if (Object.Exists(eye)) Property.Remove(eye, "RenderType"); } catch (e) { ::TPEye.Quiet(e, __WHERE__); } }
     function Stop(why)
     {
         if (view == null) return;
-        try { Camera.CameraReturn(view.cam); } catch (e) {}
+        try { Camera.CameraReturn(view.cam); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         Show(view.eye);
-        try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) {}
+        try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         if (Object.Exists(view.cam)) Object.Destroy(view.cam);
         Dbg("view back (" + why + ")");
         view = null;
@@ -278,7 +278,7 @@
     function Drunk(g)
     {
         local v = "";
-        try { v = Property.Get(g, "SpchVoice"); } catch (e) {}
+        try { v = Property.Get(g, "SpchVoice"); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         return typeof v == "string" && v.tolower().find("drunk") != null;
     }
     // Searching for or chasing someone (alert 2 or 3): he has better things to do than pick up
@@ -286,7 +286,7 @@
     function Busy(g)
     {
         local level = 0;
-        try { level = Property.Get(g, "AI_Alertness", "Level"); } catch (e) {}
+        try { level = Property.Get(g, "AI_Alertness", "Level"); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         return level >= 2;
     }
     // Has he noticed it? The game's vision makes a link from a guard to a suspicious object he
@@ -294,7 +294,7 @@
     function Noticed(g, eye)
     {
         local seen = false;
-        try { seen = Link.AnyExist(LinkTools.LinkKindNamed("AISuspiciousLink"), g, eye); } catch (e) {}
+        try { seen = Link.AnyExist(LinkTools.LinkKindNamed("AISuspiciousLink"), g, eye); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         if (!seen || Smoked(g, eye)) return false;
         if (SPOT_DIST <= 0) return true;
         local gp = Object.Position(g), ep = Object.Position(eye);
@@ -321,7 +321,7 @@
             Property.Set(eye, "SuspObj", "Is Suspicious", true);
             Property.Set(eye, "SuspObj", "Suspicious Type", "tpglasseye");
             Property.Set(eye, "SuspObj", "Minimum Light Level", SPOT_LIGHT.tofloat());
-        } catch (e) { Log("couldn't make the eye noticeable: " + e); }
+        } catch (e) { Log("ERROR: couldn't make the eye noticeable: " + e); }
     }
     // Forget who saw it before (it was picked up and thrown again).
     function Unnotice(eye)
@@ -330,7 +330,7 @@
             local kind = LinkTools.LinkKindNamed("AISuspiciousLink"), gone = [];
             foreach (l in Link.GetAll(kind, 0, eye)) gone.append(l);
             foreach (l in gone) Link.Destroy(l);
-        } catch (e) {}
+        } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
     }
     // He says something, in his own voice: raising him to the first alert level makes the game
     // play his own "Huh? Something there?" line (positional, subtitled), as any guard would. He
@@ -348,7 +348,7 @@
     {
         if (Q(QV_FETCHER) == g) Quest.Set(QV_FETCHER, 0, eQuestDataType.kQuestDataMission);
         if (!SPEAKS || g == 0 || !Object.Exists(g)) return;
-        try { AI.SetMinimumAlert(g, eAIScriptAlertLevel.kNoAlert); } catch (e) {}
+        try { AI.SetMinimumAlert(g, eAIScriptAlertLevel.kNoAlert); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
     }
     function Order(g, eye)
     {
@@ -413,8 +413,8 @@
         if (!V.attached) {
             // attach a moment after the carrier exists (things made this frame can't host the view)
             if (Engine.SimTime() - V.t0 < 50) return;
-            try { Camera.DynamicAttach(V.cam); V.attached = true; } catch (e) { Log("couldn't look: " + e); Stop("attach failed"); return; }
-            try { Property.SetSimple(V.eye, "RenderType", 1); } catch (e) {}    // don't see the eye itself
+            try { Camera.DynamicAttach(V.cam); V.attached = true; } catch (e) { Log("ERROR: couldn't look: " + e); Stop("attach failed"); return; }
+            try { Property.SetSimple(V.eye, "RenderType", 1); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }    // don't see the eye itself
             return;
         }
         if (!Object.Exists(V.eye) || HolderOf(V.eye) != V.guard) { Stop("the eye moved"); return; }
@@ -454,7 +454,7 @@
             if (InInventory(o) || IsPlaced(o)) continue;
             if (o in onGuard) { s += (s.len() ? ";" : "") + o + " g" + onGuard[o]; continue; }
             local v = vector();
-            try { Physics.GetVelocity(o, v); } catch (e) {}
+            try { Physics.GetVelocity(o, v); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
             if (v.Length() > 1.0) continue;                      // still flying or rolling
             local p = Object.Position(o);
             s += (s.len() ? ";" : "") + o + format(" %.2f %.2f %.2f", p.x, p.y, p.z);
@@ -479,7 +479,7 @@
                 local g = p[1].slice(1).tointeger();
                 if (!Object.Exists(g)) continue;
                 if (o == 0) o = StandIn(id, Object.Position(g));
-                if (o != 0 && Holder(o) != g) try { Container.Add(o, g, -1, 0); } catch (e) {}
+                if (o != 0 && Holder(o) != g) try { Container.Add(o, g, -1, 0); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
                 continue;
             }
             if (p.len() < 4) continue;
@@ -489,7 +489,7 @@
             if (h != 0) { ::TPNet.Send("TPEyeTaken", id + " " + h); continue; }   // a guard has it: again, in case it was lost
             if ((Object.Position(o) - pos).Length() > 0.5) {
                 Object.Teleport(o, pos, Object.Facing(o));
-                try { Physics.ControlCurrentPosition(o); Physics.ControlCurrentRotation(o); } catch (e) {}
+                try { Physics.ControlCurrentPosition(o); Physics.ControlCurrentRotation(o); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
             }
         }
         foreach (id, o in clone standins) {
@@ -504,11 +504,11 @@
         if (a == 0) return 0;
         local o = Object.BeginCreate(a);
         if (!o) return 0;
-        try { Object.SetName(o, STANDIN + o); } catch (e) {}
+        try { Object.SetName(o, STANDIN + o); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         Object.Teleport(o, pos, vector(0, 0, 0));
         Object.EndCreate(o);
-        try { Property.Set(o, "FrobInfo", "World Action", 0); } catch (e) {}   // the host's player can't take it
-        try { Physics.ControlCurrentPosition(o); Physics.ControlCurrentRotation(o); } catch (e) {}
+        try { Property.Set(o, "FrobInfo", "World Action", 0); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }   // the host's player can't take it
+        try { Physics.ControlCurrentPosition(o); Physics.ControlCurrentRotation(o); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         MakeNoticeable(o);
         standins[id] <- o;
         Dbg("co-op: stand-in " + o + " for the other player's eye " + id);
@@ -535,11 +535,11 @@
         foreach (eye, g in clone onGuard) {
             if (!Object.Exists(eye) || InInventory(eye) || !Object.Exists(g)) {
                 delete onGuard[eye];
-                if (Object.Exists(eye)) try { Physics.StopControlPosition(eye); Physics.StopControlRotation(eye); } catch (e) {}
+                if (Object.Exists(eye)) try { Physics.StopControlPosition(eye); Physics.StopControlRotation(eye); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
                 continue;
             }
             Object.Teleport(eye, Object.ObjectToWorld(g, vector(0.25, -0.55, -0.6)), Object.Facing(g));
-            try { Physics.SetVelocity(eye, vector(0, 0, 0)); Physics.ControlCurrentPosition(eye); Physics.ControlCurrentRotation(eye); } catch (e) {}
+            try { Physics.SetVelocity(eye, vector(0, 0, 0)); Physics.ControlCurrentPosition(eye); Physics.ControlCurrentRotation(eye); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         }
     }
 }
@@ -549,8 +549,8 @@
 //@include tp_net.nut
 ::TPEye.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[GlassEye]", ::TPConfig.Root(), "tp_glasseye.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[GlassEye]", ::TPEye, ::TPEye.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPEye.TAG + "]", ::TPConfig.Root(), "tp_glasseye.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPEye.TAG + "]", ::TPEye, ::TPEye.SETTINGS, cfg.settings);
     local T = ::TPEye;
     T.ApplyMarket();
 }
@@ -602,7 +602,7 @@ class TPGlassEyeScript extends ::TPItemScript
         if (T.view == null || T.view.eye != self) T.Show(self);   // (a guard taking it while you look: Take() stops the look)
         if (self in T.onGuard) {                    // co-op: taken back from a guard's belt
             delete T.onGuard[self];
-            try { Physics.StopControlPosition(self); Physics.StopControlRotation(self); } catch (e) {}
+            try { Physics.StopControlPosition(self); Physics.StopControlRotation(self); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         }
         T.Unnotice(self);
         T.SyncLook();
@@ -621,6 +621,7 @@ class TPEyeCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPEye.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPEye.player = self;
             if (!::TPEye.EnsureArchetypes()) ::TPEye.Log("ERROR: archetypes missing - is tp_glasseye.dml loaded?");
@@ -629,15 +630,16 @@ class TPEyeCtl extends SqRootScript
     }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         local T = ::TPEye;
         T.player = self;
         // a saved game: never resume inside the eye's view; find eyes that are out
-        try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) {}
+        try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         T.view = null;
         T.fetch = null; T.ignore = {}; T.eyes = {}; T.eyesScanned = false;
         T.standins = {}; T.onGuard = {};
         local old = Object.Named(T.VIEW_NAME);
-        if (old != 0) try { Object.Destroy(old); } catch (e) {}
+        if (old != 0) try { Object.Destroy(old); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         local uneasy = T.Q(T.QV_FETCHER);              // saved while a guard walked to the eye
         if (uneasy != 0) T.Settle(uneasy);
         foreach (o in T.Eyes()) T.Show(o);            // saved mid-look (lying out or on a belt): show it again
@@ -666,6 +668,6 @@ class TPEyeNet extends SqRootScript
     function OnTPEyeTaken() { try { ::TPEye.NetTaken(message().data); } catch (e) { ::TPEye.Log("ERROR (co-op eye taken): " + e); } }
 }
 
-try { ::TPEye.EnsureArchetypes(); } catch (e) {}
+try { ::TPEye.EnsureArchetypes(); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
 ::TPEye.Log("Glass Eye v" + ::TPEye.VERSION + " loaded");
 if (!::TPEye.ENABLED) ::TPEye.Log("switched off in the settings file");

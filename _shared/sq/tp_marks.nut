@@ -74,7 +74,7 @@ if (!("TPMarks" in getroottable())) {
         {
             if (!::TPCommon.Awake(o)) return 4;
             local lv = 0;
-            try { lv = Property.Get(o, "AI_Alertness", "Level"); } catch (e) {}
+            try { lv = Property.Get(o, "AI_Alertness", "Level"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
             return (lv >= 3) ? 3 : ((lv < 0) ? 0 : lv);
         }
         COLOURS = [[150, 200, 235], [235, 210, 90], [240, 150, 50], [235, 70, 55], [120, 120, 120]]
@@ -86,14 +86,14 @@ if (!("TPMarks" in getroottable())) {
             local P = (name in pools) ? pools[name] : null;
             if (P == null) {
                 local bm = -1;
-                try { bm = DarkOverlay.GetBitmap(name, "intrface\\"); } catch (e) {}
+                try { bm = DarkOverlay.GetBitmap(name, "intrface\\"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
                 P = { bm = bm, layers = [], used = 0 };
                 pools[name] <- P;
             }
             if (P.bm < 0) return -1;
             if (P.used < P.layers.len()) return P.layers[P.used++];
             local h = -1;
-            try { h = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, P.bm, true); } catch (e) {}
+            try { h = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, P.bm, true); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
             if (h < 0) return -1;
             P.layers.append(h);
             P.used++;
@@ -114,8 +114,8 @@ if (!("TPMarks" in getroottable())) {
         function Free()
         {
             foreach (P in pools) {
-                foreach (h in P.layers) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) {}
-                if (P.bm >= 0) try { DarkOverlay.FlushBitmap(P.bm); } catch (e) {}
+                foreach (h in P.layers) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+                if (P.bm >= 0) try { DarkOverlay.FlushBitmap(P.bm); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
             }
             pools = {};
             artOK = null;
@@ -130,7 +130,7 @@ if (!("TPMarks" in getroottable())) {
             try {
                 local hit = vector(), obj = object(), me = Object.Named("Player");
                 clear = Engine.ObjRaycast(Camera.GetPosition(), w, hit, obj, 0, 0, me, m.obj) == 0;
-            } catch (e) {}
+            } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
             m.clear = clear;
             return clear;
         }
@@ -139,7 +139,7 @@ if (!("TPMarks" in getroottable())) {
         function Canvas()
         {
             local cw = 853, ch = 480;
-            try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
+            try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
             return [cw, ch];
         }
         // how strong a mark is now (0..1): fade in, slow fade at the end, distance, range
@@ -170,7 +170,7 @@ if (!("TPMarks" in getroottable())) {
                 local f = Strength(m, now, dist);
                 if (f <= 0.01) continue;
                 local x = int_ref(), y = int_ref(), on = false;
-                try { on = DarkOverlay.WorldToScreen(w, x, y); } catch (e) {}
+                try { on = DarkOverlay.WorldToScreen(w, x, y); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
                 local pulse = (now - m.pulse < 700) ? 1.0 - (now - m.pulse) / 700.0 : 0.0;
                 if (on) {
                     local k2 = (dist - NEAR) / (FAR - NEAR);
@@ -185,7 +185,7 @@ if (!("TPMarks" in getroottable())) {
                 }
                 if (!POINTERS) continue;
                 local cc = vector(1, 0, 0);
-                try { cc = Camera.WorldToCamera(w); } catch (e) {}
+                try { cc = Camera.WorldToCamera(w); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
                 local ang = atan2(-cc.z, -cc.y);                   // screen: +x right (= -left), +y down (= -up)
                 if (cc.x < 0 && fabs(cc.y) < 0.01 && fabs(cc.z) < 0.01) ang = PI / 2;
                 local rx = cw / 2 - EDGE, ry = ch / 2 - ((sin(ang) > 0) ? EDGE_BOTTOM : EDGE);
@@ -235,11 +235,11 @@ if (!("TPMarks" in getroottable())) {
                 local f = Strength(m, now, (w - Camera.GetPosition()).Length());
                 DarkOverlay.SetTextColor((col[0] * f).tointeger(), (col[1] * f).tointeger(), (col[2] * f).tointeger());
                 local x = int_ref(), y = int_ref(), on = false;
-                try { on = DarkOverlay.WorldToScreen(w, x, y); } catch (e) {}
+                try { on = DarkOverlay.WorldToScreen(w, x, y); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
                 if (on) { Diamond(x.tointeger(), y.tointeger(), 9); continue; }
                 if (!POINTERS) continue;
                 local c = vector(1, 0, 0);
-                try { c = Camera.WorldToCamera(w); } catch (e) {}
+                try { c = Camera.WorldToCamera(w); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
                 local ang = atan2(-c.z, -c.y);
                 if (c.x < 0 && fabs(c.y) < 0.01 && fabs(c.z) < 0.01) ang = PI / 2;
                 local rx = cw / 2 - EDGE, ry = ch / 2 - ((sin(ang) > 0) ? EDGE_BOTTOM : EDGE);
@@ -254,7 +254,7 @@ if (!("TPMarks" in getroottable())) {
             Plan();
             foreach (t in texts) {
                 local sw = int_ref(), sh = int_ref();
-                try { DarkOverlay.GetStringSize(t[0], sw, sh); } catch (e) {}
+                try { DarkOverlay.GetStringSize(t[0], sw, sh); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
                 local col = t[3], f = t[4];
                 DarkOverlay.SetTextColor((col[0] * f).tointeger(), (col[1] * f).tointeger(), (col[2] * f).tointeger());
                 DarkOverlay.DrawString(t[0], t[1] - sw.tointeger() / 2, t[2]);
@@ -264,7 +264,7 @@ if (!("TPMarks" in getroottable())) {
         {
             if (artOK == null) {           // the pictures there? (one try per run)
                 local bm = -1;
-                try { bm = DarkOverlay.GetBitmap(ART + "s0", "intrface\\"); } catch (e) {}
+                try { bm = DarkOverlay.GetBitmap(ART + "s0", "intrface\\"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
                 artOK = bm >= 0;
                 if (bm >= 0) { pools[ART + "s0"] <- { bm = bm, layers = [], used = 0 }; }
                 else { print("[Marks] marker pictures not found: plain markers"); }
@@ -277,8 +277,8 @@ if (!("TPMarks" in getroottable())) {
 
     ::TPMarksOverlay <- class extends IDarkOverlayHandler
     {
-        function DrawHUD() { try { ::TPMarks.DrawHUD(); } catch (e) {} }
-        function DrawTOverlay() { try { ::TPMarks.DrawTOverlay(); } catch (e) {} }
+        function DrawHUD() { try { ::TPMarks.DrawHUD(); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); } }
+        function DrawTOverlay() { try { ::TPMarks.DrawTOverlay(); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); } }
     };
     ::g_TPMarksOverlay <- ::TPMarksOverlay();
     DarkOverlay.AddHandler(::g_TPMarksOverlay);

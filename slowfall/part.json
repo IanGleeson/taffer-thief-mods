@@ -1,6 +1,6 @@
 {
 	"title": "Slow-Fall Potion",
 	"author": "Taffer",
-	"version": "1.2.1",
+	"version": "1.2.2",
 	"description": "A pale, cloudy draught with a grey feather tied at the neck, working as Thief II's does. Drink it and for five seconds gravity is halved and you walk at half speed; drunk in mid-fall, it checks the fall. A long drop can still hurt. A small feather by the light gem shows while it works and fades over its last two seconds. Its settings file sets how long it lasts, the gravity and the speeds. Sold in the shop from Lord Bafford's Manor (150 gold). With Weapon Wheel+ it gets a slot on the action wheels."
 }

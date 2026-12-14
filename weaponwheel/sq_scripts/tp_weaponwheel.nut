@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.2.0
+//  Weapon Wheel+  v1.2.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -28,7 +28,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.2.0"
+    VERSION = "1.2.1"
     TAG     = "WeaponWheel"   // log prefix
     ENABLED = true            // false: the game's own wheels (this mod takes no keys and draws nothing)
 
@@ -172,7 +172,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     function Canvas()
     {
         local w = int_ref(), h = int_ref();
-        try { Engine.GetCanvasSize(w, h); return [w.tointeger(), h.tointeger()]; } catch (e) {}
+        try { Engine.GetCanvasSize(w, h); return [w.tointeger(), h.tointeger()]; } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
         return [853, 480];
     }
 
@@ -266,10 +266,10 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
                 local arch = Object.GetName(Object.Archetype(o));
                 if (arch.tolower() in claimed) continue;
                 local t = -1;
-                try { t = Property.Get(o, "InvType"); } catch (e) {}
+                try { t = Property.Get(o, "InvType"); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
                 if (t == 2) continue;                                // a weapon
                 local model = "";
-                try { model = Property.Get(o, "ModelName"); } catch (e) {}
+                try { model = Property.Get(o, "ModelName"); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
                 if (typeof model != "string") model = "";
                 local label = ObjText(o, "objnames", "GameName");
                 defs.append({ key = "m_" + model.tolower(), arch = arch, obj = o,
@@ -293,7 +293,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     function ObjText(o, table, prop)
     {
         local s = "";
-        try { s = Data.GetObjString(o, table); } catch (e) {}
+        try { s = Data.GetObjString(o, table); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
         if (typeof s == "string" && s != "" && s.find("_") == null) return StripCost(s);   // shop descriptions end with a price
         try {
             local g = Property.Get(o, prop);
@@ -301,7 +301,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
                 local q = g.find("\""), r = (q != null) ? g.find("\"", q + 1) : null;
                 if (r != null) return StripCost(g.slice(q + 1, r));
             }
-        } catch (e) {}
+        } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
         return "";
     }
 
@@ -322,13 +322,13 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     function Load(name)
     {
         local bm = -1;
-        try { bm = DarkOverlay.GetBitmap(name, "intrface\\"); } catch (e) {}
+        try { bm = DarkOverlay.GetBitmap(name, "intrface\\"); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
         return bm;
     }
     // (A picture loaded twice by name is one bitmap: the pointer's and the first revolve frame's
     // pictures are also what layers were made from. Those stay until the layers go.)
-    function Flush(bm) { if (bm >= 0 && layerBms.find(bm) == null) try { DarkOverlay.FlushBitmap(bm); } catch (e) {} }
-    function Free(h) { if (h >= 0) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) {} }
+    function Flush(bm) { if (bm >= 0 && layerBms.find(bm) == null) try { DarkOverlay.FlushBitmap(bm); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } }
+    function Free(h) { if (h >= 0) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } }
 
     // A layer made from a picture file (its bitmap is kept as long as the layer).
     function MakeLayer(name)
@@ -336,7 +336,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local bm = Load(name);
         if (bm < 0) return -1;
         local h = -1;
-        try { h = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, bm, true); } catch (e) {}
+        try { h = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, bm, true); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
         if (h < 0) { Flush(bm); return -1; }
         layerBms.append(bm);
         return h;
@@ -466,7 +466,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     lastFacing = null
     openView = null     // camera facing when the wheel opened
     rawLook = [0.0, 0.0]
-    function Facing() { try { local f = Camera.GetFacing(); return [f.z, f.y]; } catch (e) {} return null; }
+    function Facing() { try { local f = Camera.GetFacing(); return [f.z, f.y]; } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } return null; }
     function AngleDiff(a, b) { local d = a - b; while (d > 180.0) d -= 360.0; while (d < -180.0) d += 360.0; return d; }
     // Turn the player back to the heading they had when the wheel opened. (Measured:
     // Object.Teleport restores the heading exactly; the up/down look angle can't be
@@ -475,7 +475,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     {
         if (openView == null || player == 0) return;
         try { Object.Teleport(player, Object.Position(player), vector(0, openView.y, openView.z), 0); }
-        catch (e) { Log("couldn't turn back: " + e); }
+        catch (e) { Log("ERROR: couldn't turn back: " + e); }
         openView = null;
     }
     invertY = 1.0
@@ -511,7 +511,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
             local obj = ("obj" in d) ? d.obj : 0;
             if (obj == 0) foreach (k in Arches(d)) if (k.tolower() in inv.have) { obj = inv.have[k.tolower()]; break; }
             local count = -1;
-            if (obj > 0) try { if (Property.Possessed(obj, "StackCount")) count = Property.Get(obj, "StackCount"); } catch (e) {}
+            if (obj > 0) try { if (Property.Possessed(obj, "StackCount")) count = Property.Get(obj, "StackCount"); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
             slots.append({ def = d, obj = obj, count = count, bm = -1,
                            x = cx + sin(a) * RADIUS, y = cy - cos(a) * RADIUS });
         }
@@ -535,7 +535,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         if (INPUT == "look") { ReadInvert(); try { local f = Camera.GetFacing(); openView = vector(f.x, f.y, f.z); } catch (e) { openView = null; } }
         else {
             try { if (!ShockGame.MouseCursor()) { ShockGame.ToggleCursor(); toggledCursor = true; } }
-            catch (e) { Log("cursor mode failed: " + e); }
+            catch (e) { Log("ERROR: cursor mode failed: " + e); }
         }
         if (!loggedOnce) {
             loggedOnce = true;
@@ -567,7 +567,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         sel = -1;
         ReleasePictures();             // item pictures only exist while the wheel is open
         if (INPUT == "look") RestoreView();
-        if (toggledCursor) { try { ShockGame.ToggleCursor(); } catch (e) {} toggledCursor = false; }
+        if (toggledCursor) { try { ShockGame.ToggleCursor(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } toggledCursor = false; }
     }
 
     // ---- Per frame -----------------------------------------------------------------
@@ -615,7 +615,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     {
         local w = int_ref(), h = int_ref();
         local tw = str.len() * 6, th = 12;
-        try { DarkOverlay.GetStringSize(str, w, h); tw = w.tointeger(); th = h.tointeger(); } catch (e) {}
+        try { DarkOverlay.GetStringSize(str, w, h); tw = w.tointeger(); th = h.tointeger(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
         DarkOverlay.SetTextColor(col[0], col[1], col[2]);
         DarkOverlay.DrawString(str, (x - tw / 2).tointeger(), (y - th / 2).tointeger());
         return th;
@@ -624,7 +624,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     function Width(str)
     {
         local w = int_ref(), h = int_ref();
-        try { DarkOverlay.GetStringSize(str, w, h); return w.tointeger(); } catch (e) {}
+        try { DarkOverlay.GetStringSize(str, w, h); return w.tointeger(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
         return str.len() * 6;
     }
 
@@ -880,23 +880,23 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 //@include tp_common.nut
 ::TPWheel.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[WeaponWheel]", ::TPConfig.Root(), "tp_weaponwheel.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[WeaponWheel]", ::TPWheel, ::TPWheel.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPWheel.TAG + "]", ::TPConfig.Root(), "tp_weaponwheel.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPWheel.TAG + "]", ::TPWheel, ::TPWheel.SETTINGS, cfg.settings);
     local T = ::TPWheel;
     if (T.INPUT != "cursor" && T.INPUT != "look") {
-        print("[WeaponWheel] settings: \"selectWith\" must be \"cursor\" or \"look\" - using \"cursor\"");
+        print("[" + ::TPWheel.TAG + "] settings: \"selectWith\" must be \"cursor\" or \"look\" - using \"cursor\"");
         T.INPUT = "cursor";
     }
     foreach (k in ["COL_LABEL", "COL_HI", "COL_DIM", "COL_DESC"]) {
         local c = T[k];
-        if (c.len() != 3) { print("[WeaponWheel] settings: colours are [red, green, blue], 0-255"); T[k] = [214, 208, 196]; }
+        if (c.len() != 3) { print("[" + ::TPWheel.TAG + "] settings: colours are [red, green, blue], 0-255"); T[k] = [214, 208, 196]; }
         else T[k] = [c[0].tointeger(), c[1].tointeger(), c[2].tointeger()];
     }
     if (("CFG_KEYS" in T) && T.CFG_KEYS.len() > 0) {   // ["z", "x", "v"]: weapons, tools, items ([] = the game's keys)
         local k = T.CFG_KEYS, codes = [];
         if (k.len() == 3) foreach (c in k) if (typeof c == "string" && T.KeyCode(c.tolower()) != null) codes.append(T.KeyCode(c.tolower()));
         if (codes.len() != 3 || codes[0] == codes[1] || codes[0] == codes[2] || codes[1] == codes[2])
-            print("[WeaponWheel] settings: \"keys\" needs three different single letters or digits, e.g. [\"z\", \"x\", \"v\"] - the game's own keys are used");
+            print("[" + ::TPWheel.TAG + "] settings: \"keys\" needs three different single letters or digits, e.g. [\"z\", \"x\", \"v\"] - the game's own keys are used");
         else T.KEYS_SET = codes;
     }
     T.SetKeys();
@@ -928,19 +928,19 @@ class TPWheelOverlay extends IDarkOverlayHandler
             // First frame after a (re)load: if a wheel was open when the scripts restarted,
             // its cursor mode may still be on - nothing else in Thief uses it in play.
             cursorChecked = true;
-            try { if (!::TPWheel.open && ShockGame.MouseCursor()) ShockGame.ToggleCursor(); } catch (e) {}
+            try { if (!::TPWheel.open && ShockGame.MouseCursor()) ShockGame.ToggleCursor(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
         }
         if (!::TPWheel.open) return;
         try {
             ::TPWheel.UpdateSelection();
             ::TPWheel.DrawPlain();
             ::TPWheel.DrawText();
-        } catch (e) { ::TPWheel.Log("draw error: " + e); ::TPWheel.Close(false); }
+        } catch (e) { ::TPWheel.Log("ERROR (draw): " + e); ::TPWheel.Close(false); }
     }
     function DrawTOverlay()
     {
-        if (!::TPWheel.open) { try { ::TPWheel.DrawHidden(); } catch (e) {} return; }
-        try { ::TPWheel.UpdateLayers(); ::TPWheel.DrawLayers(); } catch (e) { ::TPWheel.Log("layer draw error: " + e); }
+        if (!::TPWheel.open) { try { ::TPWheel.DrawHidden(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } return; }
+        try { ::TPWheel.UpdateLayers(); ::TPWheel.DrawLayers(); } catch (e) { ::TPWheel.Log("ERROR (layer draw): " + e); }
     }
     function IsMouseOver(x, y) { ::TPWheel.mouse = [x, y]; return ::TPWheel.open; }
     function HandleKey(ch, keycode) { return ::TPWheel.OnKey(ch, keycode); }
@@ -952,15 +952,16 @@ class TPWheelCtl extends SqRootScript
     constructor()        { ::TPWheel.player = self; }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPWheel.player = self;
         try { ::TPWheel.SetKeys(); } catch (e) { ::TPWheel.Log("ERROR reading the keys: " + e); }   // the controls may have changed
     }
     // Mission ending or a save being loaded: close a wheel that's open (cursor mode), and give
     // back its layers and pictures now (they outlive the scripts).
-    function OnEndScript()   { try { ::TPWheel.Close(false); } catch (e) {} try { ::TPWheel.DestroyAll(); } catch (e) {} }
+    function OnEndScript()   { try { ::TPWheel.Close(false); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } try { ::TPWheel.DestroyAll(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } }
 }
 
-if ("g_TPWheelOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPWheelOverlay); } catch (e) {} }
+if ("g_TPWheelOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPWheelOverlay); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } }
 ::g_TPWheelOverlay <- TPWheelOverlay();
 if (::TPWheel.ENABLED) DarkOverlay.AddHandler(::g_TPWheelOverlay);   // (switched off: not a key or a picture of ours)
 ::TPWheel.Log("Weapon Wheel+ v" + ::TPWheel.VERSION + " loaded");

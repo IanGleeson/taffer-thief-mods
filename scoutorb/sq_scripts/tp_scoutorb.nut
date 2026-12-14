@@ -1,5 +1,5 @@
 // ============================================================================
-//  Scouting Orb  v1.1.2
+//  Scouting Orb  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A ball of smoky glass in a brass cage. Use it and you throw it, and your
@@ -23,8 +23,8 @@
 
 ::TPOrb <- {
 
-    VERSION = "1.1.2"
-    TAG     = "ScoutOrb"   // log prefix
+    VERSION = "1.1.3"
+    TAG     = "ScoutingOrb"   // log prefix
     ENABLED = true         // false: this part is switched off (settings file)
 
     // ---- settings file (config/tp_scoutorb.json; a copy in Saved Games overrides it) ----
@@ -79,17 +79,17 @@
         Property.SetSimple(a, "ModelName", MODEL);
         SetShopProps(a);                   // name, description (with its price) and price
         Property.SetSimple(a, "CombineType", "TPScoutOrb");
-        try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) {}
-        try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) {}
+        try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
+        try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         // a ball: the Mine's body, a Flash Bomb's bounce, and no sound guards hear when it lands
         local mine = Object.Named("Mine"), fb = Object.Named("Flashbomb");
         foreach (pair in [["PhysType", mine], ["PhysDims", mine], ["PhysAttr", fb]]) {
             try { if (pair[1] != 0 && Property.Possessed(pair[1], pair[0])) Property.CopyFrom(a, pair[0], pair[1]); }
             catch (e) { Dbg("copy " + pair[0] + " failed: " + e); }
         }
-        try { Property.Set(a, "PhysAttr", "Elasticity", 0.35); } catch (e) {}
+        try { Property.Set(a, "PhysAttr", "Elasticity", 0.35); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         Property.SetSimple(a, "Class Tags", "Material Flesh");
-        Dbg("archetype " + ARCH + " [" + a + "] configured");
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -102,14 +102,14 @@
         local p = player;
         if (p == 0 || !Object.Exists(p)) p = Object.Named("Player");
         if (p == 0) return;
-        if (("TPEye" in getroottable()) && ::TPEye.view != null) try { ::TPEye.Stop("a scouting orb was thrown"); } catch (e) {}
+        if (("TPEye" in getroottable()) && ::TPEye.view != null) try { ::TPEye.Stop("a scouting orb was thrown"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         local cp = Camera.GetPosition(), f = Camera.GetFacing();
         local h = f.z * PI / 180.0, pt = f.y * PI / 180.0;
         local dir = vector(cos(pt) * cos(h), cos(pt) * sin(h), -sin(pt));
         local at = vector(cp.x + dir.x * 1.2, cp.y + dir.y * 1.2, cp.z + dir.z * 1.2 - 0.3), hit = vector();
-        try { if (Engine.PortalRaycast(cp, at, hit)) at = vector(cp.x + dir.x * 0.3, cp.y + dir.y * 0.3, cp.z - 0.3); } catch (e) {}
+        try { if (Engine.PortalRaycast(cp, at, hit)) at = vector(cp.x + dir.x * 0.3, cp.y + dir.y * 0.3, cp.z - 0.3); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         local n = 1;
-        try { n = Property.Get(stack, "StackCount"); } catch (e) {}
+        try { n = Property.Get(stack, "StackCount"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         // always a new orb (one taken out of the inventory by a script stays without its physics, hanging
         // in the air: co-op run t2c1); the stack loses one, or goes
         local o = Object.BeginCreate(Object.Named(ARCH));
@@ -117,10 +117,10 @@
         Object.EndCreate(o);
         if (n > 1) Property.SetSimple(stack, "StackCount", n - 1);
         try { Physics.SetVelocity(o, vector(dir.x * THROW_SPEED, dir.y * THROW_SPEED, dir.z * THROW_SPEED + 2.0)); } catch (e) { Dbg("throw: " + e); }
-        try { Physics.ControlCurrentRotation(o); } catch (e) {}          // no spinning: the view stays level
+        try { Physics.ControlCurrentRotation(o); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }          // no spinning: the view stays level
         // the view rides a point just above the orb (the engine carries it along every frame)
         local rider = Object.BeginCreate(Object.Named("Marker"));
-        try { Object.SetName(rider, VIEW_NAME + "_Ride"); } catch (e) {}
+        try { Object.SetName(rider, VIEW_NAME + "_Ride"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         Object.Teleport(rider, vector(at.x, at.y, at.z + EYE_HEIGHT), vector(0, 0, f.z));
         Object.EndCreate(rider);
         try {
@@ -136,16 +136,16 @@
     }
 
     // ---- The view ---------------------------------------------------------------------
-    function Show(o) { try { if (Object.Exists(o)) Property.Remove(o, "RenderType"); } catch (e) {} }
+    function Show(o) { try { if (Object.Exists(o)) Property.Remove(o, "RenderType"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); } }
     function Stop(why)
     {
         if (view == null) return;
         local V = view;
         view = null;
-        try { Camera.CameraReturn(V.cam != 0 ? V.cam : V.rider); } catch (e) {}
-        try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) {}
+        try { Camera.CameraReturn(V.cam != 0 ? V.cam : V.rider); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
+        try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         Show(V.orb);
-        try { if (Object.Exists(V.orb)) Physics.StopControlRotation(V.orb); } catch (e) {}
+        try { if (Object.Exists(V.orb)) Physics.StopControlRotation(V.orb); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         foreach (o in [V.cam, V.rider]) if (o != 0 && Object.Exists(o)) Object.Destroy(o);
         Dbg("view back (" + why + ")");
     }
@@ -155,7 +155,7 @@
     {
         local p = Object.Position(V.orb), hit = vector();
         local at = vector(p.x, p.y, p.z + EYE_HEIGHT);
-        try { if (Engine.PortalRaycast(vector(p.x, p.y, p.z + 0.05), at, hit)) at = vector(p.x, p.y, hit.z - 0.1); } catch (e) {}
+        try { if (Engine.PortalRaycast(vector(p.x, p.y, p.z + 0.05), at, hit)) at = vector(p.x, p.y, hit.z - 0.1); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         for (local k = 0; k < 8; k++) {
             local a = k * PI / 4, to = vector(at.x + cos(a) * CLEAR, at.y + sin(a) * CLEAR, at.z);
             try {
@@ -163,7 +163,7 @@
                     local d = sqrt((hit.x - at.x) * (hit.x - at.x) + (hit.y - at.y) * (hit.y - at.y));
                     at = vector(at.x - cos(a) * (CLEAR - d), at.y - sin(a) * (CLEAR - d), at.z);
                 }
-            } catch (e) {}
+            } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         }
         local cam = LookPoint(VIEW_NAME, at, Camera.GetFacing().z);   // (mouse look turns it)
         V.cam = cam;
@@ -179,8 +179,8 @@
         if (!Object.Exists(V.orb) || Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, V.orb)) { Stop("the orb is gone"); return false; }
         if (!V.attached) {
             if (now - V.t0 < 50) return true;              // (things made this frame can't host the view)
-            try { Camera.DynamicAttach(V.rider); } catch (e) { Log("couldn't look: " + e); Stop("attach failed"); return false; }
-            try { Property.SetSimple(V.orb, "RenderType", 1); } catch (e) {}   // don't see the orb itself
+            try { Camera.DynamicAttach(V.rider); } catch (e) { Log("ERROR: couldn't look: " + e); Stop("attach failed"); return false; }
+            try { Property.SetSimple(V.orb, "RenderType", 1); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }   // don't see the orb itself
             V.attached = true;
             V.from <- Object.Position(player);
             return true;
@@ -188,14 +188,14 @@
         if (!("camAt" in V) && !Camera.IsRemote()) { Stop("you pressed use"); return false; }   // the game brought the view back
         if ("camAt" in V) {                                // moving the view onto its resting point
             if (now - V.camAt >= 50) {
-                try { Camera.DynamicAttach(V.cam); } catch (e) {}
+                try { Camera.DynamicAttach(V.cam); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
                 delete V.camAt;
                 if (Object.Exists(V.rider)) Object.Destroy(V.rider);
                 V.rider = 0;
             }
         } else if (V.cam == 0) {
             local v = vector();
-            try { Physics.GetVelocity(V.orb, v); } catch (e) {}
+            try { Physics.GetVelocity(V.orb, v); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
             V.rest = (v.Length() < 0.5) ? V.rest + 1 : 0;
             if (V.rest >= 6) Rest(V);
         } else LimitPitch(V.cam, PITCH_MAX);
@@ -211,8 +211,8 @@
     lensLayer = -1
     function LensFree()
     {
-        if (lensLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(lensLayer); } catch (e) {}
-        if (lensBm >= 0) try { DarkOverlay.FlushBitmap(lensBm); } catch (e) {}
+        if (lensLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(lensLayer); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
+        if (lensBm >= 0) try { DarkOverlay.FlushBitmap(lensBm); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         lensLayer = -1; lensBm = -1;
     }
     function LensDraw()
@@ -223,10 +223,10 @@
             try { lensBm = DarkOverlay.GetBitmap(LENS_PIC, "intrface\\"); } catch (e) { lensBm = -1; }
             if (lensBm < 0) { Log("lens picture " + LENS_PIC + " not found"); lensBm = -2; return; }
             try { lensLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, lensBm, true); } catch (e) { lensLayer = -1; }
-            if (lensLayer < 0) { try { DarkOverlay.FlushBitmap(lensBm); } catch (e) {} lensBm = -2; return; }
+            if (lensLayer < 0) { try { DarkOverlay.FlushBitmap(lensBm); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); } lensBm = -2; return; }
         }
         local cw = 853, ch = 480;
-        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) {}
+        try { local w = int_ref(), h = int_ref(); Engine.GetCanvasSize(w, h); cw = w.tointeger(); ch = h.tointeger(); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         DarkOverlay.UpdateTOverlaySize(lensLayer, cw, ch);
         DarkOverlay.UpdateTOverlayPosition(lensLayer, 0, 0);
         DarkOverlay.UpdateTOverlayAlpha(lensLayer, on ? 255 : 0);
@@ -238,8 +238,8 @@
 //@include tp_common.nut
 ::TPOrb.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[ScoutOrb]", ::TPConfig.Root(), "tp_scoutorb.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[ScoutOrb]", ::TPOrb, ::TPOrb.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPOrb.TAG + "]", ::TPConfig.Root(), "tp_scoutorb.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPOrb.TAG + "]", ::TPOrb, ::TPOrb.SETTINGS, cfg.settings);
     ::TPOrb.ApplyMarket();
 }
 
@@ -260,33 +260,34 @@ class TPOrbCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPOrb.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPOrb.player = self;
             if (!::TPOrb.EnsureArchetype()) ::TPOrb.Log("ERROR: archetype " + ::TPOrb.ARCH + " missing - is tp_scoutorb.dml loaded?");
             ::TPOrb.StockRegular();
         } catch (e) { ::TPOrb.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPOrb.player = self; }
+    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPOrb.player = self; }
     // the view doesn't survive the scripts (a saved game being loaded, the mission ending)
-    function OnEndScript() { try { ::TPOrb.Stop("scripts ending"); } catch (e) {} ::TPOrb.LensFree(); }
+    function OnEndScript() { try { ::TPOrb.Stop("scripts ending"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); } ::TPOrb.LensFree(); }
     function OnTPOrbWatch() { SetOneShotTimer("TPOrbTick", ::TPOrb.TICK); }
     function OnTimer()
     {
         if (message().name != "TPOrbTick") return;
         local more = false;
-        try { more = ::TPOrb.Tick(); } catch (e) { ::TPOrb.Log("ERROR: " + e); try { ::TPOrb.Stop("error"); } catch (e2) {} }
+        try { more = ::TPOrb.Tick(); } catch (e) { ::TPOrb.Log("ERROR: " + e); try { ::TPOrb.Stop("error"); } catch (e2) { ::TPOrb.Quiet(e2, __WHERE__); } }
         if (more) SetOneShotTimer("TPOrbTick", ::TPOrb.TICK);
     }
 }
 
 class TPOrbOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPOrb.LensDraw(); } catch (e) {} }
+    function DrawTOverlay() { try { ::TPOrb.LensDraw(); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); } }
 }
-if ("g_TPOrbOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPOrbOverlay); } catch (e) {} }
+if ("g_TPOrbOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPOrbOverlay); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); } }
 ::g_TPOrbOverlay <- TPOrbOverlay();
 DarkOverlay.AddHandler(::g_TPOrbOverlay);
 
-try { ::TPOrb.EnsureArchetype(); } catch (e) {}
+try { ::TPOrb.EnsureArchetype(); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
 ::TPOrb.Log("Scouting Orb v" + ::TPOrb.VERSION + " loaded");
 if (!::TPOrb.ENABLED) ::TPOrb.Log("switched off in the settings file");

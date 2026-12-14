@@ -1,5 +1,5 @@
 // ============================================================================
-//  Smoke Bombs  v1.0.5
+//  Smoke Bombs  v1.0.6
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A thrown bomb that rolls to a stop and bursts into a smoke cloud for 10
@@ -16,7 +16,7 @@
 
 ::TPSmoke <- {
 
-    VERSION = "1.0.5"
+    VERSION = "1.0.6"
     TAG     = "SmokeBombs"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -207,7 +207,7 @@
             try { SetP(o, "ParticleGroup", k, v); }
             catch (e) { Log("ERROR setting smoke field '" + k + "': " + e); }
         }
-        Dbg("smoke effect configured: " + FX_COUNT + " particles x " + EMITTERS.len() + " positions, " + LAYERS + " emitters each");
+        DbgOnce("effect", "smoke effect configured: " + FX_COUNT + " particles x " + EMITTERS.len() + " positions, " + LAYERS + " emitters each");
     }
 
     // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
@@ -386,10 +386,10 @@
 
     function VisReport(tag)
     {
-        if (!(DEBUG || Dev("debug"))) return;
+        if (!DebugOn()) return;
         local line = "player visibility " + tag + ":";
         foreach (f in ["Level", "Light rating", "Movement rating", "Exposure rating"]) {
-            try { line += " " + f + "=" + Property.Get(player, "AI_Visibility", f); } catch (e) {}
+            try { line += " " + f + "=" + Property.Get(player, "AI_Visibility", f); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }
         }
         Dbg(line);
     }
@@ -402,7 +402,7 @@
         if (hidden != null) return;
         local had = Property.Possessed(player, "AI_VisCtrl");
         local v = {};
-        if (had) foreach (f in HIDE_FIELDS) try { v[f] <- Property.Get(player, "AI_VisCtrl", f); } catch (e) {}
+        if (had) foreach (f in HIDE_FIELDS) try { v[f] <- Property.Get(player, "AI_VisCtrl", f); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }
         hidden = { had = had, v = v };
         VisReport("before smoke");
         if (!had) Property.Add(player, "AI_VisCtrl");
@@ -413,7 +413,7 @@
     function UnhidePlayer()
     {
         if (hidden == null) return;
-        if (hidden.had) { foreach (f, val in hidden.v) try { Property.Set(player, "AI_VisCtrl", f, val); } catch (e) {} }
+        if (hidden.had) { foreach (f, val in hidden.v) try { Property.Set(player, "AI_VisCtrl", f, val); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); } }
         else Property.Remove(player, "AI_VisCtrl");
         hidden = null;
         Dbg("player left the smoke");
@@ -431,7 +431,7 @@
     function InView(ap, p)
     {
         local hit = vector();
-        try { return !Engine.PortalRaycast(vector(ap.x, ap.y, ap.z + 1.0), p, hit); } catch (e) {}
+        try { return !Engine.PortalRaycast(vector(ap.x, ap.y, ap.z + 1.0), p, hit); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }
         return true;
     }
 
@@ -448,7 +448,7 @@
             return;
         }
         StartCloud(pos, PUFF_ARCH, 0, false);
-        if (player > 0) try { script.SendMessage(player, "TPSmokePersist"); } catch (e) {}
+        if (player > 0) try { script.SendMessage(player, "TPSmokePersist"); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }
         Dbg("the other player's smoke bomb burst (no bomb here)");
     }
 
@@ -560,8 +560,8 @@
 //@include tp_net.nut
 ::TPSmoke.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[SmokeBombs]", ::TPConfig.Root(), "tp_smokebombs.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[SmokeBombs]", ::TPSmoke, ::TPSmoke.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPSmoke.TAG + "]", ::TPConfig.Root(), "tp_smokebombs.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPSmoke.TAG + "]", ::TPSmoke, ::TPSmoke.SETTINGS, cfg.settings);
     local T = ::TPSmoke;
     T.ApplyMarket();
     // the visible cloud follows the size settings (made for radius 4, height 7)
@@ -603,8 +603,8 @@ class TPSmokeBombScript extends ::TPItemScript
         SetData("boom", 1);
         // The spent bomb stays (as the smoke's source) until the cloud clears,
         // but can't be picked up and thrown again.
-        try { Property.Set(self, "FrobInfo", "World Action", 8); } catch (e) {}   // 8 = Ignore (no pick-up)
-        try { Property.SetSimple(self, "BlockFrob", true); } catch (e) {}
+        try { Property.Set(self, "FrobInfo", "World Action", 8); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }   // 8 = Ignore (no pick-up)
+        try { Property.SetSimple(self, "BlockFrob", true); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }
         local pos = Object.Position(self);
         try { ::TPSmoke.StartCloud(pos, ::TPSmoke.PuffFor(self), self, snap); }
         catch (e) { ::TPSmoke.Log("ERROR starting cloud: " + e); Object.Destroy(self); return; }
@@ -613,14 +613,14 @@ class TPSmokeBombScript extends ::TPItemScript
             ::TPNet.SendEvent(this, "TPSmokeBurst", self + " " + Engine.SimTime() + " " + ::TPNet.VecText(pos) + (snap ? " 1" : " 0"));
         // save the new cloud with the player now, not at the next tick (a quicksave in
         // between would otherwise keep smoke that never clears)
-        if (::TPSmoke.player > 0) try { SendMessage(::TPSmoke.player, "TPSmokePersist"); } catch (e) {}
+        if (::TPSmoke.player > 0) try { SendMessage(::TPSmoke.player, "TPSmokePersist"); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }
     }
     // co-op: the thrower's copy says where its bomb burst (see TPSmokeNet)
     function OnTPSmokeBurstAt()
     {
         if (IsDataSet("boom")) return;
         local p = ::TPNet.Words(message().data), pos = ::TPNet.Vec(p, 0);
-        try { Object.Teleport(self, pos, Object.Facing(self)); Physics.SetVelocity(self, vector(0, 0, 0)); } catch (e) {}
+        try { Object.Teleport(self, pos, Object.Facing(self)); Physics.SetVelocity(self, vector(0, 0, 0)); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }
         Burst(p.len() > 3 && p[3] == "1");
     }
     function OnTimer()
@@ -650,6 +650,7 @@ class TPSmokeCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPSmoke.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPSmoke.player = self;
             if (!::TPSmoke.EnsureArchetypes()) ::TPSmoke.Log("ERROR: archetypes missing - is tp_smokebombs.dml loaded?");
@@ -659,6 +660,7 @@ class TPSmokeCtl extends SqRootScript
 
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPSmoke.player = self;
         ::TPSmoke.Deserialize(IsDataSet("clouds") ? GetData("clouds") : null,
                               IsDataSet("blinded") ? GetData("blinded") : null,
@@ -698,6 +700,6 @@ class TPSmokeNet extends SqRootScript
     function OnTPSmokeBurst() { try { ::TPSmoke.NetBurst(this, message().data); } catch (e) { ::TPSmoke.Log("ERROR (co-op burst): " + e); } }
 }
 
-try { ::TPSmoke.EnsureArchetypes(); } catch (e) {}
+try { ::TPSmoke.EnsureArchetypes(); } catch (e) { ::TPSmoke.Quiet(e, __WHERE__); }
 ::TPSmoke.Log("Smoke Bombs v" + ::TPSmoke.VERSION + " loaded");
 if (!::TPSmoke.ENABLED) ::TPSmoke.Log("switched off in the settings file");

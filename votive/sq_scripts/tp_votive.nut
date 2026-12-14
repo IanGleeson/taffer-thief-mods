@@ -1,5 +1,5 @@
 // ============================================================================
-//  Votive Candle  v1.0.1
+//  Votive Candle  v1.0.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A short church candle in a brass cup, blessed for a vigil. Use it to set it
@@ -26,8 +26,8 @@
 
 ::TPVotive <- {
 
-    VERSION = "1.0.1"
-    TAG     = "Votive"   // log prefix
+    VERSION = "1.0.2"
+    TAG     = "VotiveCandle"   // log prefix
     ENABLED = true       // false: this part is switched off (settings file)
 
     // ---- settings file (config/tp_votive.json; a copy in Saved Games overrides it) ----
@@ -99,8 +99,8 @@
         Property.SetSimple(a, "CombineType", "TPVotive");
         try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
         try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        try { Property.Set(lit, "FrobInfo", "World Action", 0); } catch (e) {}   // a lit one stays where it is
-        Dbg("archetypes " + ARCH + " [" + a + "], " + LIT_ARCH + " [" + lit + "] configured");
+        try { Property.Set(lit, "FrobInfo", "World Action", 0); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }   // a lit one stays where it is
+        DbgOnce("archetype", "archetypes " + ARCH + " [" + a + "], " + LIT_ARCH + " [" + lit + "] configured");
         return true;
     }
 
@@ -114,10 +114,10 @@
         foreach (d in [2.5, 1.8, 1.2]) {
             local x = cp.x + cos(h) * d, y = cp.y + sin(h) * d, hit = vector();
             local blocked = false;
-            try { blocked = Engine.PortalRaycast(cp, vector(x, y, cp.z), hit); } catch (e) {}
+            try { blocked = Engine.PortalRaycast(cp, vector(x, y, cp.z), hit); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
             if (blocked) continue;                                      // a wall
             local floor = false;
-            try { floor = Engine.PortalRaycast(vector(x, y, cp.z), vector(x, y, cp.z - 8.0), hit); } catch (e) {}
+            try { floor = Engine.PortalRaycast(vector(x, y, cp.z), vector(x, y, cp.z - 8.0), hit); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
             if (floor) return vector(x, y, hit.z);
         }
         return null;
@@ -165,7 +165,7 @@
     function Hold(o)
     {
         local id = o.tointeger(), n = Q("tp_vth_" + id);
-        if (n == 0 && TeamHold(o, TEAM_BIT)) try { AI.ClearAlertness(o); } catch (e) {}
+        if (n == 0 && TeamHold(o, TEAM_BIT)) try { AI.ClearAlertness(o); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
         SetMission("tp_vth_" + id, n + 1);
     }
     function Release(id)
@@ -181,7 +181,7 @@
         local dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z;
         if (dx * dx + dy * dy > r * r || fabs(dz) > 7.0) return false;
         local hit = vector(), blocked = false;
-        try { blocked = Engine.PortalRaycast(p + vector(0, 0, WICK + 0.3), vector(q.x, q.y, q.z + 1.0), hit); } catch (e) {}
+        try { blocked = Engine.PortalRaycast(p + vector(0, 0, WICK + 0.3), vector(q.x, q.y, q.z + 1.0), hit); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
         return !blocked;                    // not through a wall
     }
     // A spot further off, the way the undead already is from the candle.
@@ -200,8 +200,8 @@
 //@include tp_net.nut
 ::TPVotive.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[Votive]", ::TPConfig.Root(), "tp_votive.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[Votive]", ::TPVotive, ::TPVotive.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPVotive.TAG + "]", ::TPConfig.Root(), "tp_votive.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPVotive.TAG + "]", ::TPVotive, ::TPVotive.SETTINGS, cfg.settings);
     ::TPVotive.ApplyMarket();
 }
 
@@ -221,11 +221,11 @@ class TPVotiveCandle extends ::TPItemScript
             local c = T.Spot(p);
             if (c == null) { T.Say("There's no room to set it down here."); return; }
             local h = Camera.GetFacing().z, lit = T.Light(c, h);
-            if (T.LIGHT_SOUND != "") try { Sound.PlaySchemaAtObject(lit, Object.Named(T.LIGHT_SOUND), lit); } catch (e) {}
+            if (T.LIGHT_SOUND != "") try { Sound.PlaySchemaAtObject(lit, Object.Named(T.LIGHT_SOUND), lit); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
             if (::TPNet.On() && p != 0)                   // co-op: the other player's game lights one too
                 SendMessage(p, "TPVotiveNetOut", format("%.3f %.3f %.3f %.1f %d %d", c.x, c.y, c.z, h, lit.tointeger(), Engine.SimTime()));
             local n = 1;
-            try { n = Property.Get(self, "StackCount"); } catch (e) {}
+            try { n = Property.Get(self, "StackCount"); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
             if (n > 1) Property.SetSimple(self, "StackCount", n - 1);
             else Object.Destroy(self);
             T.Dbg("set down lit: " + lit + " at " + c.x + "," + c.y + "," + c.z);
@@ -308,7 +308,7 @@ class TPVotiveLitScript extends SqRootScript
                     local acc = ((id in burn) ? burn[id] : 0.0) + T.BURN * step;
                     if (acc >= 1.0) { Damage.Damage(o, self, acc.tointeger(), lb); acc -= acc.tointeger(); }
                     burn[id] <- acc;
-                    try { ActReact.Stimulate(o, lb, 200.0, self); } catch (e) {}
+                    try { ActReact.Stimulate(o, lb, 200.0, self); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
                 }
                 if (!T.TURN_BACK) continue;
                 local mk = (id in held) ? held[id] : 0;
@@ -321,7 +321,7 @@ class TPVotiveLitScript extends SqRootScript
                 }
                 if (Object.Exists(mk)) {
                     Object.Teleport(mk, T.AwaySpot(self, o), vector(0, 0, 0));
-                    try { AI.MakeGotoObjLoc(o, mk, eAIScriptSpeed.kFast, eAIActionPriority.kHighPriorityAction); } catch (e) {}
+                    try { AI.MakeGotoObjLoc(o, mk, eAIScriptSpeed.kFast, eAIActionPriority.kHighPriorityAction); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
                 }
             } else if ((id in held) && !T.Inside(self, o, T.RADIUS + T.CLEAR)) {
                 Let(id, held[id]); delete held[id]; changed = true;
@@ -339,13 +339,14 @@ class TPVotiveCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPVotive.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPVotive.player = self;
             if (!::TPVotive.EnsureArchetype()) ::TPVotive.Log("ERROR: archetype " + ::TPVotive.ARCH + " missing - is tp_votive.dml loaded?");
             ::TPVotive.StockRegular();
         } catch (e) { ::TPVotive.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPVotive.player = self; }
+    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPVotive.player = self; }
     // co-op: a candle we set down, to the other player's game (TPVotiveNet; SendEvent's repeats below)
     function OnTPVotiveNetOut() { ::TPNet.SendEvent(this, "TPVotiveNet", message().data); }
     function OnTimer() { local m = message(); if (m.name == "TPVotiveNet") ::TPNet.Send(m.name, m.data); }
@@ -366,6 +367,6 @@ class TPVotiveNetRecv extends SqRootScript
     }
 }
 
-try { ::TPVotive.EnsureArchetype(); } catch (e) {}
+try { ::TPVotive.EnsureArchetype(); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
 ::TPVotive.Log("Votive Candle v" + ::TPVotive.VERSION + " loaded");
 if (!::TPVotive.ENABLED) ::TPVotive.Log("switched off in the settings file");

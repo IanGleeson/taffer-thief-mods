@@ -1,5 +1,5 @@
 // ============================================================================
-//  Black Market  v1.4.1
+//  Black Market  v1.4.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Each mission's shop gets a few extra, randomly rolled offers with
@@ -20,7 +20,7 @@
 
 ::TPMarket <- {
 
-    VERSION = "1.4.1"
+    VERSION = "1.4.2"
     TAG     = "BlackMarket"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -80,8 +80,8 @@
     function LabelOffer(obj, arch, e, price, normal, lucky)
     {
         local key = "", dkey = "";
-        try { key  = Property.Get(arch, "GameName"); } catch (ex) {}
-        try { dkey = Property.Get(arch, "GameDesc"); } catch (ex) {}
+        try { key  = Property.Get(arch, "GameName"); } catch (ex) { ::TPMarket.Quiet(ex, __WHERE__); }
+        try { dkey = Property.Get(arch, "GameDesc"); } catch (ex) { ::TPMarket.Quiet(ex, __WHERE__); }
 
         local name = GameText("objnames", key, e.name);
         local desc = StripCost(GameText("objdescs", dkey, e.desc));   // vanilla descriptions end in "Cost: N"
@@ -93,7 +93,7 @@
         try {
             Property.SetSimple(obj, "GameName", "@tpbm: \"" + shownName + "\"");
             Property.SetSimple(obj, "GameDesc", "@tpbm: \"" + shownDesc + "\"");
-        } catch (ex) { Log("Could not label offer " + obj + ": " + ex); }
+        } catch (ex) { Log("ERROR: couldn't label offer " + obj + ": " + ex); }
         return shownName;
     }
 
@@ -142,7 +142,7 @@
             local an = ArchName(o);
             if (an.find(SLOT) != 0) continue;
             local n = 1, a = Q(QV_SLOT + an.slice(SLOT.len()));
-            try { if (Property.Possessed(o, "StackCount")) n = Property.Get(o, "StackCount"); } catch (e) {}
+            try { if (Property.Possessed(o, "StackCount")) n = Property.Get(o, "StackCount"); } catch (e) { ::TPMarket.Quiet(e, __WHERE__); }
             Object.Destroy(o);
             if (a >= 0 || Object.GetName(a) == "") { Log("ERROR: bought " + an + " but don't know what it stood for"); continue; }
             local stacks = Property.Possessed(a, "StackCount");
@@ -158,7 +158,7 @@
     function StockBlackMarket()
     {
         if (!ENABLED) return;
-        Dbg("controller running");
+        DbgOnce("controller", "controller running");
         if (Q(QV_BM) == 1) return;                     // stocked already (or a save load)
 
         // The campaign's random seed. Restarting a mission rolls campaign values back to
@@ -234,7 +234,7 @@
             try {
                 local arch = Object.Named(e.arch);
                 local normal = e.price;
-                try { if (Property.Possessed(arch, "SalePrice")) normal = Property.Get(arch, "SalePrice"); } catch (ex) {}
+                try { if (Property.Possessed(arch, "SalePrice")) normal = Property.Get(arch, "SalePrice"); } catch (ex) { ::TPMarket.Quiet(ex, __WHERE__); }
                 local price = ((normal * pct / 100) + 2) / 5 * 5;
                 if (price < 5) price = 5;
                 if (e.cheaper && price >= normal) price = (normal - 1) / 5 * 5;   // rounding mustn't undo the discount
@@ -247,9 +247,9 @@
                     if (!Property.Possessed(arch, "StackCount")) stack = 1;   // the real item doesn't stack
                     obj = Object.Create(Object.Named(SLOT + slot));
                     Object.SetName(obj, "TP_BM_" + (i + 1));
-                    try { Property.SetSimple(obj, "ModelName", Property.Get(arch, "ModelName")); } catch (ex) {}
+                    try { Property.SetSimple(obj, "ModelName", Property.Get(arch, "ModelName")); } catch (ex) { ::TPMarket.Quiet(ex, __WHERE__); }
                     // the shop draws weapons (arrows, darts) lying flat and items standing: copy the kind
-                    try { Property.SetSimple(obj, "InvType", Property.Get(arch, "InvType")); } catch (ex) {}
+                    try { Property.SetSimple(obj, "InvType", Property.Get(arch, "InvType")); } catch (ex) { ::TPMarket.Quiet(ex, __WHERE__); }
                     Property.SetSimple(obj, "StackCount", stack);
                     Property.SetSimple(obj, "SalePrice", price);
                     local shown = LabelOffer(obj, arch, e, price, normal, i == lucky);
@@ -279,9 +279,9 @@
 //@include tp_net.nut
 ::TPMarket.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[BlackMarket]", ::TPConfig.Root(), "tp_blackmarket.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[BlackMarket]", ::TPMarket, ::TPMarket.SETTINGS, cfg.settings);
-    local T = ::TPMarket, tag = "[BlackMarket]";
+    local cfg = ::TPConfig.Load("[" + ::TPMarket.TAG + "]", ::TPConfig.Root(), "tp_blackmarket.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPMarket.TAG + "]", ::TPMarket, ::TPMarket.SETTINGS, cfg.settings);
+    local T = ::TPMarket, tag = "[" + ::TPMarket.TAG + "]";
     if (T.BM_MAX_OFFERS < T.BM_MIN_OFFERS) T.BM_MAX_OFFERS = T.BM_MIN_OFFERS;
     if (T.BM_PRICE_MAX_PCT < T.BM_PRICE_MIN_PCT) T.BM_PRICE_MAX_PCT = T.BM_PRICE_MIN_PCT;
     if (T.DISC_MAX_PCT < T.DISC_MIN_PCT) T.DISC_MAX_PCT = T.DISC_MIN_PCT;
@@ -316,6 +316,7 @@ class TPMarketCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPMarket.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         // Runs after the mission loads, before the shop opens. Shop Goods sets the regular shop
         // first (if its own script hasn't yet), so the offers see what the shop sells.
         try { if ("TPShop" in getroottable()) ::TPShop.Prepare(); }
@@ -329,6 +330,7 @@ class TPMarketCtl extends SqRootScript
     // player's own scripts are starting re-enters them).
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         SetOneShotTimer("TPMarketSwap", 0.05);
         // co-op: the host sends its campaign seed every 10 s (see TPMarketNet)
         if (::TPNet.On() && ::TPNet.Host()) {

@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Purse  v1.4.2
+//  Persistent Purse  v1.4.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Shop cash you don't spend is carried into the next mission's shop, added
@@ -14,8 +14,8 @@
 
 ::TPPurse <- {
 
-    VERSION = "1.4.2"
-    TAG     = "ThiefPurse"   // log prefix
+    VERSION = "1.4.3"
+    TAG     = "PersistentPurse"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
     // ---- settings file (config/tp_purse.json; a copy in Saved Games overrides it) ----
@@ -56,7 +56,7 @@
             }
             return;
         }
-        Dbg("controller running on " + player);
+        DbgOnce("controller", "controller running on " + player);
         if (store != 0) SetMission(QV_HASSHOP, 1);
         GiveCarryOver(store, player);
         Fence(store);
@@ -93,7 +93,7 @@
         Property.Set(p, "Loot", "Gold", carry);
         Property.Set(p, "Loot", "Gems", 0);
         Property.Set(p, "Loot", "Art", 0);
-        try { Property.SetSimple(p, "GameName", "@LOOT: \"Gold: " + carry + "\nGems: 0\nGoods: 0\""); } catch (e) {}
+        try { Property.SetSimple(p, "GameName", "@LOOT: \"Gold: " + carry + "\nGems: 0\nGoods: 0\""); } catch (e) { ::TPPurse.Quiet(e, __WHERE__); }
         PutIn(p, target);
         Log("Gave saved gold: " + carry + "g (obj " + p + " -> " + target + ")");
 
@@ -139,7 +139,7 @@
             if (tz == 0 || Object.Named(name) != 0) return;
             local l = Object.Create(tz);
             Object.SetName(l, name);
-            try { Property.SetSimple(l, "ModelName", Property.Get(Object.Named("Purse"), "ModelName")); } catch (e) {}
+            try { Property.SetSimple(l, "ModelName", Property.Get(Object.Named("Purse"), "ModelName")); } catch (e) { ::TPPurse.Quiet(e, __WHERE__); }
             Property.SetSimple(l, "GameName", "@tpp: \"" + title + "\"");
             Property.SetSimple(l, "GameDesc", "@tpp: \"" + desc + "\"");
             PutIn(l, target);
@@ -180,8 +180,8 @@
 //@include tp_common.nut
 ::TPPurse.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[ThiefPurse]", ::TPConfig.Root(), "tp_purse.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[ThiefPurse]", ::TPPurse, ::TPPurse.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPPurse.TAG + "]", ::TPConfig.Root(), "tp_purse.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPPurse.TAG + "]", ::TPPurse, ::TPPurse.SETTINGS, cfg.settings);
 }
 
 // Attached to Garrett by dbmods/tp_purse.dml (metaproperty TP_PurseMP).
@@ -189,6 +189,7 @@ class TPPurseCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPPurse.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         // Runs after the mission loads (before the shop) and again when gameplay starts.
         try { ::TPPurse.PreShop(self); }
         catch (e) { ::TPPurse.Log("ERROR in PreShop: " + e); }
@@ -199,7 +200,7 @@ class TPPurseCtl extends SqRootScript
         try { ::TPPurse.RecordLeftover(); }
         catch (e) { ::TPPurse.Log("ERROR in RecordLeftover: " + e); }
     }
-    function OnBeginScript() { Rec(); SetOneShotTimer("TPPurseRec", 1.0); }   // delay in SECONDS
+    function OnBeginScript() { ::TPCommon.MissionLine(); Rec(); SetOneShotTimer("TPPurseRec", 1.0); }   // delay in SECONDS
     function OnSim()         { if (message().starting) Rec(); }
     function OnTimer()       { if (message().name == "TPPurseRec") Rec(); }
 }

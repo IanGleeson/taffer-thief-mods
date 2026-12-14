@@ -1,5 +1,5 @@
 // ============================================================================
-//  Map Fragments  v1.1.0
+//  Map Fragments  v1.1.1
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The maps you get before a job often leave whole areas out ("INSIDE ?",
@@ -17,7 +17,7 @@
 
 ::TPMapFrag <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "MapFragments"   // log prefix
     ENABLED = true
 
@@ -107,7 +107,7 @@
 
     function IsFanMission()
     {
-        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) { ::TPMapFrag.Quiet(e, __WHERE__); }
         return false;
     }
     // This mission's fragment (null in a fan mission: its missN files aren't the original missions).
@@ -184,7 +184,7 @@
         local o = Object.Create(Object.Named(ARCH));
         Object.SetName(o, "TP_MapScrap_Shop");
         PutIn(o, store);
-        Log("shop stocked: map fragment for " + MissionKey() + " @ " + PRICE + "g");
+        Log("Shop stocked: map fragment for " + MissionKey() + " @ " + PRICE + "g");
     }
 
     // ---- the scrap in the level ------------------------------------------------
@@ -199,7 +199,7 @@
         // only sees the level, not furniture); "floor" = drop straight down onto the floor below z.
         local s = f.spot, top = vector(s[0], s[1], s[2] + 1.0), hit = vector();
         local inside = false;
-        try { inside = Engine.PortalRaycast(top, vector(s[0], s[1], s[2] - 30.0), hit); } catch (e) {}
+        try { inside = Engine.PortalRaycast(top, vector(s[0], s[1], s[2] - 30.0), hit); } catch (e) { ::TPMapFrag.Quiet(e, __WHERE__); }
         if (!inside) { Log("WARNING: scrap spot " + s[0] + ", " + s[1] + ", " + s[2] + " is outside the level - not placed"); return; }
         local z = (s.len() > 4 && s[4] == "floor") ? hit.z : s[2];
         local o = Object.BeginCreate(Object.Named(ARCH));
@@ -219,15 +219,15 @@
 //@include tp_net.nut
 ::TPMapFrag.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[MapFragments]", ::TPConfig.Root(), "tp_mapfragments.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[MapFragments]", ::TPMapFrag, ::TPMapFrag.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPMapFrag.TAG + "]", ::TPConfig.Root(), "tp_mapfragments.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPMapFrag.TAG + "]", ::TPMapFrag, ::TPMapFrag.SETTINGS, cfg.settings);
 }
 
 
 // The scrap itself (also the shop item): reaching Garrett's inventory adds the page.
 class TPMapScrap extends SqRootScript
 {
-    function OnBeginScript() { try { ::TPMapFrag.EnsureArchetype(); } catch (e) {} }
+    function OnBeginScript() { try { ::TPMapFrag.EnsureArchetype(); } catch (e) { ::TPMapFrag.Quiet(e, __WHERE__); } }
     function OnContained()
     {
         try {
@@ -244,6 +244,7 @@ class TPMapFragCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPMapFrag.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try {
             ::TPMapFrag.player = self;
             if (!::TPMapFrag.EnsureArchetype()) ::TPMapFrag.Log("ERROR: archetype " + ::TPMapFrag.ARCH + " missing - is tp_mapfragments.dml loaded?");
@@ -252,6 +253,7 @@ class TPMapFragCtl extends SqRootScript
     }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPMapFrag.player = self;
         SetOneShotTimer("TPMapFragStart", 0.5);
     }
@@ -268,6 +270,6 @@ class TPMapFragCtl extends SqRootScript
     }
 }
 
-try { ::TPMapFrag.EnsureArchetype(); } catch (e) {}
+try { ::TPMapFrag.EnsureArchetype(); } catch (e) { ::TPMapFrag.Quiet(e, __WHERE__); }
 ::TPMapFrag.Log("Map Fragments v" + ::TPMapFrag.VERSION + " loaded");
 if (!::TPMapFrag.ENABLED) ::TPMapFrag.Log("switched off in the settings file");

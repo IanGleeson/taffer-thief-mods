@@ -29,7 +29,7 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPSh
     {
         if (("TfcNet" in getroottable()) && ("player" in ::TfcNet) && ::TfcNet.player && Object.Exists(::TfcNet.player)) return ::TfcNet.player;
         local p = 0;
-        try { p = Networking.PlayerNumToObj(Networking.MyPlayerNum()); } catch (e) {}
+        try { p = Networking.PlayerNumToObj(Networking.MyPlayerNum()); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         if (p && Object.Exists(p)) return p;
         return Object.Named("Player");
     }
@@ -38,7 +38,7 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPSh
     {
         if (!On()) return 0;
         local av = 0;
-        try { av = Networking.PlayerNumToObj((Networking.MyPlayerNum() == 1) ? 2 : 1); } catch (e) {}
+        try { av = Networking.PlayerNumToObj((Networking.MyPlayerNum() == 1) ? 2 : 1); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         return (av && Object.Exists(av)) ? av : 0;
     }
 
@@ -68,7 +68,7 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPSh
     function SendEvent(script, msg, data)
     {
         if (!Send(msg, data)) return;
-        try { script.SetOneShotTimer(msg, 0.5, data + ""); script.SetOneShotTimer(msg, 1.5, data + ""); } catch (e) {}
+        try { script.SetOneShotTimer(msg, 0.5, data + ""); script.SetOneShotTimer(msg, 1.5, data + ""); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
     }
     // true the first time an event arrives, false for its repeats
     function Fresh(key)

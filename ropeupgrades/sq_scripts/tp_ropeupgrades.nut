@@ -1,5 +1,5 @@
 // ============================================================================
-//  Rope Upgrades  v1.1.2
+//  Rope Upgrades  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A one-time upgrade, bought in the shop and kept for the campaign:
@@ -12,7 +12,7 @@
 
 ::TPRopes <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "RopeUpgrades"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -58,7 +58,7 @@
         foreach (u in UPGRADES) {
             local a = Object.Named(u.arch);
             if (a == 0) return false;
-            try { Property.CopyFrom(a, "ModelName", model); } catch (e) {}
+            try { Property.CopyFrom(a, "ModelName", model); } catch (e) { ::TPRopes.Quiet(e, __WHERE__); }
             Property.SetSimple(a, "SalePrice", u.price);
             Property.SetSimple(a, "GameName", "@tp: \"" + u.name + "\"");
             Property.SetSimple(a, "GameDesc", "@tp: \"" + u.desc + "  Cost: " + u.price + "\"");
@@ -73,7 +73,7 @@
         local rope = Object.Named("RopeArrowRope");
         if (rope == 0) return;
         local now = null;
-        try { now = Property.Get(rope, "PhysRope", "Desired Length").tofloat(); } catch (e) {}
+        try { now = Property.Get(rope, "PhysRope", "Desired Length").tofloat(); } catch (e) { ::TPRopes.Quiet(e, __WHERE__); }
         if (now != null && fabs(now - len) < 0.01) return;
         Property.Set(rope, "PhysRope", "Desired Length", len);
         Dbg("RopeArrowRope desired length -> " + len);
@@ -132,7 +132,7 @@
     function OwnLen()
     {
         local rope = Object.Named("RopeArrowRope");
-        try { return Property.Get(rope, "PhysRope", "Desired Length").tofloat(); } catch (e) {}
+        try { return Property.Get(rope, "PhysRope", "Desired Length").tofloat(); } catch (e) { ::TPRopes.Quiet(e, __WHERE__); }
         return null;
     }
     function RopeShot(arch)
@@ -162,7 +162,7 @@
             if (now - w.t0 > 8000 || (twin == 0 && now - w.t0 > 1000)) { done.append(id); continue; }
             if (twin == 0) continue;
             local v = vector();
-            try { Physics.GetVelocity(twin, v); } catch (e) {}
+            try { Physics.GetVelocity(twin, v); } catch (e) { ::TPRopes.Quiet(e, __WHERE__); }
             if (v.Length() > 1.0) continue;                  // still flying
             local tp = Object.Position(twin);
             foreach (o, _ in AllRopes()) {
@@ -172,7 +172,7 @@
                 if (partnerLen != null) try {
                     Property.Set(o, "PhysRope", "Desired Length", partnerLen);
                     Dbg("co-op: the other player's rope " + o + " hangs at their length, " + partnerLen + " ft");
-                } catch (e) { Log("co-op: couldn't set rope length: " + e); }
+                } catch (e) { Log("ERROR (co-op): couldn't set rope length: " + e); }
                 done.append(id);
                 break;
             }
@@ -184,7 +184,7 @@
     function Update(player, stock)
     {
         if (!ENABLED) { SetRopeLength(VANILLA_LENGTH); return; }
-        Dbg("controller running (stock=" + stock + ")");
+        DbgOnce("controller", "controller running (stock=" + stock + ")");
         if (!EnsureArchetypes()) { Log("ERROR: upgrade archetypes missing - is tp_ropeupgrades.dml loaded?"); return; }
         ConsumeTokens(player);
         ApplyUpgrades();
@@ -197,11 +197,11 @@
 //@include tp_net.nut
 ::TPRopes.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[RopeUpgrades]", ::TPConfig.Root(), "tp_ropeupgrades.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[RopeUpgrades]", ::TPRopes, ::TPRopes.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPRopes.TAG + "]", ::TPConfig.Root(), "tp_ropeupgrades.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPRopes.TAG + "]", ::TPRopes, ::TPRopes.SETTINGS, cfg.settings);
     local T = ::TPRopes, L = T.UPGRADES[0];        // Longer Ropes
     // bad values are reported and the defaults kept (the shared reader checks kind and range)
-    if ("CFG_LONG" in T) ::TPConfig.Apply("[RopeUpgrades] longerRopes", L, T.UPGRADE_SETTINGS, T.CFG_LONG);
+    if ("CFG_LONG" in T) ::TPConfig.Apply("[" + ::TPRopes.TAG + "] longerRopes", L, T.UPGRADE_SETTINGS, T.CFG_LONG);
     // its texts quote the rope length
     local ft = format("%d", T.LONG_LENGTH.tointeger());
     L.desc = "Longer, lighter rope for your rope arrows: they drop " + ft + " feet of rope instead of 30. Bought once, kept for the rest of the campaign.";
@@ -224,6 +224,7 @@ class TPRopesCtl extends SqRootScript
 {
     constructor()
     {
+        if (!::TPRopes.FirstOfBurst("ctor")) return;   // the engine builds this ~94 times per load: work once
         try { ::TPRopes.Update(self, true); }
         catch (e) { ::TPRopes.Log("ERROR: " + e); }
     }
@@ -234,6 +235,7 @@ class TPRopesCtl extends SqRootScript
     }
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         Tick(); SetOneShotTimer("TPRopesTick", 1.0);    // delay in SECONDS
         // co-op: our rope length to the other copy, every 5 s (one chain per load)
         if (::TPNet.On()) {
@@ -265,7 +267,7 @@ class TPRopesNet extends SqRootScript
 {
     function OnTPRopeLen()
     {
-        try { local v = (message().data + "").tofloat(); if (v >= 1.0 && v <= 500.0) ::TPRopes.partnerLen = v; } catch (e) {}
+        try { local v = (message().data + "").tofloat(); if (v >= 1.0 && v <= 500.0) ::TPRopes.partnerLen = v; } catch (e) { ::TPRopes.Quiet(e, __WHERE__); }
     }
     function OnTfcShot()
     {

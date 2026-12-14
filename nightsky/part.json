@@ -1,6 +1,6 @@
 {
 	"title": "Night Skies",
 	"author": "Taffer",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Each original mission with open sky gets a night sky of its own: a dark gradient, a moon whose phase and place change from mission to mission, a layer of cloud, and stars. Some skies change slowly as you play (clouds gather or clear, a glow on the horizon grows or fades), and over the Old Quarter lightning flickers with distant thunder. Uses the engine's own Thief 2 sky renderer. The skies, and which mission gets which, are in its settings file."
 }

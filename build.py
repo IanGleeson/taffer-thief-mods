@@ -91,18 +91,29 @@ def shared_version(sp):
     return _versions[sp]
 
 
+WHERE = '__WHERE__'
+
+
+def where(text, name):
+    """Each __WHERE__ in a script becomes "<file>:<line>" (its place in mods-src), for the log
+    lines of Quiet() (tp_common.nut), which would otherwise name a line of the built file."""
+    if WHERE not in text:
+        return text
+    return '\n'.join(line.replace(WHERE, f'"{name}:{n}"') for n, line in enumerate(text.split('\n'), 1))
+
+
 def content(ap):
     """A file's bytes; in .nut scripts, a line '//@include <name>' is replaced by
-    _shared/sq/<name> (shared code pasted into every mod that uses it)."""
+    _shared/sq/<name> (shared code pasted into every mod that uses it), and __WHERE__ as above."""
     data = open(ap, 'rb').read()
-    if not ap.endswith('.nut') or INCLUDE.encode() not in data:
+    if not ap.endswith('.nut') or (INCLUDE.encode() not in data and WHERE.encode() not in data):
         return data
     out = []
-    for line in data.decode('utf-8').split('\n'):
+    for line in where(data.decode('utf-8'), os.path.basename(ap)).split('\n'):
         if line.strip().startswith(INCLUDE):
             name = line.strip()[len(INCLUDE):].strip()
             sp = os.path.join(SRC, '_shared', 'sq', name)
-            text = open(sp, encoding='utf-8').read().rstrip('\n')
+            text = where(open(sp, encoding='utf-8').read().rstrip('\n'), name)
             out.append(text.replace('__SHARED_VERSION__', str(shared_version(sp))))
         else:
             out.append(line)
@@ -118,7 +129,7 @@ def payload(pkg):
                 done.add(rel)
                 yield rel, os.path.join(SRC, src)
         root = os.path.join(SRC, part)
-        for sub in ('sq_scripts', 'dbmods', 'bitmap', 'menu', 'intrface', 'obj', 'mesh', 'snd', 'config', 'schema', 'books', 'localization', 'guide', 'fam'):
+        for sub in ('sq_scripts', 'dbmods', 'bitmap', 'menu', 'intrface', 'obj', 'mesh', 'motions', 'snd', 'config', 'schema', 'books', 'localization', 'guide', 'fam'):
             d = os.path.join(root, sub)
             if not os.path.isdir(d):
                 continue

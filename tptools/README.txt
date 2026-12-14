@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.5.3
+TAFFER'S TOOLS  1.5.4
 =====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
@@ -624,6 +624,9 @@ For Thief: The Dark Project Remastered (Nightdive Studios), original
 campaign. Fan missions should work but haven't been tested.
 Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
-- lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [GraveDust], [BlessedOil], [Votive], [Bait], [LevelFinds].
+- lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMines], [Invisibility], [ScoutingOrb], [GraveDust], [BlessedOil], [VotiveCandle], [MeatBait], [FoundInTheLevels].
+For more detail, put a file called tp_debug.txt (it can be empty) in
+that same folder and load a mission or saved game: every one of
+Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.5.3
+by Taffer - version 1.5.4

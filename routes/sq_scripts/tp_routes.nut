@@ -1,5 +1,5 @@
 // ============================================================================
-//  Climbing Routes  v1.1.0  - settings
+//  Climbing Routes  v1.1.1  - settings
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The routes themselves are part of the rebuilt missions. This script only applies the two
@@ -17,7 +17,7 @@
 
 ::TPRoutes <- {
 
-    VERSION = "1.1.0"
+    VERSION = "1.1.1"
     TAG     = "ClimbingRoutes"
     DEBUG   = false
 
@@ -53,7 +53,7 @@
                 if (Property.Possessed(o, "FrobInfo")) Property.Remove(o, "FrobInfo");
             } else {
                 // shut, locked and not even highlighted
-                try { Door.CloseDoor(o); } catch (e) {}
+                try { Door.CloseDoor(o); } catch (e) { ::TPRoutes.Quiet(e, __WHERE__); }
                 Property.SetSimple(o, "Locked", true);
                 Property.Set(o, "FrobInfo", "World Action", 0);
             }
@@ -92,8 +92,8 @@
         foreach (o in Named("TPR_floor_")) {
             local wa = 0;
             if (v) try { wa = Property.Get(Object.Archetype(o), "FrobInfo", "World Action"); wa = (wa == null) ? 0 : wa.tointeger(); } catch (e) { wa = 0; }
-            try { Property.SetLocal(o, "Locked", "", !v); } catch (e) { try { Property.SetLocal(o, "Locked", !v); } catch (e2) {} }
-            try { Property.SetLocal(o, "FrobInfo", "World Action", wa); } catch (e) {}
+            try { Property.SetLocal(o, "Locked", "", !v); } catch (e) { try { Property.SetLocal(o, "Locked", !v); } catch (e2) { ::TPRoutes.Quiet(e2, __WHERE__); } }
+            try { Property.SetLocal(o, "FrobInfo", "World Action", wa); } catch (e) { ::TPRoutes.Quiet(e, __WHERE__); }
             n++;
         }
         Log("co-op: floor crawlspaces " + (v ? "open" : "shut") + " as the host has them (" + n + " grates)");
@@ -105,8 +105,8 @@
 //@include tp_net.nut
 ::TPRoutes.setdelegate(::TPCommon);
 {
-    local cfg = ::TPConfig.Load("[ClimbingRoutes]", ::TPConfig.Root(), "tp_routes.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[ClimbingRoutes]", ::TPRoutes, ::TPRoutes.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPRoutes.TAG + "]", ::TPConfig.Root(), "tp_routes.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPRoutes.TAG + "]", ::TPRoutes, ::TPRoutes.SETTINGS, cfg.settings);
 }
 
 // On the player (tp_routes.dml): runs when a mission starts and whenever a saved game is loaded.
@@ -114,6 +114,7 @@ class TPRoutesCtl extends SqRootScript
 {
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         if (::TPNet.On()) {      // co-op: the host applies and sends its settings, the client waits for them
             ::TPRoutes.netFloor = null;
             local chain = (IsDataSet("routesChain") ? GetData("routesChain") : 0) + 1;

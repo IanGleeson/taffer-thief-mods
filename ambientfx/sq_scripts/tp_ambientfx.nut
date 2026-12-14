@@ -1,5 +1,5 @@
 // ============================================================================
-//  Smoke and Mist  v1.0.1   (part of Taffer's Visuals)
+//  Smoke and Mist  v1.0.2   (part of Taffer's Visuals)
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Torches and braziers trail a thin column of smoke, with a few sparks
@@ -27,8 +27,8 @@
 
 ::TPAmbient <- {
 
-    VERSION = "1.0.1"
-    TAG     = "SmokeMist"
+    VERSION = "1.0.2"
+    TAG     = "SmokeAndMist"
     ENABLED = true
 
     SETTINGS = {
@@ -62,7 +62,7 @@
 
     function IsFanMission()
     {
-        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) { ::TPAmbient.Quiet(e, __WHERE__); }
         return false;
     }
     function Ours() { return ORIGINAL_MAPS.find(MapNum()) != null && !IsFanMission(); }
@@ -181,7 +181,7 @@
         foreach (l in Link.GetAll(kind, 0, fire)) {
             local fx = sLink(l).source;
             if (Object.InheritsFrom(fx, Object.Named(SMOKE)) || Object.InheritsFrom(fx, Object.Named(SPARK))) continue;
-            try { return Property.Get(fx, "ParticleGroup", "Active") ? true : false; } catch (e) {}
+            try { return Property.Get(fx, "ParticleGroup", "Active") ? true : false; } catch (e) { ::TPAmbient.Quiet(e, __WHERE__); }
         }
         return null;
     }
@@ -268,8 +268,8 @@
 //@include tp_common.nut
 ::TPAmbient.setdelegate(::TPCommon);
 {
-    local cfg = ::TPConfig.Load("[SmokeMist]", ::TPConfig.Root(), "tp_ambientfx.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[SmokeMist]", ::TPAmbient, ::TPAmbient.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPAmbient.TAG + "]", ::TPConfig.Root(), "tp_ambientfx.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPAmbient.TAG + "]", ::TPAmbient, ::TPAmbient.SETTINGS, cfg.settings);
     local T = ::TPAmbient;
     T.mistFor = {};
     foreach (m, how in T.MIST_CFG) {
@@ -291,6 +291,7 @@ class TPAmbientFXCtl extends SqRootScript
     // has finished: the guard keeps it to one pass.
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         local T = ::TPAmbient;
         if (T.busy) return;
         T.busy = true;

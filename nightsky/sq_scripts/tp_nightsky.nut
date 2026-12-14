@@ -1,5 +1,5 @@
 // ============================================================================
-//  Night Skies  v1.0.1   (part of Taffer's Visuals)
+//  Night Skies  v1.0.2   (part of Taffer's Visuals)
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Gives the original missions that have open sky a night sky of their own: a
@@ -37,7 +37,7 @@
 
 ::TPSky <- {
 
-    VERSION = "1.0.1"
+    VERSION = "1.0.2"
     TAG     = "NightSkies"   // log prefix
     ENABLED = true
 
@@ -160,7 +160,7 @@
 
     function IsFanMission()
     {
-        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) {}
+        try { local s = string(); Version.GetCurrentFM(s); return s.tostring() != ""; } catch (e) { ::TPSky.Quiet(e, __WHERE__); }
         return false;
     }
 
@@ -345,8 +345,8 @@
 //@include tp_common.nut
 ::TPSky.setdelegate(::TPCommon);   // shared helpers (Log, Dbg, MapNum, MissionPos...)
 {
-    local cfg = ::TPConfig.Load("[NightSkies]", ::TPConfig.Root(), "tp_nightsky.json");
-    if ("settings" in cfg) ::TPConfig.Apply("[NightSkies]", ::TPSky, ::TPSky.SETTINGS, cfg.settings);
+    local cfg = ::TPConfig.Load("[" + ::TPSky.TAG + "]", ::TPConfig.Root(), "tp_nightsky.json");
+    if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPSky.TAG + "]", ::TPSky, ::TPSky.SETTINGS, cfg.settings);
     local T = ::TPSky;
     T.skyFor = {};
     foreach (m, sky in T.MISSIONS_CFG) {
@@ -372,6 +372,7 @@ class TPNightSkyCtl extends SqRootScript
 {
     function OnBeginScript()
     {
+        ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         local T = ::TPSky;
         local gen = (IsDataSet("skyGen") ? GetData("skyGen") : 0) + 1;
         SetData("skyGen", gen);

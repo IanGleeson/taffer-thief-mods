@@ -1,4 +1,4 @@
-MAPS AND NOTES  1.2.4
+MAPS AND NOTES  1.2.5
 =====================
 
   Two kinds of help for the original missions, found in the levels or
@@ -155,5 +155,8 @@ campaign. Fan missions should work but haven't been tested.
 Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [MapFragments], [TreasureNotes].
+For more detail, put a file called tp_debug.txt (it can be empty) in
+that same folder and load a mission or saved game: every one of
+Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.2.4
+by Taffer - version 1.2.5
