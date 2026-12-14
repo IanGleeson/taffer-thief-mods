@@ -79,6 +79,14 @@ def rope(bg, pts, width=7):
             d.line([(x - 3, y - 2), (x + 3, y + 2)], fill=(168, 136, 92, 255), width=2)
 
 
+def shade(bg, h=110, a=215):
+    """Darken the bottom of the picture so the caption reads the same on every picture."""
+    band = Image.new('RGBA', (W, h), (0, 0, 0, 0))
+    for y in range(h):
+        ImageDraw.Draw(band).line([(0, y), (W, y)], fill=(0, 0, 0, int(a * y / h)))
+    bg.alpha_composite(band, (0, H - h))
+
+
 def caption(bg, text, sub=None):
     """The mod's name and a line under it, in the game's menu headline font."""
     font = game_font('CARLETON_HEADLINE_FONT.ttf')
@@ -138,42 +146,46 @@ def ropes(title='Rope Upgrades', sub='longer ropes for your rope arrows'):
 
 
 def wheel():
+    """The real wheel (an in-game shot, art_src/wheel_shot.png), full frame like the other screenshots.
+    The item text and HUD under the wheel (y >= 1895) are covered with the floor above, mirrored and blurred."""
     shot = Image.open(os.path.join(ART, 'wheel_shot.png')).convert('RGBA')
     sw, sh = shot.size
-    cw = int(sh * 0.92 * W / H); ch = int(sh * 0.92)
-    left = (sw - cw) // 2; top = int(sh * 0.02)
-    bg = shot.crop((left, top, left + cw, top + ch)).resize((W, H), Image.LANCZOS)
-    shade = Image.new('RGBA', (W, 80), (0, 0, 0, 0))
-    for y in range(80):
-        ImageDraw.Draw(shade).line([(0, y), (W, y)], fill=(0, 0, 0, int(200 * y / 80)))
-    bg.alpha_composite(shade, (0, H - 80))
+    cut = 1895; fh = sh - cut
+    shot.paste(shot.crop((0, cut - fh, sw, cut)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur(30)), (0, cut))
+    ch = sh; cw = int(ch * W / H)
+    left = min(sw - cw, max(0, 1918 - cw // 2))           # the wheel's centre
+    bg = shot.crop((left, 0, left + cw, ch)).resize((W, H), Image.LANCZOS)
+    shade(bg)
+    caption(bg, 'Weapon Wheel+', 'the action wheels, with room for new tools')
     return bg
 
 
 def musicbox():
     shot = Image.open(os.path.join(SRC, 'musicbox', 'art_src', 'modimage_shot.png')).convert('RGBA')
-    sw, sh = shot.size                                   # in-game: the green sofa parlour in Ramirez's house
-    ch = int(sh * 0.78); cw = int(ch * W / H)
-    left = min(sw - cw, max(0, int(sw * 0.58) - cw // 2)); top = int(sh * 0.20)
+    sw, sh = shot.size                                   # in-game: box B1, playing, in Lord Bafford's study (blue banner)
+    ch = int(sh * 0.88); cw = int(ch * W / H)            # the top 88%: the HUD is left out
+    left = min(sw - cw, max(0, int(sw * 0.50) - cw // 2)); top = 0
     bg = shot.crop((left, top, left + cw, top + ch)).resize((W, H), Image.LANCZOS)
-    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
-    for y in range(110):
-        ImageDraw.Draw(shade).line([(0, y), (W, y)], fill=(0, 0, 0, int(215 * y / 110)))
-    bg.alpha_composite(shade, (0, H - 110))
-    caption(bg, 'Music Boxes', 'fourteen old tunes in the grand houses')
+    shade(bg, 150, 240)
+    caption(bg, 'Music Boxes', 'eleven old tunes in the grand houses')
     return bg
 
 
 def tools():
     bg = background((24, 22, 22))
-    # the tools laid out: long ones across the top, the rest in a row below
-    place(bg, item('tp_sleepdart', 250, -8), 146, 62)
-    place(bg, item('tp_markdart', 250, -8), 410, 62)
-    place(bg, item('tp_flarearrow', 250, 8), 146, 118)
-    place(bg, item('tp_vinearrow', 250, 8), 410, 118)
-    for i, (k, sz) in enumerate([('tp_smokebomb', 86), ('tp_decoybell', 70), ('tp_slowfall', 92), ('tp_scoutorb', 80), ('tp_glasseye', 70)]):
-        place(bg, item(k, sz), 78 + i * 100, 205)
-    caption(bg, "Taffer's Tools", 'twelve new tools for a thief')
+    # all sixteen: the long ones across the top, the rest in two rows below
+    # (the art is drawn at 45 degrees: turned almost flat, the darts tipped down a little, the arrows up)
+    place(bg, item('tp_sleepdart', 230, -50), 146, 36)
+    place(bg, item('tp_markdart', 230, -50), 410, 36)
+    place(bg, item('tp_flarearrow', 230, -40), 146, 84)
+    place(bg, item('tp_vinearrow', 230, -40), 410, 84)
+    rows = [[('tp_smokebomb', 62), ('tp_decoybell', 52), ('tp_slowfall', 66), ('tp_scoutorb', 58), ('tp_glasseye', 50), ('tp_flare', 70)],
+            [('tp_flashmine', 60), ('tp_invispotion', 66), ('tp_gravedust', 62), ('tp_blessedoil', 66), ('tp_votive', 64), ('tp_bait', 64)]]
+    for r, row in enumerate(rows):
+        for i, (k, sz) in enumerate(row):
+            place(bg, item(k, sz), 63 + i * 86, 160 + r * 76)
+    shade(bg)
+    caption(bg, "Taffer's Tools", 'sixteen new tools for a thief')
     return bg
 
 
@@ -186,7 +198,8 @@ def economy():
     place(bg, item('m_lotpouc2', 170, -90), 170, 140, glow=(255, 200, 90))
     place(bg, item('m_coinsgol', 95, -8), 265, 200)
     place(bg, item('m_coinbig', 56, 20), 290, 255)
-    caption(bg, "Taffer's Economy", 'A persistent economy and a Black Market')
+    shade(bg)
+    caption(bg, "Taffer's Economy", 'a persistent economy and a reworked shop')
     return bg
 
 
@@ -214,10 +227,7 @@ def mapsnotes():
     pin(Image.open(os.path.join(pages, 'm7_frag_A.png')).convert('RGBA'), 290, -5, 405, 140)
     pin(note('6a'), 250, -8, 175, 215)
     pin(note('4b'), 240, 6, 390, 220)
-    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
-    for yy in range(110):
-        ImageDraw.Draw(shade).line([(0, yy), (W, yy)], fill=(0, 0, 0, int(215 * yy / 110)))
-    bg.alpha_composite(shade, (0, H - 110))
+    shade(bg)
     caption(bg, 'Maps and Notes', 'map pages and notes that point at the loot')
     return bg
 
@@ -228,10 +238,7 @@ def nightsky():
     ch = int(sh * 0.86); cw = int(ch * W / H)
     left = min(sw - cw, max(0, int(sw * 0.42) - cw // 2)); top = 0
     bg = shot.crop((left, top, left + cw, top + ch)).resize((W, H), Image.LANCZOS)
-    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
-    for y in range(110):
-        ImageDraw.Draw(shade).line([(0, y), (W, y)], fill=(0, 0, 0, int(215 * y / 110)))
-    bg.alpha_composite(shade, (0, H - 110))
+    shade(bg)
     caption(bg, "Taffer's Visuals", 'a moon and stars over the missions')
     return bg
 
@@ -242,10 +249,7 @@ def coop():
     ch = int(sh * 0.80); cw = int(ch * W / H)
     left = min(sw - cw, max(0, int(sw * 0.53) - cw // 2)); top = int(sh * 0.135)
     bg = shot.crop((left, top, left + cw, top + ch)).resize((W, H), Image.LANCZOS)
-    shade = Image.new('RGBA', (W, 110), (0, 0, 0, 0))
-    for y in range(110):
-        ImageDraw.Draw(shade).line([(0, y), (W, y)], fill=(0, 0, 0, int(215 * y / 110)))
-    bg.alpha_composite(shade, (0, H - 110))
+    shade(bg)
     caption(bg, "Taffer's Co-op", 'two thieves, one dark project')
     return bg
 

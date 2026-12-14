@@ -1,4 +1,4 @@
-TAFFER'S VISUALS  1.2.1
+TAFFER'S VISUALS  1.2.2
 =======================
 
   Changes to how the original missions look. Each part can be switched
@@ -123,4 +123,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.2.1
+by Taffer - version 1.2.2

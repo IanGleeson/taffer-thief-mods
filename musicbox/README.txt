@@ -1,4 +1,4 @@
-MUSIC BOXES  1.1.6
+MUSIC BOXES  1.1.7
 ==================
 
 WHAT IT DOES
@@ -63,4 +63,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.1.6
+by Taffer - version 1.1.7
