@@ -6,7 +6,8 @@ the co-op proxy (dxgi.dll, v14) fixes that, so with it installed local .kpf mods
 usage: python mods-src/tools/make_mod_images.py      (needs Pillow + numpy: run WITHOUT -I)
 
 Composed from the wheel art masters (weaponwheel/art_src/items/*_still.png, 512px, transparent)
-on a dark vignette, with the mod's name in the game's wheel font. Weapon Wheel+ uses a real
+on a dark vignette, with the mod's name in the game's menu headline font (Carleton Headline, read from
+base.kpf; Podkova until 14 December 2026). Weapon Wheel+ uses a real
 in-game screenshot of the wheel (art_src/wheel_shot.png).
 """
 import os
@@ -17,7 +18,14 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(SRC, 'weaponwheel', 'art_src')
-FONT = os.path.join(ART, '_work', 'Podkova-Regular.ttf')
+
+
+def game_font(name):
+    """A font from the game's own base.kpf (fonts/<name>), read in place: not copied into the repos."""
+    import io
+    import zipfile
+    with zipfile.ZipFile(os.path.join(os.path.dirname(SRC), 'base.kpf')) as z:
+        return io.BytesIO(z.read('fonts/' + name))
 W, H = 556, 384
 
 
@@ -72,14 +80,17 @@ def rope(bg, pts, width=7):
 
 
 def caption(bg, text, sub=None):
+    """The mod's name and a line under it, in the game's menu headline font."""
+    font = game_font('CARLETON_HEADLINE_FONT.ttf')
     d = ImageDraw.Draw(bg)
-    f = ImageFont.truetype(FONT, 40)
+    f = ImageFont.truetype(font, 40)
     w = d.textlength(text, font=f)
     y = H - (88 if sub else 64)
     d.text(((W - w) / 2 + 2, y + 2), text, font=f, fill=(0, 0, 0, 200))
     d.text(((W - w) / 2, y), text, font=f, fill=(236, 226, 200, 255))
     if sub:
-        fs = ImageFont.truetype(FONT, 20)
+        font.seek(0)
+        fs = ImageFont.truetype(font, 20)
         ws = d.textlength(sub, font=fs)
         d.text(((W - ws) / 2, y + 48), sub, font=fs, fill=(190, 176, 140, 255))
 
@@ -235,7 +246,7 @@ def coop():
     for y in range(110):
         ImageDraw.Draw(shade).line([(0, y), (W, y)], fill=(0, 0, 0, int(215 * y / 110)))
     bg.alpha_composite(shade, (0, H - 110))
-    caption(bg, "Taffer's Co-op", 'two thieves, one mission')
+    caption(bg, "Taffer's Co-op", 'two thieves, one dark project')
     return bg
 
 
