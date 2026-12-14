@@ -189,7 +189,7 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
     // tfcoop_cfg_<name>, listed in tfcoop_cfg.txt (line 1: when the list was last written, rewritten every
     // minute while connected). The names in it, or null when there's no live session (no list, or one too old:
     // a set left by a crash is ignored). Files that are each player's own choice aren't taken from the host.
-    PERSONAL = { ["tp_coop.json"] = 1, ["tp_weaponwheel.json"] = 1, ["tp_nightsky.json"] = 1, ["tp_ambientfx.json"] = 1 }
+    PERSONAL = { ["tp_coop.json"] = 1, ["tp_weaponwheel.json"] = 1, ["tp_nightsky.json"] = 1, ["tp_ambientfx.json"] = 1, ["tp_itemlooks.json"] = 1 }
     function CoopSet()
     {
         local t = null;

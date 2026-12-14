@@ -82,7 +82,8 @@ BUNDLE_INTRO = {
     'tpvisuals': """  Changes to how the original missions look. Each part can be switched
   off on its own (see SETTINGS).
     Night Skies      - a night sky for each mission: moon, clouds and stars
-    Smoke and Mist   - smoke from the torches, mist over the water""",
+    Smoke and Mist   - smoke from the torches, mist over the water
+    Item Looks       - the Rope Arrow with a coil of rope round its shaft""",
     'tpmapsnotes': """  Two kinds of help for the original missions, found in the levels or
   bought from your fence before a job. Each part can be switched off on its
   own (see SETTINGS).
@@ -125,7 +126,8 @@ CONFIG = {
     'routes':       ('tp_routes.json', "whether the floor-level crawlspaces can be opened and whether the\n  caches get the extra gold and tools", '"floorShortcuts": false'),
     'nightsky':     ('tp_nightsky.json', "which sky each mission gets, the skies themselves (colours,\n  moon, clouds, stars, how they change, lightning), and each of those\n  on or off", '"clouds": false'),
     'ambientfx':    ('tp_ambientfx.json', "the smoke, the sparks and the mist each on or off, how thick the\n  smoke and the mist are, and which missions get mist", '"sparks": false'),
-    'weaponwheel':  ('tp_weaponwheel.json', "the keys, how you pick items (cursor or mouse-look), the dead zone,\n  spin speed, colours, the smaller text and the 'works on' icons", '"worksOnIcons": false'),
+    'itemlooks':    ('tp_itemlooks.json', "whether the Rope Arrow has its coil of rope", '"ropeArrow": false'),
+    'weaponwheel':  ('tp_weaponwheel.json', "whether it's on (off: the game's own wheels), the keys, how you pick\n  items (cursor or mouse-look), the dead zone, spin speed, colours, the\n  smaller text and the 'works on' icons", '"worksOnIcons": false'),
 }
 
 BODY = {
@@ -238,6 +240,21 @@ KNOWN LIMITATIONS
     copies stay as they were until it is rebuilt.
   - A rope needs room to hang: on the tallest climbs the end of the rope
     hangs a few feet above the floor, so jump to catch it."""),
+'itemlooks': ("ItemLooks", """WHAT IT DOES
+  In the game the Rope Arrow is the same arrow as a broadhead. With this
+  part it carries a coil of rope round its shaft, as Weapon Wheel+ draws
+  it: in your hand, in the shop and in flight.
+
+  - It uses the remaster's own arrow model, so it needs the remaster's
+    models, which are on unless you have switched them off. Without them
+    the Rope Arrow keeps the game's plain arrow.
+  - Once it has stuck, the coil stays on the shaft while the rope hangs
+    below it.
+  - Fan missions keep their own Rope Arrow.
+  - A game saved with the coil keeps asking for its model. Before you take
+    Taffer's Visuals out, set "ropeArrow": false, then load and save each
+    game you want to go on with; in the others the Rope Arrow would have no
+    model."""),
 'blackmarket': ("BlackMarket", """WHAT IT DOES
   Before each mission a fence slips a few extra items into the shop: 3
   Black Market offers, marked "(Black Market)" with their price compared to

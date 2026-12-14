@@ -1,6 +1,7 @@
 {
 	"parts": [
 		"nightsky",
-		"ambientfx"
+		"ambientfx",
+		"itemlooks"
 	]
 }

@@ -1,4 +1,4 @@
-WEAPON WHEEL+  1.1.9
+WEAPON WHEEL+  1.2.0
 ====================
 
 WHAT IT DOES
@@ -45,8 +45,9 @@ FOR MOD AUTHORS
 
 SETTINGS
   config/tp_weaponwheel.json inside the mod holds the settings, each one explained:
-  the keys, how you pick items (cursor or mouse-look), the dead zone,
-  spin speed, colours, the smaller text and the 'works on' icons.
+  whether it's on (off: the game's own wheels), the keys, how you pick
+  items (cursor or mouse-look), the dead zone, spin speed, colours, the
+  smaller text and the 'works on' icons.
   To change any, create a text file called tp_weaponwheel.json in
     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
   holding only what you want to change, for example
@@ -76,4 +77,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [WeaponWheel].
 
-by Taffer - version 1.1.9
+by Taffer - version 1.2.0

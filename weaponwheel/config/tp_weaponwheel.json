@@ -1,6 +1,7 @@
 {
   "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"selectWith\": \"look\" } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
   "_help": {
+    "enabled": "false: the game's own action wheels, as if this mod weren't installed (it takes no keys and draws nothing).",
     "selectWith": "\"cursor\": point the mouse cursor at an item (default). \"look\": the view stays in mouse-look and you lean the mouse towards an item (the view's tilt may shift slightly).",
     "cursorDeadZone": "\"cursor\": nothing is picked while the cursor is this close to the centre (wheel units; the ring is 162 out).",
     "snapDegrees": "\"look\": pick the nearest item within this many degrees.",
@@ -20,6 +21,7 @@
     "debug": "Log details to darkscript.log."
   },
   "settings": {
+    "enabled": true,
     "selectWith": "cursor",
     "cursorDeadZone": 40,
     "snapDegrees": 30,

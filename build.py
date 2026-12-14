@@ -59,8 +59,8 @@ def bundle_of(part):
 SHARED = {
     # (menu/options_kbmbinds.rml "Select Sleep Dart/Smoke Bomb" entries: dropped - the game doesn't
     #  read menu files from mod .kpf packages; _shared/options_kbmbinds.rml kept for reference)
-    'obj/txt16/TPenv.png': ('_shared/obj/txt16/TPenv.png', ['sleepdarts', 'smokebombs', 'musicbox', 'flarearrows', 'decoybell', 'markingdarts', 'glasseye', 'slowfall', 'vinearrows', 'flares', 'flashmines', 'invisibility', 'scoutorb', 'gravedust', 'blessedoil', 'votive']),   # model materials
-    'obj/txt16/TPrim.png': ('_shared/obj/txt16/TPrim.png', ['sleepdarts', 'smokebombs', 'musicbox', 'flarearrows', 'decoybell', 'markingdarts', 'glasseye', 'slowfall', 'vinearrows', 'flares', 'flashmines', 'invisibility', 'scoutorb', 'gravedust', 'blessedoil', 'votive']),
+    'obj/txt16/TPenv.png': ('_shared/obj/txt16/TPenv.png', ['sleepdarts', 'itemlooks', 'smokebombs', 'musicbox', 'flarearrows', 'decoybell', 'markingdarts', 'glasseye', 'slowfall', 'vinearrows', 'flares', 'flashmines', 'invisibility', 'scoutorb', 'gravedust', 'blessedoil', 'votive']),   # model materials
+    'obj/txt16/TPrim.png': ('_shared/obj/txt16/TPrim.png', ['sleepdarts', 'itemlooks', 'smokebombs', 'musicbox', 'flarearrows', 'decoybell', 'markingdarts', 'glasseye', 'slowfall', 'vinearrows', 'flares', 'flashmines', 'invisibility', 'scoutorb', 'gravedust', 'blessedoil', 'votive']),
 }
 
 

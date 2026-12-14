@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.1.9
+//  Weapon Wheel+  v1.2.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -28,11 +28,13 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.1.9"
+    VERSION = "1.2.0"
     TAG     = "WeaponWheel"   // log prefix
+    ENABLED = true            // false: the game's own wheels (this mod takes no keys and draws nothing)
 
     // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
     SETTINGS = {
+        enabled           = ["ENABLED", "bool"]
         selectWith        = ["INPUT", "text"]
         cursorDeadZone    = ["CURSOR_DEAD", "num", 0, 200]
         snapDegrees       = ["SNAP_DEG", "num", 1, 180]
@@ -839,6 +841,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     function KeyCode(k) { return (k.len() == 1 && ((k[0] >= 'a' && k[0] <= 'z') || (k[0] >= '0' && k[0] <= '9'))) ? k[0] : null; }
     function SetKeys()
     {
+        if (!ENABLED) return;                               // switched off: the keys are all the game's
         if (KEYS_SET != null) {
             foreach (i, k in KEYS_SET) WHEEL_KEYS[i][0] = k;
             return;
@@ -959,5 +962,6 @@ class TPWheelCtl extends SqRootScript
 
 if ("g_TPWheelOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPWheelOverlay); } catch (e) {} }
 ::g_TPWheelOverlay <- TPWheelOverlay();
-DarkOverlay.AddHandler(::g_TPWheelOverlay);
+if (::TPWheel.ENABLED) DarkOverlay.AddHandler(::g_TPWheelOverlay);   // (switched off: not a key or a picture of ours)
 ::TPWheel.Log("Weapon Wheel+ v" + ::TPWheel.VERSION + " loaded");
+if (!::TPWheel.ENABLED) ::TPWheel.Log("switched off in the settings file: the game's own wheels");

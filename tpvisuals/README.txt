@@ -1,10 +1,11 @@
-TAFFER'S VISUALS  1.1.3
+TAFFER'S VISUALS  1.2.0
 =======================
 
   Changes to how the original missions look. Each part can be switched
   off on its own (see SETTINGS).
     Night Skies      - a night sky for each mission: moon, clouds and stars
     Smoke and Mist   - smoke from the torches, mist over the water
+    Item Looks       - the Rope Arrow with a coil of rope round its shaft
 
 --------------------------------------------------------------------------
 NIGHT SKIES
@@ -65,6 +66,25 @@ SMOKE AND MIST
     - Fan missions are left alone.
 
 --------------------------------------------------------------------------
+ITEM LOOKS
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    In the game the Rope Arrow is the same arrow as a broadhead. With this
+    part it carries a coil of rope round its shaft, as Weapon Wheel+ draws
+    it: in your hand, in the shop and in flight.
+
+    - It uses the remaster's own arrow model, so it needs the remaster's
+      models, which are on unless you have switched them off. Without them
+      the Rope Arrow keeps the game's plain arrow.
+    - Once it has stuck, the coil stays on the shaft while the rope hangs
+      below it.
+    - Fan missions keep their own Rope Arrow.
+    - A game saved with the coil keeps asking for its model. Before you take
+      Taffer's Visuals out, set "ropeArrow": false, then load and save each
+      game you want to go on with; in the others the Rope Arrow would have no
+      model.
+
+--------------------------------------------------------------------------
 
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
@@ -74,6 +94,7 @@ SETTINGS
       on or off
     tp_ambientfx.json - the smoke, the sparks and the mist each on or off, how thick the
       smoke and the mist are, and which missions get mist
+    tp_itemlooks.json - whether the Rope Arrow has its coil of rope
   To change any, create a text file with that name in
     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
   holding only what you want to change, for example
@@ -97,6 +118,6 @@ For Thief: The Dark Project Remastered (Nightdive Studios), original
 campaign. Fan missions are left as they are.
 Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
-- lines from this mod start with [NightSkies], [SmokeMist].
+- lines from this mod start with [NightSkies], [SmokeMist], [ItemLooks].
 
-by Taffer - version 1.1.3
+by Taffer - version 1.2.0

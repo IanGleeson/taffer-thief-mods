@@ -1,0 +1,13 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"ropeArrow\": false } }. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false switches this part off: every item looks as in the game.",
+    "ropeArrow": "true: the Rope Arrow has a coil of rope round its shaft. false: the game's plain arrow.",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "ropeArrow": true,
+    "debug": false
+  }
+}

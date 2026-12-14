@@ -1,0 +1,16 @@
+DML1
+
+// Item Looks: the controller script on the player (Garrett), through its own metaproperty, so it
+// doesn't use one of Garrett's 4 script slots. It puts the looks back after a saved game loads.
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_LooksMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPLooksCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_LooksMP"

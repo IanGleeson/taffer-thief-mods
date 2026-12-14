@@ -11,7 +11,7 @@ repository: [taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop)
 | Music Boxes | `tfmusic.kpf` | Eleven music boxes in the grand houses, each with its own tune |
 | Maps and Notes | `tfmaps.kpf` | A map fragment per mission and 33 treasure notes |
 | Weapon Wheel+ | `tfwheel.kpf` | Replacement action wheels that also show items added by mods, with small icons for what each one works on (people, creatures, the undead) |
-| Taffer's Visuals | `tfvis.kpf` | Night skies, torch smoke and mist over water |
+| Taffer's Visuals | `tfvis.kpf` | Night skies, torch smoke and mist over water, and a Rope Arrow with a coil of rope |
 
 ## Ways to play
 
