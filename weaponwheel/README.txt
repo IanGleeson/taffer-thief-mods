@@ -1,4 +1,4 @@
-WEAPON WHEEL+  1.1.6
+WEAPON WHEEL+  1.1.7
 ====================
 
 WHAT IT DOES
@@ -76,4 +76,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [WeaponWheel].
 
-by Taffer - version 1.1.6
+by Taffer - version 1.1.7

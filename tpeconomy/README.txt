@@ -1,10 +1,11 @@
-TAFFER'S ECONOMY  1.1.12
-========================
+TAFFER'S ECONOMY  1.2.0
+=======================
 
-  Three changes to the shop between missions:
+  Four changes to the shop between missions:
     Persistent Purse     - unspent gold carries over to the next mission
     Persistent Equipment - unused arrows, potions and tools carry over too
     Black Market         - extra, randomly rolled offers each mission
+    Shop Goods           - prices, stock and names of the game's own goods
   Each can be switched off on its own (see SETTINGS).
 
 --------------------------------------------------------------------------
@@ -73,7 +74,8 @@ BLACK MARKET
       healing potions, noisemakers and rope arrows (tier 1); flash bombs,
       holy water, fire arrows and mines (tier 2); gas arrows, speed potions
       and gas mines (tier 3). The tierFrom and tierWeights settings can hold
-      the better tiers back to later missions or make them rarer.
+      the better tiers back to later missions or make them rarer, and
+      tp_shop.json (Shop Goods) moves an item to another tier.
     - Something the regular shop already sells can be offered too, but only
       cheaper: 50% to 90% of its normal price, in a "(Black Market)" row of
       its own beside the shop's. What you buy there is in your pack as the
@@ -87,6 +89,32 @@ BLACK MARKET
     - With Taffer's Tools: offers the new tools (Sleep Darts, Smoke Bombs,
       Vine Arrows and the rest) before they reach the regular shop, and
       cheaper once the shop sells them.
+
+--------------------------------------------------------------------------
+SHOP GOODS
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    The game's own arrows, potions, bombs and mines get the settings the
+    new tools have, in tp_shop.json. For each one you can set:
+      price        - the shop price (its description shows the new one)
+      shopStack    - how many each shop has
+      shopFrom     - the first mission whose shop sells it; shops before
+                     it don't, and every shop from it on does
+      name         - shown in the shop, on the HUD and on Weapon Wheel+
+      description  - the shop's description
+      blackMarket  - its Black Market tier and how many come in an offer
+      enabled      - false: never sold, offered or found
+
+    - Anything you don't set is as in the original game: each mission's
+      shop keeps its own stock. Lord Bafford's sells only water arrows,
+      broadheads and healing potions, for instance.
+    - shopStack without shopFrom changes only the shops that already sell
+      the item (0 takes it off their shelves). With shopFrom, a shop that
+      has none of it gets shopStack of them, or a usual stock.
+    - Loading a saved game or starting a mission puts the settings into
+      effect. Take a setting out and the item is back to the original.
+    - Only the shop's stock changes: the missions' own gear and what you
+      carry keep their numbers. A new name shows on them too.
 
 --------------------------------------------------------------------------
 
@@ -136,20 +164,35 @@ WAYS TO PLAY
           }
         }
 
+  Rope from the start
+    Every shop sells rope arrows from Lord Bafford's Manor on, four at a
+    time. Lord Bafford's and Cragscleft's shops sell none in the original
+    game.
+      tp_shop.json
+        {
+          "settings": {
+            "items": { "RopeArrow": { "shopFrom": "Bafford", "shopStack": 4 } }
+          }
+        }
+
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
   setting explained:
     tp_purse.json - how much unspent gold is carried over and the fence's cut of your loot
     tp_equipment.json - how much of each item is kept, which items carry over, the optional limit for each, whether the
       mission's own gear is kept, and the missions that hold or skip them
-    tp_blackmarket.json - the number of offers, price range, deal chance, tiers and the items
-      on offer
+    tp_blackmarket.json - the number of offers, price range, deal chance and when each tier
+      can be offered
+    tp_shop.json - for each of the game's own goods: its price, how many each shop has,
+      the first mission whose shop sells it, its name and description, and
+      the Black Market's offer
   To change any, create a text file with that name in
     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\
   holding only what you want to change, for example
     { "settings": { "enabled": false } }
-  switches that part off (its items are no longer sold or offered). Or open
-  the .kpf with a zip tool and copy the whole file there to edit. Changes
+  switches that part off (Shop Goods off: the game's own goods are as in
+  the original game). Or open the .kpf with a zip tool and copy the
+  whole file there to edit. Changes
   apply the next time a mission or saved game is loaded; mistakes are
   reported in darkscript.log and skipped.
 
@@ -172,6 +215,6 @@ For Thief: The Dark Project Remastered (Nightdive Studios), original
 campaign. Fan missions should work but haven't been tested.
 Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
-- lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket].
+- lines from this mod start with [ThiefPurse], [PersistEquip], [BlackMarket], [ShopGoods].
 
-by Taffer - version 1.1.12
+by Taffer - version 1.2.0

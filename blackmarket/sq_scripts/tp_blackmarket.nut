@@ -1,13 +1,15 @@
 // ============================================================================
-//  Black Market  v1.3.0
+//  Black Market  v1.4.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Each mission's shop gets a few extra, randomly rolled offers with
 //  fluctuating prices, marked "(Black Market)". Rolls are seeded per
 //  campaign + mission, so reloading never rerolls them.
 //
-//  Other mods can add offers by registering in ::TPMarketRegistry (see the
-//  bottom of this file for the format). An item the regular shop already sells
+//  Everything it offers comes from ::TPMarketRegistry (format at the bottom
+//  of this file): the game's own goods from Shop Goods (same pack, which also
+//  sets this mission's regular shop before the offers are rolled), and
+//  Taffer's Tools. An item the regular shop already sells
 //  is only offered below its normal price (discountRegular; off = never offered
 //  then). The shop shows one row per kind of item, so such an offer is sold as a
 //  stand-in of its own kind (TP_BMSlot1..10, made to look like the item) and
@@ -18,7 +20,7 @@
 
 ::TPMarket <- {
 
-    VERSION = "1.3.1"
+    VERSION = "1.4.0"
     TAG     = "BlackMarket"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -38,7 +40,6 @@
         dealLabel        = ["BM_LABEL_DEAL", "text"]
         tierFrom         = ["CFG_TIER_FROM", "list"]
         tierWeights      = ["CFG_TIER_WEIGHT", "list"]
-        items            = ["CFG_ITEMS", "list"]
         debug            = ["DEBUG", "bool"]
     }
 
@@ -62,23 +63,6 @@
 
     BM_LABEL      = "Black Market"
     BM_LABEL_DEAL = "Black Market Deal"
-
-    // arch = archetype; price/name/desc = fallbacks if the game's data can't be read
-    BM_POOL = [
-        { arch = "Water",         tier = 1, smin = 2, smax = 4, price = 50,  name = "Water Arrow",      desc = "Douses torches and washes away blood." }
-        { arch = "EarthArrow",    tier = 1, smin = 1, smax = 2, price = 125, name = "Moss Arrow",       desc = "Grows a patch of moss on impact that muffles your footsteps." }
-        { arch = "AirPotion",     tier = 1, smin = 1, smax = 1, price = 125, name = "Breath Potion",    desc = "Gives you an extra few seconds of air underwater." }
-        { arch = "Noise",         tier = 1, smin = 1, smax = 2, price = 250, name = "Noisemaker Arrow", desc = "Makes a racket on impact, drawing guards away." }
-        { arch = "HealingPotion", tier = 1, smin = 1, smax = 1, price = 250, name = "Healing Potion",   desc = "Restores lost health." }
-        { arch = "RopeArrow",     tier = 1, smin = 1, smax = 2, price = 200, name = "Rope Arrow",       desc = "Fires a climbable rope into wood or other soft surfaces." }
-        { arch = "Flashbomb",     tier = 2, smin = 1, smax = 2, price = 200, name = "Flash Bomb",       desc = "Blinds enemies who are looking at the flash." }
-        { arch = "HolyH2O",       tier = 2, smin = 1, smax = 1, price = 200, name = "Holy Water",       desc = "Blessed water, deadly to the undead." }
-        { arch = "FireArr",       tier = 2, smin = 1, smax = 2, price = 300, name = "Fire Arrow",       desc = "Explodes on impact, damaging its target and lighting torches." }
-        { arch = "Mine",          tier = 2, smin = 1, smax = 1, price = 350, name = "Mine",             desc = "Explodes when something walks over it." }
-        { arch = "GasArrow",      tier = 3, smin = 1, smax = 1, price = 500, name = "Gas Arrow",        desc = "Bursts into a cloud of knockout gas on impact." }
-        { arch = "SpeedPotion",   tier = 3, smin = 1, smax = 1, price = 500, name = "Speed Potion",     desc = "Lets you move much faster for a short time." }
-        { arch = "GasMine",       tier = 3, smin = 1, smax = 1, price = 650, name = "Gas Mine",         desc = "Releases knockout gas when something walks over it." }
-    ]
 
     QV_SEED = "tp_seed"   // campaign: black market seed
     QV_BM   = "tp_bm"     // mission:  already stocked
@@ -142,9 +126,11 @@
     function Pool()
     {
         local pool = [];
-        foreach (e in BM_POOL) pool.append(e);
         if ("TPMarketRegistry" in getroottable())
             foreach (k, e in ::TPMarketRegistry) pool.append(e);
+        // in name order: a table's order can change as entries are replaced (Shop Goods renews
+        // its own on every load), and the same seed must always roll the same offers
+        pool.sort(@(a, b) a.arch.tolower() <=> b.arch.tolower());
         return pool;
     }
 
@@ -327,19 +313,6 @@
         T.BM_TIER_WEIGHT = a;
     }
     while (T.BM_TIER_WEIGHT.len() < T.BM_TIER_FROM.len()) T.BM_TIER_WEIGHT.append(0);
-    if ("CFG_ITEMS" in T) {                    // the vanilla items the market can offer
-        local pool = [];
-        foreach (i, it in T.CFG_ITEMS) {
-            try {
-                local smin = ("min" in it) ? it.min.tointeger() : 1;
-                pool.append({ arch = it.item, tier = ("tier" in it) ? it.tier.tointeger() : 1,
-                              smin = smin, smax = ("max" in it) ? it.max.tointeger() : smin,
-                              price = ("price" in it) ? it.price.tointeger() : 100,
-                              name = ("name" in it) ? it.name : it.item, desc = ("desc" in it) ? it.desc : "" });
-            } catch (e) { print(tag + " settings: item " + (i + 1) + " needs at least an \"item\" (archetype name) - " + e); }
-        }
-        T.BM_POOL = pool;
-    }
 }
 
 // Shared registry other mods add offers to. Entry format:
@@ -356,7 +329,10 @@ class TPMarketCtl extends SqRootScript
 {
     constructor()
     {
-        // Runs after the mission loads, before the shop opens.
+        // Runs after the mission loads, before the shop opens. Shop Goods sets the regular shop
+        // first (if its own script hasn't yet), so the offers see what the shop sells.
+        try { if ("TPShop" in getroottable()) ::TPShop.Prepare(); }
+        catch (e) { ::TPMarket.Log("ERROR (shop goods): " + e); }
         try { ::TPMarket.StockBlackMarket(); }
         catch (e) { ::TPMarket.Log("ERROR: " + e); }
     }

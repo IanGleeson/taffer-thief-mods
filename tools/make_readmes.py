@@ -89,17 +89,19 @@ BUNDLE_INTRO = {
     Map Fragments    - a hand-drawn map page for an area the mission's own
                        map leaves out
     Treasure Notes   - notes that point at hidden loot and secret ways""",
-    'tpeconomy': """  Three changes to the shop between missions:
+    'tpeconomy': """  Four changes to the shop between missions:
     Persistent Purse     - unspent gold carries over to the next mission
     Persistent Equipment - unused arrows, potions and tools carry over too
     Black Market         - extra, randomly rolled offers each mission
+    Shop Goods           - prices, stock and names of the game's own goods
   Each can be switched off on its own (see SETTINGS).""",
 }
 
 CONFIG = {
     'thiefpurse':   ('tp_purse.json', "how much unspent gold is carried over and the fence's cut of your loot", '"fenceCut": 25'),
     'persistentequip': ('tp_equipment.json', "how much of each item is kept, which items carry over, the optional limit for each, whether the\n  mission's own gear is kept, and the missions that hold or skip them", '"capItems": true'),
-    'blackmarket':  ('tp_blackmarket.json', "the number of offers, price range, deal chance, tiers and the items\n  on offer", '"maxOffers": 6'),
+    'blackmarket':  ('tp_blackmarket.json', "the number of offers, price range, deal chance and when each tier\n  can be offered", '"maxOffers": 6'),
+    'shopgoods':    ('tp_shop.json', "for each of the game's own goods: its price, how many each shop has,\n  the first mission whose shop sells it, its name and description, and\n  the Black Market's offer", '"items": { "RopeArrow": { "shopFrom": "Bafford" } }'),
     'sleepdarts':   ('tp_sleepdarts.json', "price, when the shop starts selling them, stock, which guards they\n  work on, knockout strength and the Black Market offer", '"price": 60'),
     'ropeupgrades': ('tp_ropeupgrades.json', "rope length, and the upgrade's price and first shop", '"ropeLength": 60'),
     'smokebombs':   ('tp_smokebombs.json', "price, stock, when they're sold, the cloud's size and duration, the\n  burst sound and the smoke's look", '"seconds": 15'),
@@ -250,7 +252,8 @@ KNOWN LIMITATIONS
     healing potions, noisemakers and rope arrows (tier 1); flash bombs,
     holy water, fire arrows and mines (tier 2); gas arrows, speed potions
     and gas mines (tier 3). The tierFrom and tierWeights settings can hold
-    the better tiers back to later missions or make them rarer.
+    the better tiers back to later missions or make them rarer, and
+    tp_shop.json (Shop Goods) moves an item to another tier.
   - Something the regular shop already sells can be offered too, but only
     cheaper: 50% to 90% of its normal price, in a "(Black Market)" row of
     its own beside the shop's. What you buy there is in your pack as the
@@ -264,6 +267,28 @@ KNOWN LIMITATIONS
   - With Taffer's Tools: offers the new tools (Sleep Darts, Smoke Bombs,
     Vine Arrows and the rest) before they reach the regular shop, and
     cheaper once the shop sells them."""),
+'shopgoods': ("ShopGoods", """WHAT IT DOES
+  The game's own arrows, potions, bombs and mines get the settings the
+  new tools have, in tp_shop.json. For each one you can set:
+    price        - the shop price (its description shows the new one)
+    shopStack    - how many each shop has
+    shopFrom     - the first mission whose shop sells it; shops before
+                   it don't, and every shop from it on does
+    name         - shown in the shop, on the HUD and on Weapon Wheel+
+    description  - the shop's description
+    blackMarket  - its Black Market tier and how many come in an offer
+    enabled      - false: never sold, offered or found
+
+  - Anything you don't set is as in the original game: each mission's
+    shop keeps its own stock. Lord Bafford's sells only water arrows,
+    broadheads and healing potions, for instance.
+  - shopStack without shopFrom changes only the shops that already sell
+    the item (0 takes it off their shelves). With shopFrom, a shop that
+    has none of it gets shopStack of them, or a usual stock.
+  - Loading a saved game or starting a mission puts the settings into
+    effect. Take a setting out and the item is back to the original.
+  - Only the shop's stock changes: the missions' own gear and what you
+    carry keep their numbers. A new name shows on them too."""),
 
 'sleepdarts': ("SleepDarts", """WHAT IT DOES
   A new arrow: a needle dart with a small vial of sleeping draught. Shoot an
@@ -639,7 +664,10 @@ SELECTING IT
   - A find lying on the floor stays put until you pick it up: a smoke
     bomb won't burst and a bell won't ring just from being left there.
   - They're chosen when a mission starts. Loading a saved game keeps them;
-    restarting the mission chooses again."""),
+    restarting the mission chooses again.
+  - The game's own arrows, potions, bombs and mines can be found too, if
+    you give them a weight in the settings (they have none to start
+    with). They only go in chests."""),
 'slowfall': ("SlowFall", """WHAT IT DOES
   A flask of pale, cloudy draught with a grey feather tied at the neck. It
   works as Thief II's does. Drink it (use it from your inventory) and for 5
@@ -831,6 +859,10 @@ WAYS = {
           'tp_equipment.json': {"fenceCut": 50, "capItems": True},
           'tp_blackmarket.json': {"tierFrom": ["Bafford", "Bonehoard", "Thieves' Guild"],
                                   "tierWeights": [6, 3, 1]}}),
+        ("Rope from the start",
+         "Every shop sells rope arrows from Lord Bafford's Manor on, four at a "
+         "time. Lord Bafford's and Cragscleft's shops sell none in the original game.",
+         {'tp_shop.json': {"items": {"RopeArrow": {"shopFrom": "Bafford", "shopStack": 4}}}}),
     ],
     'tptools': [
         ("Every tool (the default: nothing to change)",
@@ -1048,6 +1080,12 @@ for pkg in sorted(os.listdir(SRC)):
     kpf = KPF_NAMES.get(pkg, pkg)
     install = INSTALL.format(pkg=kpf, title=title, upper=kpf.upper())
     foot = FOOT.replace("lines from this mod start with [{tag}].", "lines from this mod start with " + tagtext + ".")
+    if pkg == 'tpeconomy':                    # its parts' "off" isn't "not sold" (Shop Goods off = the original goods)
+        parts = [x.replace("switches that part off (its items are no longer sold or offered). Or open\n"
+                           "  the .kpf with a zip tool and copy the whole file there to edit.",
+                           "switches that part off (Shop Goods off: the game's own goods are as in\n"
+                           "  the original game). Or open the .kpf with a zip tool and copy the\n"
+                           "  whole file there to edit.") for x in parts]
     if pkg == 'tpvisuals':                    # nothing added to the inventory: any time is fine
         install = install.split("\n\n  Best added")[0]
         parts = [x.replace("switches that part off (its items are no longer sold or offered). Or open\n"

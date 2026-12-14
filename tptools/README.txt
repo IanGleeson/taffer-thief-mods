@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.4.10
+TAFFER'S TOOLS  1.4.11
 ======================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
@@ -407,6 +407,9 @@ FOUND IN THE LEVELS
       bomb won't burst and a bell won't ring just from being left there.
     - They're chosen when a mission starts. Loading a saved game keeps them;
       restarting the mission chooses again.
+    - The game's own arrows, potions, bombs and mines can be found too, if
+      you give them a weight in the settings (they have none to start
+      with). They only go in chests.
 
 --------------------------------------------------------------------------
 
@@ -527,4 +530,4 @@ Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 - lines from this mod start with [SleepDarts], [VineArrows], [SmokeBombs], [FlareArrows], [DecoyBell], [MarkingDarts], [GlassEye], [SlowFall], [Flares], [FlashMine], [Invisibility], [ScoutOrb], [GraveDust], [BlessedOil], [Votive], [Bait], [LevelFinds].
 
-by Taffer - version 1.4.10
+by Taffer - version 1.4.11

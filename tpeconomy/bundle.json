@@ -2,6 +2,7 @@
 	"parts": [
 		"thiefpurse",
 		"persistentequip",
-		"blackmarket"
+		"blackmarket",
+		"shopgoods"
 	]
 }

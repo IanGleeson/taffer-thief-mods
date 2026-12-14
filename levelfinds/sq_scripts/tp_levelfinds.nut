@@ -1,5 +1,5 @@
 // ============================================================================
-//  Found in the Levels  v1.3.1
+//  Found in the Levels  v1.4.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Now and then one of Taffer's Tools turns up in a mission: a couple of Sleep
@@ -10,6 +10,9 @@
 //  first), or left lying on the floor beside loot that's lying about. A mission
 //  without chests gets all its finds beside loot lying about.
 //
+//  The game's own goods (broadheads, flash bombs...) can be found too when
+//  the settings give them a weight; they only ever go in chests.
+//
 //  The finds are chosen once, when a mission starts. Loading a saved game keeps
 //  them; restarting the mission chooses again.
 //
@@ -18,7 +21,7 @@
 
 ::TPFinds <- {
 
-    VERSION = "1.3.1"
+    VERSION = "1.4.0"
     TAG     = "LevelFinds"   // log prefix
     ENABLED = true
 
@@ -46,6 +49,10 @@
     }
     itemSettings = {}                  // tool -> its checked settings (made from CFG_ITEMS on load)
 
+    // the game's own goods that can be found (given a weight in "items"): they only go in chests
+    GOODS = ["Broadhead", "Water", "FireArr", "EarthArrow", "GasArrow", "Noise", "RopeArrow", "Flashbomb",
+             "Mine", "GasMine", "HealingPotion", "AirPotion", "SpeedPotion", "HolyH2O"]
+
     QV_DONE = "tp_finds_done"          // mission: finds placed
     SLOT_PREFIX = "TPSlot_"            // Climbing Routes' invisible cache markers: TPSlot_<mission>_<route>
     placed  = []                       // this load's finds: [object, where] (for the dev tools)
@@ -60,11 +67,23 @@
 
 
     // The tools that can be found (registered by each tool's own script, if switched on),
-    // with any changes from the settings file.
+    // with any changes from the settings file; and the game's own goods given a weight there.
     function Pool()
     {
-        local out = [];
-        if (!("TPFindRegistry" in getroottable())) return out;
+        local out = [], rt = getroottable();
+        foreach (k, s in itemSettings) {
+            if (!("weight" in s) || s.weight <= 0) continue;
+            local g = null;
+            foreach (n in GOODS) if (n.tolower() == k.tolower()) g = n;
+            if (g == null) continue;                    // a tool (they're below), or reported at load
+            if (("TPShop" in rt) && ::TPShop.Off(g)) { Dbg(g + " is switched off in tp_shop.json"); continue; }
+            if (Object.Named(g) == 0) { Dbg("no item called " + g); continue; }
+            local e = { arch = g, name = g, weight = s.weight, smin = 1, smax = 1, chestOnly = true };
+            foreach (f, v in s) e[f] = v;
+            if (e.smax < e.smin) e.smax = e.smin;
+            if (e.smin > 0) out.append(e);
+        }
+        if (!("TPFindRegistry" in rt)) return out;
         foreach (k, r in ::TPFindRegistry) {
             if ("canFind" in r) {                   // optional: the tool's own condition
                 local ok = true;
@@ -277,7 +296,9 @@
         // on the floor beside loot lying about: a share of the finds, or all of them in a
         // mission without chests. Each bit of loot gets one find at most.
         local chests = filled.len() + empty.len() > 0;
-        if (loot.len() > 0 && (!chests || Dev("findsLoose") || Chance(LOOSE_SHARE))) {
+        // the game's own goods only go in chests: lying loose they'd have to be held still, and only
+        // the tools' own scripts let go of them when they're picked up
+        if (!("chestOnly" in e) && loot.len() > 0 && (!chests || Dev("findsLoose") || Chance(LOOSE_SHARE))) {
             for (local tries = 0; tries < 6 && loot.len() > 0; tries++) {
                 local i = Rand(0, loot.len() - 1), l = loot[i];
                 loot.remove(i);
@@ -303,6 +324,12 @@
         Dbg(count + " find(s) this mission (from " + pool.len() + " kinds of tool)");
         if (count == 0) return;
         local cs = Containers();
+        if (cs[0].len() + cs[1].len() == 0) {           // no chests: the game's own goods can't be found here
+            local tools = [];
+            foreach (e in pool) if (!("chestOnly" in e)) tools.append(e);
+            pool = tools;
+            if (pool.len() == 0) { Dbg("no chests, and only the game's own goods to find"); return; }
+        }
         local loot = (cs[0].len() + cs[1].len() == 0 || LOOSE_SHARE > 0 || Dev("findsLoose")) ? LooseLoot() : [];
         Dbg(cs[0].len() + cs[1].len() + " chests, " + loot.len() + " bits of loose loot");
         for (local i = 0; i < count; i++) {
@@ -322,6 +349,11 @@
     local T = ::TPFinds;
     if ("CFG_ITEMS" in T) foreach (k, c in T.CFG_ITEMS) {   // bad entries are reported and skipped
         if (typeof c != "table") { print("[LevelFinds] settings: items \"" + k + "\" needs { \"weight\": 1, \"min\": 1, \"max\": 1 } - ignored"); continue; }
+        if (k.tolower().find("tp_") != 0 && k.len() > 0 && k[0] != '_') {
+            local ok = false;
+            foreach (n in T.GOODS) if (n.tolower() == k.tolower()) ok = true;
+            if (!ok) { print("[LevelFinds] settings: items \"" + k + "\" is neither a tool nor one of the game's shop goods - ignored"); continue; }
+        }
         local t = {};
         ::TPConfig.Apply("[LevelFinds] items \"" + k + "\"", t, T.ITEM_SETTINGS, c);
         T.itemSettings[k] <- t;

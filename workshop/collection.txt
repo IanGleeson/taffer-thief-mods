@@ -4,7 +4,7 @@ Seven mods for Thief: The Dark Project Remastered: new tools, changes to the sho
 
 [list]
 [*][b]Taffer's Tools[/b]: Sleep Darts, Vine Arrows, Smoke Bombs, Flare Arrows, the Decoy Bell, Marking Darts, the Glass Eye, the Slow-Fall Potion, Flares, Flash Mines, the Invisibility Potion and the Scouting Orb.
-[*][b]Taffer's Economy[/b]: Persistent Purse (unspent gold carries over), Persistent Equipment (unused items carry over) and the Black Market (extra, randomly rolled offers).
+[*][b]Taffer's Economy[/b]: Persistent Purse (unspent gold carries over), Persistent Equipment (unused items carry over), the Black Market (extra, randomly rolled offers) and Shop Goods (prices, stock and names of the game's own goods).
 [*][b]Weapon Wheel+[/b]: look-alike action wheels that give the new items their own slots.
 [*][b]Music Boxes[/b]: eleven antique music boxes in the grand houses, each with its own old tune.
 [*][b]Maps and Notes[/b]: Map Fragments (one extra hand-drawn map page per mission for an area its map leaves out) and Treasure Notes (33 notes that point at hidden loot, found in the levels or bought from your fence).

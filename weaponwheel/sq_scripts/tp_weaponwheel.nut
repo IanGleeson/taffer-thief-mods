@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.1.5
+//  Weapon Wheel+  v1.1.7
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -28,7 +28,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
 
 ::TPWheel <- {
 
-    VERSION = "1.1.5"
+    VERSION = "1.1.7"
     TAG     = "WeaponWheel"   // log prefix
 
     // ---- settings file (config/tp_weaponwheel.json; a copy in Saved Games overrides it) ----
@@ -184,6 +184,23 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     }
 
     function Arches(d) { return (typeof d.arch == "array") ? d.arch : [d.arch]; }
+
+    // A name or description changed in a settings file (Shop Goods' tp_shop.json fills
+    // ::TPItemNames: lowercase archetype -> { name?, desc? }). Such a name has no picture, so it's
+    // drawn as text.
+    function Renamed(d)
+    {
+        if (!("TPItemNames" in getroottable()) || ("obj" in d)) return d;
+        foreach (a in Arches(d)) {
+            local k = a.tolower();
+            if (!(k in ::TPItemNames)) continue;
+            local n = ::TPItemNames[k], e = clone d;
+            if ("name" in n) e.label = n.name;
+            if ("desc" in n) e.desc = n.desc;
+            return e;
+        }
+        return d;
+    }
     function Norm(a) { a = a % 360.0; return (a < 0) ? a + 360.0 : a; }
 
     // Every archetype that has a place on the weapons or tools wheel.
@@ -491,8 +508,8 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local c = Canvas(), cx = c[0] / 2, cy = c[1] / 2;
         local inv = Inventory();
         slots = [];
-        foreach (d in Defs(which, inv)) {
-            local a = d.angle * PI / 180.0;
+        foreach (def in Defs(which, inv)) {
+            local d = Renamed(def), a = d.angle * PI / 180.0;
             local obj = ("obj" in d) ? d.obj : 0;
             if (obj == 0) foreach (k in Arches(d)) if (k.tolower() in inv.have) { obj = inv.have[k.tolower()]; break; }
             local count = -1;

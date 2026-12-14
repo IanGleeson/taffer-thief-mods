@@ -1,0 +1,35 @@
+{
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"items\": { \"RopeArrow\": { \"shopFrom\": \"Bafford\" } } } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_help": {
+    "enabled": "false: the game's own goods are as in the original game (price, stock, names). The Black Market still offers them as set under items.",
+    "items": "The game's own goods, by the game's name for each: Broadhead, Water, FireArr (Fire Arrow), EarthArrow (Moss Arrow), GasArrow, Noise (Noisemaker), RopeArrow, Flashbomb, Mine, GasMine, HealingPotion, AirPotion (Breath Potion), SpeedPotion, HolyH2O (Holy Water). Each can have the settings below; anything left out is as in the original game.",
+    "items: enabled": "false: never sold in the shop or offered by the Black Market, and never one of the finds. The missions' own still turn up, and ones you carry still come with you.",
+    "items: price": "Price of one.",
+    "items: shopStack": "How many each shop has. Without shopFrom it changes only the shops that sell it in the original game (0 takes it off their shelves).",
+    "items: shopFrom": "First mission whose shop sells it: shops before it don't, and from it on every shop does (with shopStack of them, or the mission's own stock, or a usual stock where the mission has none). Missions by name or campaign position: 1 Training, 2 Bafford, 3 Cragscleft, 4 Bonehoard, 5 Assassins, 6 Thieves' Guild, 7 Sword, 8 Haunted Cathedral, 9 Mage Towers, 10 Lost City, 11 Song of the Caverns, 12 Undercover, 13 Return to the Cathedral, 14 Escape, 15 Strange Bedfellows, 16 Maw of Chaos. A number past the end of the campaign, such as 99, means never.",
+    "items: name": "Name shown in the shop, on the HUD and on Weapon Wheel+.",
+    "items: description": "Shop description (the price is added after it).",
+    "items: blackMarket": "With the Black Market: tier (1-3, or 0 for never offered) and how many per offer.",
+    "debug": "Log details to darkscript.log."
+  },
+  "settings": {
+    "enabled": true,
+    "items": {
+      "Broadhead":     { "price": 25,  "blackMarket": { "tier": 0, "min": 5, "max": 10 } },
+      "Water":         { "price": 50,  "blackMarket": { "tier": 1, "min": 2, "max": 4 } },
+      "EarthArrow":    { "price": 125, "blackMarket": { "tier": 1, "min": 1, "max": 2 } },
+      "AirPotion":     { "price": 125, "blackMarket": { "tier": 1, "min": 1, "max": 1 } },
+      "Noise":         { "price": 250, "blackMarket": { "tier": 1, "min": 1, "max": 2 } },
+      "HealingPotion": { "price": 250, "blackMarket": { "tier": 1, "min": 1, "max": 1 } },
+      "RopeArrow":     { "price": 200, "blackMarket": { "tier": 1, "min": 1, "max": 2 } },
+      "Flashbomb":     { "price": 200, "blackMarket": { "tier": 2, "min": 1, "max": 2 } },
+      "HolyH2O":       { "price": 200, "blackMarket": { "tier": 2, "min": 1, "max": 1 } },
+      "FireArr":       { "price": 300, "blackMarket": { "tier": 2, "min": 1, "max": 2 } },
+      "Mine":          { "price": 350, "blackMarket": { "tier": 2, "min": 1, "max": 1 } },
+      "GasArrow":      { "price": 500, "blackMarket": { "tier": 3, "min": 1, "max": 1 } },
+      "SpeedPotion":   { "price": 500, "blackMarket": { "tier": 3, "min": 1, "max": 1 } },
+      "GasMine":       { "price": 650, "blackMarket": { "tier": 3, "min": 1, "max": 1 } }
+    },
+    "debug": false
+  }
+}
