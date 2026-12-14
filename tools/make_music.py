@@ -426,7 +426,7 @@ def tune_events(tid):
     return ev, max(total, at)
 
 
-LEVEL = 0.2   # peak level of the written samples (0.8 until Music Boxes 1.1.1, 0.4 in 1.1.1: the user found it too loud)
+LEVEL = 0.1   # peak level of the written samples (0.8 until Music Boxes 1.1.0, 0.2 in 1.1.1-1.1.4, 0.1 from 1.1.5: the user found it too loud each time)
 
 
 def save_ogg(path, x, peak=None):

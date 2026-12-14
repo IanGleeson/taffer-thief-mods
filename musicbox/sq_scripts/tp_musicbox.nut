@@ -1,5 +1,5 @@
 // ============================================================================
-//  Music Boxes  v1.1.4
+//  Music Boxes  v1.1.5
 //    Parlour music boxes (TP_MusicBox, see dbmods/tp_musicbox.dml), placed in the
 //    grand houses when a mission starts.
 //    Use one: the lid opens, its tune plays once and winds down while the cylinder
@@ -17,7 +17,7 @@
 // ============================================================================
 
 ::TPMBox <- {
-    VERSION = "1.1.4"
+    VERSION = "1.1.5"
     TAG     = "MBOX"          // log prefix
     ENABLED = true            // false: no boxes are placed (settings file)
     DEBUG   = false
