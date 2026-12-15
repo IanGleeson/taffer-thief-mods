@@ -89,23 +89,25 @@
 
     // ---- The dart hits something ------------------------------------------
     // (where the guards think: single player, or the co-op host)
+    // true: knocked out; false: no effect (not an AI, gone, or on alert - the dart glances off)
     function OnHit(dart, hit)
     {
-        if (hit <= 0 || !Object.Exists(hit)) return;
-        if (!Property.Possessed(hit, "AI")) { Dbg("dart hit non-AI " + hit); return; }
+        if (hit <= 0 || !Object.Exists(hit)) return false;
+        if (!Property.Possessed(hit, "AI")) { Dbg("dart hit non-AI " + hit); return false; }
 
         local level = Alert(hit), mode = -1;
         try { mode  = Property.Get(hit, "AI_Mode"); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
 
         if (level > MAX_ALERT) {
             Log("Dart hit " + Object.GetName(Object.Archetype(hit)) + " [" + hit + "] - on alert (" + level + "), no effect: " + Sting(dart, hit));
-            return;
+            return false;
         }
         ActReact.Stimulate(hit, Object.Named("Knockout"), KO_INTENSITY, dart);
         local after = -1;
         try { after = Property.Get(hit, "AI_Mode"); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
         Log("Dart hit " + Object.GetName(Object.Archetype(hit)) + " [" + hit + "] alert=" + level
             + " -> Knockout x" + KO_INTENSITY + " (AI_Mode " + mode + " -> " + after + ")");
+        return true;
     }
     function Alert(ai)
     {
@@ -132,16 +134,17 @@
     // that struck him): one drops from where it struck, away from him, and breaks when it lands.
     // Returns the dropping dart: the caller sends it TPGlanceStart (its scripts started before it
     // had its name, so it couldn't tell it was one).
-    function Glance(dart, guard)
+    function Glance(dart, guard) { return GlanceAt(Object.Position(dart), Object.Facing(dart), guard); }
+    function GlanceAt(at, fac, guard)
     {
-        local at = Object.Position(dart), g = Object.Position(guard);
+        local g = Object.Position(guard);
         local dx = at.x - g.x, dy = at.y - g.y, d = sqrt(dx * dx + dy * dy);
         if (d < 0.01) { dx = 1.0; dy = 0.0; d = 1.0; }
         local s = Object.Named(GLANCE_SOUND);
         if (s != 0) try { Sound.PlaySchemaAtLocation(::TPNet.Me(), s, at); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
         local o = Object.BeginCreate(Object.Named(ARCH));
         Object.SetName(o, GLANCE_NAME + "_" + o);
-        Object.Teleport(o, vector(at.x + dx / d * 0.6, at.y + dy / d * 0.6, at.z), Object.Facing(dart));
+        Object.Teleport(o, vector(at.x + dx / d * 0.6, at.y + dy / d * 0.6, at.z), fac);
         try { Property.Set(o, "FrobInfo", "World Action", 8); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }   // can't be picked up on its way down
         Object.EndCreate(o);
         Physics.SetVelocity(o, vector(dx / d * GLANCE_SPEED, dy / d * GLANCE_SPEED, GLANCE_LIFT));
@@ -165,19 +168,44 @@
     // ("<dart> <time> <guard>"; guards from the saved game have the same number on both copies) and
     // the host knocks him out, with the dart's twin (blamed on the shooter) as the source. Twins
     // never act on their own.
+    // Only the host decides (its guard, its alert level: the shooter's copy of a guard can lag behind, so it once
+    // showed the dart glancing off while the host knocked him out). On alert, the host tells the shooter
+    // (TPDartGlance "<shooter's number> <dart> <guard> <time>") and the shooter's copy shows the glance.
+    // The knockout's source is the shooter's stand-in (the co-op script's, blamed on their avatar), not the dart's
+    // twin: a knockout strips its source's physics, and the twin, often still flying, stayed lying by the guard.
+    pending = {}            // co-op client: our dart -> { at, fac, t } where it struck, until the host answers
     function NetHit(d, from = 0)   // from: the shooter's avatar (the receiver's self)
     {
         if (!::TPNet.Host()) return;
         local p = ::TPNet.Words(d);
         if (p.len() < 3 || !::TPNet.Fresh("dart " + p[0] + " " + p[1])) return;
-        local hit = p[2].tointeger(), src = ::TPNet.Twin(p[0].tointeger(), 0, from);
-        if (src == 0 && from && ("TfcPeerOf" in getroottable())) {   // co-op 4 players: the shooter's own stand-in
+        local hit = p[2].tointeger(), src = 0;
+        if (from && ("TfcPeerOf" in getroottable())) {
             local P = null; try { P = ::TfcPeerOf(from); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
             if (P != null && P.koSrc && Object.Exists(P.koSrc)) src = P.koSrc;
         }
         if (src == 0 && ("TfcNet" in getroottable()) && ("koSrc" in ::TfcNet) && Object.Exists(::TfcNet.koSrc)) src = ::TfcNet.koSrc;
+        if (src == 0) src = ::TPNet.Twin(p[0].tointeger(), 0, from);   // no stand-in yet: the twin
         Log("co-op: the other player's dart hit [" + hit + "]");
-        OnHit(src, hit);
+        if (OnHit(src, hit) || !Object.Exists(hit) || !Property.Possessed(hit, "AI")) return;
+        local n = ::TPNet.Num(from);
+        if (n) ::TPNet.SendEvent(null, "TPDartGlance", n + " " + p[0] + " " + hit + " " + Engine.SimTime());
+    }
+    // client: the host says our dart glanced off that guard - show it where our dart struck. Returns the dropping
+    // dart (the caller, a script, sends it TPGlanceStart), or 0
+    function NetGlance(d)
+    {
+        local p = ::TPNet.Words(d), me = 0;
+        if (p.len() < 4 || !::TPNet.Fresh("glance " + p[1] + " " + p[3])) return 0;
+        try { me = Networking.MyPlayerNum(); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
+        if (p[0].tointeger() != me) return 0;   // another player's dart
+        local dart = p[1].tointeger(), g = p[2].tointeger();
+        if (!(dart in pending)) return 0;
+        local w = pending[dart];
+        delete pending[dart];
+        if (!Object.Exists(g)) return 0;
+        Log("co-op: our dart glanced off [" + g + "] (on alert on the host's copy)");
+        return GlanceAt(w.at, w.fac, g);
     }
 };
 
@@ -219,14 +247,18 @@ class TPSleepDartScript extends ::TPItemScript
         if (::TPDarts.IsThrower(other)) return;  // brushing the shooter as it leaves the bow
         SetData("hit", 1);                      // a dart that missed is spent - it can't KO someone later
         if (::TPNet.IsTwin(self)) return;       // co-op: the other player's dart; their own copy decides
-        // a guard on alert (as this copy sees him): the shooter sees the dart glance off
-        if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI") && ::TPDarts.Alert(other) > ::TPDarts.MAX_ALERT)
-            try { SendMessage(::TPDarts.Glance(self, other), "TPGlanceStart"); } catch (e) { ::TPDarts.Log("ERROR (glance): " + e); }
-        if (!::TPNet.Host()) {                  // co-op client: the host knocks the guard out (repeats go out from our player)
-            if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI"))
-                try { ::TPNet.SendEvent(this, "TPDartHit", self + " " + Engine.SimTime() + " " + other); } catch (e) { ::TPDarts.Log("ERROR (co-op): " + e); }
+        if (!::TPNet.Host()) {                  // co-op client: the host decides (knockout, or the glance it sends back)
+            if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI")) {
+                local T = ::TPDarts, now = Engine.SimTime();
+                foreach (k, w in clone T.pending) if (now - w.t > 10000 || now < w.t) delete T.pending[k];
+                T.pending[self] <- { at = Object.Position(self), fac = Object.Facing(self), t = now };
+                try { ::TPNet.SendEvent(this, "TPDartHit", self + " " + now + " " + other); } catch (e) { ::TPDarts.Log("ERROR (co-op): " + e); }
+            }
             return;
         }
+        // a guard on alert (as the host sees him): the shooter sees the dart glance off
+        if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI") && ::TPDarts.Alert(other) > ::TPDarts.MAX_ALERT)
+            try { SendMessage(::TPDarts.Glance(self, other), "TPGlanceStart"); } catch (e) { ::TPDarts.Log("ERROR (glance): " + e); }
         try { ::TPDarts.OnHit(self, other); }
         catch (e) { ::TPDarts.Log("ERROR in OnHit: " + e); }
     }
@@ -252,6 +284,7 @@ class TPDartsCtl extends SqRootScript
 class TPDartsNet extends SqRootScript
 {
     function OnTPDartHit() { try { ::TPDarts.NetHit(message().data, self); } catch (e) { ::TPDarts.Log("ERROR (co-op dart): " + e); } }
+    function OnTPDartGlance() { try { local o = ::TPDarts.NetGlance(message().data); if (o) SendMessage(o, "TPGlanceStart"); } catch (e) { ::TPDarts.Log("ERROR (co-op glance): " + e); } }
 }
 
 try { ::TPDarts.EnsureArchetype(); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
