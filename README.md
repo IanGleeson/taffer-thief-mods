@@ -6,7 +6,7 @@ Six script mods for the Nightdive remaster of Thief: The Dark Project (Steam). E
 
 **[Download the latest releases](https://github.com/IanGleeson/taffer-thief-mods/releases)**
 
-Two players can play the campaign together with [Taffer's Co-op](https://github.com/IanGleeson/taffer-thief-coop), which has its own repository.
+Two to four players can play the campaign together with [Taffer's Co-op](https://github.com/IanGleeson/taffer-thief-coop), which has its own repository.
 
 ## The packs
 
