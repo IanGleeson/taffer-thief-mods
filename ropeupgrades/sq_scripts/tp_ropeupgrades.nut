@@ -141,11 +141,12 @@
         return false;
     }
     // the partner fired (the co-op script's shot message, "<archetype> <pos> <facing> <velocity> <their id>")
-    function NetShot(d)
+    function NetShot(d, from = 0)   // from: the shooter's avatar (co-op 4 players: two players' shots can share an id)
     {
         local p = ::TPNet.Words(d);
         if (p.len() < 11 || !RopeShot(p[0].tointeger())) return;
-        pending[p[10].tointeger()] <- { t0 = Engine.SimTime(), before = AllRopes() };   // (its rope isn't there yet)
+        local id = p[10].tointeger();
+        pending[from + ":" + id] <- { id = id, from = from, t0 = Engine.SimTime(), before = AllRopes() };   // (its rope isn't there yet)
     }
     function AllRopes()
     {
@@ -158,7 +159,7 @@
     {
         local now = Engine.SimTime(), done = [];
         foreach (id, w in pending) {
-            local twin = ::TPNet.Twin(id);
+            local twin = ::TPNet.Twin(w.id, 0, w.from);
             if (now - w.t0 > 8000 || (twin == 0 && now - w.t0 > 1000)) { done.append(id); continue; }
             if (twin == 0) continue;
             local v = vector();
@@ -272,7 +273,7 @@ class TPRopesNet extends SqRootScript
     function OnTfcShot()
     {
         try {
-            ::TPRopes.NetShot(message().data);
+            ::TPRopes.NetShot(message().data, self);
             local me = ::TPNet.Me();
             if (::TPRopes.pending.len() > 0 && me) SendMessage(me, "TPRopesWatchStart");
         } catch (e) { ::TPRopes.Log("ERROR (co-op shot): " + e); }

@@ -91,7 +91,7 @@
         if (culprit == 0) return 0;
         local b = Blame(culprit);
         if (b == player || (player != 0 && OurSword(b, player))) return player;
-        if (::TPNet.On() && b != 0 && b == ::TPNet.Partner()) return b;
+        if (::TPNet.On() && b != 0 && ::TPNet.IsOther(b)) return b;
         return 0;
     }
 
@@ -317,8 +317,9 @@ class TPGraveDustCtl extends SqRootScript
     // co-op, on the host's game: the other player used a pouch (from TPGDustNet on their avatar)
     function OnTPGraveDustRemote()
     {
-        local T = ::TPGDust, ms = message().data.tointeger();
-        if (T.PerPlayer()) { T.DustOn(::TPNet.Partner(), ms); DustChain(); }
+        local T = ::TPGDust, w = ::TPNet.Words(message().data), ms = w[0].tointeger();
+        local who = (w.len() > 1) ? w[1].tointeger() : ::TPNet.Partner();   // the avatar of the player who used it
+        if (T.PerPlayer()) { T.DustOn(who, ms); DustChain(); }
         else { Cover(ms); Chain(); }
         T.Dbg("co-op: the other player used grave dust" + (T.PerPlayer() ? " (only they are spared)" : ""));
     }
@@ -390,7 +391,7 @@ class TPGDustNetRecv extends SqRootScript
         if (!::TPNet.Host() || !::TPNet.Fresh("gdust " + d)) return;
         local w = ::TPNet.Words(d), p = ::TPGDust.player;
         if (w.len() < 3 || p == 0) return;
-        SendMessage(p, "TPGraveDustRemote", w[0].tointeger());
+        SendMessage(p, "TPGraveDustRemote", w[0].tointeger() + " " + self);   // co-op 4 players: who used it (their avatar)
     }
 }
 

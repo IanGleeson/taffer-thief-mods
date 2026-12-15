@@ -144,7 +144,7 @@
     function Blow(victim, kind, culprit, script)
     {
         try {
-            if (::TPNet.On() && culprit != 0 && culprit == ::TPNet.Partner()) Dbg("co-op: the other player's blow on " + victim + ", kind " + kind + ", holds " + PartnerWeapon() + ", coat " + (PartnerCoated() ? "on" : "off"));
+            if (::TPNet.On() && culprit != 0 && ::TPNet.IsOther(culprit)) Dbg("co-op: the other player's blow on " + victim + ", kind " + kind + ", holds " + PartnerWeapon() + ", coat " + (PartnerCoated() ? "on" : "off"));
             local whose = SwordBlow(victim, kind, culprit);
             if (whose == null) return null;
             local p = player != 0 ? player : Object.Named("Player");
@@ -189,7 +189,7 @@
         local slash = Object.Named("SlashStim"), p = player != 0 ? player : Object.Named("Player");
         // our own sword: one we carry (a guard's sword is a Swords child too)
         if (kind == slash && Coated() && p != 0 && OurSword(culprit, p)) return "me";
-        if (::TPNet.On() && culprit == ::TPNet.Partner() && (kind == slash || kind == 0)
+        if (::TPNet.On() && ::TPNet.IsOther(culprit) && (kind == slash || kind == 0)
             && PartnerWeapon() == "sword" && PartnerCoated()) return "partner";
         return null;
     }

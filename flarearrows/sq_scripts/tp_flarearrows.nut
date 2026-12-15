@@ -193,7 +193,7 @@
     {
         local p = ::TPNet.Words(d);
         if (p.len() < 13 || !::TPNet.Fresh("flare " + p[0] + " " + p[1])) return;
-        local twin = ::TPNet.Twin(p[0].tointeger(), Object.Named(ARCH));
+        local twin = ::TPNet.Twin(p[0].tointeger(), Object.Named(ARCH), script.self);
         if (twin != 0 && !Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, twin)) Object.Destroy(twin);
         local a = Object.Named(LIT_ARCH);
         if (a == 0) return;

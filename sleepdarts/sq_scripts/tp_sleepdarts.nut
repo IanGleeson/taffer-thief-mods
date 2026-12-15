@@ -165,12 +165,12 @@
     // ("<dart> <time> <guard>"; guards from the saved game have the same number on both copies) and
     // the host knocks him out, with the dart's twin (blamed on the shooter) as the source. Twins
     // never act on their own.
-    function NetHit(d)
+    function NetHit(d, from = 0)   // from: the shooter's avatar (the receiver's self)
     {
         if (!::TPNet.Host()) return;
         local p = ::TPNet.Words(d);
         if (p.len() < 3 || !::TPNet.Fresh("dart " + p[0] + " " + p[1])) return;
-        local hit = p[2].tointeger(), src = ::TPNet.Twin(p[0].tointeger());
+        local hit = p[2].tointeger(), src = ::TPNet.Twin(p[0].tointeger(), 0, from);
         if (src == 0 && ("TfcNet" in getroottable()) && ("koSrc" in ::TfcNet) && Object.Exists(::TfcNet.koSrc)) src = ::TfcNet.koSrc;
         Log("co-op: the other player's dart hit [" + hit + "]");
         OnHit(src, hit);
@@ -247,7 +247,7 @@ class TPDartsCtl extends SqRootScript
 // player's messages arrive at their avatar here.
 class TPDartsNet extends SqRootScript
 {
-    function OnTPDartHit() { try { ::TPDarts.NetHit(message().data); } catch (e) { ::TPDarts.Log("ERROR (co-op dart): " + e); } }
+    function OnTPDartHit() { try { ::TPDarts.NetHit(message().data, self); } catch (e) { ::TPDarts.Log("ERROR (co-op dart): " + e); } }
 }
 
 try { ::TPDarts.EnsureArchetype(); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }

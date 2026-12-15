@@ -171,7 +171,7 @@
         local p = ::TPNet.Words(d);
         if (p.len() < 5 || !::TPNet.Fresh("bell " + p[0] + " " + p[1])) return;
         local pos = ::TPNet.VecText(::TPNet.Vec(p, 2));
-        local twin = ::TPNet.Twin(p[0].tointeger(), Object.Named(ARCH));
+        local twin = ::TPNet.Twin(p[0].tointeger(), Object.Named(ARCH), script.self);
         if (twin == 0 || Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, twin)) {
             local a = Object.Named(ARCH);
             if (a == 0) return;

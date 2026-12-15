@@ -96,8 +96,9 @@
     function Near(mine, script)
     {
         if (::TPNet.Client()) return 0;
-        local mp = Object.Position(mine), av = ::TPNet.Partner();
-        if (ON_YOU) foreach (pair in [[player, "fmClear"], [av, "fmClearP"]]) {
+        local mp = Object.Position(mine), pairs = [[player, "fmClear"]];
+        foreach (av in ::TPNet.Others()) pairs.append([av, "fmClearP" + av]);   // every other player (co-op, up to four)
+        if (ON_YOU) foreach (pair in pairs) {
             local o = pair[0];
             if (o == 0 || !Object.Exists(o)) continue;
             local inside = Inside(o, mp);
@@ -109,7 +110,7 @@
         }
         // (the shared list, read as it is: distance first, and only one inside is asked whether it's awake)
         foreach (o in Objects("AI")) {
-            if (o == mine || o == player || o == av || !Object.Exists(o) || !Inside(o, mp)) continue;
+            if (o == mine || o == player || ::TPNet.IsOther(o) || !Object.Exists(o) || !Inside(o, mp)) continue;
             if (Awake(o)) return o;
         }
         return 0;

@@ -414,7 +414,7 @@
         local p = ::TPNet.Words(d);
         if (p.len() < 6 || !::TPNet.Fresh("smoke " + p[0] + " " + p[1])) return;
         local pos = ::TPNet.Vec(p, 2), snap = p[5] == "1";
-        local twin = ::TPNet.Twin(p[0].tointeger(), Object.Named(ARCH));
+        local twin = ::TPNet.Twin(p[0].tointeger(), Object.Named(ARCH), script.self);
         if (twin != 0 && !Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, twin)) {
             script.SendMessage(twin, "TPSmokeBurstAt", ::TPNet.VecText(pos) + (snap ? " 1" : " 0"));
             return;
@@ -460,7 +460,7 @@
         // other copy leaves them alone (its change would reach the host's guard and fight the host's).
         if (!::TPNet.Host()) { blinded = {}; ais = []; return; }
         local others = [];
-        if (::TPNet.On()) { local av = ::TPNet.Partner(); if (av) others.append(Object.Position(av)); }
+        if (::TPNet.On()) foreach (av in ::TPNet.Others()) others.append(Object.Position(av));   // every other player
         foreach (ai in ais) {
             if (!Object.Exists(ai)) continue;
             local ap = Object.Position(ai);

@@ -146,26 +146,22 @@
         local p = ::TPNet.Words(d);
         if (p.len() < 12 || !::TPNet.Fresh("vine " + p[0] + " " + p[1])) return;
         local id = p[0].tointeger(), want = p[2] == "1";
-        local twin = ::TPNet.Twin(id, Object.Named(ARCH));
+        local twin = ::TPNet.Twin(id, Object.Named(ARCH), script.self);
         local rest = id + " " + p[2];
         for (local i = 3; i < 12; i++) rest += " " + p[i];
         if (twin != 0) { script.SendMessage(twin, "TPVineWant", rest); return; }
-        if (want) Refire(id, ::TPNet.Vec(p, 3), ::TPNet.Vec(p, 6), ::TPNet.Vec(p, 9));   // no twin here: fire one
+        if (want) Refire(id, ::TPNet.Vec(p, 3), ::TPNet.Vec(p, 6), ::TPNet.Vec(p, 9), script.self);   // no twin here: fire one
     }
     // A fresh twin, fired from just short of the spot straight into it, so it hangs its vine there.
     // Registered with the co-op script as the partner's shot (not sent back).
-    function Refire(id, pos, fwd, fac)
+    function Refire(id, pos, fwd, fac, from = 0)   // from: the shooter's avatar (co-op 4 players: twins by shooter)
     {
         local a = Object.Named(ARCH), n = sqrt(fwd.x * fwd.x + fwd.y * fwd.y + fwd.z * fwd.z);
         if (a == 0 || n < 0.01) return 0;
         fwd = vector(fwd.x / n, fwd.y / n, fwd.z / n);
         local o = Object.BeginCreate(a);
         if (!o) return 0;
-        if ("TfcNet" in getroottable()) {
-            if ("remote" in ::TfcNet) ::TfcNet.remote[o] <- true;
-            if (!("twins" in ::TfcNet)) ::TfcNet.twins <- {};
-            ::TfcNet.twins[id] <- [o, a];
-        }
+        ::TPNet.TwinSet(id, o, a, from);
         refired[o] <- true;
         Object.Teleport(o, vector(pos.x - fwd.x * 2.0, pos.y - fwd.y * 2.0, pos.z - fwd.z * 2.0), fac);
         Object.EndCreate(o);

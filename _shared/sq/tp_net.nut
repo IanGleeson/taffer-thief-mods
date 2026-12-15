@@ -7,8 +7,8 @@
 // that listens puts a small receiver script on the "Avatar" archetype (its dbmods file), so the
 // avatar runs it. A single broadcast can be lost on the internet: one-off events go out three
 // times (SendEvent) and the receiver drops repeats (Fresh); settings are re-sent every few seconds.
-// Shots: the co-op script gives each shot of the partner a local "twin" (::TfcNet.remote) and maps
-// the partner's object id of that shot to it (::TfcNet.twins[id] = [twin, archetype]).
+// Shots: the co-op script gives each other player's shot a local "twin" (::TfcNet.remote) and maps the shooter's
+// object id of that shot to it (::TfcNet.twins[id] = [twin, archetype]; by shooter too: ::TfcNet.twinsBy["<num>:<id>"]).
 if (!("TPShareV" in getroottable()) || ::TPShareV < 2) {   // a newer copy fills in the table already there (rules: tp_common.nut)
     ::TPShareV <- 2;
     ::TPShare <- function(name, t) {
@@ -41,25 +41,64 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPSh
         if (p && Object.Exists(p)) return p;
         return Object.Named("Player");
     }
-    // the other player's avatar on this copy (0 = none)
-    function Partner()
+    // Up to four players (co-op 4-player phase 2b): every other player's avatar on this copy - the co-op script's
+    // records (::TfcPeers, those still in the mission) when it runs, else the engine's player list
+    function Others()
     {
-        if (!On()) return 0;
-        local av = 0;
-        try { av = Networking.PlayerNumToObj((Networking.MyPlayerNum() == 1) ? 2 : 1); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
-        return (av && Object.Exists(av)) ? av : 0;
+        local out = [];
+        if (!On()) return out;
+        if ("TfcPeers" in getroottable()) {
+            foreach (n, P in ::TfcPeers) if (!P.away && P.av && Object.Exists(P.av)) out.append(P.av);
+            return out;
+        }
+        local me = 1;
+        try { me = Networking.MyPlayerNum(); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+        for (local n = 1; n <= 8; n++) {
+            if (n == me) continue;
+            local av = 0;
+            try { av = Networking.PlayerNumToObj(n); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+            if (av && Object.Exists(av)) out.append(av);
+        }
+        return out;
+    }
+    function IsOther(o) { if (!o) return false; foreach (a in Others()) if (a == o) return true; return false; }
+    // one other player's avatar (0 = none): with two players, the partner
+    function Partner() { local o = Others(); return o.len() ? o[0] : 0; }
+    // the engine player number of another player's avatar (0 unknown): the same on every copy
+    function Num(av)
+    {
+        if (!av || !("TfcPeerOf" in getroottable())) return 0;
+        local P = null;
+        try { P = ::TfcPeerOf(av); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+        return (P != null) ? P.num : 0;
     }
 
-    // a copy of the partner's shot, made here by the co-op script
+    // a copy of another player's shot, made here by the co-op script
     function IsTwin(o) { return ("TfcNet" in getroottable()) && ("remote" in ::TfcNet) && (o in ::TfcNet.remote); }
-    // this copy's twin of the partner's shot <id> (their object id), if it is still that kind of object
-    function Twin(id, arch = 0)
+    // this copy's twin of the shot <id> (the shooter's object id), if it is still that kind of object. from = the
+    // shooter's avatar (the receiver's self): each player's ids are their own, so the same id can be two players'
+    // shots (every client's first arrow was 1166 in the tests); without it, the last shot with that id
+    function Twin(id, arch = 0, from = 0)
     {
-        if (!("TfcNet" in getroottable()) || !("twins" in ::TfcNet) || !(id in ::TfcNet.twins)) return 0;
-        local t = ::TfcNet.twins[id], o = t[0];
+        if (!("TfcNet" in getroottable())) return 0;
+        local t = null, n = Num(from);
+        if (n && ("twinsBy" in ::TfcNet) && ((n + ":" + id) in ::TfcNet.twinsBy)) t = ::TfcNet.twinsBy[n + ":" + id];
+        else if ("twins" in ::TfcNet && (id in ::TfcNet.twins)) t = ::TfcNet.twins[id];
+        if (t == null) return 0;
+        local o = t[0];
         if (!Object.Exists(o) || Object.Archetype(o) != t[1]) return 0;
         if (arch != 0 && !Object.InheritsFrom(o, arch)) return 0;
         return o;
+    }
+    // a twin this mod made itself (not the co-op script): known under the shooter's number too when from is given
+    function TwinSet(id, o, arch, from = 0)
+    {
+        if (!("TfcNet" in getroottable())) return;
+        if ("remote" in ::TfcNet) ::TfcNet.remote[o] <- true;
+        if (!("twins" in ::TfcNet)) ::TfcNet.twins <- {};
+        ::TfcNet.twins[id] <- [o, arch];
+        local n = Num(from);
+        if (n) { if (!("twinsBy" in ::TfcNet)) ::TfcNet.twinsBy <- {}; ::TfcNet.twinsBy[n + ":" + id] <- [o, arch, n, id]; }
     }
 
     function Send(msg, data)
