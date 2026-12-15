@@ -189,7 +189,10 @@ class TPFlashMineScript extends ::TPItemScript
     function OnContained()
     {
         base.OnContained();
-        if (InInventory()) foreach (k in ["fmState", "fmRest", "fmArmAt", "fmClear"]) if (IsDataSet(k)) ClearData(k);
+        if (InInventory()) {
+            foreach (k in ["fmState", "fmRest", "fmArmAt", "fmClear"]) if (IsDataSet(k)) ClearData(k);
+            foreach (av in ::TPNet.Others()) if (IsDataSet("fmClearP" + av)) ClearData("fmClearP" + av);   // each other player's (review)
+        }
     }
 
     function OnTimer()

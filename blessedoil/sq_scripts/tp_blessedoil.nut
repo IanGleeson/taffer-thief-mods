@@ -101,29 +101,29 @@
     until = 0        // time coat: a copy of the player's "boUntil" (sim ms the coat runs out)
     function Left() { local l = until - Engine.SimTime(); return l > 0 ? l : 0; }    // time coat: ms left
     function Coated() { return ByTime() ? Left() > 0 : blows > 0; }
-    // co-op, on the host's game: the other player's coat as last reported (blows, or ms left for a time
-    // coat ("t" in pMode), how many "used one" messages they had had by then, when it came) and how many
-    // such messages we've sent
-    pMode = "b"
-    pBlows = 0
-    pAck = 0
-    pSeen = -100000
-    pSent = 0
-    pWeap = ""
-    // what the other player holds: the co-op mod's own record (kept up to date as it changes), else their report
-    function PartnerWeapon() { return (("TfcAv" in getroottable()) && ("pWeap" in ::TfcAv)) ? ::TfcAv.pWeap : pWeap; }
-    function PartnerBlows()
+    // co-op, on the host's game: each other player's coat as last reported, by their avatar (co-op for up to four
+    // players): blows (or ms left for a time coat, mode "t"), how many "used one" messages they had had by then (ack),
+    // when it came (seen), how many such messages we've sent them (sent), what they hold (weap)
+    pc = {}
+    function PState(av)
     {
-        if (Engine.SimTime() - pSeen > 3000) return 0;
-        if (pAck > pSent) pSent = pAck;                 // their count outlived ours (a reload)
-        local n = pBlows - (pSent - pAck);
+        if (!(av in pc)) pc[av] <- { mode = "b", blows = 0, ack = 0, seen = -100000, sent = 0, weap = "" };
+        return pc[av];
+    }
+    function PartnerWeapon(av) { return PState(av).weap; }
+    function PartnerBlows(av)
+    {
+        local P = PState(av);
+        if (Engine.SimTime() - P.seen > 3000) return 0;
+        if (P.ack > P.sent) P.sent = P.ack;             // their count outlived ours (a reload)
+        local n = P.blows - (P.sent - P.ack);
         return n > 0 ? n : 0;
     }
-    function PartnerCoated()
+    function PartnerCoated(av)
     {
-        local age = Engine.SimTime() - pSeen;
-        if (pMode == "t") return age <= 3000 && pBlows - age > 0;
-        return PartnerBlows() > 0;
+        local P = PState(av), age = Engine.SimTime() - P.seen;
+        if (P.mode == "t") return age <= 3000 && P.blows - age > 0;
+        return PartnerBlows(av) > 0;
     }
 
     // ---- Archetype setup (the archetype itself is created by tp_blessedoil.dml) --
@@ -144,14 +144,14 @@
     function Blow(victim, kind, culprit, script)
     {
         try {
-            if (::TPNet.On() && culprit != 0 && ::TPNet.IsOther(culprit)) Dbg("co-op: the other player's blow on " + victim + ", kind " + kind + ", holds " + PartnerWeapon() + ", coat " + (PartnerCoated() ? "on" : "off"));
+            if (::TPNet.On() && culprit != 0 && ::TPNet.IsOther(culprit)) Dbg("co-op: the other player's blow on " + victim + ", kind " + kind + ", holds " + PartnerWeapon(culprit) + ", coat " + (PartnerCoated(culprit) ? "on" : "off"));
             local whose = SwordBlow(victim, kind, culprit);
             if (whose == null) return null;
             local p = player != 0 ? player : Object.Named("Player");
             if (whose == "me") {
                 if (!ByTime()) blows--;                   // at once: two blows in one frame count twice
                 flashUntil = Engine.SimTime() + 400;
-            } else pSent++;
+            } else PState(culprit).sent++;
             // (the other player's: no source - this game refuses script damage put down to their avatar)
             local src = whose == "me" ? p : 0, hp0 = Property.Get(victim, "HitPoints");
             if (IsZombie(victim)) {
@@ -165,7 +165,8 @@
             } else ActReact.Stimulate(victim, Object.Named("HolyStim"), HOLY.tofloat(), src);
             if (HIT_SOUND != "") try { Sound.PlaySchemaAtObject(victim, Object.Named(HIT_SOUND), victim); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
             if (whose == "me") { if (p != 0 && !ByTime()) script.SendMessage(p, "TPBlessedOilSpent"); }
-            else if (p != 0) script.SendMessage(p, "TPBlessedOilNetOut", format("%d %d %d", victim.tointeger(), pSent, Engine.SimTime()));
+            // "<undead> <count> <time> <their player number>": only that player's game counts it (several clients)
+            else if (p != 0) script.SendMessage(p, "TPBlessedOilNetOut", format("%d %d %d %d", victim.tointeger(), PState(culprit).sent, Engine.SimTime(), ::TPNet.Num(culprit)));
             Dbg("blessed blow (" + whose + ") on " + victim + " (" + Object.GetName(Object.Archetype(victim)) + "), hp " + hp0 + " -> " + Property.Get(victim, "HitPoints"));
             return whose;
         } catch (e) { Log("ERROR (blow): " + e); }
@@ -190,7 +191,7 @@
         // our own sword: one we carry (a guard's sword is a Swords child too)
         if (kind == slash && Coated() && p != 0 && OurSword(culprit, p)) return "me";
         if (::TPNet.On() && ::TPNet.IsOther(culprit) && (kind == slash || kind == 0)
-            && PartnerWeapon() == "sword" && PartnerCoated()) return "partner";
+            && PartnerWeapon(culprit) == "sword" && PartnerCoated(culprit)) return "partner";
         return null;
     }
 
@@ -370,10 +371,10 @@ class TPBOilNetRecv extends SqRootScript
         if (!::TPNet.Host()) return;
         local w = ::TPNet.Words(message().data);
         if (w.len() < 4) return;
-        local T = ::TPOil;
-        T.pBlows = w[0].tointeger(); T.pAck = w[1].tointeger(); T.pSeen = Engine.SimTime();
-        T.pWeap = w[2];
-        T.pMode = (w[3] == "t") ? "t" : "b";
+        local P = ::TPOil.PState(self);   // self: the reporting player's avatar
+        P.blows = w[0].tointeger(); P.ack = w[1].tointeger(); P.seen = Engine.SimTime();
+        P.weap = w[2];
+        P.mode = (w[3] == "t") ? "t" : "b";
     }
     // on the client's game: the host's game blessed one of our blows ("<undead> <count> <time>")
     function OnTPOilSpentNet()
@@ -382,6 +383,11 @@ class TPBOilNetRecv extends SqRootScript
         if (!::TPNet.Client() || !::TPNet.Fresh("boil " + d)) return;
         local w = ::TPNet.Words(d), p = ::TPOil.player;
         if (w.len() < 3 || p == 0) return;
+        if (w.len() >= 4 && w[3].tointeger() > 0) {   // another client's blow (co-op for up to four players)
+            local me = 0;
+            try { me = ("TfcMyNum" in getroottable()) ? ::TfcMyNum() : Networking.MyPlayerNum(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
+            if (me && w[3].tointeger() != me) return;
+        }
         SendMessage(p, "TPBlessedOilNetSpent", w[0].tointeger());
     }
 }

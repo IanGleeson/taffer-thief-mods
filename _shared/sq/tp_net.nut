@@ -82,8 +82,8 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPSh
     {
         if (!("TfcNet" in getroottable())) return 0;
         local t = null, n = Num(from);
-        if (n && ("twinsBy" in ::TfcNet) && ((n + ":" + id) in ::TfcNet.twinsBy)) t = ::TfcNet.twinsBy[n + ":" + id];
-        else if ("twins" in ::TfcNet && (id in ::TfcNet.twins)) t = ::TfcNet.twins[id];
+        if (n) { if (("twinsBy" in ::TfcNet) && ((n + ":" + id) in ::TfcNet.twinsBy)) t = ::TfcNet.twinsBy[n + ":" + id]; }
+        else if (("twins" in ::TfcNet) && (id in ::TfcNet.twins)) t = ::TfcNet.twins[id];   // shooter unknown: the newest with that id (review: never another shooter's)
         if (t == null) return 0;
         local o = t[0];
         if (!Object.Exists(o) || Object.Archetype(o) != t[1]) return 0;

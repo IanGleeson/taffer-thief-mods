@@ -171,6 +171,10 @@
         local p = ::TPNet.Words(d);
         if (p.len() < 3 || !::TPNet.Fresh("dart " + p[0] + " " + p[1])) return;
         local hit = p[2].tointeger(), src = ::TPNet.Twin(p[0].tointeger(), 0, from);
+        if (src == 0 && from && ("TfcPeerOf" in getroottable())) {   // co-op 4 players: the shooter's own stand-in
+            local P = null; try { P = ::TfcPeerOf(from); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
+            if (P != null && P.koSrc && Object.Exists(P.koSrc)) src = P.koSrc;
+        }
         if (src == 0 && ("TfcNet" in getroottable()) && ("koSrc" in ::TfcNet) && Object.Exists(::TfcNet.koSrc)) src = ::TfcNet.koSrc;
         Log("co-op: the other player's dart hit [" + hit + "]");
         OnHit(src, hit);
