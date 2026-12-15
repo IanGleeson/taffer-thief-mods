@@ -127,7 +127,7 @@
     // Each copy drops ropes at its own player's length, so the partner's rope would hang at ours here.
     // Each copy sends its length every 5 s (TPRopeLen); when the partner fires a rope (their shot's twin
     // arrives here), the rope it drops on this copy gets the partner's length.
-    partnerLen = null
+    partnerLen = {}          // review 2: each other player's avatar -> their length (one value was the last sender's)
     pending = {}             // partner's shot id -> { t0, before (ropes that already existed) }
     function OwnLen()
     {
@@ -170,9 +170,10 @@
                 if (o in w.before) continue;
                 if ((Object.Position(o) - tp).Length() > 3.0) continue;
                 w.before[o] <- true;
-                if (partnerLen != null) try {
-                    Property.Set(o, "PhysRope", "Desired Length", partnerLen);
-                    Dbg("co-op: the other player's rope " + o + " hangs at their length, " + partnerLen + " ft");
+                local len = (w.from in partnerLen) ? partnerLen[w.from] : null;
+                if (len != null) try {
+                    Property.Set(o, "PhysRope", "Desired Length", len);
+                    Dbg("co-op: the other player's rope " + o + " hangs at their length, " + len + " ft");
                 } catch (e) { Log("ERROR (co-op): couldn't set rope length: " + e); }
                 done.append(id);
                 break;
@@ -268,7 +269,7 @@ class TPRopesNet extends SqRootScript
 {
     function OnTPRopeLen()
     {
-        try { local v = (message().data + "").tofloat(); if (v >= 1.0 && v <= 500.0) ::TPRopes.partnerLen = v; } catch (e) { ::TPRopes.Quiet(e, __WHERE__); }
+        try { local v = (message().data + "").tofloat(); if (v >= 1.0 && v <= 500.0) ::TPRopes.partnerLen[self] <- v; } catch (e) { ::TPRopes.Quiet(e, __WHERE__); }
     }
     function OnTfcShot()
     {

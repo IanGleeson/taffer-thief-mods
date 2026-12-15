@@ -393,10 +393,10 @@
         catch (e) { Link.Create(LinkTools.LinkKindNamed("Contains"), g, eye); }
         Unnotice(eye);
         Settle(g);
-        local id = StandInOf(eye);
-        Log("guard " + g + " picked up " + (id != null ? "the other player's" : "your") + " Glass Eye");
+        local key = StandInOf(eye);
+        Log("guard " + g + " picked up " + (key != null ? "another player's" : "your") + " Glass Eye");
         SyncLook();
-        if (id != null) ::TPNet.Send("TPEyeTaken", id + " " + g);   // co-op: their eye goes to him on their copy
+        if (key != null) ::TPNet.Send("TPEyeTaken", TakenText(key, g));   // co-op: their eye goes to him on their copy
     }
 
     // every TICK
@@ -432,7 +432,7 @@
     // and the client's own eye hangs at that guard's belt (on its copy only): Look works from there,
     // and frobbing it (pick his pocket) gets it back. The host's own eye works as before.
     STANDIN  = "TP_EyeStandIn_"   // stand-in names (a saved game can hold them: removed on load)
-    standins = {}           // host: the client's eye id -> stand-in
+    standins = {}           // host: "<client's player number>:<their eye id>" -> stand-in (4 players: ids can be the same on two clients)
     onGuard  = {}           // client: our eye -> the guard whose belt it hangs at
     netTick  = 0
     netLast  = -100000      // client: when an eye was last reported
@@ -440,9 +440,11 @@
     function StandInOf(o)
     {
         if (!IsStandIn(o)) return null;
-        foreach (id, s in standins) if (s == o) return id;
+        foreach (key, s in standins) if (s == o) return key;
         return null;
     }
+    // TPEyeTaken "<eye> <guard> <owner's player number>": only that player's copy acts on it
+    function TakenText(key, g) { local k = split(key, ":"); return k[1] + " " + g + " " + k[0]; }
     function HolderOf(o) { return (o in onGuard) ? onGuard[o] : Holder(o); }
 
     // client, every second: our eyes that are out
@@ -464,14 +466,16 @@
         ::TPNet.Send("TPEyeState", s.len() > 0 ? s : "-");
     }
     // host: the client's eyes as reported
-    function NetState(d)
+    function NetState(d, from)   // from: the sender's avatar
     {
         if (!::TPNet.On() || !::TPNet.Host()) return;
-        local listed = {};
+        local num = ::TPNet.Num(from);
+        if (!num) return;   // not a known player yet (their next report comes in a second)
+        local listed = {}, pre = num + ":";
         foreach (part in split(d + "", ";")) {
             local p = split(part, " ");
             if (p.len() < 2) continue;
-            local id = p[0].tointeger();
+            local id = pre + p[0].tointeger();
             listed[id] <- true;
             local o = (id in standins) ? standins[id] : 0;
             if (o != 0 && (!Object.Exists(o) || !IsStandIn(o))) o = 0;
@@ -486,14 +490,14 @@
             local pos = vector(p[1].tofloat(), p[2].tofloat(), p[3].tofloat());
             if (o == 0) { StandIn(id, pos); continue; }
             local h = Holder(o);
-            if (h != 0) { ::TPNet.Send("TPEyeTaken", id + " " + h); continue; }   // a guard has it: again, in case it was lost
+            if (h != 0) { ::TPNet.Send("TPEyeTaken", TakenText(id, h)); continue; }   // a guard has it: again, in case it was lost
             if ((Object.Position(o) - pos).Length() > 0.5) {
                 Object.Teleport(o, pos, Object.Facing(o));
                 try { Physics.ControlCurrentPosition(o); Physics.ControlCurrentRotation(o); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
             }
         }
         foreach (id, o in clone standins) {
-            if (id in listed) continue;                           // taken back, or gone, on the client's copy
+            if (id.find(pre) != 0 || (id in listed)) continue;    // another player's, or still out; else taken back or gone on that copy
             if (Object.Exists(o) && IsStandIn(o)) Object.Destroy(o);
             delete standins[id];
         }
@@ -511,15 +515,17 @@
         try { Physics.ControlCurrentPosition(o); Physics.ControlCurrentRotation(o); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         MakeNoticeable(o);
         standins[id] <- o;
-        Dbg("co-op: stand-in " + o + " for the other player's eye " + id);
+        Dbg("co-op: stand-in " + o + " for player:eye " + id);
         return o;
     }
     // client: a guard on the host's copy took our eye
     function NetTaken(d)
     {
         if (!::TPNet.Client()) return;
-        local p = split(d + "", " "), a = Object.Named(ARCH);
-        if (p.len() < 2 || a == 0) return;
+        local p = split(d + "", " "), a = Object.Named(ARCH), me = 0;
+        if (p.len() < 3 || a == 0) return;
+        try { me = Networking.MyPlayerNum(); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
+        if (p[2].tointeger() != me) return;   // another client's eye (ids can be the same on two copies)
         local eye = p[0].tointeger(), g = p[1].tointeger();
         if (!Object.Exists(eye) || !Object.InheritsFrom(eye, a) || InInventory(eye) || !Object.Exists(g)) return;
         if ((eye in onGuard) && onGuard[eye] == g) return;
@@ -663,7 +669,7 @@ class TPEyeCtl extends SqRootScript
 // player's messages arrive at their avatar here.
 class TPEyeNet extends SqRootScript
 {
-    function OnTPEyeState() { try { ::TPEye.NetState(message().data); } catch (e) { ::TPEye.Log("ERROR (co-op eyes): " + e); } }
+    function OnTPEyeState() { try { ::TPEye.NetState(message().data, self); } catch (e) { ::TPEye.Log("ERROR (co-op eyes): " + e); } }
     function OnTPEyeTaken() { try { ::TPEye.NetTaken(message().data); } catch (e) { ::TPEye.Log("ERROR (co-op eye taken): " + e); } }
 }
 

@@ -47,8 +47,12 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPSh
     {
         local out = [];
         if (!On()) return out;
-        if ("TfcPeers" in getroottable()) {
-            foreach (n, P in ::TfcPeers) if (!P.away && P.av && Object.Exists(P.av)) out.append(P.av);
+        if ("TfcPeers" in getroottable()) {   // by player number (review 2: a table's own order is no order)
+            for (local n = 1; n <= 16; n++) {
+                if (!(n in ::TfcPeers)) continue;
+                local P = ::TfcPeers[n];
+                if (!P.away && P.av && Object.Exists(P.av)) out.append(P.av);
+            }
             return out;
         }
         local me = 1;
@@ -83,7 +87,8 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPSh
         if (!("TfcNet" in getroottable())) return 0;
         local t = null, n = Num(from);
         if (n) { if (("twinsBy" in ::TfcNet) && ((n + ":" + id) in ::TfcNet.twinsBy)) t = ::TfcNet.twinsBy[n + ":" + id]; }
-        else if (("twins" in ::TfcNet) && (id in ::TfcNet.twins)) t = ::TfcNet.twins[id];   // shooter unknown: the newest with that id (review: never another shooter's)
+        else if (from && Others().len() > 1) return 0;   // review 2: a sender not known yet, with several others: it could be anyone's
+        else if (("twins" in ::TfcNet) && (id in ::TfcNet.twins)) t = ::TfcNet.twins[id];   // shooter unknown: the newest with that id
         if (t == null) return 0;
         local o = t[0];
         if (!Object.Exists(o) || Object.Archetype(o) != t[1]) return 0;
@@ -91,13 +96,21 @@ if (!("TPNet" in getroottable()) || ::TPNet.VERSION < __SHARED_VERSION__) ::TPSh
         return o;
     }
     // a twin this mod made itself (not the co-op script): known under the shooter's number too when from is given
-    function TwinSet(id, o, arch, from = 0)
+    // the shooter's player number of twin o (0 not known)
+    function TwinNum(o)
+    {
+        if (!o || !("TfcNet" in getroottable()) || !("twinsBy" in ::TfcNet)) return 0;
+        foreach (k, tw in ::TfcNet.twinsBy) if (tw[0] == o) return tw[2];
+        return 0;
+    }
+    // num: the shooter's player number, when it is known instead of their avatar (a twin fired again for another)
+    function TwinSet(id, o, arch, from = 0, num = 0)
     {
         if (!("TfcNet" in getroottable())) return;
         if ("remote" in ::TfcNet) ::TfcNet.remote[o] <- true;
         if (!("twins" in ::TfcNet)) ::TfcNet.twins <- {};
         ::TfcNet.twins[id] <- [o, arch];
-        local n = Num(from);
+        local n = num ? num : Num(from);
         if (n) { if (!("twinsBy" in ::TfcNet)) ::TfcNet.twinsBy <- {}; ::TfcNet.twinsBy[n + ":" + id] <- [o, arch, n, id]; }
     }
 

@@ -154,14 +154,14 @@
     }
     // A fresh twin, fired from just short of the spot straight into it, so it hangs its vine there.
     // Registered with the co-op script as the partner's shot (not sent back).
-    function Refire(id, pos, fwd, fac, from = 0)   // from: the shooter's avatar (co-op 4 players: twins by shooter)
+    function Refire(id, pos, fwd, fac, from = 0, num = 0)   // from: the shooter's avatar, or num: their player number (co-op 4 players: twins by shooter)
     {
         local a = Object.Named(ARCH), n = sqrt(fwd.x * fwd.x + fwd.y * fwd.y + fwd.z * fwd.z);
         if (a == 0 || n < 0.01) return 0;
         fwd = vector(fwd.x / n, fwd.y / n, fwd.z / n);
         local o = Object.BeginCreate(a);
         if (!o) return 0;
-        ::TPNet.TwinSet(id, o, a, from);
+        ::TPNet.TwinSet(id, o, a, from, num);
         refired[o] <- true;
         Object.Teleport(o, vector(pos.x - fwd.x * 2.0, pos.y - fwd.y * 2.0, pos.z - fwd.z * 2.0), fac);
         Object.EndCreate(o);
@@ -241,7 +241,7 @@ class TPVineArrowScript extends ::TPItemScript
         local net = ::TPNet.On() && !::TPNet.IsTwin(self);
         if (!holds) {
             // co-op twin: the shooter's vine hangs, so ours must too - fire a fresh twin into that spot
-            if (IsDataSet("vineWant")) { local p = ::TPNet.Words(GetData("vineWant")); if (p.len() >= 11 && p[1] == "1") T.Refire(p[0].tointeger(), ::TPNet.Vec(p, 2), ::TPNet.Vec(p, 5), ::TPNet.Vec(p, 8)); }
+            if (IsDataSet("vineWant")) { local p = ::TPNet.Words(GetData("vineWant")); if (p.len() >= 11 && p[1] == "1") T.Refire(p[0].tointeger(), ::TPNet.Vec(p, 2), ::TPNet.Vec(p, 5), ::TPNet.Vec(p, 8), 0, ::TPNet.TwinNum(self)); }   // review 2: the same shooter's
             if (net) try { T.SendDeploy(this, self, false); } catch (e) { T.Log("ERROR (co-op): " + e); }
             Reply(ePhysMessageResult.kPM_Slay);
             return;
@@ -281,7 +281,7 @@ class TPVineArrowScript extends ::TPItemScript
         if (rope != 0 && want && same) return;                       // hangs where the shooter's does
         if (rope != 0) { Object.Destroy(rope); T.Dbg("co-op: twin " + self + "'s vine removed (" + (want ? "elsewhere" : "none on the shooter's copy") + ")"); }
         if (!want || InInventory()) return;
-        if (T.Refire(p[0].tointeger(), pos, ::TPNet.Vec(p, 5), ::TPNet.Vec(p, 8)) != 0) Object.Destroy(self);
+        if (T.Refire(p[0].tointeger(), pos, ::TPNet.Vec(p, 5), ::TPNet.Vec(p, 8), 0, ::TPNet.TwinNum(self)) != 0) Object.Destroy(self);   // review 2: the same shooter's
     }
     function OnEndScript()
     {

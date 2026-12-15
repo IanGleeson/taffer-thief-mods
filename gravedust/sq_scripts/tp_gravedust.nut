@@ -100,7 +100,7 @@
     // sent to the proxy every second while anyone is dusted (the proxy forgets a list not refreshed for
     // 3 s, so none outlives the session or the scripts).
     dusted = {}      // player or avatar object -> { until = sim ms, known = { undead -> true } }
-    pendingPartner = null   // after a load: the partner's entry, until their avatar is back
+    pending = {}            // after a load: other players' entries by player number (0: not known), until their avatar is back (review 2: each one's)
     lastSent = ""
     MAX_KNOWN = 32   // the proxy keeps this many hurt undead per player
     function PerPlayer() { return ::TPNet.On() && Q("tp_coop_dust") == 1; }
@@ -131,16 +131,19 @@
     function DustTick()            // true while anyone is dusted
     {
         local now = Engine.SimTime(), gone = [];
-        if (pendingPartner != null && ::TPNet.Partner() != 0) {     // the partner is back after a load
-            local av = ::TPNet.Partner();
-            if (pendingPartner.until > now) dusted[av] <- pendingPartner;
-            pendingPartner = null;
+        foreach (n, d in clone pending) {   // another player is back after a load
+            local av = 0;
+            if (n > 0) { try { av = Networking.PlayerNumToObj(n); } catch (e) { av = 0; } if (av && (!Object.Exists(av) || av == player)) av = 0; }
+            else if (::TPNet.Others().len() == 1) av = ::TPNet.Partner();
+            if (!av) continue;
+            if (d.until > now) dusted[av] <- d;
+            delete pending[n];
         }
         foreach (id, d in dusted) if (d.until <= now) gone.append(id);
         foreach (id in gone) delete dusted[id];
         tickN++;
         DustSend(tickN % 2 == 0);   // changes at once, and again every second
-        return dusted.len() > 0 || pendingPartner != null;
+        return dusted.len() > 0 || pending.len() > 0;
     }
     // the list as text for the controller's script data: "me|partner:until:undead,undead;..."
     function DustText()
@@ -149,18 +152,18 @@
         foreach (id, d in dusted) {
             local k = "";
             foreach (u, _ in d.known) k += (k == "" ? "" : ",") + u;
-            s += (id == player ? "me" : "partner") + ":" + d.until + ":" + k + ";";
+            s += (id == player ? "me" : ("p" + ::TPNet.Num(id))) + ":" + d.until + ":" + k + ";";   // p<player number>
         }
-        if (pendingPartner != null) {
+        foreach (n, d in pending) {
             local k = "";
-            foreach (u, _ in pendingPartner.known) k += (k == "" ? "" : ",") + u;
-            s += "partner:" + pendingPartner.until + ":" + k + ";";
+            foreach (u, _ in d.known) k += (k == "" ? "" : ",") + u;
+            s += "p" + n + ":" + d.until + ":" + k + ";";
         }
         return s;
     }
     function DustRestore(text)
     {
-        dusted = {}; pendingPartner = null;
+        dusted = {}; pending = {};
         local now = Engine.SimTime();
         foreach (part in split(text, ";")) {
             local w = split(part, ":");
@@ -169,7 +172,7 @@
             if (d.until <= now) continue;
             if (w.len() >= 3) foreach (u in split(w[2], ",")) d.known[u.tointeger()] <- true;
             if (w[0] == "me") dusted[player] <- d;
-            else pendingPartner = d;
+            else if (w[0].len() > 1 && w[0].slice(0, 1) == "p") pending[w[0].slice(1).tointeger()] <- d;
         }
     }
     // an undead was hurt by a dusted player (our own or the other, as Whose gives it): it knows them now
@@ -280,7 +283,7 @@ class TPGraveDustCtl extends SqRootScript
         if (::TPNet.Host() && ::TPNet.On() && ::TPGDust.lastSent == "") {
             ::TPGDust.lastSent = "-";
             ::TPGDust.DustRestore(Get("gdDustList", ""));
-            if (::TPGDust.dusted.len() > 0 || ::TPGDust.pendingPartner != null) { ::TPGDust.DustSend(true); DustChain(); ::TPGDust.Dbg("co-op: dust list back after a load"); }
+            if (::TPGDust.dusted.len() > 0 || ::TPGDust.pending.len() > 0) { ::TPGDust.DustSend(true); DustChain(); ::TPGDust.Dbg("co-op: dust list back after a load"); }
             else try { Debug.Command("tfcoop_dust", ""); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
         }
         if (!IsDataSet("gdUntil") && !IsDataSet("gdHud")) return;
