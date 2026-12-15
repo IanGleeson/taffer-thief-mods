@@ -37,6 +37,7 @@
     oilProbe       = false   // Blessed Oil checks (tp_devoil.nut): undead spawned ahead and struck, coat/creature/burst/player hits logged
     srcProbe       = false   // stimulus sources (tp_devsrc.nut): arSrcDesc field names at load; KO gas changed at run time vs a spawned servant
     goodsProbe     = false   // Shop Goods behaviour (tp_devgoods.nut): strengths, scripts, gas reach, speed/holy timing, mine box; needs a test tp_shop.json
+    hinderProbe    = false   // AI slowing (tp_devhinder.nut): a borrowed guard sent along open floor; AI_MoveSpeed, AI.Stun/UnStun, AI.Freeze tried, position logged
     debug          = true
     autowinSeconds = 0     // was 15 (off while testing the wheel)
     autowinMaps    = ["miss1.mis"]   // only these missions auto-win (empty = all)
@@ -57,6 +58,10 @@
     mboxTour       = false
     oggTest        = false
     mboxCheck      = false   // 2.5 s after a mission start: measure the surface under every music box, then show each (camera) 4 s
+    mboxOnly       = []      // mboxCheck: only these boxes (e.g. ["TPMusicBox0"]; empty = all)
+    mboxViews      = [[35.0, 3.2, 1.6, 25.0]]   // mboxCheck camera per box: [degrees off the box's front, distance ft, height ft, pitch down]
+    mboxLabel      = true    // mboxCheck: the "Box n/m" text on screen (false for pictures)
+    mboxStep       = 4.0     // mboxCheck: seconds per view
     mboxAway       = false   // Bafford: beside box 0, away at box 1, back; then wind box 0 and do it again (audio meter test)
     fadeSweep      = []      // distance sweep variants (audio meter test), e.g. ["S:tpmb_tone", "C:tpmbt_v0@2.0"] - see TPDevSweep
     soundProbe     = false   // 3 s after load: tune / vanilla sounds played several ways, 2 s each (audio meter test)
@@ -227,7 +232,10 @@
     {
         if (k == 0) {
             local a = Object.Named("TP_MusicBox"), all = [];
-            for (local i = 1; i <= 20; i++) { local q = Object.Named("TPMusicBox" + (i - 1)); if (i <= 20 && q != 0) all.append(q); }
+            for (local i = 1; i <= 20; i++) {
+                local q = Object.Named("TPMusicBox" + (i - 1));
+                if (q != 0 && (::TP_DEV.mboxOnly.len() == 0 || ::TP_DEV.mboxOnly.find("TPMusicBox" + (i - 1)) != null)) all.append(q);
+            }
             local cnt = 0;
             try { for (local i = 1; i < 8192; i++) if (Object.Exists(i) && Object.InheritsFrom(i, a)) cnt++; } catch (e) { Log("mbox check count: " + e); }
             Log("mbox check: " + cnt + " TP_MusicBox objects in all");
@@ -245,7 +253,7 @@
                 try { if (u[2] != 0) an = Object.GetName(Object.Archetype(u[2])); } catch (e) { an = "? " + e; }
                 Log(format("mbox check: %s [%s] at (%.2f %.2f %.3f) hdg %.0f: under r %s z %.3f gap %.3f obj %s %s; corner gaps%s",
                     Object.GetName(o) + "", o + "", P.x, P.y, P.z, h, u[0] + "", u[1], P.z - u[1], u[2] + "", an + "", corners));
-                mbc.boxes.append(o);
+                foreach (v in ::TP_DEV.mboxViews) mbc.boxes.append([o, v]);
             }
             local m = Object.BeginCreate(Object.Named("Marker"));
             Object.EndCreate(m);
@@ -253,17 +261,17 @@
             return mbc.boxes.len() > 0;
         }
         if (mbc.i >= mbc.boxes.len()) { try { Camera.CameraReturn(mbc.m); } catch (e) {} Log("mbox check: done"); return false; }
-        local o = mbc.boxes[mbc.i], P = Object.Position(o), h = Object.Facing(o).z;
-        local vh = h + 35.0, r = vh * PI / 180.0, d = 3.2;      // in front (+x), a little to the side, above
-        local eye = vector(P.x + cos(r) * d, P.y + sin(r) * d, P.z + 1.6);
-        Object.Teleport(mbc.m, eye, vector(0, 25.0, vh + 180.0));
+        local o = mbc.boxes[mbc.i][0], v = mbc.boxes[mbc.i][1], P = Object.Position(o), h = Object.Facing(o).z;
+        local vh = h + v[0], r = vh * PI / 180.0, d = v[1];      // in front (+x), to the side, above
+        local eye = vector(P.x + cos(r) * d, P.y + sin(r) * d, P.z + v[2]);
+        Object.Teleport(mbc.m, eye, vector(0, v[3], vh + 180.0));
         local pl = Object.Named("Player"), fh = vector(), fz = P.z - 3.0;
         try { if (Engine.PortalRaycast(eye, vector(eye.x, eye.y, eye.z - 20.0), fh)) fz = fh.z; } catch (e) {}
         if (mbc.i == 0) { local cp = Object.Position(pl), f2 = vector(); mbc.off <- 3.0; try { if (Engine.PortalRaycast(cp, vector(cp.x, cp.y, cp.z - 12.0), f2)) mbc.off = cp.z - f2.z; } catch (e) {} }
         Object.Teleport(pl, vector(eye.x, eye.y, fz + mbc.off), vector(0, 0, vh + 180.0));
         try { Camera.StaticAttach(mbc.m); } catch (e) { Log("cam: " + e); }
-        local label = "Box " + (mbc.i + 1) + "/" + mbc.boxes.len() + " " + Object.GetName(o);
-        try { DarkUI.TextMessage(label, 0, 3800); } catch (e) {}
+        local label = "Box " + (mbc.i + 1) + "/" + mbc.boxes.len() + " " + Object.GetName(o) + format(" view [%.0f %.1f %.1f %.0f]", v[0], v[1], v[2], v[3]);
+        if (::TP_DEV.mboxLabel) try { DarkUI.TextMessage(label, 0, 3800); } catch (e) {}
         Log("mbox check view " + label);
         if (("mboxWind" in ::TP_DEV) && ::TP_DEV.mboxWind) ctl.SendMessage(o, "TPMBoxPlay");
         mbc.i++;
@@ -1915,7 +1923,7 @@ class TPDevCtl extends SqRootScript
         }
         if (n == "TPDevMBC") {
             local k = message().data;
-            try { if (::TPDev.MBoxCheck(k, this)) SetOneShotTimer("TPDevMBC", 4.0, k + 1); } catch (e) { ::TPDev.Log("mbox check ERROR: " + e); }
+            try { if (::TPDev.MBoxCheck(k, this)) SetOneShotTimer("TPDevMBC", ::TP_DEV.mboxStep, k + 1); } catch (e) { ::TPDev.Log("mbox check ERROR: " + e); }
             return;
         }
         if (n == "TPDevAway") {

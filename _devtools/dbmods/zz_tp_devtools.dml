@@ -17,3 +17,15 @@ CreateArch "MetaProperty" "TP_DevMP"
 }
 
 +MetaProp "Garrett" "TP_DevMP"
+
+// Scripts has 4 slots: further probes go here
+CreateArch "MetaProperty" "TP_DevMP2"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPDevHinderProbe"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_DevMP2"
