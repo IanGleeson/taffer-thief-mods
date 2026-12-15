@@ -1,5 +1,5 @@
 // ============================================================================
-//  Music Boxes  v1.1.7
+//  Music Boxes  v1.1.8
 //    Parlour music boxes (TP_MusicBox, see dbmods/tp_musicbox.dml), placed in the
 //    grand houses when a mission starts.
 //    Use one: the lid opens, its tune plays once and winds down while the cylinder
@@ -17,7 +17,7 @@
 // ============================================================================
 
 ::TPMBox <- {
-    VERSION = "1.1.7"
+    VERSION = "1.1.8"
     TAG     = "MusicBoxes"          // log prefix
     ENABLED = true            // false: no boxes are placed (settings file)
     DEBUG   = false
@@ -58,8 +58,8 @@
         if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPMBox.TAG + "]", this, SETTINGS, cfg.settings);
         TUNES = {}; FIRST_TUNE = null;
         if ("tunes" in cfg) foreach (id, t in cfg.tunes) {
-            if (!("file" in t)) { Log("tune \"" + id + "\" has no \"file\""); continue; }
-            if ((t.file + "_p").len() > NAME_MAX) { Log("tune \"" + id + "\": file name \"" + t.file + "\" is too long (at most " + (NAME_MAX - 2) + " characters) - the game won't find it"); continue; }
+            if (typeof t != "table" || !("file" in t) || typeof t.file != "string") { Log("settings: tune \"" + id + "\" has no \"file\" - skipped"); continue; }
+            if ((t.file + "_p").len() > NAME_MAX) { Log("settings: tune \"" + id + "\": file name \"" + t.file + "\" is too long (at most " + (NAME_MAX - 2) + " characters) - the game won't find it"); continue; }
             TUNES[id] <- { file = t.file, seconds = Num(t, "seconds", 30.0) };
             if (FIRST_TUNE == null) FIRST_TUNE = id;
         }
@@ -72,12 +72,12 @@
                 if (map.find(".mis") == null) map += ".mis";
                 if (!(map in SPOTS)) SPOTS[map] <- [];
                 local tune = ("tune" in b) ? b.tune : FIRST_TUNE;
-                if (!(tune in TUNES)) Log("box " + (i + 1) + ": unknown tune \"" + tune + "\"");
+                if (!(tune in TUNES)) Log("settings: box " + (i + 1) + ": unknown tune \"" + tune + "\" - it plays the first tune");
                 SPOTS[map].append({ pos = vector(b.pos[0].tofloat(), b.pos[1].tofloat(), b.pos[2].tofloat()),
                                     heading = Num(b, "heading", 0.0), playing = ("playing" in b && b.playing == true),
                                     tune = tune });
                 n++;
-            } catch (e) { Log("box " + (i + 1) + " in the settings is incomplete (" + e + ")"); }
+            } catch (e) { Log("settings: box " + (i + 1) + " is incomplete (" + e + ") - skipped"); }
         }
         Dbg("settings: " + n + " box(es), " + TUNES.len() + " tune(s)");
     }
@@ -92,7 +92,7 @@
     function SetupArchetype()
     {
         local a = Object.Named("TP_MusicBox");
-        if (a == 0) { Log("TP_MusicBox archetype missing - dbmods/tp_musicbox.dml not loaded?"); return; }
+        if (a == 0) { Log("ERROR: TP_MusicBox archetype missing - dbmods/tp_musicbox.dml not loaded?"); return; }
         Property.SetSimple(a, "ModelName", MODEL);
         Property.SetSimple(a, "GameName", "@tpmb: \"" + NAME + "\"");
         try { Property.Set(a, "FrobInfo", "World Action", 2); } catch (e) { Dbg("FrobInfo: " + e); }   // 2 = Script
@@ -225,6 +225,7 @@ class TPMusicBox extends SqRootScript
         // After loading a save: a looping box starts its loop again (sounds aren't saved);
         // a box that was playing once has run down -> it closes.
         SetData("sounding", 0);
+        NewWinding();                        // (retries saved with the game are dropped)
         if (s == 1) SetData("state", 0);
         Animate();
     }
@@ -241,17 +242,20 @@ class TPMusicBox extends SqRootScript
     {
         local st = message().data;
         if (st == 0 && State() != 0) Stop();
-        else if (st == 1 && State() == 0) Wind(1);
+        else if (st == 1 && State() == 0) Wind(1, true);
     }
 
     // Sent by whoever places the box, for boxes that are already playing when you arrive.
     function OnTPMBoxPlay() { Wind(1); }    // (dev test: wind it without aiming at it)
 
-    function Wind(kind)
+    // remote: wound on the other player's copy (we may be out of earshot)
+    function Wind(kind, remote = false)
     {
         SetData("state", kind);
         SetData("sounding", 0);
-        ::TPMBox.Dbg((kind == 2 ? "autoplay " : "wind ") + self);
+        SetData("remote", remote ? 1 : 0);
+        NewWinding();
+        ::TPMBox.Dbg((kind == 2 ? "autoplay " : "wind ") + self + (remote ? " (other player)" : ""));
         Animate();
     }
 
@@ -259,13 +263,24 @@ class TPMusicBox extends SqRootScript
     {
         SetData("state", 0);
         SetData("sounding", 0);
+        NewWinding();
         local ok = Sound.Halt(self);
         ::TPMBox.Dbg("stop " + self + " -> " + ok);
         Animate();
     }
 
+    // A winding or stop starts a new generation: retries left from an earlier one are dropped.
+    function NewWinding()
+    {
+        SetData("wgen", Get("wgen", 0) + 1);
+        ClearData("tries");
+    }
+
     // ---- the tune. A sound started in the same frame the box was created doesn't play
     //      (PlayAtObject returns false) -> retry every 0.5 s, up to 10 times.
+    //      A box the other player wound while we're out of earshot can't start its sound
+    //      either: after two retries its clock runs anyway and the tune joins in (Resume)
+    //      once we come close enough.
     function Start(kind)
     {
         local t = ::TPMBox.Tune(Get("tune", null));
@@ -276,23 +291,36 @@ class TPMusicBox extends SqRootScript
         local tries = Get("tries", 0);
         if (ok) {
             ClearData("tries");
-            if (kind == 1) {
-                // the box's own clock: when the spring has run down, and where the tune is
-                local g = Get("endgen", 0) + 1;
-                SetData("endgen", g);
-                SetData("t0", Engine.SimTime());
-                SetData("snd", t.file + "_p");      // (SoundDone of anything else is ignored)
-                SetData("rgen", Get("rgen", 0) + 1); // (a resume left from an earlier winding is dropped)
-                SetOneShotTimer("TPMBoxEnd", t.seconds - 0.3, g);
-            }
+            if (kind == 1) Clock(t, t.file + "_p", 0.0);
+            return;
+        }
+        if (kind == 1 && Get("remote", 0) == 1 && tries >= 2) {
+            ClearData("tries");
+            local e = tries * 0.5;                   // the tune would have started this long ago
+            Clock(t, "", e);
+            Resume(t, (e / ::TPMBox.SEG).tointeger() + 1, e);
+            ::TPMBox.Dbg("wound by the other player out of earshot " + self + ": playing on by its own clock");
             return;
         }
         if (tries >= 10) {
-            ::TPMBox.Log("sound \"" + t.file + (kind == 2 ? "_l" : "_p") + "\" not found in snd/SFX - the box stays silent");
+            ::TPMBox.Log("ERROR: sound \"" + t.file + (kind == 2 ? "_l" : "_p") + "\" not found in snd/SFX - the box stays silent");
             ClearData("tries"); SetData("state", 0); Animate(); return;
         }
         SetData("tries", tries + 1);
-        SetOneShotTimer("TPMBoxRetry", 0.5, kind);
+        SetOneShotTimer("TPMBoxRetry", 0.5, Get("wgen", 0) * 4 + kind);
+    }
+
+    // The box's own clock for a wound tune: when the spring has run down, and where the tune is.
+    // snd: the sound now playing ("" none); e: seconds of the tune already gone.
+    function Clock(t, snd, e)
+    {
+        local g = Get("endgen", 0) + 1;
+        SetData("endgen", g);
+        SetData("t0", Engine.SimTime() - (e * 1000).tointeger());
+        SetData("snd", snd);                    // (SoundDone of anything else is ignored)
+        SetData("rgen", Get("rgen", 0) + 1);    // (a resume left from an earlier winding is dropped)
+        local left = t.seconds - 0.3 - e;
+        SetOneShotTimer("TPMBoxEnd", left > 0.1 ? left : 0.1, g);
     }
 
     // The engine drops a one-shot sound for good once the player is out of earshot (and resumes a
@@ -388,7 +416,8 @@ class TPMusicBox extends SqRootScript
         } else if (m.name == "TPMBoxTick") {
             if (m.data == Get("gen", 0)) Tick(m.data);
         } else if (m.name == "TPMBoxRetry") {
-            if (State() == m.data) Start(m.data);
+            local kind = m.data % 4;
+            if (m.data / 4 == Get("wgen", 0) && State() == kind) Start(kind);
         } else if (m.name == "TPMBoxResume") {
             local k = m.data % 100;
             if (State() != 1 || (m.data / 100) != Get("rgen", 0)) return;

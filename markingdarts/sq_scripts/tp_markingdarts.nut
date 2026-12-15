@@ -1,5 +1,5 @@
 // ============================================================================
-//  Marking Darts  v1.1.2
+//  Marking Darts  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A dart tipped with phosphor paste. Hit a guard (or any creature) and for
@@ -17,7 +17,7 @@
 
 ::TPMarkDart <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "MarkingDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -78,39 +78,17 @@
 
     player = 0
 
-    // ---- Utilities ---------------------------------------------------------
-    function Split(s, sep)   // sep: single character; skips empty parts
-    {
-        local out = [], cur = "";
-        foreach (c in s) { if (c == sep[0]) { if (cur.len()) out.append(cur); cur = ""; } else cur += c.tochar(); }
-        if (cur.len()) out.append(cur);
-        return out;
-    }
-
-
-
-
     // ---- Archetype setup (the archetype itself is created by tp_markingdarts.dml)
+    // every load: a saved game restores the archetype as it was when saved
     function EnsureArchetype()
     {
-        local a = Object.Named(ARCH);
-        if (a == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
-        // (all of this every load too: a save made with an older version restores old values)
         // A plain projectile that sticks like a broadhead and sits in the weapon cycle...
-        local src = Object.Named("Broadhead");
-        foreach (p in ["CollisionType", "InvCycleOrder"]) {
-            try { if (Property.Possessed(src, p)) Property.CopyFrom(a, p, src); }
-            catch (e) { Dbg("copy " + p + " failed: " + e); }
-        }
+        local a = SetupArch("TPMarkDart", "Broadhead", ["CollisionType", "InvCycleOrder"]);
+        if (a == 0) return false;
         // ...but makes no impact sound guards react to (they hear every collision sound
         // the game has; none is made for the "Flesh" material). The sting is our own.
         Property.SetSimple(a, "Class Tags", "Material Flesh");
-        Property.SetSimple(a, "CombineType", "TPMarkDart");
         Property.SetSimple(a, "StackCount", 1);
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -201,15 +179,14 @@ class TPMarkDartScript extends ::TPItemScript
     {
         if (IsDataSet("hit") || ::TPMarkDart.IsPlaced(self)) return;   // one mark per dart (and none for one left lying in the mission)
         local other = message().collObj;
-        if (other > 0 && Object.InheritsFrom(other, Object.Named("Garrett"))) return;   // leaving the bow
+        if (::TPMarkDart.IsThrower(other)) return;   // leaving the bow
         SetData("hit", 1);
         if (::TPNet.IsTwin(self)) return;       // co-op: the other player's dart; their own copy decides
         local at = Object.Position(self);
         try { if (::TPMarkDart.OnHit(self, other)) ::TPMarkDart.Persist(this); } catch (e) { ::TPMarkDart.Log("ERROR in OnHit: " + e); }
-        if (::TPNet.On() && other > 0 && Object.Exists(other) && Property.Possessed(other, "AI")) try {
-            local d = self + " " + Engine.SimTime() + " " + other + " " + ::TPNet.VecText(at);
-            if (::TPNet.Send("TPMarkHit", d)) SendMessage(::TPNet.Me(), "TPMarkNetRepeat", d);
-        } catch (e) { ::TPMarkDart.Log("ERROR (co-op): " + e); }
+        if (::TPNet.On() && other > 0 && Object.Exists(other) && Property.Possessed(other, "AI"))   // (repeats go out from our player)
+            try { ::TPNet.SendEvent(this, "TPMarkHit", self + " " + Engine.SimTime() + " " + other + " " + ::TPNet.VecText(at)); }
+            catch (e) { ::TPMarkDart.Log("ERROR (co-op): " + e); }
     }
     // Picked back up (or fired again from the stack): a fresh dart.
     function OnContained() { ::TPCommon.ContainedMsg(self, message()); if (IsDataSet("hit")) ClearData("hit"); }
@@ -234,17 +211,15 @@ class TPMarkCtl extends SqRootScript
         ::TPMarkDart.player = self;
         // a saved game: put its marks back (stored as "obj,msLeft;obj,msLeft")
         if (IsDataSet("marks") && !::TPMarks.Remaining(::TPMarkDart.SOURCE).len()) {
-            foreach (part in ::TPMarkDart.Split(GetData("marks"), ";")) {
-                local f = ::TPMarkDart.Split(part, ",");
+            foreach (part in split(GetData("marks"), ";")) {
+                local f = split(part, ",");
                 if (f.len() == 2 && Object.Exists(f[0].tointeger()))
                     ::TPMarks.Set(::TPMarkDart.SOURCE, f[0].tointeger(), f[1].tointeger() / 1000.0);
             }
             ::TPMarkDart.Dbg("restored marks: " + GetData("marks"));
         }
         // one save timer chain per load (BeginScript can run more than once)
-        local chain = (IsDataSet("markChain") ? GetData("markChain") : 0) + 1;
-        SetData("markChain", chain);
-        SetOneShotTimer("TPMarkSave", 2.0, chain);
+        ::TPCommon.StartChain(this, "markChain", "TPMarkSave", 2.0);
     }
     function OnEndScript() { try { ::TPMarks.Free(); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); } }   // (overlay pictures outlive the scripts)
     function Persist()
@@ -254,12 +229,9 @@ class TPMarkCtl extends SqRootScript
         if (s.len()) SetData("marks", s); else if (IsDataSet("marks")) ClearData("marks");
     }
     function OnTPMarkPersist() { try { Persist(); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); } }
-    // co-op: repeats of our dart's report (a single one can be lost; the other copy drops repeats)
-    function OnTPMarkNetRepeat() { SetOneShotTimer("TPMarkHit", 0.5, message().data + ""); SetOneShotTimer("TPMarkHit", 1.5, message().data + ""); }
     function OnTimer()
     {
-        if (message().name == "TPMarkHit") { ::TPNet.Send("TPMarkHit", message().data); return; }
-        if (message().name != "TPMarkSave" || message().data != GetData("markChain")) return;
+        if (message().name != "TPMarkSave" || !::TPCommon.ChainOK(this, "markChain", message().data)) return;
         try { Persist(); } catch (e) { ::TPMarkDart.Quiet(e, __WHERE__); }
         SetOneShotTimer("TPMarkSave", 2.0, message().data);
     }

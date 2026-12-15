@@ -1,5 +1,5 @@
 // ============================================================================
-//  Smoke Bombs  v1.0.6
+//  Smoke Bombs  v1.0.7
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A thrown bomb that rolls to a stop and bursts into a smoke cloud for 10
@@ -16,7 +16,7 @@
 
 ::TPSmoke <- {
 
-    VERSION = "1.0.6"
+    VERSION = "1.0.7"
     TAG     = "SmokeBombs"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -57,7 +57,6 @@
     BURST_SOUND   = "steam_puff"   // sound schema played when the cloud forms ("" = none)
     AI_RANGE      = 80.0   // only guards within this distance are considered
     TICK          = 0.25   // seconds between updates
-    BLIND_VISION  = 0      // AI_Vision value while a guard's view is blocked
     CLOSE_RANGE   = 5.0    // feet: closer than this the smoke doesn't blind a guard -
                            // normal (darkness) rules apply, so he can notice you up close
     DEBUG         = false
@@ -99,15 +98,12 @@
     player  = 0
     clouds  = []    // { x, y, z, t0 (ms), puff (archetype name), objs [emitter ids] }
     fading  = []    // clouds whose time is up: smoke still thinning away, no longer hiding anyone
-    blinded = {}    // AI -> { had = bool (owned an AI_Vision setting), v = original value }
+    blinded = {}    // AI -> true: we hold his sight (::TPCommon SightHold; his own value is kept there)
     ais     = []    // candidate AIs near active clouds
     hidden  = null  // while the player stands in smoke: { had = bool, v = { field: value } } (original AI_VisCtrl)
 
     // ---- Utilities ---------------------------------------------------------
     function Now() { return Engine.SimTime(); }   // milliseconds of game time
-
-
-
 
     function Dist2(ax, ay, az, bx, by, bz)
     {
@@ -115,38 +111,20 @@
         return dx * dx + dy * dy + dz * dz;
     }
 
-    function Split(s, sep)   // sep: single character; skips empty parts
-    {
-        local out = [], cur = "";
-        foreach (ch in s) {
-            if (ch == sep) { if (cur.len() > 0) out.append(cur); cur = ""; }
-            else cur += ch.tochar();
-        }
-        if (cur.len() > 0) out.append(cur);
-        return out;
-    }
-
     // ---- Archetype setup (created by tp_smokebombs.dml) ----------------------
     function EnsureArchetypes()
     {
-        local a = Object.Named(ARCH), p = Object.Named(PUFF_ARCH);
-        if (a == 0 || p == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);       // our clay pot (obj/tpsmkpot.bin)
-        SetShopProps(a);                   // name, description (with its price) and price
-        // (all of this every load too: a save made with an older version restores old values)
+        local p = Object.Named(PUFF_ARCH);
+        if (p == 0) return false;
+        // every load: a saved game restores the archetypes as they were when saved
         ConfigureSmokeFX(p);
-        // Bomb: a grenade like the Flash Bomb (throwing and the tools/items family come from
-        // Grenadz, its parent), with the Flash Bomb's impact sounds and physics (so it bounces
-        // and rolls the same) - but NOT built on the Flash Bomb: the remaster's own tools
-        // wheel would count and pick Smoke Bombs in its Flash Bomb slot.
-        local fb = Object.Named("Flashbomb");
-        foreach (prop in ["Class Tags", "PhysAttr"]) {
-            try { if (fb != 0 && Property.Possessed(fb, prop)) Property.CopyFrom(a, prop, fb); }
-            catch (e) { Dbg("copy " + prop + " failed: " + e); }
-        }
-        // ...with its own name, price and stacking (so it never merges with flash bombs).
-        Property.SetSimple(a, "CombineType", "TPSmokeBomb");
+        // Bomb (our clay pot, obj/tpsmkpot.bin): a grenade like the Flash Bomb (throwing and the
+        // tools/items family come from Grenadz, its parent), with the Flash Bomb's impact sounds
+        // and physics (so it bounces and rolls the same) - but NOT built on the Flash Bomb: the
+        // remaster's own tools wheel would count and pick Smoke Bombs in its Flash Bomb slot.
+        // Its own name, price and stacking (so it never merges with flash bombs).
+        local a = SetupArch("TPSmokeBomb", "Flashbomb", ["Class Tags", "PhysAttr"]);
+        if (a == 0) return false;
         Property.SetSimple(a, "CollisionType", 1);   // bounce, don't self-destroy (= no flash)
         return true;
     }
@@ -250,7 +228,7 @@
                 Physics.SetVelocity(bomb, vector(0, 0, 0));
                 Physics.ControlCurrentPosition(bomb);
                 Physics.ControlCurrentRotation(bomb);
-            } catch (e) { Dbg("couldn't freeze bomb: " + e); }
+            } catch (e) { Log("ERROR: couldn't freeze the bomb: " + e); }
         }
         if (BURST_SOUND != "") {
             try { Sound.PlaySchemaAtLocation(player, Object.Named(BURST_SOUND), vector(pos.x, pos.y, fz)); }
@@ -354,26 +332,20 @@
         return (u0 > t0 ? u0 : t0) <= (u1 < t1 ? u1 : t1);
     }
 
+    // His sight is held through the shared SightHold (one hold per guard while he's in blinded),
+    // so another tool holding it too (the Meat Bait) never takes the smoke's 0 for his own value.
     function Blind(ai)
     {
         if (ai in blinded) return;
-        // Most guards have no AI_Vision setting of their own and use the
-        // engine default; remember that so we can remove ours afterwards.
-        local had = Property.Possessed(ai, "AI_Vision");
-        local v = had ? Property.Get(ai, "AI_Vision") : 0;
-        blinded[ai] <- { had = had, v = v };
-        Property.SetSimple(ai, "AI_Vision", BLIND_VISION);
-        Dbg("guard " + ai + " can't see through the smoke (had=" + had + " vision=" + v + ")");
+        SightHold(ai);
+        blinded[ai] <- true;
+        Dbg("guard " + ai + " can't see through the smoke");
     }
 
     function Unblind(ai)
     {
         if (!(ai in blinded)) return;
-        local b = blinded[ai];
-        if (Object.Exists(ai)) {
-            if (b.had) Property.SetSimple(ai, "AI_Vision", b.v);
-            else Property.Remove(ai, "AI_Vision");
-        }
+        SightRelease(ai);
         Dbg("guard " + ai + " vision restored");
         delete blinded[ai];
     }
@@ -452,10 +424,13 @@
         Dbg("the other player's smoke bomb burst (no bomb here)");
     }
 
+    // Smoke still about, a guard blinded or the player hidden: something to update and save.
+    function Active() { return clouds.len() > 0 || fading.len() > 0 || blinded.len() > 0 || hidden != null; }
+
     // Called every TICK seconds by the player's controller.
     function Tick()
     {
-        if (clouds.len() == 0 && fading.len() == 0 && blinded.len() == 0 && hidden == null) return;
+        if (!Active()) return;
         local t = Now();
 
         local live = [];
@@ -516,7 +491,7 @@
             cs += c.x + "," + c.y + "," + c.z + "," + c.t0 + "," + c.puff + "," + ids + "," + c.bomb + ";";
         }
         local bs = "";
-        foreach (ai, b in blinded) bs += ai + ":" + (b.had ? 1 : 0) + ":" + b.v + ";";
+        foreach (ai, _ in blinded) bs += ai + ";";
         local hs = "";
         if (hidden != null) {
             hs = (hidden.had ? "1" : "0");
@@ -530,26 +505,28 @@
     {
         clouds = []; fading = []; blinded = {}; ais = []; hidden = null;
         if (hs != null && hs.len() > 0) {
-            local parts = Split(hs, ';');
+            local parts = split(hs, ";");
             hidden = { had = parts[0] == "1", v = {} };
             for (local i = 1; i < parts.len(); i++) {
-                local kv = Split(parts[i], '=');
+                local kv = split(parts[i], "=");
                 if (kv.len() == 2) hidden.v[kv[0]] <- kv[1].tointeger();
             }
         }
-        if (cs != null) foreach (part in Split(cs, ';')) {
-            local f = Split(part, ',');
-            if (f.len() != 7) continue;
+        if (cs != null) foreach (part in split(cs, ";")) {
+            local f = split(part, ",");
+            if (f.len() != 7) { Log("ERROR: a saved cloud couldn't be read: " + part); continue; }
             local c = { x = f[0].tofloat(), y = f[1].tofloat(), z = f[2].tofloat(), t0 = f[3].tofloat(), puff = f[4], objs = [],
                         bomb = f[6].tointeger() };
-            local ids = Split(f[5], '|');
-            for (local i = 0; i < EMITTERS.len() * LAYERS; i++) c.objs.append(i < ids.len() ? ids[i].tointeger() : 0);
+            foreach (id in split(f[5], "|")) c.objs.append(id.tointeger());
+            if (c.objs.len() != EMITTERS.len() * LAYERS) {      // not one this version wrote: its smoke goes now
+                Log("ERROR: a saved cloud has " + c.objs.len() + " emitters, not " + (EMITTERS.len() * LAYERS) + ": cleared");
+                EndCloud(c);
+                continue;
+            }
             clouds.append(c);
         }
-        if (bs != null) foreach (part in Split(bs, ';')) {
-            local f = Split(part, ':');
-            if (f.len() == 3) blinded[f[0].tointeger()] <- { had = f[1] == "1", v = f[2].tointeger() };
-        }
+        if (bs != null) foreach (part in split(bs, ";"))
+            try { blinded[part.tointeger()] <- true; } catch (e) { Log("ERROR: a saved blinded guard couldn't be read: " + part); }
         if (clouds.len() > 0 || blinded.len() > 0)
             Log("Restored " + clouds.len() + " cloud(s), " + blinded.len() + " blinded guard(s) after load");
     }
@@ -588,7 +565,7 @@ class TPSmokeBombScript extends ::TPItemScript
         if (IsDataSet("boom") || IsDataSet("rolling") || ::TPSmoke.IsPlaced(self)) return;   // (placed = left lying in the mission)
         if (::TPNet.IsTwin(self)) return;   // co-op: the other player's bomb bursts when theirs does (TPSmokeBurstAt)
         local other = message().collObj;
-        if (other != 0 && other == ::TPSmoke.player) return;           // leaving the thrower's hand
+        if (::TPSmoke.IsThrower(other)) return;                         // leaving the thrower's hand
         if (Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, self)) return;   // still in inventory
         // Landed: let it roll, and burst once it comes to rest. (It can still be
         // picked up until it bursts.)
@@ -625,7 +602,6 @@ class TPSmokeBombScript extends ::TPItemScript
     }
     function OnTimer()
     {
-        if (message().name == "TPSmokeBurst") { ::TPNet.Send("TPSmokeBurst", message().data); return; }   // co-op repeat
         if (message().name != "TPSmokeCheck" || IsDataSet("boom")) return;
         if (InInventory()) {
             // Picked up before it went off: reset, it can be thrown again.
@@ -634,7 +610,7 @@ class TPSmokeBombScript extends ::TPItemScript
         }
         local speed = 0.0;
         try { local v = vector(); Physics.GetVelocity(self, v); speed = sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
-        catch (e) { speed = 0.0; }
+        catch (e) { ::TPSmoke.Quiet(e, __WHERE__); speed = 0.0; }
         local still = (speed < ::TPSmoke.STILL_SPEED) ? GetData("still") + 1 : 0;
         SetData("still", still);
         local rolled = (Engine.SimTime() - GetData("landed")) / 1000.0;
@@ -662,27 +638,28 @@ class TPSmokeCtl extends SqRootScript
     {
         ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
         ::TPSmoke.player = self;
-        ::TPSmoke.Deserialize(IsDataSet("clouds") ? GetData("clouds") : null,
-                              IsDataSet("blinded") ? GetData("blinded") : null,
-                              IsDataSet("hidden") ? GetData("hidden") : null);
+        try {
+            ::TPSmoke.Deserialize(IsDataSet("clouds") ? GetData("clouds") : null,
+                                  IsDataSet("blinded") ? GetData("blinded") : null,
+                                  IsDataSet("hidden") ? GetData("hidden") : null);
+        } catch (e) { ::TPSmoke.Log("ERROR restoring the smoke after a load: " + e); }
         // New tick chain; timers restored from a save carry an old id and are ignored.
-        local chain = (IsDataSet("chain") ? GetData("chain") : 0) + 1;
-        SetData("chain", chain);
-        SetOneShotTimer("TPSmokeTick", ::TPSmoke.TICK, chain);
+        ::TPCommon.StartChain(this, "chain", "TPSmokeTick", ::TPSmoke.TICK);
     }
 
     function OnTimer()
     {
-        if (message().name != "TPSmokeTick") return;
-        if (message().data != GetData("chain")) return;      // stale chain
+        if (message().name != "TPSmokeTick" || !::TPCommon.ChainOK(this, "chain", message().data)) return;   // (stale chain)
         try { ::TPSmoke.Tick(); Persist(); }
         catch (e) { ::TPSmoke.Log("ERROR in Tick: " + e); }
         SetOneShotTimer("TPSmokeTick", ::TPSmoke.TICK, message().data);
     }
 
-    // Into the saved game, only when something changed (it's checked 4 times a second).
+    // Into the saved game, only when something changed (it's checked 4 times a second). Nothing
+    // going on and nothing saved: no work at all.
     function Persist()
     {
+        if (!::TPSmoke.Active() && (!IsDataSet("clouds") || (GetData("clouds") == "" && GetData("blinded") == "" && GetData("hidden") == ""))) return;
         local s = ::TPSmoke.Serialize();
         if (IsDataSet("clouds") && GetData("clouds") == s.clouds && GetData("blinded") == s.blinded
             && GetData("hidden") == s.hidden) return;

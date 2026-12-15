@@ -1,8 +1,9 @@
 """Build helper for Taffer's mods.
 
 usage (from anywhere):
-    python -I mods-src/build.py dev [pkg ...]  # copy packages (all, or the ones named) + devtools into <game>/res for testing
-                                               # (name only packages that are NOT enabled as .kpf, or scripts load twice)
+    python -I mods-src/build.py dev [pkg ...]  # copy packages (all, or the ones named) + _devtools into <game>/res for testing
+                                               # (name only packages that are NOT enabled as .kpf, or scripts load twice;
+                                               # other dev folders such as _mapprobe only when named)
     python -I mods-src/build.py dist [pkg ...] # build <game>/mods/<name>.kpf for release packages (names: kpf_names.json)
     python -I mods-src/build.py check [pkg ...] # compile every script (shared code pasted in) with Squirrel 3.1: syntax
                                                # errors only; config defaults = script defaults, versions agree (dist runs this first
@@ -11,6 +12,8 @@ usage (from anywhere):
 
 Each package folder contains: modinfo.json, README.txt, modimage.png (Mods menu picture), sq_scripts/*.nut, dbmods/*.dml, bitmap/*, menu/*, intrface/*, obj/*, snd/* and fam/* (optional)
 Folders starting with "_" (e.g. _devtools) are dev-only and never packaged.
+A package whose bundle.json (or modinfo.json) has "release": false is retired: dist, check and
+make_readmes leave it out unless it's named (tpupgrades).
 
 BUNDLES: the mods ship as a few bundles (one Extras > Mods entry each). A bundle folder has modinfo.json, README.txt,
 modimage.png and bundle.json ({"parts": [...]}); its .kpf holds all its parts' files. A part is
@@ -25,7 +28,39 @@ RES = os.path.join(GAME, 'res')
 MODS = os.path.join(GAME, 'mods')
 
 
-def packages(include_dev=False):
+def load_json(path):
+    """A settings or info file as the game's scripts read it (tp_config.nut's reader): // comments,
+    trailing commas and a UTF-8 BOM are allowed. Raises ValueError on anything else."""
+    text = open(path, encoding='utf-8-sig').read()
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == '"':                                  # a string: copied as it is
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == '\\' else 1
+            out.append(text[i:j + 1])
+            i = j + 1
+        elif c == '/' and text.startswith('//', i):  # a comment: up to the end of the line
+            while i < n and text[i] != '\n':
+                i += 1
+        else:
+            out.append(c)
+            i += 1
+    import re
+    return json.loads(re.sub(r',(\s*[}\]])', r'\1', ''.join(out)))
+
+
+def released(name):
+    """False for a retired package ("release": false in its bundle.json or modinfo.json)."""
+    for f in ('bundle.json', 'modinfo.json'):
+        p = os.path.join(SRC, name, f)
+        if os.path.exists(p) and load_json(p).get('release', True) is False:
+            return False
+    return True
+
+
+def packages(include_dev=False, include_retired=False):
     out = []
     for name in sorted(os.listdir(SRC)):
         p = os.path.join(SRC, name)
@@ -35,8 +70,18 @@ def packages(include_dev=False):
             continue
         if not name.startswith('_') and not os.path.exists(os.path.join(p, 'modinfo.json')):
             continue                              # tools/, bundle parts etc. - not a package
+        if not name.startswith('_') and not include_retired and not released(name):
+            continue
         out.append(name)
     return out
+
+
+def kpf_packages():
+    """Packages kept inside a dev folder that still ship (kpf_names.json entries such as _coop/tfcoop)."""
+    return [p for p in kpf_names() if '/' in p and os.path.isdir(os.path.join(SRC, p))]
+
+
+DEV_ALWAYS = ('_devtools', '_shared')   # dev folders "dev" always copies; others only when named
 
 
 def parts(pkg):
@@ -48,7 +93,7 @@ def parts(pkg):
 
 
 def bundle_of(part):
-    for pkg in packages():
+    for pkg in packages(include_retired=True):
         if part in parts(pkg) and pkg != part:
             return pkg
     return None
@@ -157,32 +202,37 @@ def dev(names=None):
         want = set()
         for n in names:
             want.update(parts(n) if os.path.exists(os.path.join(SRC, n, 'bundle.json')) else [n])
-    units = [p for p in packages(include_dev=True) if p.startswith('_')]
+    units = [p for p in DEV_ALWAYS if os.path.isdir(os.path.join(SRC, p))]
+    units += [n for n in names or [] if n.startswith('_') and '/' not in n and n not in units]   # other dev folders: named
     for pkg in packages():
         units += parts(pkg)
-    for n in names or []:                     # packages kept inside a dev folder (e.g. _coop/tfcoop)
-        if '/' in n and n not in units:
-            units.append(n)
+    for n in names or []:                     # named retired packages, and packages kept inside a dev folder (_coop/tfcoop)
+        for u in (parts(n) if os.path.exists(os.path.join(SRC, n, 'bundle.json')) else [n]):
+            if u not in units and (not u.startswith('_') or '/' in u):
+                units.append(u)
     for pkg in units:
         if want is not None and pkg not in want and not pkg.startswith('_'):
             continue
         for rel, ap in payload(pkg):
-            if rel in seen:
+            if rel.lower() in seen:
                 if rel in SHARED:
                     continue                      # identical shared copy
-                sys.exit(f'name clash: {rel} in {pkg} and {seen[rel]}')
-            seen[rel] = pkg
+                sys.exit(f'name clash: {rel} in {pkg} and {seen[rel.lower()]} (names are case-insensitive in the game)')
+            seen[rel.lower()] = pkg
             dst = os.path.join(RES, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             open(dst, 'wb').write(content(ap))
             print(f'  res/{rel:40} <- {pkg}')
 
 
+def kpf_names():
+    f = os.path.join(SRC, 'kpf_names.json')
+    return load_json(f)['names'] if os.path.exists(f) else {}
+
+
 def kpf_name(pkg):
     """The release file name of a package (kpf_names.json: short names)."""
-    f = os.path.join(SRC, 'kpf_names.json')
-    names = json.load(open(f, encoding='utf-8'))['names'] if os.path.exists(f) else {}
-    return names.get(pkg, pkg)
+    return kpf_names().get(pkg, pkg)
 
 
 def stage(pkg, dest):
@@ -203,11 +253,12 @@ def check(names=None):
     the game (not wrong engine calls); then the prices below. Returns the number of errors."""
     import tempfile
     bad = 0
+    names = names or (packages() + kpf_packages())
     if not os.path.exists(SQ):
         print(f'  syntax check skipped: no Squirrel compiler at {SQ} (set TP_SQ)')
     else:
         with tempfile.TemporaryDirectory() as tmp:
-            for pkg in names or packages():
+            for pkg in names:
                 for rel, ap in payload(pkg):
                     if not rel.endswith('.nut'):
                         continue
@@ -222,7 +273,8 @@ def check(names=None):
     # a part's default price lives twice: PRICE in its script and "price" in its config file
     # (the config wins in the game, the README shows the config's): they must agree
     import re
-    for pkg in names or packages():
+    _bad_json.clear()
+    for pkg in names:
         for part in parts(pkg):
             cfg_dir, sq_dir = os.path.join(SRC, part, 'config'), os.path.join(SRC, part, 'sq_scripts')
             if not os.path.isdir(cfg_dir) or not os.path.isdir(sq_dir):
@@ -232,17 +284,33 @@ def check(names=None):
                 if f.endswith('.nut'):
                     prices.update(int(m) for m in re.findall(r'^\s*PRICE\s*=\s*(\d+)', open(os.path.join(sq_dir, f), encoding='utf-8').read(), re.M))
             for f in os.listdir(cfg_dir):
-                try:
-                    cfg = json.load(open(os.path.join(cfg_dir, f), encoding='utf-8'))
-                except ValueError:
+                cfg = config_json(part, os.path.join(cfg_dir, f))
+                if cfg is None:
                     continue
                 p = cfg.get('settings', {}).get('price') if isinstance(cfg, dict) else None
                 if isinstance(p, int) and prices and p not in prices:
                     bad += 1
                     print(f'  ERROR {part}: config/{f} price {p} but the script says PRICE = {sorted(prices)}')
-    bad += check_versions(names) + check_defaults(names)
+    bad += check_versions(names) + check_defaults(names) + len(_bad_json)
     print(f'  check: {"no errors" if bad == 0 else str(bad) + " error(s)"}')
     return bad
+
+
+_bad_json = set()
+
+
+def config_json(part, path):
+    """A part's config file read as the game reads it; None (reported once, counted as an error
+    by check) if it isn't valid."""
+    if not path.endswith('.json'):
+        return None
+    try:
+        return load_json(path)
+    except ValueError as e:
+        if path not in _bad_json:
+            _bad_json.add(path)
+            print(f'  ERROR {part}: config/{os.path.basename(path)} is not valid JSON ({e})')
+        return None
 
 
 def _scripts(part):
@@ -285,9 +353,33 @@ def modinfo_of(part):
     return None
 
 
-MISSIONS = ["training", "bafford", "cragscleft", "bonehoard", "assassins", "guild", "sword",
-            "haunted", "mage", "lost city", "caverns", "undercover", "return", "escape",
-            "bedfellows", "maw", "blooper"]      # as tp_config.nut's TPConfig.Mission reads them
+def mission_names():
+    """The mission names the scripts accept (TPConfig.MISSIONS in _shared/sq/tp_config.nut), in
+    campaign order."""
+    import re
+    text = open(os.path.join(SRC, '_shared', 'sq', 'tp_config.nut'), encoding='utf-8').read()
+    m = re.search(r'^\s*MISSIONS = \[(.*?)\]', text, re.S | re.M)
+    return re.findall(r'"([^"]*)"', m.group(1))
+
+
+MISSIONS = mission_names()
+
+
+def mission_pos(v):
+    """As TPConfig.Mission: a number, or the name found earliest in the text (the longer one if
+    two start at the same place). 0: not a mission."""
+    if isinstance(v, bool):
+        return 0
+    if isinstance(v, (int, float)):
+        return int(v)
+    if not isinstance(v, str):
+        return 0
+    s, best = v.lower(), (None, 0, 0)
+    for i, m in enumerate(MISSIONS):
+        k = s.find(m)
+        if k >= 0 and (best[0] is None or k < best[0] or (k == best[0] and len(m) > best[2])):
+            best = (k, i + 1, len(m))
+    return best[1]
 
 
 def check_defaults(names=None):
@@ -303,6 +395,7 @@ def check_defaults(names=None):
             cfgd = os.path.join(SRC, part, 'config')
             if not os.path.isdir(cfgd):
                 continue
+            cfgs = [c for c in (config_json(part, os.path.join(cfgd, f)) for f in sorted(os.listdir(cfgd))) if c is not None]
             for path, text in _scripts(part):
                 spec = re.search(r'\n    SETTINGS = \{\n(.*?)\n    \}', text, re.S)
                 if not spec:
@@ -313,7 +406,6 @@ def check_defaults(names=None):
                         continue                                  # table members only (4 spaces)
                     for c, v in re.findall(r'\b([A-Z][A-Z0-9_]*)\s*=\s*' + lit, line):
                         consts.setdefault(c, v)
-                cfgs = [json.load(open(os.path.join(cfgd, f), encoding='utf-8')) for f in os.listdir(cfgd) if f.endswith('.json')]
                 for key, const, kind in re.findall(r'^\s*(\w+)\s*=\s*\["(\w+)",\s*"(\w+)"', spec.group(1), re.M):
                     for cfg in cfgs:
                         sett = cfg.get('settings', {}) if isinstance(cfg, dict) else {}
@@ -336,8 +428,7 @@ def check_defaults(names=None):
                         elif kind == 'text':
                             ok = have.startswith('"') and json.loads(have) == want
                         else:
-                            pos = want if isinstance(want, int) else next((i + 1 for i, m in enumerate(MISSIONS) if isinstance(want, str) and m in want.lower()), 0)
-                            ok = have.lstrip('-').isdigit() and int(have) == pos
+                            ok = have.lstrip('-').isdigit() and int(have) == mission_pos(want)
                         if not ok:
                             bad += 1
                             print(f'  ERROR {rel}: {const} = {have[:60]} but config "{key}" is {json.dumps(want)[:60]}')
@@ -345,20 +436,36 @@ def check_defaults(names=None):
 
 
 def dist(names):
+    names = names or packages()
     if check(names):
         sys.exit('dist stopped: fix the script errors first')
-    for pkg in names or packages():
+    for pkg in names:
         root = os.path.join(SRC, pkg)
         out = os.path.join(MODS, kpf_name(pkg) + '.kpf')
-        with zipfile.ZipFile(out, 'w', zipfile.ZIP_STORED) as z:
+        tmp = out + '.tmp'                          # written aside, tested, then put in place: never a broken kpf in mods/
+        seen = {}
+        with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_STORED) as z:
             for f in ('modinfo.json', 'README.txt', 'modimage.png'):
                 if os.path.exists(os.path.join(root, f)):
                     z.write(os.path.join(root, f), f)
+                    seen[f.lower()] = pkg
             for rel, ap in payload(pkg):
+                if rel.lower() in seen:
+                    z.close()
+                    os.remove(tmp)
+                    sys.exit(f'name clash in {pkg}: {rel} twice (names are case-insensitive in the game)')
+                seen[rel.lower()] = pkg
                 zi = zipfile.ZipInfo(rel, date_time=(2026, 12, 5, 0, 0, 0))
                 if rel.lower().endswith('.mis') and DEFLATE_MIS:
                     zi.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(zi, content(ap))
+        with zipfile.ZipFile(tmp) as z:
+            broken = z.testzip()
+            count = len(z.namelist())
+        if broken is not None:
+            os.remove(tmp)
+            sys.exit(f'dist stopped: {broken} in {tmp} is broken; mods/{kpf_name(pkg)}.kpf left as it was')
+        os.replace(tmp, out)
         gd = os.path.join(root, 'guide')            # spoiler guide (Climbing Routes): also a plain folder in the game folder
                                                     # (not in mods/: the game lists every folder there as a mod)
         if os.path.isdir(gd):
@@ -368,9 +475,7 @@ def dist(names):
                 shutil.rmtree(plain)
             shutil.copytree(gd, plain)
             print(f'  {info["title"]} guide/ in the game folder ({len(os.listdir(plain))} files)')
-        with zipfile.ZipFile(out) as z:
-            assert z.testzip() is None
-            print(f'  mods/{kpf_name(pkg)}.kpf ({pkg}): {len(z.namelist())} files')
+        print(f'  mods/{kpf_name(pkg)}.kpf ({pkg}): {count} files')
 
 
 if __name__ == '__main__':

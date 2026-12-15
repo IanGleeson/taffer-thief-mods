@@ -6,11 +6,17 @@ fall inside a surface become mist emitters; a surface too small to hold a grid
 point gets one at its centre if it is at least MIN_AREA sq ft. Points sit
 LIFT ft above the water.
 
+The Maw of Chaos has far more water than any other mission (549 points at
+10 ft), so its grid is wider (SPACING_FOR): about 300 points, near the Lost
+City's count. The script widens each emitter's box to match (TPAmbWaterSpacing),
+so the mist covers the same water, a little thinner.
+
 Missions come from tfroutes.kpf (the rebuilt missions the game loads with
 Climbing Routes), else t1fixed.kpf. The water is the same in both.
 
 Writes sq_scripts/tp_ambientfx_water.nut:
     ::TPAmbWater <- { [map number] = [[x, y, z, outdoors 0/1], ...], ... }
+    ::TPAmbWaterSpacing <- { [map number] = feet, ... }   (maps not at SPACING)
 
 usage: python -I make_water_mist.py
 """
@@ -28,6 +34,7 @@ import wr       # noqa: E402
 
 MAPS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 SPACING = 10.0     # feet between mist emitters
+SPACING_FOR = {14: 14.0}   # map number -> a wider grid (the Maw: 549 points at 10 ft, 295 at 14)
 MIN_AREA = 12.0    # sq ft: smaller pools get no mist
 LIFT = 0.25        # feet above the water
 
@@ -122,21 +129,22 @@ def surfaces(m):
 
 
 def points(m):
+    sp = SPACING_FOR.get(m, SPACING)
     pts = {}
     for s in surfaces(m):
         vs = s['verts']
         xs, ys = [v[0] for v in vs], [v[1] for v in vs]
         got = False
-        for gx in range(int(math.floor(min(xs) / SPACING)), int(math.ceil(max(xs) / SPACING)) + 1):
-            for gy in range(int(math.floor(min(ys) / SPACING)), int(math.ceil(max(ys) / SPACING)) + 1):
-                x, y = gx * SPACING, gy * SPACING
+        for gx in range(int(math.floor(min(xs) / sp)), int(math.ceil(max(xs) / sp)) + 1):
+            for gy in range(int(math.floor(min(ys) / sp)), int(math.ceil(max(ys) / sp)) + 1):
+                x, y = gx * sp, gy * sp
                 if inside(x, y, vs):
                     key = (gx, gy, round(s['z']))
                     pts[key] = (x, y, s['z'] + LIFT, 1 if s['sky'] else 0)
                     got = True
         if not got and s['area'] >= MIN_AREA:
             cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
-            near = any(abs(p[0] - cx) < SPACING * 0.7 and abs(p[1] - cy) < SPACING * 0.7 and abs(p[2] - s['z'] - LIFT) < 1
+            near = any(abs(p[0] - cx) < sp * 0.7 and abs(p[1] - cy) < sp * 0.7 and abs(p[2] - s['z'] - LIFT) < 1
                        for p in pts.values())
             if not near:
                 pts[('c', round(cx), round(cy), round(s['z']))] = (cx, cy, s['z'] + LIFT, 1 if s['sky'] else 0)
@@ -154,6 +162,8 @@ def main():
         body = ', '.join('[%.1f,%.1f,%.2f,%d]' % p for p in ps)
         lines.append('    [%d] = [%s],' % (m, body))
     lines.append('}')
+    lines.append('// feet between the points, where not %g (the emitters\' boxes are made this wide)' % SPACING)
+    lines.append('::TPAmbWaterSpacing <- {%s}' % ', '.join('[%d] = %.1f' % (m, s) for m, s in sorted(SPACING_FOR.items())))
     path = os.path.join(HERE, 'sq_scripts', 'tp_ambientfx_water.nut')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', newline='\n') as f:

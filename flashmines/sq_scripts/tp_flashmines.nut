@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flash Mines  v1.1.2
+//  Flash Mines  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass mine with a frosted glass dome over a charge of flash powder. Throw
@@ -26,7 +26,7 @@
 
 ::TPFMine <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "FlashMines"   // log prefix
     ENABLED = true          // false: this part is switched off (settings file)
 
@@ -75,20 +75,10 @@
     // ---- Archetype setup (the archetype itself is created by tp_flashmines.dml) --
     function EnsureArchetype()
     {
-        local a = Object.Named(ARCH);
+        // every load (SetupArch in tp_common.nut): model, shop entry, and thrown and landing like the game's mine
+        local a = SetupArch("TPFlashMine", "Mine", ["PhysAttr", "PhysDims", "Class Tags", "FrobInfo", "InvType"]);
         if (a == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
-        // thrown, and lands, like the game's mine
-        local src = Object.Named("Mine");
-        foreach (p in ["PhysAttr", "PhysDims", "Class Tags", "FrobInfo", "InvType"]) {
-            try { if (src != 0 && Property.Possessed(src, p)) Property.CopyFrom(a, p, src); }
-            catch (e) { Dbg("copy " + p + " failed: " + e); }
-        }
-        Property.SetSimple(a, "CombineType", "TPFlashMine");
         Property.SetSimple(a, "CollisionType", 1);
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -98,24 +88,29 @@
     // Who sets it off: anyone awake (people, beasts, the undead...) close enough, and you, once
     // you've been out of its reach since it armed (so your own mine doesn't go off at your feet).
     // Co-op: only the host's game decides, and the other player counts the same way you do.
+    function Inside(o, mp)
+    {
+        local p = Object.Position(o), dx = p.x - mp.x, dy = p.y - mp.y;
+        return dx * dx + dy * dy <= RADIUS * RADIUS && fabs(p.z - mp.z) <= HEIGHT;
+    }
     function Near(mine, script)
     {
         if (::TPNet.Client()) return 0;
-        local mp = Object.Position(mine);
-        local list = clone Objects("AI", 5.0), players = {};
-        if (ON_YOU && player != 0) { list.append(player); players[player] <- "fmClear"; }
-        local av = ::TPNet.Partner();
-        if (ON_YOU && av != 0) { list.append(av); players[av] <- "fmClearP"; }
-        foreach (o in list) {
-            if (!Object.Exists(o) || o == mine) continue;
-            if (!(o in players) && !Awake(o)) continue;
-            local p = Object.Position(o), dx = p.x - mp.x, dy = p.y - mp.y, dz = p.z - mp.z;
-            local inside = dx * dx + dy * dy <= RADIUS * RADIUS && fabs(dz) <= HEIGHT;
-            if ((o in players) && !script.IsDataSet(players[o])) {
-                if (!inside) { script.SetData(players[o], 1); Dbg("mine " + mine + ": " + (o == player ? "you're" : "your partner is") + " clear of it"); }
+        local mp = Object.Position(mine), av = ::TPNet.Partner();
+        if (ON_YOU) foreach (pair in [[player, "fmClear"], [av, "fmClearP"]]) {
+            local o = pair[0];
+            if (o == 0 || !Object.Exists(o)) continue;
+            local inside = Inside(o, mp);
+            if (!script.IsDataSet(pair[1])) {
+                if (!inside) { script.SetData(pair[1], 1); Dbg("mine " + mine + ": " + (o == player ? "you're" : "your partner is") + " clear of it"); }
                 continue;
             }
             if (inside) return o;
+        }
+        // (the shared list, read as it is: distance first, and only one inside is asked whether it's awake)
+        foreach (o in Objects("AI")) {
+            if (o == mine || o == player || o == av || !Object.Exists(o) || !Inside(o, mp)) continue;
+            if (Awake(o)) return o;
         }
         return 0;
     }
@@ -126,9 +121,7 @@
     {
         local fa = Object.Named("Flashbomb");
         if (fa == 0) { Log("ERROR: no Flashbomb archetype"); return 0; }
-        local fb = Object.BeginCreate(fa);
-        Object.Teleport(fb, vector(p.x, p.y, p.z + 0.4), vector(0, 0, 0));
-        Object.EndCreate(fb);
+        local fb = CreateAt(fa, vector(p.x, p.y, p.z + 0.4));
         try { Physics.SetVelocity(fb, vector(0, 0, -6)); } catch (e) { ::TPFMine.Quiet(e, __WHERE__); }
         return fb;
     }
@@ -146,15 +139,11 @@
     {
         local w = ::TPNet.Words(d);
         if (w.len() < 5 || !::TPNet.Fresh("fmine " + d)) return;
-        local p = ::TPNet.Vec(w, 1), a = Object.Named(ARCH), best = 0, bd = 9.0;
-        if (a != 0) foreach (o in Objects(ARCH, 0.0)) {
-            if (!Object.Exists(o) || !Object.InheritsFrom(o, a) || Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, o)) continue;
-            local d2 = (Object.Position(o) - p).Length();
-            if (d2 < bd) { bd = d2; best = o; }
-        }
+        local p = ::TPNet.Vec(w, 1), best = ::TPNet.NearestCopy(ARCH, p, 9.0);
         Flash(p);
-        if (best != 0) Object.Destroy(best);
-        Dbg("co-op: a mine went off on the host's game" + (best != 0 ? " (our copy " + best + " gone)" : ""));
+        // (a client's own thrown mine can be a network copy the game won't destroy: then it's hidden)
+        local gone = best == 0 || ::TPNet.RemoveCopy(best);
+        Dbg("co-op: a mine went off on the host's game" + (best != 0 ? " (our copy " + best + (gone ? " gone)" : " hidden)") : ""));
     }
 }
 
@@ -180,7 +169,7 @@ class TPFlashMineScript extends ::TPItemScript
     function OnBeginScript()
     {
         HearCollisions(true);
-        if (Get("fmState", 0) > 0 && !InInventory()) Chain();   // a saved game: carry on
+        if (Get("fmState", 0) > 0 && !InInventory()) StartChain("fmGen", "TPFMineTick", ::TPFMine.TICK);   // a saved game: carry on
     }
     function OnEndScript() { HearCollisions(false); }
 
@@ -188,10 +177,10 @@ class TPFlashMineScript extends ::TPItemScript
     {
         if (Get("fmState", 0) != 0 || InInventory() || ::TPFMine.IsPlaced(self)) return;   // a find lying in the mission isn't thrown
         local other = message().collObj;
-        if (other != 0 && other == ::TPFMine.player) return;   // leaving the thrower's hand
+        if (::TPFMine.IsThrower(other)) return;   // leaving the thrower's hand (ours, or the partner's for their copy)
         SetData("fmState", 1);
         SetData("fmRest", 0);
-        Chain();
+        StartChain("fmGen", "TPFMineTick", ::TPFMine.TICK);
         ::TPFMine.Dbg("mine " + self + " landed");
     }
 
@@ -202,17 +191,10 @@ class TPFlashMineScript extends ::TPItemScript
         if (InInventory()) foreach (k in ["fmState", "fmRest", "fmArmAt", "fmClear"]) if (IsDataSet(k)) ClearData(k);
     }
 
-    function Chain()
-    {
-        local g = Get("fmGen", 0) + 1;
-        SetData("fmGen", g);
-        SetOneShotTimer("TPFMineTick", ::TPFMine.TICK, g);
-    }
-
     function OnTimer()
     {
         local m = message();
-        if (m.name != "TPFMineTick" || m.data != Get("fmGen", 0)) return;
+        if (m.name != "TPFMineTick" || !ChainOK("fmGen", m.data)) return;
         local more = false;
         try { more = Tick(); } catch (e) { ::TPFMine.Log("ERROR: " + e); }
         if (more) SetOneShotTimer("TPFMineTick", ::TPFMine.TICK, m.data);

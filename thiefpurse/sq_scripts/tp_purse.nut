@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Purse  v1.4.3
+//  Persistent Purse  v1.4.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Shop cash you don't spend is carried into the next mission's shop, added
@@ -14,7 +14,7 @@
 
 ::TPPurse <- {
 
-    VERSION = "1.4.3"
+    VERSION = "1.4.4"
     TAG     = "PersistentPurse"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -86,7 +86,16 @@
         // part may have taken the mission's own gear out). Only once the shop is over (the game
         // has set DrSMoneyStart and handed the start point's things to Garrett) does it go to him.
         local target = FindStartPoint();
-        if (target == 0 || Quest.Exists("DrSMoneyStart")) target = player;
+        if (Quest.Exists("DrSMoneyStart")) target = player;
+        else if (target == 0) {
+            // No start point to hold a purse (a fan mission): Garrett's inventory would make it loot,
+            // which the fence cuts at the mission's end. The shop takes its cash from TOTAL_LOOT when
+            // it opens, so the gold goes there, after the fence's cut of the loot (never cut).
+            Fence(store);
+            SetCampaign("TOTAL_LOOT", Q("TOTAL_LOOT") + carry);
+            Log("Gave saved gold: " + carry + "g (no start point: added to the shop's cash)");
+            return;
+        }
 
         local p = Object.Create(arch);
         Object.SetName(p, "TP_Purse");

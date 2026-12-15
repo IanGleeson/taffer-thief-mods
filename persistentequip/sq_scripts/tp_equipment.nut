@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Equipment  v1.1.3
+//  Persistent Equipment  v1.1.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Most (all but the fence's cut, fenceCut) of the arrows, potions and tools you finish a mission with are in the next
@@ -11,7 +11,7 @@
 
 ::TPEquip <- {
 
-    VERSION = "1.1.3"
+    VERSION = "1.1.4"
     TAG     = "PersistentEquipment"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -71,17 +71,21 @@
     function Count(o) { return Property.Possessed(o, "StackCount") ? Property.Get(o, "StackCount") : 1; }
 
     // Which listed item an object is (its archetype, or the nearest listed one it inherits
-    // from), or null.
+    // from), or null. Worked out once per archetype (itemOf: archetype id -> name or null),
+    // until the list changes (a tool registering).
+    itemOf = {}
     function ItemOf(o)
     {
-        local n = Object.GetName(Object.Archetype(o));
-        if (n in Caps()) return n;
-        local best = null, bestObj = 0;
-        foreach (a, _ in Caps()) {
-            local ao = Object.Named(a);
-            if (ao == 0 || !Object.InheritsFrom(o, ao)) continue;
+        local arch = Object.Archetype(o), list = Caps();
+        if (arch in itemOf) return itemOf[arch];
+        local n = Object.GetName(arch), best = null, bestObj = 0;
+        if (n in list) best = n;
+        else foreach (a, _ in list) {
+            local ao = Id(a);
+            if (ao == 0 || !Object.InheritsFrom(arch, ao)) continue;
             if (best == null || Object.InheritsFrom(ao, bestObj)) { best = a; bestObj = ao; }
         }
+        itemOf[arch] <- best;
         return best;
     }
 
@@ -95,9 +99,15 @@
     {
         local reg = ("TPItemRegistry" in getroottable()) ? ::TPItemRegistry : {};
         if (caps != null && capsFrom == reg.len()) return caps;
-        caps = clone ITEM_CAPS; capsFrom = reg.len();
+        caps = clone ITEM_CAPS; capsFrom = reg.len(); itemOf = {};
         foreach (a, r in reg) {
-            if ((a in caps) || (a in NO_CARRY) || !("carry" in r) || r.carry <= 0) continue;
+            if ((a in caps) || (a in NO_CARRY)) continue;
+            // the settings file may spell a tool's name in another case: the tool's own spelling counts
+            local other = null, low = a.tolower();
+            foreach (k, _ in caps) if (k.tolower() == low) { other = k; break; }
+            if (other != null) { caps[a] <- caps[other]; delete caps[other]; continue; }
+            foreach (k, _ in NO_CARRY) if (k.tolower() == low) { other = k; break; }
+            if (other != null || !("carry" in r) || r.carry <= 0) continue;
             caps[a] <- r.carry;
             if (KNOWN.find(a) == null) KNOWN.append(a);
         }
@@ -195,19 +205,19 @@
         local have = {};                              // stacks already there, by item
         foreach (o in Contents(target)) {
             local a = ItemOf(o);
-            if (a != null && !(a in have) && Property.Possessed(o, "StackCount")) have[a] <- o;
+            if (a != null && !(a in have) && (Property.Possessed(o, "StackCount") || Stacks(Object.Archetype(o)))) have[a] <- o;
         }
         local given = "";
         foreach (a, _ in Caps()) {
             local n = Incoming(a);
             if (n <= 0) continue;
-            local ao = Object.Named(a);
+            local ao = Id(a);
             if (ao == 0) { Log(n + "x " + a + " kept for later (that mod isn't loaded)"); continue; }
             if (SwitchedOff(a)) { Log(n + "x " + a + " kept for later (switched off in its settings)"); continue; }
             try {
                 if (a in have) {
                     Property.SetSimple(have[a], "StackCount", Count(have[a]) + n);
-                } else if (Property.Possessed(ao, "StackCount")) {
+                } else if (Stacks(ao)) {                      // (arrows: StackCount set on the object)
                     local o = Object.Create(ao);
                     Property.SetSimple(o, "StackCount", n);
                     PutIn(o, target);
@@ -230,10 +240,12 @@
     }
 
     // How many of an item the player brings into this mission from the last one (other mods
-    // use this before the shop, e.g. the Glass Eye isn't sold while you have one).
+    // use this before the shop, e.g. the Glass Eye isn't sold or found while you have one).
+    // In a holdItemsIn mission: how many are held for the next one.
     function Owned(a)
     {
-        if (!ENABLED || !(a in Caps()) || Holding()) return 0;
+        if (!ENABLED || !(a in Caps())) return 0;
+        if (Holding()) return Q(QV_GIVEN) == 1 ? Q(QV_BASE + a) : Q(QV_ITEMS + a);
         if (Skipping()) return (Q(QV_GIVEN) == 1) ? Q(QV_IN + a) : Incoming(a);   // zeroed once given
         return Incoming(a);
     }
@@ -249,7 +261,7 @@
         }
         local changed = "";
         foreach (a, _ in Caps()) {
-            if (Object.Named(a) == 0 || SwitchedOff(a)) continue;   // mod not loaded or switched off: keep its count
+            if (Id(a) == 0 || SwitchedOff(a)) continue;   // mod not loaded or switched off: keep its count
             local v = Q(QV_BASE + a) + ((a in now) ? now[a] : 0);
             if (Q(QV_ITEMS + a) != v) { SetCampaign(QV_ITEMS + a, v); changed += " " + a + "=" + v; }
         }
@@ -267,16 +279,20 @@
     local T = ::TPEquip;
     foreach (a, _ in T.ITEM_CAPS) T.KNOWN.append(a);
     if ("CFG_CAPS" in T) {                         // { "Water": 8, ... } (0 = never carried)
-        foreach (a, n in T.CFG_CAPS) {
+        // Names spelt as listed first, then those in another case ("water"): the player's own
+        // file is laid over the mod's, so a name in another case is theirs, and it wins.
+        foreach (exact in [true, false]) foreach (a, n in T.CFG_CAPS) {
+            if (typeof a != "string" || a.len() == 0 || a[0] == '_') continue;
+            if ((T.KNOWN.find(a) != null) != exact) continue;
             if (typeof n != "integer" || n < 0) { T.Log("settings: itemCaps \"" + a + "\" needs a whole number, 0 or more - ignored"); continue; }
             local name = a;                        // use the listed spelling whatever the case
-            foreach (k in T.KNOWN) if (k.tolower() == a.tolower()) { name = k; break; }
-            if (name == a && !(a in T.ITEM_CAPS) && T.KNOWN.find(a) == null) {
+            if (!exact) foreach (k in T.KNOWN) if (k.tolower() == a.tolower()) { name = k; break; }
+            if (name == a && T.KNOWN.find(a) == null) {
                 T.Log("settings: itemCaps \"" + a + "\" isn't one of the listed items - added as a new one (check the spelling)");
                 T.KNOWN.append(a);
             }
             if (n == 0) { if (name in T.ITEM_CAPS) delete T.ITEM_CAPS[name]; T.NO_CARRY[name] <- true; }
-            else T.ITEM_CAPS[name] <- n;
+            else { T.ITEM_CAPS[name] <- n; if (name in T.NO_CARRY) delete T.NO_CARRY[name]; }
         }
     }
     foreach (pair in [["CFG_HOLD", "HOLD_POS", "holdItemsIn"], ["CFG_SKIP", "SKIP_POS", "noItemsFrom"]]) {
@@ -314,6 +330,10 @@ class TPEquipCtl extends SqRootScript
     function OnBeginScript()
     {
         ::TPCommon.MissionLine();   // the first mod to start writes which mission was loaded
+        if (Quest.Exists("DrSMoneyStart")) {                     // the shop is over
+            try { ::TPEquip.RemoveLabel(); }
+            catch (e) { ::TPEquip.Log("ERROR removing the fence's-cut line: " + e); }
+        }
         local chain = (IsDataSet("itemChain") ? GetData("itemChain") : 0) + 1;
         SetData("itemChain", chain);
         SetOneShotTimer("TPEquipRec", 1.0, chain);                // delay in SECONDS

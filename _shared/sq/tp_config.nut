@@ -7,15 +7,24 @@
 // (Saved Games/Nightdive Studios/Thief Remastered) is laid over it key by key, so it only
 // needs the settings you want to change, e.g. { "settings": { "price": 50 } }.
 // (Scripts can read that folder but not write to it.)
-if (!("TPShare" in getroottable())) ::TPShare <- function(name, t) {   // a newer copy fills in the table already there
-    local rt = getroottable();
-    if (name in rt) foreach (k, v in t) rt[name][k] <- v;
-    else rt[name] <- t;
-};
+if (!("TPShareV" in getroottable()) || ::TPShareV < 2) {   // a newer copy fills in the table already there (rules: tp_common.nut)
+    ::TPShareV <- 2;
+    ::TPShare <- function(name, t) {
+        local rt = getroottable();
+        if (!(name in rt)) { rt[name] <- t; return; }
+        local old = rt[name];
+        foreach (k, v in t) {
+            local f = typeof v == "function" || typeof v == "native function";
+            if ((k in old) && !f && typeof k == "string" && k.len() > 0 && k[0] >= 'a' && k[0] <= 'z') continue;   // state: kept
+            old[k] <- v;
+        }
+    };
+}
 if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) ::TPShare("TPConfig", {
     VERSION = __SHARED_VERSION__
 
-    // campaign position (as used by the shops) -> names a player might write
+    // campaign position (as used by the shops) -> names a player might write (build.py and
+    // tools/make_readmes.py read this list from here)
     MISSIONS = ["training", "bafford", "cragscleft", "bonehoard", "assassins", "guild", "sword",
                 "haunted", "mage", "lost city", "caverns", "undercover", "return", "escape",
                 "bedfellows", "maw", "blooper"]
@@ -25,6 +34,9 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
         function Parse(s)
         {
             local p = { s = s, i = 0 };
+            // a UTF-8 BOM (Notepad's "UTF-8 with BOM", PowerShell's Out-File) is skipped; text
+            // characters are signed here, so they're masked to bytes
+            if (s.len() >= 3 && (s[0] & 0xFF) == 0xEF && (s[1] & 0xFF) == 0xBB && (s[2] & 0xFF) == 0xBF) p.i = 3;
             local v = Value(p);
             Ws(p);
             if (p.i < s.len()) Err(p, "unexpected text after the end");
@@ -134,18 +146,26 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
         }
     }
 
+    // A file's bytes as text. Squirrel can't turn a blob into a string, so it's read in one go and
+    // turned into text 16 bytes per format() call, the pieces joined pairwise.
     function ReadText(path)
     {
         local f = file(path, "rb");
-        local n = f.len(), parts = [], chunk = "";
-        for (local i = 0; i < n; i++) {
-            chunk += format("%c", f.readn('b'));
-            if (chunk.len() >= 256) { parts.append(chunk); chunk = ""; }
-        }
+        local n = f.len(), b = null;
+        if (n == 0) { f.close(); return ""; }
+        try { b = f.readblob(n); } catch (e) { f.close(); throw e; }
         f.close();
-        local s = "";
-        foreach (c in parts) s += c;
-        return s + chunk;
+        local parts = [], i = 0, tail = "";
+        for (; i + 16 <= n; i += 16)
+            parts.append(format("%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c", b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4], b[i + 5], b[i + 6], b[i + 7],
+                                b[i + 8], b[i + 9], b[i + 10], b[i + 11], b[i + 12], b[i + 13], b[i + 14], b[i + 15]));
+        for (; i < n; i++) tail += format("%c", b[i]);
+        while (parts.len() > 1) {
+            local next = [];
+            for (local j = 0; j < parts.len(); j += 2) next.append(j + 1 < parts.len() ? parts[j] + parts[j + 1] : parts[j]);
+            parts = next;
+        }
+        return (parts.len() > 0 ? parts[0] : "") + tail;
     }
 
     // The folder of the mod whose top-level code calls this (kpf:/mods/<mod>/ or res/).
@@ -168,19 +188,26 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
     // The mod's config/<name> with the player's Saved Games/<name> laid over it.
     // quiet: don't log that the Saved Games copy is used (for a file many mods read, like
     // tp_tools.json, so the log doesn't say it once per tool).
+    hostUnread = {}       // the host's copies that couldn't be read (reported once per run)
     function Load(tag, root, name, quiet = false)
     {
         local cfg = {};
         try { cfg = Json.Parse(ReadText(root + "config/" + name)); }
         catch (e) { print(tag + " ERROR: can't read the mod's settings (" + root + "config/" + name + "): " + e); }
         // In a co-op game the client uses the host's files (so both shops and items match), not its own
-        local src = "user:" + name, whose = "your", co = (name in PERSONAL) ? null : CoopSet();
-        if (co != null) { src = (name in co) ? "user:tfcoop_cfg_" + name : null; whose = "the host's"; }
+        local src = "user:" + name, whose = "your " + name + " (Saved Games)", co = (name in PERSONAL) ? null : CoopSet();
+        if (co != null) { src = (name in co) ? "user:tfcoop_cfg_" + name : null; whose = "the host's " + name + " (co-op copy tfcoop_cfg_" + name + ")"; }
         local text = null;
-        if (src != null) try { text = ReadText(src); } catch (e) { text = null; }
+        if (src != null) try { text = ReadText(src); } catch (e) {
+            text = null;                                  // (no file of the player's own: nothing to lay over)
+            if (co != null && !(name in ::TPConfig.hostUnread)) {
+                ::TPConfig.hostUnread[name] <- true;
+                print(tag + " ERROR: can't read " + whose + ": " + e + " - using the mod's own settings");
+            }
+        }
         if (text != null) {
-            try { cfg = Merge(cfg, Json.Parse(text)); if (!quiet) print(tag + " using " + whose + " " + name + (co != null ? " (co-op)" : " from Saved Games")); }
-            catch (e) { print(tag + " " + whose + " " + name + " (Saved Games) has a mistake, " + e + " - it is ignored"); }
+            try { cfg = Merge(cfg, Json.Parse(text)); if (!quiet) print(tag + " using " + whose); }
+            catch (e) { print(tag + " settings: " + whose + " has a mistake, " + e + " - it is ignored"); }
         }
         return cfg;
     }
@@ -190,14 +217,22 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
     // minute while connected). The names in it, or null when there's no live session (no list, or one too old:
     // a set left by a crash is ignored). Files that are each player's own choice aren't taken from the host.
     PERSONAL = { ["tp_coop.json"] = 1, ["tp_weaponwheel.json"] = 1, ["tp_nightsky.json"] = 1, ["tp_ambientfx.json"] = 1, ["tp_itemlooks.json"] = 1 }
+    // Read once per run of the scripts (every settings file asks; a session can't start or end
+    // within a run: both load a mission or saved game).
+    coopSet = null        // [the set or null] once read
     function CoopSet()
     {
+        if (::TPConfig.coopSet == null) ::TPConfig.coopSet = [CoopRead()];
+        return ::TPConfig.coopSet[0];
+    }
+    function CoopRead()
+    {
         local t = null;
-        try { t = ReadText("user:tfcoop_cfg.txt"); } catch (e) { return null; }
+        try { t = ReadText("user:tfcoop_cfg.txt"); } catch (e) { return null; }   // no list: no session
         local lines = split(t, "\r\n");
         if (lines.len() == 0) return null;
         local age = 0;
-        try { age = time() - strip(lines[0]).tointeger(); } catch (e) { return null; }
+        try { age = time() - strip(lines[0]).tointeger(); } catch (e) { return null; }   // a broken list counts as none
         if (age < -60 || age > 150) return null;     // (the proxy rewrites it every minute while connected)
         local set = {};
         for (local i = 1; i < lines.len(); i++) { local n = strip(lines[i]); if (n != "") set[n] <- true; }
@@ -228,6 +263,7 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
                 case "table": ok = typeof v == "table"; break;
                 case "mission":
                     v = Mission(v);
+                    if (v <= 0 && typeof val == "string") { print(tag + " settings: \"" + key + "\" \"" + val + "\" is an unknown mission - ignored"); continue; }
                     ok = v > 0;
                     break;
             }
@@ -242,13 +278,19 @@ if (!("TPConfig" in getroottable()) || ::TPConfig.VERSION < __SHARED_VERSION__) 
         }
     }
 
+    // A campaign position, or a mission's name: the name in MISSIONS found earliest in the text
+    // wins, the longer one if two start at the same place ("Return to the Haunted Cathedral" is
+    // "return", 13, not "haunted"). 0: not a mission.
     function Mission(v)
     {
         if (typeof v == "integer" || typeof v == "float") return v.tointeger();
         if (typeof v != "string") return 0;
-        local s = v.tolower();
-        foreach (i, m in MISSIONS) if (s.find(m) != null) return i + 1;
-        return 0;
+        local s = v.tolower(), best = 0, at = -1, len = 0;
+        foreach (i, m in MISSIONS) {
+            local k = s.find(m);
+            if (k != null && (at < 0 || k < at || (k == at && m.len() > len))) { best = i + 1; at = k; len = m.len(); }
+        }
+        return best;
     }
 });
 // ---- end of shared settings reader ------------------------------------------------------------

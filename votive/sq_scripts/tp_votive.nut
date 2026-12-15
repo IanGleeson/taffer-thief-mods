@@ -1,5 +1,5 @@
 // ============================================================================
-//  Votive Candle  v1.0.2
+//  Votive Candle  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A short church candle in a brass cup, blessed for a vigil. Use it to set it
@@ -26,7 +26,7 @@
 
 ::TPVotive <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "VotiveCandle"   // log prefix
     ENABLED = true       // false: this part is switched off (settings file)
 
@@ -125,14 +125,8 @@
 
     function Light(c, heading = null)
     {
-        local lit = Object.BeginCreate(Object.Named(LIT_ARCH));
-        Object.Teleport(lit, c, vector(0, 0, heading == null ? Camera.GetFacing().z : heading));
-        Object.EndCreate(lit);
-        try {
-            Property.Add(lit, "SelfLit"); Property.SetSimple(lit, "SelfLit", LIGHT);
-            Property.Add(lit, "SelfLitRad"); Property.SetSimple(lit, "SelfLitRad", LIGHT_RAD.tofloat());
-            Property.Add(lit, "LightColor"); Property.Set(lit, "LightColor", "hue", HUE.tofloat()); Property.Set(lit, "LightColor", "saturation", SAT.tofloat());
-        } catch (e) { Dbg("light: " + e); }
+        local lit = CreateAt(LIT_ARCH, c, vector(0, 0, heading == null ? Camera.GetFacing().z : heading));
+        if (!Glow(lit, LIGHT, LIGHT_RAD, HUE, SAT)) Log("ERROR: couldn't give the candle " + lit + " its light");
         Flame(lit);
         return lit;
     }
@@ -140,15 +134,9 @@
     function Flame(lit)
     {
         local fa = Object.Named(FLAME);
-        if (fa == 0) { Log("no " + FLAME + " archetype"); return 0; }
-        local f = Object.BeginCreate(fa);
-        Object.Teleport(f, Object.Position(lit) + vector(0, 0, WICK), vector(0, 0, 0));
-        Object.EndCreate(f);
-        try {
-            local l = Link.Create(LinkTools.LinkKindNamed("DetailAttachement"), f, lit);
-            LinkTools.LinkSetData(l, "Type", 0);
-            LinkTools.LinkSetData(l, "rel pos", vector(0, 0, WICK));
-        } catch (e) { Dbg("flame attach: " + e); }
+        if (fa == 0) { Log("ERROR: no " + FLAME + " archetype"); return 0; }
+        local f = CreateAt(fa, Object.Position(lit) + vector(0, 0, WICK));
+        if (Attach(f, lit, vector(0, 0, WICK)) == 0) Log("ERROR: couldn't put the flame on the candle " + lit + ": " + ::TPCommon.attachWhy);
         return f;
     }
     function Snuff(lit)
@@ -224,10 +212,7 @@ class TPVotiveCandle extends ::TPItemScript
             if (T.LIGHT_SOUND != "") try { Sound.PlaySchemaAtObject(lit, Object.Named(T.LIGHT_SOUND), lit); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
             if (::TPNet.On() && p != 0)                   // co-op: the other player's game lights one too
                 SendMessage(p, "TPVotiveNetOut", format("%.3f %.3f %.3f %.1f %d %d", c.x, c.y, c.z, h, lit.tointeger(), Engine.SimTime()));
-            local n = 1;
-            try { n = Property.Get(self, "StackCount"); } catch (e) { ::TPVotive.Quiet(e, __WHERE__); }
-            if (n > 1) Property.SetSimple(self, "StackCount", n - 1);
-            else Object.Destroy(self);
+            T.TakeOne(self);
             T.Dbg("set down lit: " + lit + " at " + c.x + "," + c.y + "," + c.z);
         } catch (e) { T.Log("ERROR: " + e); }
     }
@@ -244,20 +229,22 @@ class TPVotiveLitScript extends SqRootScript
     function OnBeginScript()
     {
         if (!IsDataSet("vtUntil")) SetData("vtUntil", Engine.SimTime() + (::TPVotive.SECONDS * 1000).tointeger());
-        Chain();
+        ::TPCommon.StartChain(this, "vtGen", "TPVotiveTick", ::TPVotive.TICK);
     }
-
-    function Chain()
+    // taken away before it burnt out: the undead it holds get their own teams back, and the flame goes
+    function OnDestroy()
     {
-        local g = Get("vtGen", 0) + 1;
-        SetData("vtGen", g);
-        SetOneShotTimer("TPVotiveTick", ::TPVotive.TICK, g);
+        try {
+            foreach (id, mk in Held()) Let(id, mk);
+            if (IsDataSet("vtHeld")) ClearData("vtHeld");
+            ::TPVotive.Snuff(self);
+        } catch (e) { ::TPVotive.Log("ERROR: " + e); }
     }
 
     function OnTimer()
     {
         local m = message();
-        if (m.name != "TPVotiveTick" || m.data != Get("vtGen", 0)) return;
+        if (m.name != "TPVotiveTick" || !::TPCommon.ChainOK(this, "vtGen", m.data)) return;
         local more = false;
         try { more = Tick(); } catch (e) { ::TPVotive.Log("ERROR: " + e); }
         if (more) SetOneShotTimer("TPVotiveTick", ::TPVotive.TICK, m.data);
@@ -300,7 +287,7 @@ class TPVotiveLitScript extends SqRootScript
         if (::TPNet.Client()) return true;               // co-op: the host's game keeps the undead away
         local lb = Object.Named("LightBright"), changed = false, step = T.TICK;
         if (burn == null) burn = {};
-        foreach (o in T.Objects("Undead", 5.0)) {
+        foreach (o in T.Objects("Undead")) {
             if (!Object.Exists(o) || !T.Awake(o)) continue;
             local id = o.tointeger();
             if (T.Inside(self, o, T.RADIUS)) {
@@ -314,8 +301,7 @@ class TPVotiveLitScript extends SqRootScript
                 local mk = (id in held) ? held[id] : 0;
                 if (!(id in held)) {
                     T.Hold(o);
-                    mk = Object.BeginCreate(Object.Named("Marker"));
-                    Object.EndCreate(mk);
+                    mk = T.CreateAt("Marker", Object.Position(self));
                     held[id] <- mk; changed = true;
                     T.Dbg("votive " + self + ": " + Object.GetName(Object.Archetype(o)) + " " + o + " turns back");
                 }

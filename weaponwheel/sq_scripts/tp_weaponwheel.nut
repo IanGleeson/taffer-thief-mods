@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.2.2
+//  Weapon Wheel+  v1.2.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -21,14 +21,9 @@
 //  Log: %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
 // ============================================================================
 
-// Overlay layers outlive the scripts: loading a save or starting a mission
-// restarts the scripts but keeps the old run's layers, which nothing can reach
-// any more (the engine allows only 64 in total). Free them before we make new ones.
-for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) {} }
-
 ::TPWheel <- {
 
-    VERSION = "1.2.2"
+    VERSION = "1.2.3"
     TAG     = "WeaponWheel"   // log prefix
     ENABLED = true            // false: the game's own wheels (this mod takes no keys and draws nothing)
 
@@ -95,7 +90,8 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     COL_HI      = [255, 255, 255]
     COL_DIM     = [96, 96, 96]
     COL_DESC    = [232, 228, 220]
-    // the colours the text pictures are made in (with other colours the text is drawn as text)
+    // the colours the text pictures are made in (with other colours the text is drawn as text);
+    // also what a colour setting falls back to when it's wrong
     DEFAULT_COLS = { COL_LABEL = [214, 208, 196], COL_HI = [255, 255, 255], COL_DIM = [96, 96, 96], COL_DESC = [232, 228, 220] }
 
     // The original wheel's 9 weapons, 36 degrees apart clockwise from the top
@@ -133,17 +129,21 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     player = 0
     open = false
     toggledCursor = false
-    mouse = [426, 240]
+    mouse = [426, 240]  // (written in place by IsMouseOver every frame)
     lastMouse = null
     moved = false
     stick = [0.0, 0.0]
-    slots = []          // { def, obj, count, x, y }
+    slots = []          // { def, obj, count, x, y, bm, ...text measured once per open }
     sel = -1
     openedAt = 0
+    cv = [853, 480]     // canvas size, read at each open
+    pics = false        // names, counts and descriptions from pictures (this open)
+    emptySize = null    // "Nothing here", measured once
     layers = null       // true = overlay layers work, false = plain fallback, null = untested
     loggedOnce = false
     // Engine limits (measured in-game):
-    //  - only ~12-15 overlay layers get drawn per frame (the rest silently vanish)
+    //  - (an old note said only ~12-15 layers draw per frame: not so - the engine has no such cap; layers
+    //    vanished because destroying a non-last layer blanks another, so layers are kept and drawn at alpha 0)
     //  - ~128 loaded bitmaps; layers and bitmaps both outlive the scripts
     //  - a layer can only be redrawn during DrawTOverlay, before any layer is drawn
     //    (BeginTOverlayUpdate fails elsewhere; redrawing after drawing breaks the pass)
@@ -153,13 +153,15 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     // big layer when the wheel opens or the highlight moves), the revolving item and the
     // pointer. They're made at the first open and kept (drawn invisibly while the wheel is
     // closed); the item pictures are loaded at each open and let go after it closes.
+    // The highlighted item's revolve frames are loaded as the turn reaches them and kept until the
+    // highlight moves (then let go half a second later), so a turn never reads a frame twice.
     bgLayer = -1
     ringLayer = -1
     ringSel = -2        // highlight the ring was last drawn for
     spinLayer = -1
     ptrLayer = -1
     layerBms = []       // bitmaps the layers were made from (kept with the layers)
-    stillBms = []       // item pictures for this open (let go after the wheel closes)
+    stillBms = {}       // picture name -> bitmap: item pictures for this open (two items with one model share one)
     frameBms = {}       // revolve frame -> bitmap, for the highlighted item (loaded as needed)
     ptrBms = {}         // pointer step -> bitmap
     hiKey = ""
@@ -169,7 +171,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     ptrAt = [0, 0]
 
 
-    function Canvas()
+    function Canvas()           // (allocates: read once per open into cv)
     {
         local w = int_ref(), h = int_ref();
         try { Engine.GetCanvasSize(w, h); return [w.tointeger(), h.tointeger()]; } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
@@ -353,22 +355,48 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         return true;
     }
 
-    // The previous item's revolve frames are let go a little later, not at once: the
-    // engine may still be drawing from one this frame, and a freed slot gets reused by
-    // the next picture loaded (seen as a big stray picture when jiggling the mouse).
-    retired = []        // [bitmap, release time]
-    function FlushFrames()
+    // Pictures no longer needed are let go a little later, not at once: the engine may
+    // still be drawing from one this frame, and a freed slot gets reused by the next picture
+    // loaded (seen as a big stray picture when jiggling the mouse). Kept by name: a picture
+    // loaded again by name is the same bitmap, so one wanted again before it goes is taken
+    // back from here (Take), not loaded and then freed under the new user.
+    retired = {}        // picture name -> [bitmap, release time]
+    retiredDue = 0      // the earliest release time in retired
+    flushNow = []       // (kept, so FlushRetired allocates nothing)
+    function Retire(name, bm)
     {
+        if (bm < 0) return;
         local at = Engine.SimTime() + 500;
-        foreach (f, bm in frameBms) retired.append([bm, at]);
-        frameBms = {};
+        if (retired.len() == 0 || at < retiredDue) retiredDue = at;
+        retired[name] <- [bm, at];
+    }
+    function Take(name)
+    {
+        if (!(name in retired)) return Load(name);
+        local bm = retired[name][0];
+        delete retired[name];
+        return bm;
+    }
+    function FrameName(key, f) { return "TPww_" + key + "_s" + Two(f); }
+    function FlushFrames()          // (before hiKey changes: the frames are hiKey's)
+    {
+        foreach (f, bm in frameBms) Retire(FrameName(hiKey, f), bm);
+        frameBms.clear();
     }
     function FlushRetired(all)
     {
-        local now = Engine.SimTime(), keep = [];
-        foreach (r in retired) { if (all || now >= r[1]) Flush(r[0]); else keep.append(r); }
-        retired = keep;
-        foreach (n, r in clone retiredText) if (all || now >= r[1]) { Flush(r[0]); delete retiredText[n]; }
+        if (retired.len() == 0) return;
+        local now = Engine.SimTime();
+        if (!all && now < retiredDue) return;
+        flushNow.clear();
+        local due = 0;
+        foreach (n, r in retired) {
+            if (all || now >= r[1]) flushNow.append(n);
+            else if (due == 0 || r[1] < due) due = r[1];
+        }
+        foreach (n in flushNow) { Flush(retired[n][0]); delete retired[n]; }
+        flushNow.clear();
+        retiredDue = due;
     }
 
     // Draw every item picture into the ring layer - except the highlighted one, which
@@ -377,7 +405,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     {
         if (ringLayer < 0 || !DarkOverlay.BeginTOverlayUpdate(ringLayer)) return false;
         DarkOverlay.FillTOverlay(0, 0);
-        local c = Canvas(), k = RING_PX.tofloat() / RING_UNITS;
+        local c = cv, k = RING_PX.tofloat() / RING_UNITS;
         local x0 = c[0] / 2 - RING_UNITS / 2, y0 = c[1] / 2 - ICON_ABOVE - RING_UNITS / 2;
         foreach (i, s in slots) {
             if ((i == sel && spinShown != -2) || s.bm < 0) continue;
@@ -393,7 +421,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     {
         // At most ONE layer redraw per frame: a second one in the same frame can land on
         // the screen itself (a big copy of the picture flashing up at the left).
-        if (layers != true) return;
+        // (Letting pictures go and following the highlight is for the plain fallback too.)
         FlushRetired(false);
         local key = (sel >= 0) ? slots[sel].def.key : "";
         if (key != hiKey) {
@@ -401,6 +429,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
             RetireText(hiKey);
             hiKey = key; hiAt = Engine.SimTime(); spinShown = -1;
         }
+        if (layers != true) return;
         local f = ((Engine.SimTime() - hiAt) / SPIN_MS).tointeger() % SPIN_FRAMES;
         if (key.len() > 2 && key.slice(0, 2) == "m_") f -= f % 2;         // items-wheel art: every other frame (24)
         if (key != "" && spinShown == -1) { SpinTo(key, f); if (spinShown != -2) return; }   // newly highlighted item first
@@ -408,7 +437,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         if (key == "") return;
         local step = ((slots[sel].def.angle + 5) / 10).tointeger() % 36;
         if (ptrLayer >= 0 && step != ptrShown) {
-            if (!(step in ptrBms)) ptrBms[step] <- Load("TPww_ptr" + Two(step));
+            if (!(step in ptrBms)) ptrBms[step] <- Take("TPww_ptr" + Two(step));
             if (Redraw(ptrLayer, ptrBms[step])) ptrShown = step;
             return;
         }
@@ -420,21 +449,21 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     function SpinTo(key, f)
     {
         if (spinLayer < 0) { spinShown = -2; return; }
-        if (!(f in frameBms)) frameBms[f] <- Load("TPww_" + key + "_s" + Two(f));
+        if (!(f in frameBms)) frameBms[f] <- Take(FrameName(key, f));
         if (frameBms[f] < 0) { spinShown = -2; return; }
-        if (Redraw(spinLayer, frameBms[f])) spinShown = f;
+        if (!Redraw(spinLayer, frameBms[f])) return;
+        spinShown = f;
     }
 
-    // The wheel has closed: let go of this open's pictures. Those drawn into the kept layers go
-    // half a second later (like revolve frames); the layers show nothing until the next open.
+    // The wheel has closed: let go of this open's pictures. They go half a second later (like
+    // revolve frames); the layers show nothing until the next open.
     function ReleasePictures()
     {
-        local at = Engine.SimTime() + 500;
-        foreach (bm in stillBms) if (bm >= 0) retired.append([bm, at]);
-        foreach (st, bm in ptrBms) if (bm >= 0) retired.append([bm, at]);
-        stillBms = []; ptrBms = {};
+        foreach (n, bm in stillBms) Retire(n, bm);
+        foreach (st, bm in ptrBms) Retire("TPww_ptr" + Two(st), bm);
+        stillBms = {}; ptrBms = {};
         FlushFrames();
-        FlushText();
+        RetireAllText();
         ringSel = -2; hiKey = ""; spinShown = -1; ptrShown = -1;
     }
     // The scripts are ending: everything goes, layers too.
@@ -463,7 +492,8 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     // sensitivity. So the wheel stays in mouse-look: the view's turn each frame drives
     // the stick (a few degrees is a full lean), and when the wheel closes the player is
     // turned back to where they were facing when it opened.
-    lastFacing = null
+    lastFacing = false  // facing holds last frame's view (heading, pitch)
+    facing = [0.0, 0.0]
     openView = null     // camera facing when the wheel opened
     rawLook = [0.0, 0.0]
     function Facing() { try { local f = Camera.GetFacing(); return [f.z, f.y]; } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } return null; }
@@ -503,7 +533,10 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         // give back the same bitmap, freed half a second later while this open uses it (seen when
         // reopening at once). The layers are hidden and get redrawn before they show.
         FlushRetired(true);
-        local c = Canvas(), cx = c[0] / 2, cy = c[1] / 2;
+        cv = Canvas();
+        pics = Pics();
+        emptySize = null;
+        local c = cv, cx = c[0] / 2, cy = c[1] / 2;
         local inv = Inventory();
         slots = [];
         foreach (def in Defs(which, inv)) {
@@ -512,8 +545,12 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
             if (obj == 0) foreach (k in Arches(d)) if (k.tolower() in inv.have) { obj = inv.have[k.tolower()]; break; }
             local count = -1;
             if (obj > 0) try { if (Property.Possessed(obj, "StackCount")) count = Property.Get(obj, "StackCount"); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
+            // the text's sizes and picture names are worked out once per open, when first drawn
             slots.append({ def = d, obj = obj, count = count, bm = -1,
-                           x = cx + sin(a) * RADIUS, y = cy - cos(a) * RADIUS });
+                           x = cx + sin(a) * RADIUS, y = cy - cos(a) * RADIUS,
+                           cstr = "" + count, lsize = null, csize = null, desc = null, dpic = null,
+                           lpic = pics ? LabelPic(d) : null,
+                           lnames = { n = "TPwt_" + d.key + "_n", h = "TPwt_" + d.key + "_h", d = "TPwt_" + d.key + "_d" } });
         }
         // the layers, each made from a picture file of the right pixel size, at the first open
         // (a missing one is tried again at the next)
@@ -526,12 +563,14 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
             if (!layers) Log("overlay layers unavailable - using small plain pictures");
         }
         // item pictures: full-size (dimmed if you don't carry it) for the ring, small for the fallback
+        // (two items with one model have one picture name, so one bitmap: kept and let go once)
         foreach (s in slots) {
-            s.bm = Load(((layers == true) ? ((s.obj > 0) ? "TPww_" : "TPwd_") : "TPwf_") + s.def.key);
-            if (s.bm >= 0) stillBms.append(s.bm);
+            local name = ((layers == true) ? ((s.obj > 0) ? "TPww_" : "TPwd_") : "TPwf_") + s.def.key;
+            if (!(name in stillBms)) stillBms[name] <- Take(name);
+            s.bm = stillBms[name];
         }
         open = true; sel = -1; openedAt = Engine.SimTime();
-        stick = [0.0, 0.0]; lastMouse = null; moved = false; toggledCursor = false; lastFacing = null;
+        stick = [0.0, 0.0]; lastMouse = null; moved = false; toggledCursor = false; lastFacing = false;
         if (INPUT == "look") { ReadInvert(); try { local f = Camera.GetFacing(); openView = vector(f.x, f.y, f.z); } catch (e) { openView = null; } }
         else {
             try { if (!ShockGame.MouseCursor()) { ShockGame.ToggleCursor(); toggledCursor = true; } }
@@ -577,12 +616,15 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     {
         local ang = null;
         if (INPUT == "look") {
-            local f = Facing();
-            if (f != null && lastFacing != null) {
-                stick[0] += -AngleDiff(f[0], lastFacing[0]) * LOOK_GAIN * LOOK_SIGN_X;
-                stick[1] += AngleDiff(f[1], lastFacing[1]) * LOOK_GAIN * LOOK_SIGN_Y * invertY;
+            local f = null;
+            try { f = Camera.GetFacing(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
+            if (f != null) {
+                if (lastFacing) {
+                    stick[0] += -AngleDiff(f.z, facing[0]) * LOOK_GAIN * LOOK_SIGN_X;
+                    stick[1] += AngleDiff(f.y, facing[1]) * LOOK_GAIN * LOOK_SIGN_Y * invertY;
+                }
+                facing[0] = f.z; facing[1] = f.y; lastFacing = true;
             }
-            if (f != null) lastFacing = f;
             local slen = sqrt(stick[0] * stick[0] + stick[1] * stick[1]);
             if (slen > 1.0) { stick[0] /= slen; stick[1] /= slen; slen = 1.0; }
             if (slen >= STICK_DEAD) ang = atan2(stick[0], -stick[1]) * 180.0 / PI;
@@ -590,9 +632,8 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
             // the item the cursor points at, seen from the centre of the wheel
             if (lastMouse == null) lastMouse = [mouse[0], mouse[1]];
             if (!moved && fabs(mouse[0] - lastMouse[0]) + fabs(mouse[1] - lastMouse[1]) > 3) moved = true;
-            local c = Canvas();
-            local dx = mouse[0] - c[0] / 2, dy = mouse[1] - c[1] / 2;
-            stick = [dx, dy];
+            local dx = mouse[0] - cv[0] / 2, dy = mouse[1] - cv[1] / 2;
+            stick[0] = dx; stick[1] = dy;
             // nothing until the mouse moves (the cursor reopens where it was left),
             // and nothing while it's near the centre
             if (moved && sqrt(dx * dx + dy * dy) >= CURSOR_DEAD) ang = atan2(dx, -dy) * 180.0 / PI;
@@ -611,66 +652,63 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         sel = (pick >= 0 && best <= snap && slots[pick].obj > 0) ? pick : -1;
     }
 
-    function Text(str, x, y, col)
+    // A text's size in canvas units: [w, h]. Measured once per open (the slots keep theirs).
+    function Measure(str)
     {
         local w = int_ref(), h = int_ref();
-        local tw = str.len() * 6, th = 12;
-        try { DarkOverlay.GetStringSize(str, w, h); tw = w.tointeger(); th = h.tointeger(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
+        try { DarkOverlay.GetStringSize(str, w, h); return [w.tointeger(), h.tointeger()]; } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
+        return [str.len() * 6, 12];
+    }
+    // Drawn centred on (x, y); size from Measure. Returns its height.
+    function Text(str, size, x, y, col)
+    {
         DarkOverlay.SetTextColor(col[0], col[1], col[2]);
-        DarkOverlay.DrawString(str, (x - tw / 2).tointeger(), (y - th / 2).tointeger());
-        return th;
+        DarkOverlay.DrawString(str, (x - size[0] / 2).tointeger(), (y - size[1] / 2).tointeger());
+        return size[1];
     }
 
-    function Width(str)
-    {
-        local w = int_ref(), h = int_ref();
-        try { DarkOverlay.GetStringSize(str, w, h); return w.tointeger(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
-        return str.len() * 6;
-    }
-
-    // Split a long line at spaces so each piece fits in maxw canvas units.
+    // Split a long line at spaces so each piece fits in maxw canvas units: [[line, size], ...].
     function Wrap(str, maxw)
     {
-        if (Width(str) <= maxw) return [str];
-        local lines = [], line = "";
+        local whole = Measure(str);
+        if (whole[0] <= maxw) return [[str, whole]];
+        local lines = [], line = "", size = null;
         foreach (word in split(str, " ")) {
-            local tryLine = (line == "") ? word : line + " " + word;
-            if (line != "" && Width(tryLine) > maxw) { lines.append(line); line = word; }
-            else line = tryLine;
+            local tryLine = (line == "") ? word : line + " " + word, ts = Measure(tryLine);
+            if (line != "" && ts[0] > maxw) { lines.append([line, size]); line = word; size = Measure(word); }
+            else { line = tryLine; size = ts; }
         }
-        if (line != "") lines.append(line);
+        if (line != "") lines.append([line, size]);
         return lines;
     }
 
     // ---- Text as pictures (tools/make_wheel_text.py) ------------------------------------------
     // A name, description or count comes from its picture when there's one made from exactly that
     // text and the colours are the defaults (the pictures have them baked in); otherwise it's drawn
-    // as overlay text. The pictures are loaded as they're needed and let go when the wheel closes;
-    // the description and highlighted name of an item no longer highlighted go half a second after
-    // (as its revolve frames do), and come back from there if it's highlighted again before that.
-    textBms = {}
-    retiredText = {}    // name -> [bitmap, release time]
+    // as overlay text. The pictures are loaded as they're needed and let go half a second after the
+    // wheel closes; the description and highlighted name of an item no longer highlighted go half a
+    // second after (as its revolve frames do), and come back from there if it's highlighted again
+    // before that.
+    textBms = {}        // name -> bitmap (-1: no such picture)
     function TBm(name)
     {
         if (name in textBms) return textBms[name];
-        local bm;
-        if (name in retiredText) { bm = retiredText[name][0]; delete retiredText[name]; }
-        else bm = Load(name);
+        local bm = Take(name);
         textBms[name] <- bm;
         return bm;
     }
     function RetireText(key)
     {
         if (key == "") return;
-        local at = Engine.SimTime() + 500;
-        foreach (n in ["TPwx_" + key, "TPwt_" + key + "_h"])
-            if (n in textBms) { if (textBms[n] >= 0) retiredText[n] <- [textBms[n], at]; delete textBms[n]; }
+        local n = "TPwx_" + key;
+        if (n in textBms) Retire(n, delete textBms[n]);
+        n = "TPwt_" + key + "_h";
+        if (n in textBms) Retire(n, delete textBms[n]);
     }
-    function FlushText()
+    function RetireAllText()
     {
-        foreach (n, bm in textBms) Flush(bm);
-        foreach (n, r in retiredText) Flush(r[0]);
-        textBms = {}; retiredText = {};
+        foreach (n, bm in textBms) Retire(n, bm);
+        textBms.clear();
     }
     function Pics()
     {
@@ -690,21 +728,25 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local L = ::TPWheelText.labels;
         return ((d.key in L) && L[d.key][0] == d.label) ? L[d.key] : null;
     }
-    function CountPic(n, cx, cy, c)
+    // digit pictures: DIG_PICS[colour][digit] (colour "n", "h" or "d")
+    DIG_PICS = {}
+    function CountPic(str, cx, cy, c)
     {
-        local T = ::TPWheelText, str = "" + n, w = 0;
+        local T = ::TPWheelText, w = 0;
+        if (!(c in DIG_PICS)) { local a = []; for (local i = 0; i < 10; i++) a.append("TPwt_dig" + i + "_" + c); DIG_PICS[c] <- a; }
+        local names = DIG_PICS[c];
         foreach (ch in str) w += T.digitAdv[ch - '0'];
         local x = cx - w / 2.0;
         foreach (ch in str) {
             local d = ch - '0';
-            if (!Pic("TPwt_dig" + d + "_" + c, x + T.digitAdv[d] / 2.0 - T.digits[d] / 2.0, cy - T.digitH / 2.0)) return false;
+            if (!Pic(names[d], x + T.digitAdv[d] / 2.0 - T.digits[d] / 2.0, cy - T.digitH / 2.0)) return false;
             x += T.digitAdv[d];
         }
         return true;
     }
     // "Works on" icons, across the top-left corner of an item's picture: people, creatures, undead
     // (works = [p, c, u] in its wheel entry: 2 works, 1 only on some of them, 0 no icon).
-    KINDS = ["person", "creature", "undead"]
+    WORKS_PICS = [["TPwi_person_1", "TPwi_person_2"], ["TPwi_creature_1", "TPwi_creature_2"], ["TPwi_undead_1", "TPwi_undead_2"]]
     function DrawWorks(s, hi)
     {
         if (!WORKS_ON || !("works" in s.def) || !("TPWheelText" in getroottable())) return;
@@ -712,54 +754,59 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         local x0 = s.x - size / 2 - 4, top = s.y - ICON_ABOVE - size / 2 + 2;
         foreach (j, st in s.def.works) {
             if (j > 2 || st <= 0) continue;
-            Pic("TPwi_" + KINDS[j] + "_" + (st >= 2 ? 2 : 1), x0 + j * 10.5 - 2, top - 2);   // icons 9 units + 2 margin
+            Pic(WORKS_PICS[j][st >= 2 ? 1 : 0], x0 + j * 10.5 - 2, top - 2);   // icons 9 units + 2 margin
         }
     }
 
     function DrawText()
     {
         local crowded = slots.len() > CROWDED;        // too many names to fit: only the highlighted one
-        local pics = Pics();
         foreach (i, s in slots) {
             DrawWorks(s, i == sel);
             local c = (s.obj <= 0) ? "d" : ((i == sel) ? "h" : "n");
             local col = (s.obj <= 0) ? COL_DIM : ((i == sel) ? COL_HI : COL_LABEL);
             local show = !crowded || i == sel || s.bm < 0;
-            local lp = pics ? LabelPic(s.def) : null, th = 12, ly = s.y + LABEL_DROP;
+            local lp = s.lpic, th = 12, ly = s.y + LABEL_DROP;
             if (lp != null) {
                 th = 9;
-                if (show && !Pic("TPwt_" + s.def.key + "_" + c, s.x - lp[1] / 2.0, ly - lp[2] / 2.0)) th = Text(s.def.label, s.x, ly, col);
+                if (show && !Pic(s.lnames[c], s.x - lp[1] / 2.0, ly - lp[2] / 2.0)) th = LabelText(s, ly, col);
             }
-            else if (show) th = Text(s.def.label, s.x, ly, col);
-            if (s.obj > 0 && s.count > 0 && !(pics && CountPic(s.count, s.x, ly + th + 1, c)))
-                Text("" + s.count, s.x, ly + th + 1, col);
+            else if (show) th = LabelText(s, ly, col);
+            if (s.obj > 0 && s.count > 0 && !(pics && CountPic(s.cstr, s.x, ly + th + 1, c))) {
+                if (s.csize == null) s.csize = Measure(s.cstr);
+                Text(s.cstr, s.csize, s.x, ly + th + 1, col);
+            }
         }
         if (slots.len() == 0) {
-            local c = Canvas();
-            Text("Nothing here", c[0] / 2, c[1] / 2, COL_DIM);
+            if (emptySize == null) emptySize = Measure("Nothing here");
+            Text("Nothing here", emptySize, cv[0] / 2, cv[1] / 2, COL_DIM);
         }
         if (sel >= 0) {
-            local c = Canvas(), d = slots[sel].def, drawn = false;
-            if (pics && (d.key in ::TPWheelText.descs) && ::TPWheelText.descs[d.key][0] == d.desc) {
-                local e = ::TPWheelText.descs[d.key], n = e[3];
+            local s = slots[sel], d = s.def, drawn = false;
+            if (s.dpic == null) s.dpic = (pics && (d.key in ::TPWheelText.descs) && ::TPWheelText.descs[d.key][0] == d.desc) ? ::TPWheelText.descs[d.key] : false;
+            if (s.dpic) {
+                local e = s.dpic, n = e[3];
                 local cy = DESC_Y - (n - 1) * 5 + (n - 1) * ::TPWheelText.lineUnits / 2.0;   // the lines centred where the text's would be
-                drawn = Pic("TPwx_" + d.key, c[0] / 2 - e[1] / 2.0, cy - e[2] / 2.0);
+                drawn = Pic("TPwx_" + d.key, cv[0] / 2 - e[1] / 2.0, cy - e[2] / 2.0);
             }
             if (!drawn) {
-                local lines = Wrap(d.desc, DESC_W);
-                local y = DESC_Y - (lines.len() - 1) * 7;
-                foreach (l in lines) y += Text(l, c[0] / 2, y, COL_DESC) + 1;
+                if (s.desc == null) s.desc = Wrap(d.desc, DESC_W);
+                local y = DESC_Y - (s.desc.len() - 1) * 7;
+                foreach (l in s.desc) y += Text(l[0], l[1], cv[0] / 2, y, COL_DESC) + 1;
             }
         }
         if (Dev("debug")) {
-            local frames = 0;
-            foreach (f, bm in frameBms) frames++;
             DarkOverlay.SetTextColor(255, 230, 120);
             DarkOverlay.DrawString("ring layer " + ringLayer + " (for sel " + ringSel + ")  spin layer " + spinLayer + " frame " + spinShown + "  pointer layer " + ptrLayer + " step " + ptrShown
-                + "  bitmaps " + (stillBms.len() + frames + ptrBms.len() + textBms.len() + retiredText.len()), 12, 12);
+                + "  bitmaps " + (stillBms.len() + frameBms.len() + ptrBms.len() + textBms.len() + retired.len()), 12, 12);
             local cf = Facing();
             DarkOverlay.DrawString("view " + (cf ? cf[0] + " " + cf[1] : "?") + "  d " + rawLook[0] + " " + rawLook[1] + "  stick " + stick[0] + " " + stick[1] + "  ptr at " + ptrAt[0] + "," + ptrAt[1], 12, 26);
         }
+    }
+    function LabelText(s, ly, col)
+    {
+        if (s.lsize == null) s.lsize = Measure(s.def.label);
+        return Text(s.def.label, s.lsize, s.x, ly, col);
     }
 
     // Plain fallback pictures (no layers): drawn during the HUD pass.
@@ -776,14 +823,17 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
     function DrawHidden()
     {
         FlushRetired(false);
-        foreach (h in [bgLayer, ringLayer, spinLayer, ptrLayer]) if (h >= 0) Place(h, -100, -100, 16, 0);
+        if (bgLayer >= 0)   Place(bgLayer, -100, -100, 16, 0);
+        if (ringLayer >= 0) Place(ringLayer, -100, -100, 16, 0);
+        if (spinLayer >= 0) Place(spinLayer, -100, -100, 16, 0);
+        if (ptrLayer >= 0)  Place(ptrLayer, -100, -100, 16, 0);
     }
 
     // Layer pictures: drawn during the transparent-overlay pass, after UpdateLayers.
     function DrawLayers()
     {
         if (layers != true) return;
-        local c = Canvas();
+        local c = cv;
         local spinning = (sel >= 0) && (spinShown >= 0) && (spinLayer >= 0);
         // Every layer is drawn every frame - when there's nothing to show, invisibly and
         // off to the side. A layer that skipped frames and is then redrawn and shown again
@@ -804,7 +854,7 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
             local dx = s.x - c[0] / 2, dy = (s.y - ICON_ABOVE) - c[1] / 2;
             local r = sqrt(dx * dx + dy * dy) - ICON_HI / 2 - PTR_SIZE / 2 - 4;
             if (r > PTR_RADIUS) r = PTR_RADIUS;
-            ptrAt = [c[0] / 2 + sin(a) * r, c[1] / 2 - cos(a) * r];
+            ptrAt[0] = c[0] / 2 + sin(a) * r; ptrAt[1] = c[1] / 2 - cos(a) * r;
             Place(ptrLayer, ptrAt[0], ptrAt[1], PTR_SIZE, 255);
         }
     }
@@ -887,10 +937,23 @@ for (local h = 0; h < 64; h++) { try { DarkOverlay.DestroyTOverlayItem(h); } cat
         print("[" + ::TPWheel.TAG + "] settings: \"selectWith\" must be \"cursor\" or \"look\" - using \"cursor\"");
         T.INPUT = "cursor";
     }
-    foreach (k in ["COL_LABEL", "COL_HI", "COL_DIM", "COL_DESC"]) {
-        local c = T[k];
-        if (c.len() != 3) { print("[" + ::TPWheel.TAG + "] settings: colours are [red, green, blue], 0-255"); T[k] = [214, 208, 196]; }
-        else T[k] = [c[0].tointeger(), c[1].tointeger(), c[2].tointeger()];
+    // colours: [red, green, blue], each a number 0-255; a wrong one gets its own default
+    foreach (name, spec in T.SETTINGS) {
+        local k = spec[0];
+        if (!(k in T.DEFAULT_COLS)) continue;
+        local c = T[k], out = [], ok = typeof c == "array" && c.len() == 3;
+        if (ok) foreach (v in c) {
+            local n = -1;
+            try { if (typeof v == "integer" || typeof v == "float") n = v.tointeger(); } catch (e) { T.Quiet(e, __WHERE__); }
+            if (n < 0 || n > 255) { ok = false; break; }
+            out.append(n);
+        }
+        if (!ok) {
+            local d = T.DEFAULT_COLS[k];
+            print("[" + T.TAG + "] settings: \"" + name + "\" needs [red, green, blue], each a number from 0 to 255 - using " + d[0] + ", " + d[1] + ", " + d[2]);
+            out = clone d;
+        }
+        T[k] = out;
     }
     if (("CFG_KEYS" in T) && T.CFG_KEYS.len() > 0) {   // ["z", "x", "v"]: weapons, tools, items ([] = the game's keys)
         local k = T.CFG_KEYS, codes = [];
@@ -940,9 +1003,10 @@ class TPWheelOverlay extends IDarkOverlayHandler
     function DrawTOverlay()
     {
         if (!::TPWheel.open) { try { ::TPWheel.DrawHidden(); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); } return; }
-        try { ::TPWheel.UpdateLayers(); ::TPWheel.DrawLayers(); } catch (e) { ::TPWheel.Log("ERROR (layer draw): " + e); }
+        // a failure closes the wheel (once per open in the log, not every frame), as in DrawHUD
+        try { ::TPWheel.UpdateLayers(); ::TPWheel.DrawLayers(); } catch (e) { ::TPWheel.Log("ERROR (layer draw): " + e); ::TPWheel.Close(false); }
     }
-    function IsMouseOver(x, y) { ::TPWheel.mouse = [x, y]; return ::TPWheel.open; }
+    function IsMouseOver(x, y) { local m = ::TPWheel.mouse; m[0] = x; m[1] = y; return ::TPWheel.open; }
     function HandleKey(ch, keycode) { return ::TPWheel.OnKey(ch, keycode); }
 }
 

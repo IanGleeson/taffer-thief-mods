@@ -1,5 +1,5 @@
 // ============================================================================
-//  Decoy Bell  v1.1.2
+//  Decoy Bell  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ball like a sleigh bell, with a little clockwork striker inside.
@@ -23,7 +23,7 @@
 
 ::TPBell <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "DecoyBell"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -89,28 +89,20 @@
     // ---- Utilities (the shared ones are in tp_common.nut) ----
 
     // ---- Archetype setup (the archetype itself is created by tp_decoybell.dml) --
+    // every load: a saved game restores the archetype as it was when saved
     function EnsureArchetype()
     {
-        local a = Object.Named(ARCH);
-        if (a == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
-        // (all of this every load too: a save made with an older version restores old values)
         // Thrown like the Flash Bomb (Grenadz, its parent, does the throwing) with its physics
         // (a frictionless, bouncy sphere) - but not built on the Flash Bomb (the remaster's own
         // tools wheel would count it in the Flash Bomb's slot).
-        local fb = Object.Named("Flashbomb");
-        try { if (fb != 0 && Property.Possessed(fb, "PhysAttr")) Property.CopyFrom(a, "PhysAttr", fb); }
-        catch (e) { Dbg("copy PhysAttr failed: " + e); }
+        local a = SetupArch("TPDecoyBell", "Flashbomb", ["PhysAttr"]);
+        if (a == 0) return false;
         try { Property.Set(a, "PhysAttr", "Elasticity", 0.5); } catch (e) { Dbg("elasticity: " + e); }
-        Property.SetSimple(a, "CombineType", "TPDecoyBell");
         Property.SetSimple(a, "CollisionType", 9);   // bounce, "no collision sound"...
         // ...which the game's guards still hear: they react to every collision sound the game
         // has (all are "anomalies"). No collision sound is made for the "Flesh" material, so
         // the bell lands and bounces unheard by guards (the player hears our own soft knock).
         Property.SetSimple(a, "Class Tags", "Material Flesh");
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -212,7 +204,8 @@
 
 // On the bell itself (set by tp_decoybell.dml).
 //   data: state (1 rolling, 2 ringing, 3 spent), dist (ft rolled), lx/ly (last position),
-//         dx/dy (rolling direction), still, stuck, landed (ms), rung (ms), gen (timer chain)
+//         dx/dy (rolling direction), still, stuck, landed (ms), rung (ms), gen (timer chain),
+//         thud (co-op twin: its landing thud played; it never rolls, so its state stays 0)
 class TPDecoyBellScript extends ::TPItemScript
 {
     // The physics slides it (frictionless, like the Flash Bomb); spin it to match, so it rolls.
@@ -232,11 +225,7 @@ class TPDecoyBellScript extends ::TPItemScript
         local st = Get("state", 0);
         if (st == 1) ::TPBell.ListCreatures();
         if (st == 2) RingSound();
-        if (st == 1 || st == 2) {
-            local g = Get("gen", 0) + 1;
-            SetData("gen", g);
-            SetOneShotTimer("TPBellTick", ::TPBell.TICK, g);
-        }
+        if (st == 1 || st == 2) StartChain("gen", "TPBellTick", ::TPBell.TICK);
     }
     function OnEndScript() { HearCollisions(false); }
 
@@ -244,10 +233,10 @@ class TPDecoyBellScript extends ::TPItemScript
     {
         if (InInventory() || ::TPBell.IsPlaced(self)) return;   // carried, or left lying in the mission
         local other = message().collObj;
-        if (other != 0 && other == ::TPBell.player) return;            // leaving the thrower's hand
-        if (Get("state", 0) != 0) { Bump(); return; }
+        if (::TPBell.IsThrower(other)) return;                          // leaving the thrower's hand
+        if (Get("state", 0) != 0 || IsDataSet("thud")) { Bump(); return; }
         Land();
-        if (::TPNet.IsTwin(self)) return;      // co-op: the other player's bell rings where theirs stops (TPBellRingAt)
+        if (::TPNet.IsTwin(self)) { SetData("thud", 1); return; }   // co-op: the other player's bell rings where theirs stops (TPBellRingAt)
         // Landed: start rolling, away from the thrower
         local p = Object.Position(self), v = vector();
         try { Physics.GetVelocity(self, v); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
@@ -264,9 +253,7 @@ class TPDecoyBellScript extends ::TPItemScript
         SetData("still", 0); SetData("stuck", 0);
         SetData("landed", Engine.SimTime());
         ::TPBell.ListCreatures();
-        local g = Get("gen", 0) + 1;
-        SetData("gen", g);
-        SetOneShotTimer("TPBellTick", ::TPBell.TICK, g);
+        StartChain("gen", "TPBellTick", ::TPBell.TICK);
         ::TPBell.Dbg("bell " + self + " landed, rolling " + format("%.2f %.2f", dx, dy) + " at " + format("%.1f", hs) + " ft/s");
     }
 
@@ -293,7 +280,7 @@ class TPDecoyBellScript extends ::TPItemScript
         local now = Engine.SimTime();
         if (now - Get("bumpAt", -100000) < ::TPBell.BUMP_GAP) return;
         local v = vector();
-        try { Physics.GetVelocity(self, v); } catch (e) { return; }
+        try { Physics.GetVelocity(self, v); } catch (e) { ::TPBell.Quiet(e, __WHERE__); return; }
         if (sqrt(v.x * v.x + v.y * v.y + v.z * v.z) < ::TPBell.BUMP_MIN_SPEED) return;
         SetData("bumpAt", now);
         try { Sound.PlayAtObject(self, ::TPBell.BUMP_SOUND, self); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
@@ -306,16 +293,15 @@ class TPDecoyBellScript extends ::TPItemScript
         local pos = ::TPNet.Vec(::TPNet.Words(message().data), 0);
         try { Object.Teleport(self, pos, Object.Facing(self)); Physics.SetVelocity(self, vector(0, 0, 0)); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
         StartRinging();
-        local g = Get("gen", 0) + 1;
-        SetData("gen", g);
-        SetOneShotTimer("TPBellTick", ::TPBell.TICK, g);
+        StartChain("gen", "TPBellTick", ::TPBell.TICK);
     }
+    // picked up (a co-op twin too): it lands again with a thud next time
+    function OnContained() { ::TPCommon.ContainedMsg(self, message()); if (IsDataSet("thud")) ClearData("thud"); }
 
     function OnTimer()
     {
         local m = message();
-        if (m.name == "TPBellRing") { ::TPNet.Send("TPBellRing", m.data); return; }   // co-op repeat
-        if (m.name != "TPBellTick" || m.data != Get("gen", 0)) return;
+        if (m.name != "TPBellTick" || !ChainOK("gen", m.data)) return;
         local more = false;
         try { more = (Get("state", 0) == 1) ? Roll() : Ring(); } catch (e) { ::TPBell.Log("ERROR: " + e); }
         if (more) SetOneShotTimer("TPBellTick", ::TPBell.TICK, m.data);

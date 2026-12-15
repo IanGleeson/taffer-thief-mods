@@ -1,5 +1,5 @@
 // ============================================================================
-//  Found in the Levels  v1.5.1
+//  Found in the Levels  v1.5.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Now and then one of Taffer's Tools turns up in a mission: a couple of Sleep
@@ -21,7 +21,7 @@
 
 ::TPFinds <- {
 
-    VERSION = "1.5.1"
+    VERSION = "1.5.2"
     TAG     = "FoundInTheLevels"   // log prefix
     ENABLED = true
 
@@ -56,6 +56,7 @@
 
     QV_DONE = "tp_finds_done"          // mission: finds placed
     SLOT_PREFIX = "TPSlot_"            // Climbing Routes' invisible cache markers: TPSlot_<mission>_<route>
+    ROUTES_MP = "TP_RoutesMP"          // Climbing Routes' metaproperty: there only while that mod is loaded
     placed  = []                       // this load's finds: [object, where] (for the dev tools)
 
     function Rand(lo, hi)            // lo..hi inclusive
@@ -67,6 +68,36 @@
     function Chance(p) { return Rand(0, 9999) < (p * 10000).tointeger(); }
 
 
+    // An item's settings from "items" (null: none). The name spelt as the item's own first, then
+    // any spelt in another case laid over it: the player's file is laid over the mod's, so a
+    // name in another case ("tp_sleepdart") is theirs, and it wins.
+    function ItemSettings(name)
+    {
+        local out = null, low = name.tolower();
+        if (name in itemSettings) out = clone itemSettings[name];
+        foreach (k, s in itemSettings) {
+            if (k == name || k.tolower() != low) continue;
+            if (out == null) out = {};
+            foreach (f, v in s) out[f] <- v;
+        }
+        return out;
+    }
+
+    // Names in "items" that are no tool (a spelling mistake, or a tool from a pack that isn't
+    // loaded), reported once per mission where the tp_tools.json problems are.
+    function ItemNameProblems()
+    {
+        local out = [], reg = ("TPItemRegistry" in getroottable()) ? ::TPItemRegistry : {};
+        if (reg.len() == 0) return out;                   // no tools loaded at all
+        foreach (k, _ in itemSettings) {
+            local low = k.tolower(), known = false;
+            if (low.find("tp_") != 0) continue;           // the game's goods: checked at load
+            foreach (a, _ in reg) if (a.tolower() == low) { known = true; break; }
+            if (!known) out.append("items: no tool called \"" + k + "\" (names are like TP_SleepDart) - ignored");
+        }
+        return out;
+    }
+
     // Not yet: the item's own first mission ("from" in its settings) is still to come.
     function Early(e, pos) { return ("from" in e) && pos < e.from && !Dev("unlockAll"); }
 
@@ -75,13 +106,11 @@
     function Pool()
     {
         local out = [], rt = getroottable(), pos = MissionPos();
-        foreach (k, s in itemSettings) {
-            if (!("weight" in s) || s.weight <= 0) continue;
-            local g = null;
-            foreach (n in GOODS) if (n.tolower() == k.tolower()) g = n;
-            if (g == null) continue;                    // a tool (they're below), or reported at load
+        foreach (g in GOODS) {
+            local s = ItemSettings(g);
+            if (s == null || !("weight" in s) || s.weight <= 0) continue;
             if (("TPShop" in rt) && ::TPShop.Off(g)) { Dbg(g + " is switched off in tp_shop.json"); continue; }
-            if (Object.Named(g) == 0) { Dbg("no item called " + g); continue; }
+            if (Id(g) == 0) { Dbg("no item called " + g); continue; }
             local e = { arch = g, name = g, weight = s.weight, smin = 1, smax = 1, chestOnly = true };
             foreach (f, v in s) e[f] <- v;
             if (e.smax < e.smin) e.smax = e.smin;
@@ -96,10 +125,11 @@
                 if (!ok) { Dbg(k + " can't be found in this mission (its own rule)"); continue; }
             }
             local e = { arch = r.arch, name = r.name, weight = r.weight, smin = r.smin, smax = r.smax };
-            if (k in itemSettings) foreach (f, v in itemSettings[k]) e[f] <- v;
+            local s = ItemSettings(k);
+            if (s != null) foreach (f, v in s) e[f] <- v;
             if (e.smax < e.smin) e.smax = e.smin;
             if (Early(e, pos)) { Dbg(k + " isn't found before mission " + e.from); continue; }
-            if (e.weight > 0 && e.smin > 0 && Object.Named(e.arch) != 0) out.append(e);
+            if (e.weight > 0 && e.smin > 0 && Id(e.arch) != 0) out.append(e);
         }
         return out;
     }
@@ -115,14 +145,39 @@
     function Contained(o) { return Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, o); }
     function HasContents(o) { return Link.AnyExist(LinkTools.LinkKindNamed("Contains"), o, 0); }
 
+    // One look over the mission, shared by everything below: every object not inside another,
+    // as { o, p = its position, f = flags }. While Run places the finds (before the shop, when
+    // nothing moves) it's made once and kept, and each find left lying is added to it, so later
+    // ones keep clear of it; outside Run (the dev tools) it's made afresh each time.
+    F_LOOT      = 1
+    F_CONTAINER = 2
+    F_MARKER    = 4
+    scan = null
+    scanning = false
+    function Scan()
+    {
+        if (scan != null) return scan;
+        local out = [], ck = Id("Container"), mk = Id("Marker");
+        for (local o = 1; o <= MAX_OBJ; o++) {
+            if (!Object.Exists(o) || Contained(o)) continue;
+            local f = 0;
+            if (Property.Possessed(o, "Loot")) f = f | F_LOOT;
+            if (ck != 0 && Object.InheritsFrom(o, ck)) f = f | F_CONTAINER;
+            if (mk != 0 && Object.InheritsFrom(o, mk)) f = f | F_MARKER;
+            out.append({ o = o, p = Object.Position(o), f = f });
+        }
+        if (scanning) scan = out;
+        return out;
+    }
+
     // Chests, footlockers, cabinets, armoires and money boxes lying in the mission: [filled, empty]
     function Containers()
     {
-        local c = Object.Named("Container"), filled = [], empty = [];
-        if (c == 0) return [filled, empty];
-        for (local o = 1; o <= MAX_OBJ; o++) {
-            if (!Object.Exists(o) || !Object.InheritsFrom(o, c) || Contained(o)) continue;
-            if (Property.Possessed(o, "ItemStore")) continue;
+        local filled = [], empty = [];
+        foreach (x in Scan()) {
+            if ((x.f & F_CONTAINER) == 0) continue;
+            local o = x.o;
+            if (!Object.Exists(o) || Property.Possessed(o, "ItemStore")) continue;
             if (HasContents(o)) { filled.append(o); continue; }
             // an empty one must be something the player can open (not set dressing)
             local wa = 1;
@@ -137,26 +192,27 @@
     function LooseLoot()
     {
         local out = [], caches = RouteCaches();
-        for (local o = 1; o <= MAX_OBJ; o++) {
-            if (!Object.Exists(o) || !Property.Possessed(o, "Loot") || Contained(o)) continue;
-            local p = Object.Position(o), near = false;
+        foreach (x in Scan()) {
+            if ((x.f & F_LOOT) == 0 || !Object.Exists(x.o)) continue;
+            local p = x.p, near = false;
             foreach (c in caches)
                 if (fabs(p.x - c.x) < 6.0 && fabs(p.y - c.y) < 6.0 && fabs(p.z - c.z) < 4.0) { near = true; break; }
-            if (!near) out.append(o);
+            if (!near) out.append(x.o);
         }
         return out;
     }
 
-    // Where Climbing Routes (if on) has its caches: the positions of its invisible markers.
+    // Where Climbing Routes has its caches: the positions of its invisible markers (none while
+    // that mod isn't loaded: its metaproperty is missing then).
     function RouteCaches()
     {
-        local out = [], key = MissionKey(), mk = Object.Named("Marker");
-        if (key == "" || mk == 0) return out;
+        local out = [], key = MissionKey();
+        if (key == "" || Id(ROUTES_MP) == 0) return out;
         local pre = SLOT_PREFIX + key + "_";
-        for (local o = 1; o <= MAX_OBJ; o++) {
-            if (!Object.Exists(o) || !Object.InheritsFrom(o, mk)) continue;
-            local n = ""; try { n = Object.GetName(o); } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
-            if (typeof n == "string" && n.find(pre) == 0) out.append(Object.Position(o));
+        foreach (x in Scan()) {
+            if ((x.f & F_MARKER) == 0) continue;
+            local n = ""; try { n = Object.GetName(x.o); } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
+            if (typeof n == "string" && n.find(pre) == 0) out.append(x.p);
         }
         return out;
     }
@@ -176,7 +232,7 @@
         try { if (Engine.PortalRaycast(a, b, hit)) ground = hit.z; } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
         try {
             local ho = object(), oh = vector();
-            local r = Engine.ObjRaycast(a, b, oh, ho, 1, 0, Object.Named("Player"), 0);   // 1 = the floor, 2+ = an object
+            local r = Engine.ObjRaycast(a, b, oh, ho, 1, 0, Id("Player"), 0);   // 1 = the floor, 2+ = an object
             if (r > 1) return bare ? null : oh.z;          // something lies on the floor here, however flat
             if (r == 1) return oh.z;
         } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
@@ -193,17 +249,17 @@
     function Clear(ax, ay, az, bx, by, bz)
     {
         local hit = vector();
-        try { local ho = object(); return Engine.ObjRaycast(vector(ax, ay, az), vector(bx, by, bz), hit, ho, 1, 0, Object.Named("Player"), 0) == 0; } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
+        try { local ho = object(); return Engine.ObjRaycast(vector(ax, ay, az), vector(bx, by, bz), hit, ho, 1, 0, Id("Player"), 0) == 0; } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
         return Open(ax, ay, az, bx, by, bz);
     }
     // Things lying round a point (loot, other finds, a ladder's top...): [x, y, ladder?]
     function Things(c)
     {
-        local out = [], mk = Object.Named("Marker");
-        for (local o = 1; o <= MAX_OBJ; o++) {
-            if (!Object.Exists(o) || Contained(o) || (mk != 0 && Object.InheritsFrom(o, mk))) continue;
-            local p = Object.Position(o);
-            if (fabs(p.x - c.x) > 4.5 || fabs(p.y - c.y) > 4.5) continue;
+        local out = [];
+        foreach (x in Scan()) {
+            if ((x.f & F_MARKER) != 0) continue;
+            local o = x.o, p = x.p;
+            if (fabs(p.x - c.x) > 4.5 || fabs(p.y - c.y) > 4.5 || !Object.Exists(o) || Contained(o)) continue;
             local an = ""; try { an = Object.GetName(Object.Archetype(o)).tolower(); } catch (e) { ::TPFinds.Quiet(e, __WHERE__); }
             local ladder = an.find("ladder") != null;            // a ladder's origin is half way up it
             if (!ladder && fabs(p.z - c.z) > 3.0) continue;
@@ -253,7 +309,7 @@
     // Leave a find lying near c. It's marked as placed, so landing doesn't set it off.
     function PlaceLoose(e, c, where)
     {
-        local arch = Object.Named(e.arch), proj = Object.InheritsFrom(arch, Object.Named("Projectile"));
+        local arch = Id(e.arch), proj = Object.InheritsFrom(arch, Id("Projectile"));
         local s = LaySpot(c, proj);
         if (s == null) { Dbg("no room for " + e.name + " " + where); return false; }
         local n = Rand(e.smin, e.smax);
@@ -280,6 +336,7 @@
             Dbg(e.name + ": ball radius " + r);
         }
         placed.append([o, where]);
+        if (scan != null) scan.append({ o = o, p = Object.Position(o), f = 0 });   // later finds keep clear of it
         Log("found in this mission: " + n + " x " + e.name + " " + where);
         return true;
     }
@@ -287,7 +344,7 @@
     function PlaceIn(e, filled, empty)
     {
         local n = Rand(e.smin, e.smax);
-        local o = Object.Create(Object.Named(e.arch));
+        local o = Object.Create(Id(e.arch));
         Property.SetSimple(o, "StackCount", n);
         local list = (filled.len() > 0 && (empty.len() == 0 || Chance(0.75))) ? filled : empty;
         local c = list[Rand(0, list.len() - 1)];
@@ -319,7 +376,15 @@
     {
         if (Q(QV_DONE) == 1) return;
         foreach (p in ToolsFileProblems(::TPConfig.Root())) Log(TOOLS_FILE + ": " + p + " - ignored");   // reported once, here
-        if (!ENABLED) return;
+        foreach (p in ItemNameProblems()) Log("settings: " + p);
+        if (!ENABLED) { SetMission(QV_DONE, 1); return; }   // (so the problems above aren't reported at every load)
+        scan = null; scanning = true;
+        try { Finds(); } catch (ex) { scan = null; scanning = false; throw ex; }
+        scan = null; scanning = false;
+    }
+
+    function Finds()
+    {
         if (MissionPos() < FROM && !Dev("unlockAll")) { SetMission(QV_DONE, 1); Dbg("no finds before mission " + FROM); return; }
         local pool = Pool();                     // (before marking the mission done: if this failed, the next try runs it again)
         SetMission(QV_DONE, 1);

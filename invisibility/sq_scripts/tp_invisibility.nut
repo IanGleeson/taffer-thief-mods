@@ -1,5 +1,5 @@
 // ============================================================================
-//  Invisibility Potion  v1.1.2
+//  Invisibility Potion  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A slim vial of a draught so clear it's hard to see. Drink it and for 10
@@ -26,7 +26,7 @@
 
 ::TPInvis <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "Invisibility"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -79,20 +79,9 @@
     player = 0
 
     // ---- Archetype setup (the archetype itself is created by tp_invisibility.dml) --
-    function EnsureArchetype()
-    {
-        local a = Object.Named(ARCH);
-        if (a == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
-        Property.SetSimple(a, "CombineType", "TPInvisPotion");  // potions bought or found stack
-        // used from the inventory: run our script only (it drinks one from the stack itself)
-        try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
-        try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
-        return true;
-    }
+    // every load (SetupArch in tp_common.nut): model, shop entry, potions bought or found stack, and
+    // used from the inventory runs our script only (it drinks one from the stack itself)
+    function EnsureArchetype() { return SetupArch("TPInvisPotion", null, [], true) != 0; }
 
     // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
@@ -117,58 +106,15 @@
     }
 
     // ---- The HUD eye -------------------------------------------------------------
-    // One overlay layer made from intrface/TPiv_eye.png, drawn scaled with its alpha set each
-    // frame. Made at the first draught and kept (drawn invisibly when off) until the scripts end,
-    // when it's freed: overlay layers outlive the scripts.
-    iconBm = -1
-    iconLayer = -1
-    iconAlpha = 0
-    iconMade = false
-    iconOn = false           // showing (the layer is kept, and drawn invisibly, while off)
-
-    function IconFree()
-    {
-        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
-        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
-        iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0; iconOn = false;
-    }
-    // The effect is over: the icon leaves the HUD row (its layer stays, see HudIconDraw).
-    function IconOff() { iconOn = false; iconAlpha = 0; }
-    function IconMake()
-    {
-        iconOn = true;
-        if (iconMade || !ICON_ON) return;
-        iconMade = true;               // one try per mission
-        try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
-        if (iconBm < 0) { Log("HUD eye picture " + ICON + " not found"); return; }
-        try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
-        if (iconLayer < 0) { Log("couldn't make the HUD eye layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); } iconBm = -1; return; }
-    }
-    function IconDraw()
-    {
-        if (iconLayer >= 0) HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, iconAlpha, iconOn);
-    }
-    // The eye's alpha for this much time left (ms): fades in, then over the last WARN seconds it
-    // flickers, faster and fainter, until it's gone.
-    function IconAlphaFor(left, since)
-    {
-        local a = 215.0;
-        if (since < 400) a *= since / 400.0;
-        local warn = WARN * 1000.0;
-        if (warn > 0 && left < warn) {
-            local f = left / warn;
-            local t = (warn - left) / 1000.0;
-            local hz = 1.5 + 3.5 * (1.0 - f);
-            local flick = 0.35 + 0.65 * (0.5 + 0.5 * cos(2 * PI * hz * t));
-            a *= sqrt(f) * flick;
-        }
-        return a < 0 ? 0 : (a > 255 ? 255 : a.tointeger());
-    }
+    // intrface/TPiv_eye.png in the shared HUD row (IconNew in tp_common.nut): made at the first
+    // draught and kept, drawn invisibly when off, until the scripts end.
+    icon = null              // set below, once the shared helpers are there
 
     // ---- Co-op -------------------------------------------------------------------------
     // Our state goes out every second while it works ("TPInvisState 1", and "0" when it ends). On the
-    // host's game the avatar's team turns Neutral (as the co-op mod does for a player who has left)
-    // and back to Good 2.5 s after the last "1" (or at "0").
+    // host's game the avatar is held Neutral (TeamHold with our bit, so the co-op mod's own hold for
+    // a player who is down or has left isn't undone by ours) and let go 2.5 s after the last "1" (or at "0").
+    TEAM_BIT   = 4                     // our holder bit for TeamHold (Grave Dust 1, Votive 2, co-op 8)
     netTick = 0
     function NetReport(on)
     {
@@ -176,19 +122,12 @@
         if (!on) { ::TPNet.Send("TPInvisState", "0"); netTick = 0; return; }
         if (netTick++ % 10 == 0) ::TPNet.Send("TPInvisState", "1");
     }
-    function Team(av, team)
-    {
-        try { Property.SetLocal(av, "AI_Team", "", team); } catch (e) { try { Property.SetLocal(av, "AI_Team", team); } catch (e2) { Log("ERROR (co-op): team: " + e2); } }
-    }
 
     // Drinking: the potion's script tells the player's controller (which runs the effect), then
     // takes one from the stack.
     function Drunk(potion, p)
     {
-        local n = 1;
-        try { n = Property.Get(potion, "StackCount"); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); }
-        if (n > 1) Property.SetSimple(potion, "StackCount", n - 1);
-        else Object.Destroy(potion);
+        TakeOne(potion);
         if (DRINK_SOUND != "") try { Sound.PlaySchemaAmbient(p, DRINK_SOUND); } catch (e) { Dbg("drink sound: " + e); }
     }
 }
@@ -197,6 +136,7 @@
 //@include tp_common.nut
 //@include tp_net.nut
 ::TPInvis.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
+::TPInvis.icon = ::TPInvis.IconNew(::TPInvis.ICON, "eye");
 {
     local cfg = ::TPConfig.Load("[" + ::TPInvis.TAG + "]", ::TPConfig.Root(), "tp_invisibility.json");
     if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPInvis.TAG + "]", ::TPInvis, ::TPInvis.SETTINGS, cfg.settings);
@@ -251,14 +191,9 @@ class TPInvisCtl extends SqRootScript
             ::TPInvis.Dbg("resumed: " + ((GetData("ivUntil") - Engine.SimTime()) / 1000.0) + " s left");
         } else End();
     }
-    function OnEndScript() { ::TPInvis.IconFree(); }
+    function OnEndScript() { ::TPInvis.IconFree(::TPInvis.icon); }
 
-    function Chain()
-    {
-        local g = Get("ivGen", 0) + 1;
-        SetData("ivGen", g);
-        SetOneShotTimer("TPInvisTick", ::TPInvis.TICK, g);
-    }
+    function Chain() { ::TPCommon.StartChain(this, "ivGen", "TPInvisTick", ::TPInvis.TICK); }
 
     function OnTPInvisDrink()
     {
@@ -269,7 +204,7 @@ class TPInvisCtl extends SqRootScript
         T.Dbg("drunk: before" + T.VisText(self));
         T.Hide(self);
         T.Dbg("drunk: unseen for " + T.SECONDS + " s" + (fresh ? "" : " (again: time reset)") + ", now" + T.VisText(self));
-        T.IconMake();
+        T.IconShow(T.icon, T.ICON_ON);
         Chain();
     }
 
@@ -277,7 +212,7 @@ class TPInvisCtl extends SqRootScript
     {
         local m = message();
         if (m.name == "TPInvisCheck") { ::TPInvis.Dbg("0.5 s later:" + ::TPInvis.VisText(self)); return; }
-        if (m.name != "TPInvisTick" || m.data != Get("ivGen", 0)) return;
+        if (m.name != "TPInvisTick" || !::TPCommon.ChainOK(this, "ivGen", m.data)) return;
         local more = false;
         try { more = Tick(); } catch (e) {
             ::TPInvis.Log("ERROR: " + e + " - ending the effect");
@@ -294,8 +229,8 @@ class TPInvisCtl extends SqRootScript
         if (left <= 0) { End(); return false; }
         T.Hide(self);
         T.NetReport(true);
-        T.IconMake();
-        T.iconAlpha = T.IconAlphaFor(left, now - Get("ivFrom", now));
+        T.IconShow(T.icon, T.ICON_ON);
+        T.icon.alpha = T.IconAlphaFor(left, now - Get("ivFrom", now), T.WARN);
         return true;
     }
 
@@ -304,49 +239,49 @@ class TPInvisCtl extends SqRootScript
         foreach (k in ["ivUntil", "ivFrom"]) if (IsDataSet(k)) ClearData(k);
         ::TPInvis.Unhide(self);
         ::TPInvis.NetReport(false);
-        ::TPInvis.IconOff();
+        ::TPInvis.IconOff(::TPInvis.icon);
         ::TPInvis.Dbg("worn off:" + ::TPInvis.VisText(self));
-        SetOneShotTimer("TPInvisCheck", 0.5, 0);     // (debug: the game has worked it out again)
+        if (::TPInvis.DebugOn()) SetOneShotTimer("TPInvisCheck", 0.5, 0);     // (debug: the game has worked it out again)
     }
 }
 
 // On every avatar (tp_invisibility.dml puts it on the "Avatar" archetype): on the host's game, the other
-// player has drunk one. Script data: ivNet (1 while their avatar is Neutral), ivLast (sim ms of the last "1").
+// player has drunk one. Their avatar is held Neutral with our TeamHold bit (saved in mission variables);
+// script data ivLast: sim ms of the last "1".
 class TPInvisNet extends SqRootScript
 {
     function OnTPInvisState()
     {
         if (!::TPNet.Host()) return;
-        if (message().data + "" == "1") {
-            SetData("ivLast", Engine.SimTime());
-            if (!IsDataSet("ivNet")) {
-                SetData("ivNet", 1);
-                ::TPInvis.Team(self, 1);                 // Neutral: the servants' team
-                SetOneShotTimer("TPInvisNetCheck", 0.5);
-                ::TPInvis.Dbg("co-op: the other player is unseen (avatar " + self + " team " + Property.Get(self, "AI_Team") + ")");
-            }
-        } else Back();
+        try {
+            if (message().data + "" == "1") {
+                SetData("ivLast", Engine.SimTime());
+                if (::TPInvis.TeamHold(self, ::TPInvis.TEAM_BIT)) {      // Neutral: the servants' team
+                    ::TPCommon.StartChain(this, "ivNetGen", "TPInvisNetCheck", 0.5);
+                    ::TPInvis.Dbg("co-op: the other player is unseen (avatar " + self + " team " + ::TPInvis.TeamOf(self) + ")");
+                }
+            } else Back();
+        } catch (e) { ::TPInvis.Log("ERROR (co-op): " + e); }
     }
     function OnTimer()
     {
-        if (message().name != "TPInvisNetCheck" || !IsDataSet("ivNet")) return;
+        local m = message();
+        if (m.name != "TPInvisNetCheck" || !::TPCommon.ChainOK(this, "ivNetGen", m.data) || !::TPInvis.TeamHeld(self, ::TPInvis.TEAM_BIT)) return;
         if (Engine.SimTime() - (IsDataSet("ivLast") ? GetData("ivLast") : 0) > 2500) { Back(); return; }
-        SetOneShotTimer("TPInvisNetCheck", 0.5);
+        SetOneShotTimer("TPInvisNetCheck", 0.5, m.data);
     }
+    // our hold ends; the avatar gets its own team back unless another holder (the co-op mod, for a
+    // partner who is down or has left) still holds it
     function Back()
     {
-        if (!IsDataSet("ivNet")) return;
-        ClearData("ivNet");
-        // (a partner who has left the mission stays Neutral: the co-op mod hid them that way)
-        local away = ("TfcNet" in getroottable()) && ("partnerAway" in ::TfcNet) && ::TfcNet.partnerAway;
-        if (!away) ::TPInvis.Team(self, 0);              // Good, as players are
-        ::TPInvis.Dbg("co-op: the other player can be seen again");
+        if (!::TPInvis.TeamRelease(self, ::TPInvis.TEAM_BIT)) return;
+        ::TPInvis.Dbg("co-op: the other player can be seen again (avatar team " + ::TPInvis.TeamOf(self) + ")");
     }
 }
 
 class TPInvisOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPInvis.IconDraw(); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); } }
+    function DrawTOverlay() { try { ::TPInvis.IconDraw(::TPInvis.icon, ::TPInvis.ARCH, ::TPInvis.ICON_SIZE, ::TPInvis.ICON_Y); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); } }
 }
 if ("g_TPInvisOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPInvisOverlay); } catch (e) { ::TPInvis.Quiet(e, __WHERE__); } }
 ::g_TPInvisOverlay <- TPInvisOverlay();

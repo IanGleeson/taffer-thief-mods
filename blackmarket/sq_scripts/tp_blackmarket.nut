@@ -1,5 +1,5 @@
 // ============================================================================
-//  Black Market  v1.4.2
+//  Black Market  v1.4.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Each mission's shop gets a few extra, randomly rolled offers with
@@ -20,7 +20,7 @@
 
 ::TPMarket <- {
 
-    VERSION = "1.4.2"
+    VERSION = "1.4.3"
     TAG     = "BlackMarket"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -145,7 +145,7 @@
             try { if (Property.Possessed(o, "StackCount")) n = Property.Get(o, "StackCount"); } catch (e) { ::TPMarket.Quiet(e, __WHERE__); }
             Object.Destroy(o);
             if (a >= 0 || Object.GetName(a) == "") { Log("ERROR: bought " + an + " but don't know what it stood for"); continue; }
-            local stacks = Property.Possessed(a, "StackCount");
+            local stacks = Stacks(a);   // (arrows stack with no StackCount on their archetype)
             for (local k = 0; k < (stacks ? 1 : n); k++) {
                 local x = Object.Create(a);
                 if (stacks) Property.SetSimple(x, "StackCount", n);
@@ -244,7 +244,7 @@
                     // a stand-in of its own kind, so the shop gives it a row of its own
                     if (slot >= SLOTS) { Log("  '" + e.arch + "': no stand-in left (" + SLOTS + " at most) - skipped"); continue; }
                     slot++;
-                    if (!Property.Possessed(arch, "StackCount")) stack = 1;   // the real item doesn't stack
+                    if (!Stacks(arch)) stack = 1;   // the real item doesn't stack
                     obj = Object.Create(Object.Named(SLOT + slot));
                     Object.SetName(obj, "TP_BM_" + (i + 1));
                     try { Property.SetSimple(obj, "ModelName", Property.Get(arch, "ModelName")); } catch (ex) { ::TPMarket.Quiet(ex, __WHERE__); }
@@ -260,7 +260,7 @@
                 }
                 obj = Object.Create(arch);
                 Object.SetName(obj, "TP_BM_" + (i + 1));
-                if (Property.Possessed(arch, "StackCount")) Property.SetSimple(obj, "StackCount", stack);
+                if (Stacks(arch)) Property.SetSimple(obj, "StackCount", stack);
                 else stack = 1;
                 Property.SetSimple(obj, "SalePrice", price);
                 local shown = LabelOffer(obj, arch, e, price, normal, i == lucky);
@@ -287,7 +287,12 @@
     if (T.DISC_MAX_PCT < T.DISC_MIN_PCT) T.DISC_MAX_PCT = T.DISC_MIN_PCT;
     if ("CFG_TIER_FROM" in T) {                // [tier 1, tier 2, tier 3] -> missions
         local a = [0];
-        foreach (m in T.CFG_TIER_FROM) { local n = ::TPConfig.Mission(m); a.append(n > 0 ? n : 99); }
+        foreach (i, m in T.CFG_TIER_FROM) {
+            local n = ::TPConfig.Mission(m);
+            if (n <= 0) print(tag + " settings: tierFrom: " + (typeof m == "string" ? "\"" + m + "\" is an unknown mission" : m + " is not a mission")
+                              + " - tier " + (i + 1) + " is never offered");
+            a.append(n > 0 ? n : 99);
+        }
         T.BM_TIER_FROM = a;
     }
     if ("CFG_TIER_WEIGHT" in T) {

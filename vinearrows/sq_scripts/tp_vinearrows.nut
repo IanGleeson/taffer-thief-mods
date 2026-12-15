@@ -1,5 +1,5 @@
 // ============================================================================
-//  Vine Arrows  v1.2.2
+//  Vine Arrows  v1.2.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A rope arrow whose head is a coil of tough green vine behind an iron hook.
@@ -23,7 +23,7 @@
 
 ::TPVine <- {
 
-    VERSION = "1.2.2"
+    VERSION = "1.2.3"
     TAG     = "VineArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -65,23 +65,13 @@
     // ---- Utilities (the shared ones are in tp_common.nut) ----
 
     // ---- Archetype setup (the archetypes themselves are created by tp_vinearrows.dml) --
+    // every load: a saved game restores the archetype as it was when saved
     function EnsureArchetype()
     {
-        local a = Object.Named(ARCH);
+        // our model, shot, picked back up and sorted like the Rope Arrow
+        local a = SetupArch("TPVineArrow", "RopeArrow", ["Class Tags", "CollisionType", "InvCycleOrder", "FrobInfo"]);
         if (a == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
-        // (all of this every load too: a save made with an older version restores old values)
-        // shot, picked back up and sorted like the Rope Arrow
-        local src = Object.Named("RopeArrow");
-        foreach (p in ["Class Tags", "CollisionType", "InvCycleOrder", "FrobInfo"]) {
-            try { if (Property.Possessed(src, p)) Property.CopyFrom(a, p, src); }
-            catch (e) { Dbg("copy " + p + " failed: " + e); }
-        }
-        Property.SetSimple(a, "CombineType", "TPVineArrow");
         Property.SetSimple(a, "StackCount", 1);
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -94,7 +84,7 @@
         try { f = Property.Get(o, "CanAttach", "Flags"); } catch (e) { try { f = Property.Get(o, "CanAttach"); } catch (e2) { ::TPVine.Quiet(e2, __WHERE__); } }
         return (typeof f == "integer") ? f : 0;
     }
-    function Has(o, prop) { try { return Property.Possessed(o, prop); } catch (e) { return false; } }
+    function Has(o, prop) { try { return Property.Possessed(o, prop); } catch (e) { ::TPVine.Quiet(e, __WHERE__); return false; } }
     // The game's rope arrow test (ShouldStick in gen.dll), with stone, tile and metal added: the surface must take
     // ropes (CanAttach, which walls get from their material) or be one of SURFACES; then a wall, floor or ceiling
     // holds, and an object only if it's fixed in place and not a door or a moving platform. (The game also rolls
@@ -141,7 +131,8 @@
     gripped = {}             // arrow -> sim time (ms) it was set up as a shot
     refired = {}             // fresh twins fired by Refire (they never refire again)
     function Hung(o) { return RopeOf(o) != 0; }   // for the co-op script's rest rule
-    // our own arrow: "<id> <time> <rope 1/0> <pos> <forward> <facing>"
+    // our own arrow: "<id> <time> <rope 1/0> <pos> <forward> <facing>" (the arrow may be slain right
+    // after: TPNet.SendEvent sends the repeats from our player)
     function SendDeploy(script, arrow, hung)
     {
         local p = Object.Position(arrow), f = Object.Facing(arrow);
@@ -245,7 +236,7 @@ class TPVineArrowScript extends ::TPItemScript
     {
         if (!IsDataSet("vineShot") || IsDataSet("vineHit") || InInventory() || ::TPVine.IsPlaced(self)) return;
         local T = ::TPVine, c = message().collObj;
-        if (c != 0 && c == T.player) return;                       // leaving the bow
+        if (T.IsThrower(c)) return;                                 // leaving the bow
         SetData("vineHit", 1);
         HearCollisions(false);
         local holds = false;
@@ -273,12 +264,7 @@ class TPVineArrowScript extends ::TPItemScript
         local r = ::TPVine.RopeOf(self);
         if (r != 0) try { Damage.Slay(r, self); } catch (e) { try { Object.Destroy(r); } catch (e2) { ::TPVine.Quiet(e2, __WHERE__); } }
     }
-    function OnTimer()
-    {
-        local n = message().name;
-        if (n == "TPVineDeploy") { ::TPNet.Send(n, message().data); return; }   // co-op repeat
-        if (n == "TPVineSync") { Sync(message().data); return; }
-    }
+    function OnTimer() { if (message().name == "TPVineSync") Sync(message().data); }
 
     // co-op, on a twin: the shooter's copy says how its arrow landed ("<id> <rope 1/0> <pos> <forward> <facing>").
     // Wait until this twin has landed (up to 4 s), then match it.

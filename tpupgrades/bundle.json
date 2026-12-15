@@ -1,4 +1,6 @@
 {
+	"_release": "false: retired (Longer Ropes is being reworked); build.py dist, check and make_readmes leave it out unless named",
+	"release": false,
 	"parts": [
 		"ropeupgrades"
 	]

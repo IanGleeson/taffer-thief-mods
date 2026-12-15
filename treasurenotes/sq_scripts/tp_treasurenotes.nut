@@ -1,5 +1,5 @@
 // ============================================================================
-//  Treasure Notes  v1.0.6
+//  Treasure Notes  v1.0.7
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Notes that point at loot nobody tells you about: a guard's grumble, a dead
@@ -18,7 +18,7 @@
 
 ::TPTNotes <- {
 
-    VERSION = "1.0.6"
+    VERSION = "1.0.7"
     TAG     = "TreasureNotes"   // log prefix
     ENABLED = true
 
@@ -236,7 +236,7 @@
             // test only sees the level, not furniture); "floor" = drop onto the floor below z.
             local s = n.spot, hit = vector(), inside = false;
             try { inside = Engine.PortalRaycast(vector(s[0], s[1], s[2] + 1.0), vector(s[0], s[1], s[2] - 30.0), hit); } catch (e) { ::TPTNotes.Quiet(e, __WHERE__); }
-            if (!inside) { Log("WARNING: note " + n.id + " spot is outside the level - not placed"); continue; }
+            if (!inside) { Log("ERROR: note " + n.id + " spot is outside the level - not placed"); continue; }
             local kind = s.len() > 4 ? s[4] : "";
             local mdl = ("model" in n) ? n.model : "scroll";
             local zoff = (mdl in ZOFF) ? ZOFF[mdl] : 0.15;

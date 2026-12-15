@@ -1,5 +1,5 @@
 // ============================================================================
-//  Sleep Darts  v1.0.8
+//  Sleep Darts  v1.0.9
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow: a needle dart carrying sleeping draught. It silently knocks
@@ -18,7 +18,7 @@
 
 ::TPDarts <- {
 
-    VERSION = "1.0.8"
+    VERSION = "1.0.9"
     TAG     = "SleepDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -73,25 +73,15 @@
     // ---- Utilities (the shared ones are in tp_common.nut) ----
 
     // ---- Archetype setup (the archetype itself is created by tp_sleepdarts.dml)
+    // every load: a saved game restores the archetype as it was when saved
     function EnsureArchetype()
     {
-        local a = Object.Named(ARCH);
+        // A plain projectile with a broadhead's impact sounds, sticking and weapon-cycle slot
+        // (next/prev weapon reaches it), our own model (obj/tpdart.bin), and its own name,
+        // price and stack, so it never merges with broadheads.
+        local a = SetupArch("TPSleepDart", "Broadhead", ["Class Tags", "CollisionType", "InvCycleOrder"]);
         if (a == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);       // obj/tpdart.bin
-        SetShopProps(a);                   // name, description (with its price) and price
-        // (all of this every load too: a save made with an older version restores old values)
-        // A plain projectile with a broadhead's impact sounds, sticking and
-        // weapon-cycle slot (next/prev weapon reaches it), and our own model.
-        local src = Object.Named("Broadhead");
-        foreach (p in ["Class Tags", "CollisionType", "InvCycleOrder"]) {
-            try { if (Property.Possessed(src, p)) Property.CopyFrom(a, p, src); }
-            catch (e) { Dbg("copy " + p + " failed: " + e); }
-        }
-        // Its own name, price and stack, so it never merges with broadheads.
-        Property.SetSimple(a, "CombineType", "TPSleepDart");
         Property.SetSimple(a, "StackCount", 1);
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -140,6 +130,8 @@
 
     // The dart glances off an alert guard (the shooter's copy; the game has already taken the dart
     // that struck him): one drops from where it struck, away from him, and breaks when it lands.
+    // Returns the dropping dart: the caller sends it TPGlanceStart (its scripts started before it
+    // had its name, so it couldn't tell it was one).
     function Glance(dart, guard)
     {
         local at = Object.Position(dart), g = Object.Position(guard);
@@ -154,6 +146,7 @@
         Object.EndCreate(o);
         Physics.SetVelocity(o, vector(dx / d * GLANCE_SPEED, dy / d * GLANCE_SPEED, GLANCE_LIFT));
         Dbg("dart glanced off [" + guard + "]: dropping dart [" + o + "]");
+        return o;
     }
     function IsGlance(o)
     {
@@ -203,12 +196,10 @@
 // On the dart itself (set by tp_sleepdarts.dml).
 class TPSleepDartScript extends ::TPItemScript
 {
-    function OnBeginScript()
-    {
-        HearCollisions(true);
-        if (::TPDarts.IsGlance(self)) SetOneShotTimer("TPGlanceGone", 4.0);   // gone even if it never lands
-    }
+    function OnBeginScript() { HearCollisions(true); }
     function OnEndScript() { HearCollisions(false); }
+    // a dart that glanced off a guard, just made (Glance): gone even if it never lands (a saved timer still fires after a load)
+    function OnTPGlanceStart() { if (::TPDarts.IsGlance(self)) SetOneShotTimer("TPGlanceGone", 4.0); }
     function OnTimer()
     {
         if (message().name == "TPGlanceGone" && ::TPDarts.IsGlance(self)) Object.Destroy(self);
@@ -221,17 +212,15 @@ class TPSleepDartScript extends ::TPItemScript
         }
         if (IsDataSet("hit") || ::TPDarts.IsPlaced(self)) return;   // one effect per dart (and none for one left lying in the mission)
         local other = message().collObj;
-        if (other > 0 && Object.InheritsFrom(other, Object.Named("Garrett"))) return;   // brushing Garrett as it leaves the bow
+        if (::TPDarts.IsThrower(other)) return;  // brushing the shooter as it leaves the bow
         SetData("hit", 1);                      // a dart that missed is spent - it can't KO someone later
         if (::TPNet.IsTwin(self)) return;       // co-op: the other player's dart; their own copy decides
         // a guard on alert (as this copy sees him): the shooter sees the dart glance off
         if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI") && ::TPDarts.Alert(other) > ::TPDarts.MAX_ALERT)
-            try { ::TPDarts.Glance(self, other); } catch (e) { ::TPDarts.Log("ERROR (glance): " + e); }
-        if (!::TPNet.Host()) {                  // co-op client: the host knocks the guard out
-            if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI")) try {
-                local d = self + " " + Engine.SimTime() + " " + other;
-                if (::TPNet.Send("TPDartHit", d)) SendMessage(::TPNet.Me(), "TPDartsNetRepeat", d);
-            } catch (e) { ::TPDarts.Log("ERROR (co-op): " + e); }
+            try { SendMessage(::TPDarts.Glance(self, other), "TPGlanceStart"); } catch (e) { ::TPDarts.Log("ERROR (glance): " + e); }
+        if (!::TPNet.Host()) {                  // co-op client: the host knocks the guard out (repeats go out from our player)
+            if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI"))
+                try { ::TPNet.SendEvent(this, "TPDartHit", self + " " + Engine.SimTime() + " " + other); } catch (e) { ::TPDarts.Log("ERROR (co-op): " + e); }
             return;
         }
         try { ::TPDarts.OnHit(self, other); }
@@ -252,9 +241,6 @@ class TPDartsCtl extends SqRootScript
             ::TPDarts.StockRegular();
         } catch (e) { ::TPDarts.Log("ERROR: " + e); }
     }
-    // co-op: repeats of our dart's report (a single one can be lost; the host drops repeats)
-    function OnTPDartsNetRepeat() { SetOneShotTimer("TPDartHit", 0.5, message().data + ""); SetOneShotTimer("TPDartHit", 1.5, message().data + ""); }
-    function OnTimer() { if (message().name == "TPDartHit") ::TPNet.Send("TPDartHit", message().data); }
 }
 
 // On every avatar (tp_sleepdarts.dml puts it on the "Avatar" archetype): in a co-op game the other

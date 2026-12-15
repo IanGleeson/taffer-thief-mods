@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flares  v1.0.2
+//  Flares  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A short red flare. Use one and it lights in your hand: it lights the room
@@ -24,7 +24,7 @@
 
 ::TPHFlare <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "Flares"     // log prefix
     ENABLED = true         // false: this part is switched off (settings file)
 
@@ -121,13 +121,10 @@
         if (p == 0) { Log("ERROR: no player"); return; }
         local la = Object.Named(LIT_ARCH);
         if (la == 0) { Log("ERROR: no " + LIT_ARCH + " archetype"); return; }
-        local n = 1;
-        try { n = Property.Get(flare, "StackCount"); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
         local lit = Object.Create(la);          // (it starts burning as its script starts)
         PutIn(lit, p);
         try { DarkUI.InvSelect(lit); } catch (e) { Dbg("select: " + e); }
-        if (n > 1) Property.SetSimple(flare, "StackCount", n - 1);
-        else Object.Destroy(flare);
+        TakeOne(flare);
         if (LIGHT_SOUND != "") try { Sound.PlaySchemaAmbient(p, LIGHT_SOUND); } catch (e) { Dbg("light sound: " + e); }
         Dbg("lit flare " + lit);
     }
@@ -137,19 +134,37 @@
     {
         local a = Object.Named(GLOW_ARCH);
         if (a == 0) return 0;
-        local g = Object.BeginCreate(a);
-        Object.Teleport(g, Object.Position(p), vector(0, 0, 0));
-        Object.EndCreate(g);
-        Property.Add(g, "SelfLit"); Property.SetSimple(g, "SelfLit", 0);
-        Property.Add(g, "SelfLitRad"); Property.SetSimple(g, "SelfLitRad", HELD_RAD);
-        Tint(g);
-        try {
-            local l = Link.Create(LinkTools.LinkKindNamed("DetailAttachement"), g, p);
-            LinkTools.LinkSetData(l, "Type", 0);
-            LinkTools.LinkSetData(l, "rel pos", vector(GLOW_AT[0], -GLOW_AT[1], GLOW_AT[2]));
-            LinkTools.LinkSetData(l, "rel rot", vector(0, 0, 0));
-        } catch (e) { Dbg("glow attach: " + e); }
+        local g = CreateAt(a, Object.Position(p));
+        if (!Glow(g, 0, HELD_RAD, HUE, SAT)) Log("ERROR: couldn't give the flare's light its brightness and colour");
+        if (Attach(g, p, vector(GLOW_AT[0], -GLOW_AT[1], GLOW_AT[2])) == 0) Log("ERROR: couldn't attach the flare's light to " + p + ": " + ::TPCommon.attachWhy);
         return g;
+    }
+    // What a held flare's light rides (0: nothing).
+    function GlowRides(g)
+    {
+        local l = 0;
+        try { l = Link.GetOne(LinkTools.LinkKindNamed("DetailAttachement"), g, 0); } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
+        return l == 0 ? 0 : sLink(l).dest;
+    }
+    // g, if it is still a held flare's light riding o (an id kept in script data may since have gone,
+    // or been given to something else); 0 if not.
+    function GlowOn(g, o)
+    {
+        local a = Object.Named(GLOW_ARCH);
+        if (g == 0 || a == 0 || !Object.Exists(g) || !Object.InheritsFrom(g, a)) return 0;
+        return GlowRides(g) == o ? g : 0;
+    }
+    // A saved game was loaded: lights left from before go. Our own stays while we hold a burning
+    // flare; the partner's avatar gets a new one from their next message (a co-op load can make
+    // their avatar again, leaving the old light on nothing).
+    function SweepGlows()
+    {
+        local holding = Holding(), n = 0;
+        foreach (g in Objects(GLOW_ARCH)) {
+            if (!Object.Exists(g) || (holding && GlowRides(g) == player)) continue;
+            try { Object.Destroy(g); n++; } catch (e) { Log("ERROR: couldn't remove an old flare light: " + e); }
+        }
+        if (n > 0) Dbg("removed " + n + " flare light(s) left from before the load");
     }
     // Its light the colour of a flare (red-orange) rather than white.
     function Tint(o)
@@ -158,7 +173,7 @@
             if (!Property.Possessed(o, "LightColor")) Property.Add(o, "LightColor");
             Property.Set(o, "LightColor", "hue", HUE.tofloat());
             Property.Set(o, "LightColor", "saturation", SAT.tofloat());
-        } catch (e) { Dbg("tint: " + e); }
+        } catch (e) { Log("ERROR: couldn't colour the flare's light: " + e); }
     }
     function Holder(o)
     {
@@ -217,18 +232,19 @@ class TPLitFlareScript extends ::TPItemScript
     function OnBeginScript()
     {
         if (!IsDataSet("lfUntil")) SetData("lfUntil", Engine.SimTime() + (::TPHFlare.SECONDS * 1000).tointeger());
-        Chain();
+        if (IsDataSet("lfSound")) ClearData("lfSound");     // a saved game keeps the mark but not the sound: the next tick starts it again
+        StartChain("lfGen", "TPLitFlareTick", ::TPHFlare.TICK);
     }
-    function Chain()
+    // taken away any other way than burning out: its light and sparks go with it
+    function OnDestroy()
     {
-        local g = Get("lfGen", 0) + 1;
-        SetData("lfGen", g);
-        SetOneShotTimer("TPLitFlareTick", ::TPHFlare.TICK, g);
+        try { Glow(false, 0); Own(false, 0); } catch (e) { ::TPHFlare.Log("ERROR: " + e); }
+        base.OnDestroy();
     }
     function OnTimer()
     {
         local m = message();
-        if (m.name != "TPLitFlareTick" || m.data != Get("lfGen", 0)) return;
+        if (m.name != "TPLitFlareTick" || !ChainOK("lfGen", m.data)) return;
         local more = false;
         try { more = Tick(); } catch (e) { ::TPHFlare.Log("ERROR: " + e); }
         if (more) SetOneShotTimer("TPLitFlareTick", ::TPHFlare.TICK, m.data);
@@ -260,16 +276,9 @@ class TPLitFlareScript extends ::TPItemScript
         if (T.SPARKS != "" && Get("lfSparks", 0) == 0) {
             local a = Object.Named(T.SPARKS);
             if (a != 0) {
-                local sp = Object.BeginCreate(a);
-                Object.Teleport(sp, Object.Position(self), vector(0, 0, 0));
-                Object.EndCreate(sp);
+                local sp = T.CreateAt(a, Object.Position(self));
                 SetData("lfSparks", sp.tointeger());
-                try {
-                    local l = Link.Create(LinkTools.LinkKindNamed("DetailAttachement"), sp, self);
-                    LinkTools.LinkSetData(l, "Type", 0);
-                    LinkTools.LinkSetData(l, "rel pos", vector(0.33, 0, 0));
-                    LinkTools.LinkSetData(l, "rel rot", vector(0, 0, 0));
-                } catch (e) { ::TPHFlare.Quiet(e, __WHERE__); }
+                T.Attach(sp, self, vector(0.33, 0, 0));
             }
         }
         if (T.SOUND != "" && !IsDataSet("lfSound")) {
@@ -321,46 +330,57 @@ class TPHFlareCtl extends SqRootScript
             ::TPHFlare.StockRegular();
         } catch (e) { ::TPHFlare.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPHFlare.player = self; if (::TPNet.On()) SetOneShotTimer("TPHFlareNet", 1.0); }
+    function OnBeginScript()
+    {
+        ::TPCommon.MissionLine();
+        ::TPHFlare.player = self;
+        try { ::TPHFlare.SweepGlows(); } catch (e) { ::TPHFlare.Log("ERROR: " + e); }
+        // (the chain's timers carry a generation: the one a saved game brings back stops here)
+        if (::TPNet.On()) ::TPCommon.StartChain(this, "netGen", "TPHFlareNet", 1.0);
+    }
     function OnTimer()
     {
-        if (message().name != "TPHFlareNet") return;
+        local m = message();
+        if (m.name != "TPHFlareNet" || !::TPCommon.ChainOK(this, "netGen", m.data)) return;
         try { ::TPHFlare.NetReport(); } catch (e) { ::TPHFlare.Log("ERROR (co-op): " + e); }
-        SetOneShotTimer("TPHFlareNet", 1.0);
+        SetOneShotTimer("TPHFlareNet", 1.0, m.data);
     }
 }
 
 // On every avatar (tp_flares.dml puts it on the "Avatar" archetype): the other player holds a burning
 // flare, so their avatar here carries its light. Script data: hfGlow (the light), hfLast (sim ms of
-// the last "1").
+// the last "1"), hfGen (the check's timer chain).
 class TPHFlareNet extends SqRootScript
 {
+    function MyGlow() { return ::TPHFlare.GlowOn(IsDataSet("hfGlow") ? GetData("hfGlow") : 0, self); }
     function OnTPFlareHeld()
     {
-        if (message().data + "" == "1") {
-            SetData("hfLast", Engine.SimTime());
-            local g = IsDataSet("hfGlow") ? GetData("hfGlow") : 0;
-            if (g == 0 || !Object.Exists(g)) {
-                g = ::TPHFlare.MakeGlow(self);
-                if (g != 0) { Property.SetSimple(g, "SelfLit", ::TPHFlare.HELD_LIT); SetData("hfGlow", g.tointeger()); }
-                SetOneShotTimer("TPHFlareNetCheck", 1.0);
-                ::TPHFlare.Dbg("co-op: the other player lit a flare");
-            }
-        } else Out();
+        try {
+            if (message().data + "" == "1") {
+                SetData("hfLast", Engine.SimTime());
+                if (MyGlow() == 0) {
+                    local g = ::TPHFlare.MakeGlow(self);
+                    if (g != 0) { Property.SetSimple(g, "SelfLit", ::TPHFlare.HELD_LIT); SetData("hfGlow", g.tointeger()); }
+                    ::TPCommon.StartChain(this, "hfGen", "TPHFlareNetCheck", 1.0);
+                    ::TPHFlare.Dbg("co-op: the other player lit a flare");
+                }
+            } else Out();
+        } catch (e) { ::TPHFlare.Log("ERROR (co-op): " + e); }
     }
     function OnTimer()
     {
-        if (message().name != "TPHFlareNetCheck" || !IsDataSet("hfGlow")) return;
+        local m = message();
+        if (m.name != "TPHFlareNetCheck" || !IsDataSet("hfGlow") || !::TPCommon.ChainOK(this, "hfGen", m.data)) return;
         if (Engine.SimTime() - (IsDataSet("hfLast") ? GetData("hfLast") : 0) > 3000) { Out(); return; }
-        local g = GetData("hfGlow");
-        if (Object.Exists(g)) Property.SetSimple(g, "SelfLit", (::TPHFlare.HELD_LIT * ::TPHFlare.Wobble()).tointeger());
-        SetOneShotTimer("TPHFlareNetCheck", 1.0);
+        local g = MyGlow();
+        if (g != 0) Property.SetSimple(g, "SelfLit", (::TPHFlare.HELD_LIT * ::TPHFlare.Wobble()).tointeger());
+        SetOneShotTimer("TPHFlareNetCheck", 1.0, m.data);
     }
     function Out()
     {
         if (!IsDataSet("hfGlow")) return;
-        local g = GetData("hfGlow");
-        if (Object.Exists(g)) Object.Destroy(g);
+        local g = MyGlow();
+        if (g != 0) Object.Destroy(g);
         ClearData("hfGlow");
         ::TPHFlare.Dbg("co-op: the other player's flare is out");
     }

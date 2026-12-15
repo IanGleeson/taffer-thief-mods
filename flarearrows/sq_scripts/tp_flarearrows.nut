@@ -1,5 +1,5 @@
 // ============================================================================
-//  Flare Arrows  v1.0.5
+//  Flare Arrows  v1.0.6
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A new arrow tipped with a magnesium flare. It ignites where it lands and
@@ -20,7 +20,7 @@
 
 ::TPFlare <- {
 
-    VERSION = "1.0.5"
+    VERSION = "1.0.6"
     TAG     = "FlareArrows"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -78,56 +78,34 @@
     UNDEAD_MIN_STIM = 200.0             // the game's undead smoke in a LightBright stimulus of at least 200
 
     burns = {}                          // flare -> { undead -> { t, dealt, max } } (also in the flare's saved data)
-    pending = {}                        // new TP_FlareLit -> where to ride (picked up by its script)
 
     // ---- Utilities (the shared ones are in tp_common.nut) ----
 
     // ---- Archetype setup (the archetype itself is created by tp_flarearrows.dml)
+    // every load: a saved game restores the archetypes as they were when saved
     function EnsureArchetype()
     {
-        local a = Object.Named(ARCH);
+        local a = SetupArch("TPFlareArrow", "Broadhead", ["Class Tags", "CollisionType", "InvCycleOrder"]);
         if (a == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
+        Property.SetSimple(a, "StackCount", 1);
         local lit = Object.Named(LIT_ARCH);
         if (lit != 0) {
             Property.SetSimple(lit, "ModelName", MODEL);
             try { Property.Set(lit, "FrobInfo", "World Action", 8); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
         }
-        // (all of this every load too: a save made with an older version restores old values)
-        local src = Object.Named("Broadhead");
-        foreach (p in ["Class Tags", "CollisionType", "InvCycleOrder"]) {
-            try { if (Property.Possessed(src, p)) Property.CopyFrom(a, p, src); }
-            catch (e) { Dbg("copy " + p + " failed: " + e); }
-        }
-        Property.SetSimple(a, "CombineType", "TPFlareArrow");
-        Property.SetSimple(a, "StackCount", 1);
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
     // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
+    // (riding a creature: Attach in tp_common.nut, a DetailAttachement link the engine carries every frame)
 
-    // ---- Attaching (the engine then carries src with dst every frame) ----------
-    // A DetailAttachement link: src (must have no physics) rides dst at pos/rot in dst's frame.
-    function Attach(src, dst, pos, rot)
+    // A new burning flare (TP_FlareLit) is told where it rides and that it burns: by a message sent
+    // right after it's made (its scripts start before EndCreate, so nothing can be set on it before
+    // they run), from the script that made it. host: the creature (0 = none), o*: where on it, in
+    // its frame; attached: the engine carries it; relit: it takes over from a broken flare.
+    function Light(script, o, host, ox, oy, oz, oh, attached, relit)
     {
-        local l = 0;
-        try {
-            l = Link.Create(LinkTools.LinkKindNamed("DetailAttachement"), src, dst);
-            LinkTools.LinkSetData(l, "Type", 0);              // attached to the object itself
-            LinkTools.LinkSetData(l, "rel pos", pos);
-            LinkTools.LinkSetData(l, "rel rot", rot);
-        } catch (e) { Dbg("attach " + src + " -> " + dst + " failed: " + e); return 0; }
-        if (DebugOn()) {
-            local info = "attached " + src + " -> " + dst + ":";
-            foreach (f in ["Type", "vhot/sub #", "joint", "rel pos", "rel rot", "Flags"]) {
-                try { info += " " + f + "=" + LinkTools.LinkGetData(l, f); } catch (e) { info += " " + f + "=?"; }
-            }
-            Dbg(info);
-        }
-        return l;
+        script.SendMessage(o, "TPFlareSetup", host + format(" %.4f %.4f %.4f %.3f ", ox, oy, oz, oh) + (attached ? 1 : 0) + " " + (relit ? 1 : 0));
     }
 
     // ---- Burning the undead ------------------------------------------------
@@ -145,13 +123,12 @@
     {
         if (!BURN_UNDEAD) return false;
         if (!::TPNet.Host()) return false;        // co-op: only the host's copy hurts the AIs (once, its flare)
-        local und = Object.Named("Undead");
         local fp = Object.Position(flare), eye = vector(fp.x, fp.y, fp.z + 0.5);
         local key = flare.tointeger();
         if (!(key in burns)) burns[key] <- {};
         local seen = burns[key], stim = Object.Named("LightBright"), r2 = BURN_RANGE * BURN_RANGE, changed = false;
-        foreach (ai in Objects("AI")) {
-            if (!Object.Exists(ai) || (und != 0 && !Object.InheritsFrom(ai, und))) continue;
+        foreach (ai in Objects("Undead")) {                // (the shared list of the mission's undead)
+            if (!Object.Exists(ai) || !Property.Possessed(ai, "AI")) continue;
             local p = Object.Position(ai);
             local dx = p.x - fp.x, dy = p.y - fp.y, dz = p.z - fp.z;
             if (dx * dx + dy * dy + dz * dz > r2) continue;
@@ -212,7 +189,7 @@
         return arrow + " " + Engine.SimTime() + " " + host + " " + ::TPNet.VecText(pos) + " " + ::TPNet.VecText(fac)
                + format(" %.3f %.3f %.3f %.2f", ox, oy, oz, oh);
     }
-    function NetLit(d)
+    function NetLit(script, d)
     {
         local p = ::TPNet.Words(d);
         if (p.len() < 13 || !::TPNet.Fresh("flare " + p[0] + " " + p[1])) return;
@@ -225,9 +202,9 @@
         local ox = p[9].tofloat(), oy = p[10].tofloat(), oz = p[11].tofloat(), oh = p[12].tofloat();
         local o = Object.BeginCreate(a);
         Object.Teleport(o, pos, fac);
-        pending[o.tointeger()] <- { host = host, ox = ox, oy = oy, oz = oz, oh = oh, attached = false };
         Object.EndCreate(o);
-        if (host != 0 && Attach(o, host, vector(ox, oy, oz), vector(fac.x, fac.y, oh)) != 0) pending[o.tointeger()].attached = true;
+        local attached = host != 0 && Attach(o, host, vector(ox, oy, oz), vector(fac.x, fac.y, oh)) != 0;
+        Light(script, o, host, ox, oy, oz, oh, attached, false);
         Dbg("co-op: the other player's flare burns here too (" + o + (host ? ", on " + host : "") + ")");
     }
 };
@@ -255,15 +232,12 @@ class TPFlareArrowScript extends ::TPItemScript
     function OnBeginScript()
     {
         HearCollisions(true);
-        SetOneShotTimer("TPFlareInit", 0.02);    // a new burning flare? (registered after this runs)
         // a saved game with this flare burning: sounds and the burns kept in memory aren't saved,
         // timers and data are - restart them
         if (IsDataSet("lit")) {
             if (IsDataSet("burns")) ::TPFlare.BurnsFrom(self, GetData("burns"));
             StartSound(false);
-            local g = Get("gen", 0) + 1;
-            SetData("gen", g);
-            SetOneShotTimer("TPFlareTick", ::TPFlare.TICK, g);
+            StartChain("gen", "TPFlareTick", ::TPFlare.TICK);
         }
     }
 
@@ -274,7 +248,7 @@ class TPFlareArrowScript extends ::TPItemScript
         if (IsDataSet("lit") || ::TPFlare.IsPlaced(self)) return;   // burning, or left lying in the mission
         if (::TPNet.IsTwin(self)) return;      // co-op: the other player's flare lights where theirs did (TPFlareLit)
         local other = message().collObj;
-        if (other > 0 && Object.InheritsFrom(other, Object.Named("Garrett"))) return;   // leaving the bow
+        if (::TPFlare.IsThrower(other)) return;  // leaving the bow
         if (other > 0 && Property.Possessed(other, "AI")) {
             // the engine deletes an arrow that hits a creature: a burning flare takes its place, riding it
             SetData("lit", 1);
@@ -285,13 +259,14 @@ class TPFlareArrowScript extends ::TPItemScript
         try { Ignite(); } catch (e) { ::TPFlare.Log("ERROR igniting: " + e); }
         if (::TPNet.On()) NetSend(::TPFlare.LitData(self, 0, Object.Position(self), Object.Facing(self), 0.0, 0.0, 0.0, 0.0));
     }
-    // co-op: our own arrow lit - tell the other copy (now, and again from the player's controller).
-    // Only arrows: a burning flare that takes over (here or for the other player) sends nothing.
+    // co-op: our own arrow lit - tell the other copy (now, and again from our player: the arrow
+    // may be gone by then). Only arrows: a burning flare that takes over (here or for the other
+    // player) sends nothing.
     function NetSend(data)
     {
         local fa = Object.Named(::TPFlare.ARCH);
         if (!::TPNet.On() || ::TPNet.IsTwin(self) || fa == 0 || !Object.InheritsFrom(self, fa)) return;
-        try { if (::TPNet.Send("TPFlareLit", data)) SendMessage(::TPNet.Me(), "TPFlareNetRepeat", data); }
+        try { ::TPNet.SendEvent(this, "TPFlareLit", data); }
         catch (e) { ::TPFlare.Log("ERROR (co-op): " + e); }
     }
 
@@ -308,15 +283,15 @@ class TPFlareArrowScript extends ::TPItemScript
         if (oz < -2.5) oz = -2.5; else if (oz > 2.5) oz = 2.5;
         local a = Object.Named(::TPFlare.LIT_ARCH);
         if (a == 0) { ::TPFlare.Log("ERROR: archetype " + ::TPFlare.LIT_ARCH + " missing"); return; }
+        local oh = ff.z - Object.Facing(host).z;
         local o = Object.BeginCreate(a);
         Object.Teleport(o, fp, ff);
-        ::TPFlare.pending[o.tointeger()] <- { host = host.tointeger(), ox = ox, oy = oy, oz = oz, oh = ff.z - Object.Facing(host).z, attached = false };
         Object.EndCreate(o);
         // let the engine carry it (smooth); if that fails it follows by teleporting each tick
-        if (::TPFlare.Attach(o, host, vector(ox, oy, oz), vector(ff.x, ff.y, ff.z - Object.Facing(host).z)) != 0)
-            ::TPFlare.pending[o.tointeger()].attached = true;
+        local attached = ::TPFlare.Attach(o, host, vector(ox, oy, oz), vector(ff.x, ff.y, oh)) != 0;
+        ::TPFlare.Light(this, o, host.tointeger(), ox, oy, oz, oh, attached, false);
         ::TPFlare.Dbg("flare " + self + " stuck in " + Object.GetName(Object.Archetype(host)) + " [" + host + "] -> burning flare " + o);
-        if (::TPNet.On()) NetSend(::TPFlare.LitData(self, host, fp, ff, ox, oy, oz, ff.z - Object.Facing(host).z));
+        if (::TPNet.On()) NetSend(::TPFlare.LitData(self, host, fp, ff, ox, oy, oz, oh));
         if (Object.Exists(self)) Object.Destroy(self);
     }
 
@@ -333,8 +308,8 @@ class TPFlareArrowScript extends ::TPItemScript
         if (::TPFlare.SOUND != "") try { Sound.HaltSchema(self, ::TPFlare.SOUND); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }
         local o = Object.BeginCreate(a);
         Object.Teleport(o, Object.Position(self), Object.Facing(self));
-        ::TPFlare.pending[o.tointeger()] <- { host = 0, ox = 0.0, oy = 0.0, oz = 0.0, oh = 0.0, attached = false, relit = true };
         Object.EndCreate(o);
+        ::TPFlare.Light(this, o, 0, 0.0, 0.0, 0.0, 0.0, false, true);
         ::TPFlare.Dbg("flare " + self + " broke on impact -> burning flare " + o + " where it hit");
     }
 
@@ -392,9 +367,7 @@ class TPFlareArrowScript extends ::TPItemScript
             }
         }
         StartSound(!IsDataSet("relit"));               // (a flare taking over from a broken one doesn't ignite again)
-        local g = Get("gen", 0) + 1;
-        SetData("gen", g);
-        SetOneShotTimer("TPFlareTick", T.TICK, g);
+        StartChain("gen", "TPFlareTick", T.TICK);
         local p = Object.Position(self);
         ::TPFlare.Dbg("flare " + self + " ignited at " + p.x + ", " + p.y + ", " + p.z);
     }
@@ -443,22 +416,23 @@ class TPFlareArrowScript extends ::TPItemScript
         Object.Destroy(self);                                   // burnt away
     }
 
+    // a new burning flare (see Light): "<host> <ox> <oy> <oz> <oh> <attached 1/0> <relit 1/0>"
+    function OnTPFlareSetup()
+    {
+        if (IsDataSet("lit")) return;
+        local p = split(message().data + "", " ");
+        if (p.len() < 7) { ::TPFlare.Log("ERROR: burning flare " + self + " set up with \"" + message().data + "\""); return; }
+        SetData("host", p[0].tointeger());
+        SetData("ox", p[1].tofloat()); SetData("oy", p[2].tofloat()); SetData("oz", p[3].tofloat()); SetData("oh", p[4].tofloat());
+        if (p[5] == "1") SetData("attached", 1);
+        if (p[6] == "1") SetData("relit", 1);
+        try { Ride(); Ignite(); } catch (e) { ::TPFlare.Log("ERROR igniting: " + e); }
+    }
+
     function OnTimer()
     {
         local m = message();
-        if (m.name == "TPFlareInit") {
-            local id = self.tointeger();
-            if (id in ::TPFlare.pending) {
-                local p = delete ::TPFlare.pending[id];
-                SetData("host", p.host);
-                SetData("ox", p.ox); SetData("oy", p.oy); SetData("oz", p.oz); SetData("oh", p.oh);
-                if (p.attached) SetData("attached", 1);
-                if (("relit" in p) && p.relit) SetData("relit", 1);
-                try { Ride(); Ignite(); } catch (e) { ::TPFlare.Log("ERROR igniting: " + e); }
-            }
-            return;
-        }
-        if (m.name != "TPFlareTick" || m.data != Get("gen", 0)) return;
+        if (m.name != "TPFlareTick" || !ChainOK("gen", m.data)) return;
         local more = false;
         try { more = Tick(); } catch (e) { ::TPFlare.Log("ERROR: " + e); }
         if (more) SetOneShotTimer("TPFlareTick", ::TPFlare.TICK, m.data);
@@ -476,16 +450,13 @@ class TPFlareCtl extends SqRootScript
             ::TPFlare.StockRegular();
         } catch (e) { ::TPFlare.Log("ERROR: " + e); }
     }
-    // co-op: repeats of our flare's message (a single one can be lost)
-    function OnTPFlareNetRepeat() { SetOneShotTimer("TPFlareLit", 0.5, message().data + ""); SetOneShotTimer("TPFlareLit", 1.5, message().data + ""); }
-    function OnTimer() { if (message().name == "TPFlareLit") ::TPNet.Send("TPFlareLit", message().data); }
 }
 
 // On every avatar (tp_flarearrows.dml puts it on the "Avatar" archetype): in a co-op game the other
 // player's messages arrive at their avatar here.
 class TPFlareNet extends SqRootScript
 {
-    function OnTPFlareLit() { try { ::TPFlare.NetLit(message().data); } catch (e) { ::TPFlare.Log("ERROR (co-op flare): " + e); } }
+    function OnTPFlareLit() { try { ::TPFlare.NetLit(this, message().data); } catch (e) { ::TPFlare.Log("ERROR (co-op flare): " + e); } }
 }
 
 try { ::TPFlare.EnsureArchetype(); } catch (e) { ::TPFlare.Quiet(e, __WHERE__); }

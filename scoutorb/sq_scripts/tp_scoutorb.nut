@@ -1,5 +1,5 @@
 // ============================================================================
-//  Scouting Orb  v1.1.3
+//  Scouting Orb  v1.1.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A ball of smoky glass in a brass cage. Use it and you throw it, and your
@@ -23,7 +23,7 @@
 
 ::TPOrb <- {
 
-    VERSION = "1.1.3"
+    VERSION = "1.1.4"
     TAG     = "ScoutingOrb"   // log prefix
     ENABLED = true         // false: this part is switched off (settings file)
 
@@ -108,31 +108,42 @@
         local dir = vector(cos(pt) * cos(h), cos(pt) * sin(h), -sin(pt));
         local at = vector(cp.x + dir.x * 1.2, cp.y + dir.y * 1.2, cp.z + dir.z * 1.2 - 0.3), hit = vector();
         try { if (Engine.PortalRaycast(cp, at, hit)) at = vector(cp.x + dir.x * 0.3, cp.y + dir.y * 0.3, cp.z - 0.3); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
-        local n = 1;
-        try { n = Property.Get(stack, "StackCount"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         // always a new orb (one taken out of the inventory by a script stays without its physics, hanging
-        // in the air: co-op run t2c1); the stack loses one, or goes
-        local o = Object.BeginCreate(Object.Named(ARCH));
-        Object.Teleport(o, at, vector(0, 0, f.z));
-        Object.EndCreate(o);
-        if (n > 1) Property.SetSimple(stack, "StackCount", n - 1);
-        try { Physics.SetVelocity(o, vector(dir.x * THROW_SPEED, dir.y * THROW_SPEED, dir.z * THROW_SPEED + 2.0)); } catch (e) { Dbg("throw: " + e); }
+        // in the air: co-op run t2c1); the stack loses one, or goes (at the end: this is its script)
+        local o = CreateAt(ARCH, at, vector(0, 0, f.z));
+        try { Physics.SetVelocity(o, vector(dir.x * THROW_SPEED, dir.y * THROW_SPEED, dir.z * THROW_SPEED + 2.0)); } catch (e) { Log("ERROR: couldn't throw the orb: " + e); }
         try { Physics.ControlCurrentRotation(o); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }          // no spinning: the view stays level
         // the view rides a point just above the orb (the engine carries it along every frame)
         local rider = Object.BeginCreate(Object.Named("Marker"));
         try { Object.SetName(rider, VIEW_NAME + "_Ride"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         Object.Teleport(rider, vector(at.x, at.y, at.z + EYE_HEIGHT), vector(0, 0, f.z));
         Object.EndCreate(rider);
-        try {
-            local l = Link.Create(LinkTools.LinkKindNamed("DetailAttachement"), rider, o);
-            LinkTools.LinkSetData(l, "Type", 0);
-            LinkTools.LinkSetData(l, "rel pos", vector(0, 0, EYE_HEIGHT));
-            LinkTools.LinkSetData(l, "rel rot", vector(0, 0, 0));
-        } catch (e) { Dbg("ride: " + e); }
+        if (Attach(rider, o, vector(0, 0, EYE_HEIGHT)) == 0) Log("ERROR: the view couldn't be fixed to the orb: " + ::TPCommon.attachWhy);
         view = { orb = o, rider = rider, cam = 0, t0 = Engine.SimTime(), attached = false, rest = 0 };
         script.SendMessage(p, "TPOrbWatch");
-        Dbg("threw orb " + o + (n > 1 ? " (" + (n - 1) + " left)" : " (the last)"));
-        if (n <= 1) Object.Destroy(stack);
+        local left = TakeOne(stack);
+        Dbg("threw orb " + o + (left > 0 ? " (" + left + " left)" : " (the last)"));
+    }
+
+    // A saved game was loaded (the scripts start again, and the view with its points isn't kept):
+    // the view points saved with it go, and the camera comes back if the save was made while looking.
+    function SweepViews()
+    {
+        foreach (n in [VIEW_NAME, VIEW_NAME + "_Ride"])
+            for (local i = 0, o; i < 8 && (o = Object.Named(n)) != 0; i++) {
+                try { Object.Destroy(o); } catch (e) { Log("ERROR: couldn't remove the old view point " + n + ": " + e); break; }
+            }
+        try { if (Camera.IsRemote()) Camera.ForceCameraReturn(); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
+    }
+    // An orb that was saved while you looked through it: hidden and held from spinning. Seen again.
+    function Unhide(o)
+    {
+        local rt = 0;
+        try { if (Property.Possessed(o, "RenderType")) rt = Property.Get(o, "RenderType"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
+        if (rt != 1) return;
+        Show(o);
+        try { Physics.StopControlRotation(o); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
+        Dbg("orb " + o + " was saved while looking through it: shown again");
     }
 
     // ---- The view ---------------------------------------------------------------------
@@ -221,7 +232,7 @@
         if (lensLayer < 0) {
             if (!on || lensBm == -2) return;                       // couldn't load it: no lens this time
             try { lensBm = DarkOverlay.GetBitmap(LENS_PIC, "intrface\\"); } catch (e) { lensBm = -1; }
-            if (lensBm < 0) { Log("lens picture " + LENS_PIC + " not found"); lensBm = -2; return; }
+            if (lensBm < 0) { Log("ERROR: lens picture " + LENS_PIC + " not found"); lensBm = -2; return; }
             try { lensLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 255, lensBm, true); } catch (e) { lensLayer = -1; }
             if (lensLayer < 0) { try { DarkOverlay.FlushBitmap(lensBm); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); } lensBm = -2; return; }
         }
@@ -252,6 +263,7 @@
 // brings your view back).
 class TPScoutOrbScript extends ::TPItemScript
 {
+    function OnBeginScript() { try { if (!InInventory()) ::TPOrb.Unhide(self); } catch (e) { ::TPOrb.Log("ERROR: " + e); } }
     function OnFrobInvEnd() { try { ::TPOrb.Use(self, this); } catch (e) { ::TPOrb.Log("ERROR: " + e); } }
 }
 
@@ -267,16 +279,24 @@ class TPOrbCtl extends SqRootScript
             ::TPOrb.StockRegular();
         } catch (e) { ::TPOrb.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPOrb.player = self; }
+    function OnBeginScript()
+    {
+        ::TPCommon.MissionLine();
+        ::TPOrb.player = self;
+        ::TPOrb.view = null;
+        try { ::TPOrb.SweepViews(); } catch (e) { ::TPOrb.Log("ERROR: " + e); }
+    }
     // the view doesn't survive the scripts (a saved game being loaded, the mission ending)
     function OnEndScript() { try { ::TPOrb.Stop("scripts ending"); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); } ::TPOrb.LensFree(); }
-    function OnTPOrbWatch() { SetOneShotTimer("TPOrbTick", ::TPOrb.TICK); }
+    // the tick's timers carry a generation: a new look (or the timer a saved game brings back) ends an older chain
+    function OnTPOrbWatch() { ::TPCommon.StartChain(this, "tick", "TPOrbTick", ::TPOrb.TICK); }
     function OnTimer()
     {
-        if (message().name != "TPOrbTick") return;
+        local m = message();
+        if (m.name != "TPOrbTick" || !::TPCommon.ChainOK(this, "tick", m.data)) return;
         local more = false;
         try { more = ::TPOrb.Tick(); } catch (e) { ::TPOrb.Log("ERROR: " + e); try { ::TPOrb.Stop("error"); } catch (e2) { ::TPOrb.Quiet(e2, __WHERE__); } }
-        if (more) SetOneShotTimer("TPOrbTick", ::TPOrb.TICK);
+        if (more) SetOneShotTimer("TPOrbTick", ::TPOrb.TICK, m.data);
     }
 }
 

@@ -1,5 +1,5 @@
 // ============================================================================
-//  Grave Dust  v1.0.2
+//  Grave Dust  v1.0.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Dust swept from a crypt floor, in a small leather pouch. Use it and for a
@@ -30,7 +30,7 @@
 
 ::TPGDust <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "GraveDust"   // log prefix
     ENABLED = true          // false: this part is switched off (settings file)
 
@@ -84,13 +84,13 @@
     player = 0
     sent = {}        // undead told this load (they keep their own state; cleared on load)
 
-    // ---- Who hurt an undead: our player (or the sword in their hand, or their shot) or the other player
-    // (their avatar here); anything else - a candle, a flare, another creature - doesn't count.
+    // ---- Who hurt an undead: our player (or the sword we carry, or their shot) or the other player
+    // (their avatar here); anything else - a candle, a flare, another creature, a guard's sword - doesn't count.
     function Whose(culprit)
     {
         if (culprit == 0) return 0;
-        local b = Blame(culprit), sw = Object.Named("Swords");
-        if (b == player || (sw != 0 && Object.Exists(b) && Object.InheritsFrom(b, sw))) return player;
+        local b = Blame(culprit);
+        if (b == player || (player != 0 && OurSword(b, player))) return player;
         if (::TPNet.On() && b != 0 && b == ::TPNet.Partner()) return b;
         return 0;
     }
@@ -182,25 +182,14 @@
     }
 
     // ---- Archetype setup (the archetype itself is created by tp_gravedust.dml) --
-    function EnsureArchetype()
-    {
-        local a = Object.Named(ARCH);
-        if (a == 0) return false;
-        // every load: a saved game restores the archetype as it was when saved
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
-        Property.SetSimple(a, "CombineType", "TPGraveDust");     // pouches bought or found stack
-        // used from the inventory: run our script only (it uses one from the stack itself)
-        try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
-        try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
-        return true;
-    }
+    // every load (SetupArch in tp_common.nut): model, shop entry, pouches bought or found stack, and
+    // used from the inventory runs our script only (it uses one from the stack itself)
+    function EnsureArchetype() { return SetupArch("TPGraveDust", null, [], true) != 0; }
 
     // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
 
     // ---- The undead -------------------------------------------------------------
-    function Undead() { return Objects("Undead", 5.0); }
+    function Undead() { return Objects("Undead"); }
 
     // Every awake undead not told yet this load is told to take the player for its own.
     function Cover(script)
@@ -215,63 +204,19 @@
     function Uncover(script)
     {
         sent = {};
-        local list = (clone Undead());
-        foreach (o in Objects("Undead", 0.0)) if (list.find(o) == null) list.append(o);
-        foreach (o in list) if (Object.Exists(o)) script.SendMessage(o, "TPGDustOff");
+        foreach (o in Objects("Undead", 0.0)) if (Object.Exists(o)) script.SendMessage(o, "TPGDustOff");   // (a fresh scan: every one)
     }
 
-    // ---- The HUD skull (as the Slow-Fall Potion's feather) -------------------------
-    // One overlay layer made from intrface/TPgd_skull.png, drawn scaled with its alpha set each
-    // frame. Made at the first pouch and kept (drawn invisibly when off) until the scripts end.
-    iconBm = -1
-    iconLayer = -1
-    iconAlpha = 0
-    iconMade = false
-    iconOn = false           // showing (the layer is kept, and drawn invisibly, while off)
-
-    function IconFree()
-    {
-        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
-        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
-        iconLayer = -1; iconBm = -1; iconMade = false; iconAlpha = 0; iconOn = false;
-    }
-    // The effect is over: the icon leaves the HUD row (its layer stays, see HudIconDraw).
-    function IconOff() { iconOn = false; iconAlpha = 0; }
-    function IconMake()
-    {
-        iconOn = true;
-        if (iconMade || !ICON_ON) return;
-        iconMade = true;
-        try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
-        if (iconBm < 0) { Log("HUD skull picture " + ICON + " not found"); return; }
-        try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
-        if (iconLayer < 0) { Log("couldn't make the HUD skull layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); } iconBm = -1; return; }
-    }
-    function IconDraw()
-    {
-        if (iconLayer >= 0) HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, iconAlpha, iconOn);
-    }
-    function IconAlphaFor(left, since)
-    {
-        local a = 215.0;
-        if (since < 400) a *= since / 400.0;
-        local warn = WARN * 1000.0;
-        if (warn > 0 && left < warn) {
-            local f = left / warn, t = (warn - left) / 1000.0;
-            local hz = 1.0 + 2.5 * (1.0 - f);
-            local flick = 0.35 + 0.65 * (0.5 + 0.5 * cos(2 * PI * hz * t));
-            a *= sqrt(f) * flick;
-        }
-        return a < 0 ? 0 : (a > 255 ? 255 : a.tointeger());
-    }
+    // ---- The HUD skull ---------------------------------------------------------------
+    // intrface/TPgd_skull.png in the shared HUD row (IconNew in tp_common.nut): made at the first
+    // pouch and kept, drawn invisibly when off, until the scripts end. It flickers more slowly than
+    // the potions' icons (IconAlphaFor's hz 1.0, rising by 2.5).
+    icon = null              // set below, once the shared helpers are there
 
     // Used from the inventory: one from the stack, and its sound.
     function Used(pouch, p)
     {
-        local n = 1;
-        try { n = Property.Get(pouch, "StackCount"); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); }
-        if (n > 1) Property.SetSimple(pouch, "StackCount", n - 1);
-        else Object.Destroy(pouch);
+        TakeOne(pouch);
         if (USE_SOUND != "") try { Sound.PlaySchemaAmbient(p, USE_SOUND); } catch (e) { Dbg("use sound: " + e); }
     }
 }
@@ -280,6 +225,7 @@
 //@include tp_common.nut
 //@include tp_net.nut
 ::TPGDust.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
+::TPGDust.icon = ::TPGDust.IconNew(::TPGDust.ICON, "skull");
 {
     local cfg = ::TPConfig.Load("[" + ::TPGDust.TAG + "]", ::TPConfig.Root(), "tp_gravedust.json");
     if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPGDust.TAG + "]", ::TPGDust, ::TPGDust.SETTINGS, cfg.settings);
@@ -343,14 +289,9 @@ class TPGraveDustCtl extends SqRootScript
         if (Get("gdUntil", 0) > now || Get("gdHud", 0) > now) { Chain(); ::TPGDust.Dbg("resumed"); }
         else End();
     }
-    function OnEndScript() { ::TPGDust.IconFree(); }
+    function OnEndScript() { ::TPGDust.IconFree(::TPGDust.icon); }
 
-    function Chain()
-    {
-        local g = Get("gdGen", 0) + 1;
-        SetData("gdGen", g);
-        SetOneShotTimer("TPGDustTick", ::TPGDust.TICK, g);
-    }
+    function Chain() { ::TPCommon.StartChain(this, "gdGen", "TPGDustTick", ::TPGDust.TICK); }
 
     // our own pouch
     function OnTPGraveDustUse()
@@ -370,7 +311,7 @@ class TPGraveDustCtl extends SqRootScript
             Cover(ms);
             T.Dbg("used: " + T.SECONDS + " s" + (fresh ? "" : " (again: time reset)"));
         }
-        T.IconMake();
+        T.IconShow(T.icon, T.ICON_ON);
         Chain();
     }
     // co-op, on the host's game: the other player used a pouch (from TPGDustNet on their avatar)
@@ -382,12 +323,7 @@ class TPGraveDustCtl extends SqRootScript
         T.Dbg("co-op: the other player used grave dust" + (T.PerPlayer() ? " (only they are spared)" : ""));
     }
     // co-op, per player: the dusted list is checked every half second until no one is dusted
-    function DustChain()            // (a new chain replaces any older one: generation check)
-    {
-        local g = Get("gdPPGen", 0) + 1;
-        SetData("gdPPGen", g);
-        SetOneShotTimer("TPGDustPP", ::TPGDust.TICK, g);
-    }
+    function DustChain() { ::TPCommon.StartChain(this, "gdPPGen", "TPGDustPP", ::TPGDust.TICK); }   // (a new chain replaces any older one)
     function Cover(ms)
     {
         local u = Engine.SimTime() + ms;
@@ -400,14 +336,14 @@ class TPGraveDustCtl extends SqRootScript
         local m = message();
         if (m.name == "TPGDustNet") { ::TPNet.Send(m.name, m.data); return; }   // SendEvent's repeats
         if (m.name == "TPGDustPP") {
-            if (m.data != Get("gdPPGen", 0)) return;
+            if (!::TPCommon.ChainOK(this, "gdPPGen", m.data)) return;
             local more = ::TPGDust.DustTick(), t = ::TPGDust.DustText();
             if (t == "") { if (IsDataSet("gdDustList")) ClearData("gdDustList"); }
             else if (Get("gdDustList", "") != t) SetData("gdDustList", t);
             if (more) SetOneShotTimer("TPGDustPP", ::TPGDust.TICK, m.data);
             return;
         }
-        if (m.name != "TPGDustTick" || m.data != Get("gdGen", 0)) return;
+        if (m.name != "TPGDustTick" || !::TPCommon.ChainOK(this, "gdGen", m.data)) return;
         local more = false;
         try { more = Tick(); } catch (e) {
             ::TPGDust.Log("ERROR: " + e + " - ending the effect");
@@ -424,8 +360,8 @@ class TPGraveDustCtl extends SqRootScript
         if (!IsDataSet("gdUntil") && !IsDataSet("gdHud")) return false;
         if (IsDataSet("gdUntil")) T.Cover(this);
         if (IsDataSet("gdHud")) {
-            T.IconMake();
-            T.iconAlpha = T.IconAlphaFor(GetData("gdHud") - now, now - Get("gdFrom", now));
+            T.IconShow(T.icon, T.ICON_ON);
+            T.icon.alpha = T.IconAlphaFor(GetData("gdHud") - now, now - Get("gdFrom", now), T.WARN, 1.0, 2.5);
         }
         return true;
     }
@@ -439,7 +375,7 @@ class TPGraveDustCtl extends SqRootScript
     function EndHud()
     {
         foreach (k in ["gdHud", "gdFrom"]) if (IsDataSet(k)) ClearData(k);
-        ::TPGDust.IconOff();
+        ::TPGDust.IconOff(::TPGDust.icon);
     }
     function End() { if (IsDataSet("gdUntil")) EndCover(); EndHud(); }
 }
@@ -493,7 +429,7 @@ class TPGraveDustUndead extends SqRootScript
 
 class TPGDustOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPGDust.IconDraw(); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); } }
+    function DrawTOverlay() { try { ::TPGDust.IconDraw(::TPGDust.icon, ::TPGDust.ARCH, ::TPGDust.ICON_SIZE, ::TPGDust.ICON_Y); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); } }
 }
 if ("g_TPGDustOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPGDustOverlay); } catch (e) { ::TPGDust.Quiet(e, __WHERE__); } }
 ::g_TPGDustOverlay <- TPGDustOverlay();

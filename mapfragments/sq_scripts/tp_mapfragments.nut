@@ -1,5 +1,5 @@
 // ============================================================================
-//  Map Fragments  v1.1.1
+//  Map Fragments  v1.1.2
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The maps you get before a job often leave whole areas out ("INSIDE ?",
@@ -17,7 +17,7 @@
 
 ::TPMapFrag <- {
 
-    VERSION = "1.1.1"
+    VERSION = "1.1.2"
     TAG     = "MapFragments"   // log prefix
     ENABLED = true
 
@@ -163,7 +163,7 @@
         foreach (e in HERE[k]) {
             local name = Object.GetName(e[0]);
             if (name.tolower().find(e[1].tolower()) != 0) {
-                Log("WARNING: room object " + e[0] + " is '" + name + "', expected '" + e[1] + "' - skipped");
+                Log("ERROR: room object " + e[0] + " is '" + name + "', expected '" + e[1] + "' - skipped");
                 continue;
             }
             Property.Set(e[0], "Automap", "Page", 0);
@@ -200,7 +200,7 @@
         local s = f.spot, top = vector(s[0], s[1], s[2] + 1.0), hit = vector();
         local inside = false;
         try { inside = Engine.PortalRaycast(top, vector(s[0], s[1], s[2] - 30.0), hit); } catch (e) { ::TPMapFrag.Quiet(e, __WHERE__); }
-        if (!inside) { Log("WARNING: scrap spot " + s[0] + ", " + s[1] + ", " + s[2] + " is outside the level - not placed"); return; }
+        if (!inside) { Log("ERROR: scrap spot " + s[0] + ", " + s[1] + ", " + s[2] + " is outside the level - not placed"); return; }
         local z = (s.len() > 4 && s[4] == "floor") ? hit.z : s[2];
         local o = Object.BeginCreate(Object.Named(ARCH));
         Object.SetName(o, "TP_MapScrap_Level");
@@ -228,12 +228,17 @@
 class TPMapScrap extends SqRootScript
 {
     function OnBeginScript() { try { ::TPMapFrag.EnsureArchetype(); } catch (e) { ::TPMapFrag.Quiet(e, __WHERE__); } }
+    // Only a real arrival counts, not the "may it be taken?" queries or a removal. In the shop
+    // before the mission nothing is unlocked (it could still be sold back): the controller's
+    // first pass when play starts looks at what Garrett really carries.
     function OnContained()
     {
         try {
-            local m = message();
+            local m = message(), T = ::TPMapFrag;
+            try { if (m.event != eContainsEvent.kContainAdd && m.event != eContainsEvent.kContainCombine) return; } catch (e) { T.Quiet(e, __WHERE__); }
+            if (T.Q(T.QV_PLACED) != 1) return;
             if (m.container > 0 && Object.InheritsFrom(m.container, Object.Named("Garrett")))
-                ::TPMapFrag.Unlock("in inventory");
+                T.Unlock("in inventory");
         } catch (e) { ::TPMapFrag.Log("ERROR: " + e); }
     }
 }
@@ -263,7 +268,11 @@ class TPMapFragCtl extends SqRootScript
         try {
             local T = ::TPMapFrag;
             if (!T.ENABLED || T.Frag() == null) return;
-            if (T.HasScrap(self)) T.Unlock("carried at start");      // bought in the shop
+            local has = T.HasScrap(self);
+            // first pass of the mission: the page is owned only if the scrap is really carried
+            // (bought, then sold back in the shop: not owned)
+            if (T.Q(T.QV_PLACED) != 1 && !has && Quest.Exists(T.QV_DONE)) T.QDel(T.QV_DONE);
+            if (has) T.Unlock("carried at start");                   // bought in the shop
             if (T.Q(T.QV_DONE) == 1) T.Unlock("owned");               // map page + rooms, every load
             T.PlaceScrap();
         } catch (e) { ::TPMapFrag.Log("ERROR: " + e); }

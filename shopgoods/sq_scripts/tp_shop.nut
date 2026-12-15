@@ -1,5 +1,5 @@
 // ============================================================================
-//  Shop Goods  v1.3.1
+//  Shop Goods  v1.3.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The game's own shop goods (arrows, potions, bombs and mines) get the same
@@ -22,7 +22,7 @@
 
 ::TPShop <- {
 
-    VERSION = "1.3.1"
+    VERSION = "1.3.3"
     TAG     = "ShopGoods"   // log prefix
     ENABLED = true          // false: the goods are as in the original game (the Black Market still offers them)
 
@@ -146,6 +146,16 @@
 
     all   = {}      // the checked allItems settings
     items = {}      // item -> its checked settings (made from CFG_ITEMS on load)
+    goodsLow = {}   // a name in lower case -> its GOODS key (names are the same in any case)
+
+    // The GOODS key for a name in any case ("firearr" -> "FireArr"), or null.
+    function GoodsKey(n)
+    {
+        if (n in GOODS) return n;
+        if (goodsLow.len() == 0) foreach (k, _ in GOODS) goodsLow[k.tolower()] <- k;
+        local low = n.tolower();
+        return (low in goodsLow) ? goodsLow[low] : null;
+    }
 
     // ---- Settings of one item ----------------------------------------------------------------
     function Item(a)
@@ -158,8 +168,10 @@
     // Taken out of the shops, the Black Market and the finds.
     function Off(a)
     {
-        foreach (k, g in GOODS) if (k.tolower() == a.tolower()) { local c = Item(k); return ("enabled" in c) && !c.enabled; }
-        return false;
+        local k = GoodsKey(a);
+        if (k == null) return false;
+        local c = Item(k);
+        return ("enabled" in c) && !c.enabled;
     }
     // The price, then priceScale (percent, rounded; never under 1)
     function Price(a)
@@ -212,16 +224,27 @@
     }
 
     // A native script swapped for ours (same behaviour, with the settings) only while a setting
-    // differs; the game's own otherwise.
+    // differs; the game's own otherwise. Only while Script 0 holds one of the two: a fan mission
+    // may have put a script of its own there, which is left alone (said once per load).
+    scriptLeft = {}
     function SetScript(arch, native, mine, use)
     {
-        local a = Object.Named(arch);
+        local a = Id(arch);
         if (a == 0) return;
-        local cur = "", want = use ? mine : native;
+        local cur = 0, want = use ? mine : native;
         try { cur = Property.Get(a, "Scripts", "Script 0"); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
-        if (cur == want) return;
+        local name = (typeof cur == "string") ? cur : "", low = name.tolower();   // (0: no script there)
+        if (low == want.tolower()) return;
+        if (low != native.tolower() && low != mine.tolower()) {
+            if (use && !(arch in scriptLeft)) {
+                scriptLeft[arch] <- true;
+                Log(arch + ": its Script 0 is " + (name == "" ? "empty" : name) + ", not the game's " + native
+                    + " - left alone, so that setting does nothing in this mission");
+            }
+            return;
+        }
         Property.Set(a, "Scripts", "Script 0", want);
-        Log(arch + ": script " + cur + " -> " + want);
+        Log(arch + ": script " + name + " -> " + want);
     }
 
     function ApplyBehaviour()
@@ -324,45 +347,77 @@
         }
     }
     // The gas: every object within reach of the cloud's middle gets the game's KO gas, once (as
-    // the game's cloud does: no line of sight needed). Their own reactions do the rest.
+    // the game's cloud does: no line of sight needed). Their own reactions do the rest. A fresh scan
+    // on purpose: the shared creature list can be 30 s old (a creature spawned since would be missed),
+    // and it runs once per cloud, not per frame.
     function GasBurst(cloud)
     {
         local a = Object.InheritsFrom(cloud, Object.Named(GAS_CLOUDS.GasMine)) ? "GasMine" : "GasArrow";
         local r = B(a, "gasRadius").tofloat(), r2 = r * r, c = Object.Position(cloud), stim = Object.Named("KOGas"), n = 0;
         local cont = LinkTools.LinkKindNamed("Contains");
         for (local o = 1; o <= MAX_OBJ; o++) {
-            if (o == cloud || !Object.Exists(o) || Link.AnyExist(cont, 0, o)) continue;
+            if (o == cloud || !Object.Exists(o)) continue;
             local p = Object.Position(o), dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z;
-            if (dx * dx + dy * dy + dz * dz > r2) continue;
+            if (dx * dx + dy * dy + dz * dz > r2 || Link.AnyExist(cont, 0, o)) continue;   // near first: the link test only for the few in reach
             ActReact.Stimulate(o, stim, GAS_KO, cloud);
             n++;
         }
         Dbg(a + " gas, " + r + " ft: " + n + " object(s)");
     }
 
-    // Mines: the trigger box (MineBounds) is made just after the armed mine, so the armed mine's
-    // script sets the box's size for its kind first.
+    // Mines: the game's ActiveMine script (convict module, decompiled 2026-12-15) makes the armed
+    // mine, then a MineBounds box at the same spot, and links box -> mine with ControlDevice. Our
+    // script on the armed mine runs before the box exists: it sets the archetype's size for its kind
+    // (so the box is right from its first frame), then gives that one box its own copy a moment later,
+    // so a later mine of another kind changing the archetype doesn't resize it.
+    function BoundsSize(size) { return vector(size.tofloat(), size.tofloat(), BOUNDS_HIGH); }
+    function SameSize(o, want)
+    {
+        local now = null;
+        try { now = Property.Get(o, "PhysDims", "Size"); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
+        return now != null && fabs(now.x - want.x) < 0.001 && fabs(now.y - want.y) < 0.001 && fabs(now.z - want.z) < 0.001;
+    }
     function SetBounds(size)
     {
-        local mb = Object.Named("MineBounds");
+        local mb = Id("MineBounds");
         if (mb == 0) return;
-        local want = vector(size.tofloat(), size.tofloat(), BOUNDS_HIGH), now = null;
-        try { now = Property.Get(mb, "PhysDims", "Size"); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
-        if (now != null && fabs(now.x - want.x) < 0.001 && fabs(now.y - want.y) < 0.001 && fabs(now.z - want.z) < 0.001) return;
+        local want = BoundsSize(size);
+        if (SameSize(mb, want)) return;
         Property.Set(mb, "PhysDims", "Size", want);
-        Dbg("mine trigger box -> " + want.x + " ft");
+        Dbg("mine trigger box (archetype) -> " + want.x + " ft");
+    }
+    // The box of an armed mine (the ControlDevice link's source), or 0 while it isn't made yet.
+    function MineBox(mine)
+    {
+        local kind = LinkTools.LinkKindNamed("ControlDevice"), mb = Id("MineBounds");
+        if (kind == 0 || mb == 0) return 0;
+        foreach (l in Link.GetAll(kind, 0, mine)) {
+            local b = sLink(l).source;
+            if (Object.Exists(b) && Object.InheritsFrom(b, mb)) return b;
+        }
+        return 0;
+    }
+    function OwnBounds(mine, size)
+    {
+        local b = MineBox(mine);
+        if (b == 0) return false;
+        local want = BoundsSize(size);
+        if (!Property.Possessed(b, "PhysDims")) Property.CopyFrom(b, "PhysDims", Id("MineBounds"));
+        if (!SameSize(b, want)) Property.Set(b, "PhysDims", "Size", want);
+        Dbg("mine " + mine + ": its trigger box " + b + " keeps " + want.x + " ft");
+        return true;
     }
 
     // Holy water (the game's Sanctifier, with the time a setting): the first water arrow stack.
     function WaterStack(player)
     {
-        local w = Object.Named("water");
+        local w = Id("water");
         foreach (o in Contents(player)) if (Object.InheritsFrom(o, w)) return o;
         return 0;
     }
     function Holy(script, player, on)
     {
-        local stack = WaterStack(player), mp = Object.Named("ArrowIsHoly");
+        local stack = WaterStack(player), mp = Id("ArrowIsHoly");
         if (on) {
             if (stack == 0) return;
             if (!Object.HasMetaProperty(stack, mp)) Object.AddMetaProperty(stack, mp);
@@ -376,7 +431,7 @@
         }
         local wpn = 0;
         try { wpn = DarkUI.InvWeapon(); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
-        if (wpn != 0 && Object.InheritsFrom(wpn, Object.Named("water"))) Debug.Command("clear_weapon");
+        if (wpn != 0 && Object.InheritsFrom(wpn, Id("water"))) Debug.Command("clear_weapon");
     }
 
     // The potion's "use" sound, as the game's own potions play it.
@@ -435,8 +490,10 @@
     // Shown while the effect works: Speed while the player has M-SpeedyPlayer, Holy Water while the
     // water arrows are holy. The time left is counted from the drink (the player's controller hears
     // the potions' "Speedy" / "Sanctify" messages and keeps when, in its saved data).
-    ICONS = { speed = { pic = "TPsg_speed", id = "SpeedPotion", bm = -1, layer = -1, made = false, from = -1 },
-              holy  = { pic = "TPsg_holy",  id = "HolyH2O",     bm = -1, layer = -1, made = false, from = -1 } }
+    // (on, onAt: the last check and its game time; the water stack is looked at every quarter second)
+    ICONS = { speed = { pic = "TPsg_speed", id = "SpeedPotion", bm = -1, layer = -1, made = false, from = -1, on = false, onAt = -1 },
+              holy  = { pic = "TPsg_holy",  id = "HolyH2O",     bm = -1, layer = -1, made = false, from = -1, on = false, onAt = -1 } }
+    ICON_CHECK = 250     // ms
     function IconLength(k) { return (k == "speed" ? B("SpeedPotion", "seconds") : HolySeconds()) * 1000.0; }
     // Holy water's time: the setting, but in a co-op game always the game's (see ApplyBehaviour)
     function HolySeconds()
@@ -466,9 +523,16 @@
     }
     function IconOn(k, p)
     {
-        if (k == "speed") return Object.HasMetaProperty(p, Object.Named("M-SpeedyPlayer"));
+        if (k == "speed") return Object.HasMetaProperty(p, Id("M-SpeedyPlayer"));
         local w = WaterStack(p);
-        return w != 0 && Object.HasMetaProperty(w, Object.Named("ArrowIsHoly"));
+        return w != 0 && Object.HasMetaProperty(w, Id("ArrowIsHoly"));
+    }
+    // IconOn for the HUD: the speed check is one call, every frame; the holy water's walks the
+    // inventory, so it's done again only after ICON_CHECK ms (or when a flask is used: onAt -1).
+    function IconOnNow(k, c, p, now)
+    {
+        if (k == "speed" || c.onAt < 0 || now < c.onAt || now - c.onAt >= ICON_CHECK) { c.on = IconOn(k, p); c.onAt = now; }
+        return c.on;
     }
     // fades in, then over the last WARN seconds flickers, faster and fainter (as the tools' icons)
     function IconAlpha(left, since)
@@ -484,11 +548,11 @@
     }
     function IconsDraw()
     {
-        local p = (player != 0) ? player : Object.Named("Player"), now = Engine.SimTime();
+        local p = (player != 0) ? player : Id("Player"), now = Engine.SimTime();
         if (p == 0) return;
         foreach (k, c in ICONS) {
             if (c.layer < 0) continue;
-            local on = IconOn(k, p), alpha = 0;
+            local on = IconOnNow(k, c, p, now), alpha = 0;
             if (on) {
                 local from = (c.from >= 0) ? c.from : now;
                 local left = IconLength(k) - (now - from);
@@ -566,8 +630,8 @@
         if (!ENABLED) return;
         local pos = MissionPos(), rows = {};
         foreach (o in Contents(store)) {
-            local an = Object.GetName(Object.Archetype(o));
-            if (!(an in GOODS)) continue;
+            local an = GoodsKey(Object.GetName(Object.Archetype(o)));   // (a mission may spell it "firearr")
+            if (an == null) continue;
             if (!(an in rows)) rows[an] <- [];
             rows[an].append(o);
         }
@@ -595,7 +659,7 @@
         }
         if (want <= 0) return;
         if (keep == 0) {
-            keep = Object.Create(Object.Named(a));
+            keep = Object.Create(Id(a));
             PutIn(keep, store);
         }
         Property.SetSimple(keep, "StackCount", want);
@@ -655,6 +719,7 @@ class TPShopCtl extends SqRootScript
         local T = ::TPShop, now = Engine.SimTime();
         SetData("tpIcon_" + k, now);
         T.ICONS[k].from = now;
+        T.ICONS[k].onAt = -1;                              // look again at once
         T.IconMake(k);
     }
     function OnSpeedy() { Started("speed"); }
@@ -703,8 +768,20 @@ class TPMineArm extends SqRootScript
     {
         if (IsDataSet("tpArm")) return;
         SetData("tpArm", 1);
-        local a = Object.InheritsFrom(self, Object.Named("ActiveGasMine")) ? "GasMine" : "Mine";
-        try { ::TPShop.SetBounds(::TPShop.B(a, "triggerSize")); } catch (e) { ::TPShop.Log("ERROR (mine): " + e); }
+        try { ::TPShop.SetBounds(::TPShop.B(Kind(), "triggerSize")); } catch (e) { ::TPShop.Log("ERROR (mine): " + e); }
+        SetOneShotTimer("TPMineBox", 0.05, 1);
+    }
+    function Kind() { return Object.InheritsFrom(self, ::TPShop.Id("ActiveGasMine")) ? "GasMine" : "Mine"; }
+    // the box is made right after this mine (same call in the game's script): give it its own size
+    function OnTimer()
+    {
+        if (message().name != "TPMineBox") return;
+        local tries = message().data;
+        try {
+            if (::TPShop.OwnBounds(self, ::TPShop.B(Kind(), "triggerSize"))) return;
+        } catch (e) { ::TPShop.Log("ERROR (mine box): " + e); return; }
+        if (tries < 10) SetOneShotTimer("TPMineBox", 0.1, tries + 1);
+        else ::TPShop.Log("ERROR (mine): no trigger box linked to mine " + self + " - it keeps the shared size");
     }
 }
 

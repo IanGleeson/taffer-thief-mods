@@ -1,5 +1,5 @@
 // ============================================================================
-//  Night Skies  v1.0.2   (part of Taffer's Visuals)
+//  Night Skies  v1.0.3   (part of Taffer's Visuals)
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Gives the original missions that have open sky a night sky of their own: a
@@ -37,7 +37,7 @@
 
 ::TPSky <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "NightSkies"   // log prefix
     ENABLED = true
 
@@ -140,7 +140,8 @@
             ["Max Sky Intensity"] = 0.7
         }
     }
-    // "moon": [latitude, longitude] in a sky or its change moves the moon and both glows.
+    // "moon": [latitude, longitude] in a sky moves the moon and both glows. (Not in its "change":
+    // only colours can change once the sky is drawn.)
     MOON_FIELDS = [["CELOBJVAR1", "Latitude", "Longitude"], ["SKYOBJVAR", "Glow latitude", "Glow longitude"],
                    ["CLOUDOBJVAR", "Glow latitude", "Glow longitude"]]
     // Lit up by a lightning flash: the sky's gradient and the clouds.
@@ -190,11 +191,13 @@
     }
 
     // Lays a sky's settings ({ "BLOCK": {...}, "moon": [lat, long] }) over values (a table of blocks).
-    function Lay(values, sky, what)
+    // moon: false for a change (the moon is placed only when the sky is first drawn).
+    function Lay(values, sky, what, moon = true)
     {
         foreach (block, fields in sky) {
             if (block.len() && block[0] == '_') continue;              // a note
             if (block == "moon") {
+                if (!moon) { Log("settings: " + what + ": the moon can't move during a mission, only colours can change - \"moon\" ignored"); continue; }
                 if (typeof fields != "array" || fields.len() != 2) { Log("settings: " + what + " \"moon\" needs [latitude, longitude] - ignored"); continue; }
                 foreach (m in MOON_FIELDS) {
                     if (!(m[0] in values)) values[m[0]] <- {};
@@ -251,7 +254,7 @@
             if ((typeof mins != "integer" && typeof mins != "float") || mins <= 0)
                 Log("settings: " + what + " \"change\" needs \"minutes\" (more than 0) - ignored");
             else {
-                local to = Lay({}, c, what + " change");
+                local to = Lay({}, c, what + " change", false);
                 foreach (block, fields in to) {                        // only colours change once the sky is drawn
                     local drop = [];
                     foreach (field, v in fields)
@@ -268,10 +271,10 @@
             local l = sky.lightning;
             local every = (typeof l == "table" && "seconds" in l) ? l.seconds : [40, 120];
             local flash = (typeof l == "table" && "flash" in l) ? l.flash : [0.5, 0.55, 0.6];
-            if (typeof every != "array" || every.len() != 2 || every[0] <= 0 || every[1] < every[0])
+            if (typeof every != "array" || every.len() != 2 || !IsNum(every[0]) || !IsNum(every[1]) || every[0] <= 0 || every[1] < every[0])
                 Log("settings: " + what + " lightning \"seconds\" needs [shortest, longest] - ignored");
-            else if (typeof flash != "array" || flash.len() != 3)
-                Log("settings: " + what + " lightning \"flash\" needs [red, green, blue] - ignored");
+            else if (typeof flash != "array" || flash.len() != 3 || !IsNum(flash[0]) || !IsNum(flash[1]) || !IsNum(flash[2]))
+                Log("settings: " + what + " lightning \"flash\" needs [red, green, blue] (numbers) - ignored");
             else bolt = { lo = every[0].tofloat(), hi = every[1].tofloat(), flash = flash,
                           thunder = !(typeof l == "table" && "thunder" in l) || l.thunder };
         }
@@ -334,6 +337,7 @@
             if (!(f[0] in shown) || !(f[1] in shown[f[0]])) continue;
             local was = shown[f[0]][f[1]];
             if (strength <= 0) { Write(f[0], f[1], was); continue; }
+            if (!Blendable(was, bolt.flash)) continue;                 // not an [r, g, b] colour
             local lit = [];
             foreach (i, c in was) lit.append(c + (bolt.flash[i] - c) * strength);
             Write(f[0], f[1], lit);

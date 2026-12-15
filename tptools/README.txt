@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.5.6
+TAFFER'S TOOLS  1.6.0
 =====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
@@ -629,4 +629,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.5.6
+by Taffer - version 1.6.0

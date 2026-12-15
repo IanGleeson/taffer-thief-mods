@@ -1,4 +1,4 @@
-MAPS AND NOTES  1.2.6
+MAPS AND NOTES  1.2.7
 =====================
 
   Two kinds of help for the original missions, found in the levels or
@@ -159,4 +159,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.2.6
+by Taffer - version 1.2.7

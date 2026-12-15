@@ -1,5 +1,5 @@
 // ============================================================================
-//  Smoke and Mist  v1.0.2   (part of Taffer's Visuals)
+//  Smoke and Mist  v1.0.3   (part of Taffer's Visuals)
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Torches and braziers trail a thin column of smoke, with a few sparks
@@ -27,7 +27,7 @@
 
 ::TPAmbient <- {
 
-    VERSION = "1.0.2"
+    VERSION = "1.0.3"
     TAG     = "SmokeAndMist"
     ENABLED = true
 
@@ -143,11 +143,14 @@
                  life = [0.8, 1.6], count = 4, size = 0.05, grow = 0.0,
                  alpha = 255, fade = 0.5, birth = 0.1, gravity = vector(0, 0, -0.6) };
     }
+    // Each emitter's box is as wide as the grid of points (10 ft; wider in the Maw, which has
+    // far more water: TPAmbWaterSpacing).
     function MistLook()
     {
-        local s = MIST_STRENGTH;
+        local s = MIST_STRENGTH, num = MapNum(), h = 5.0;
+        if (("TPAmbWaterSpacing" in getroottable()) && (num in ::TPAmbWaterSpacing)) h = ::TPAmbWaterSpacing[num] / 2.0;
         return { bitmap = "TPvmist", blend = 0, lit = false,
-                 box = [vector(-5.0, -5.0, 0.3), vector(5.0, 5.0, 1.0)],
+                 box = [vector(-h, -h, 0.3), vector(h, h, 1.0)],
                  vel = [vector(-0.25, -0.25, 0.0), vector(0.25, 0.25, 0.06)],
                  life = [7.0, 10.0], count = 10, size = 4.0, grow = 0.12,
                  alpha = Clamp((22 * s).tointeger(), 4, 255), fade = 3.0, birth = 2.5, gravity = vector(0, 0, 0) };
@@ -256,7 +259,7 @@
         if (pts && arch != 0) {
             foreach (p in pts) {
                 local o = Object.Create(arch);
-                if (o == 0) { Log("mist: couldn't create an emitter - stopped"); break; }
+                if (o == 0) { Log("ERROR (mist): couldn't create an emitter - stopped"); break; }
                 Object.Teleport(o, vector(p[0], p[1], p[2]), vector(0, 0, 0));
             }
             Dbg("mist: made " + pts.len() + " emitters");

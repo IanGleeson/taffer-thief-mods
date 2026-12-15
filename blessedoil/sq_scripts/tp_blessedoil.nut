@@ -1,5 +1,5 @@
 // ============================================================================
-//  Blessed Oil  v1.1.2
+//  Blessed Oil  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A flask of oil blessed by the Hammerites, for a blade. Use it to coat your
@@ -30,7 +30,7 @@
 
 ::TPOil <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "BlessedOil"   // log prefix
     ENABLED = true           // false: this part is switched off (settings file)
 
@@ -127,18 +127,8 @@
     }
 
     // ---- Archetype setup (the archetype itself is created by tp_blessedoil.dml) --
-    function EnsureArchetype()
-    {
-        local a = Object.Named(ARCH);
-        if (a == 0) return false;
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
-        Property.SetSimple(a, "CombineType", "TPBlessedOil");
-        try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
-        try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
-        return true;
-    }
+    // every load (SetupArch in tp_common.nut): model, shop entry, flasks stack, used from the inventory
+    function EnsureArchetype() { return SetupArch("TPBlessedOil", null, [], true) != 0; }
 
     // Does the player carry a sword (any of the game's swords)?
     function HasSword(p)
@@ -196,35 +186,19 @@
     function SwordBlow(victim, kind, culprit)
     {
         if (culprit == 0 || ::TPNet.Client()) return null;    // the host's game blesses blows, for both
-        local slash = Object.Named("SlashStim"), sw = Object.Named("Swords");
-        if (kind == slash && Coated() && sw != 0 && Object.Exists(culprit) && Object.InheritsFrom(culprit, sw)) return "me";
+        local slash = Object.Named("SlashStim"), p = player != 0 ? player : Object.Named("Player");
+        // our own sword: one we carry (a guard's sword is a Swords child too)
+        if (kind == slash && Coated() && p != 0 && OurSword(culprit, p)) return "me";
         if (::TPNet.On() && culprit == ::TPNet.Partner() && (kind == slash || kind == 0)
             && PartnerWeapon() == "sword" && PartnerCoated()) return "partner";
         return null;
     }
 
-    // ---- The HUD flask: one overlay layer (as the Slow-Fall Potion's feather), shown while the
-    // blade is coated, with the seconds (or blows) left written over it. Kept (invisible) once made.
-    iconBm = -1
-    iconLayer = -1
-    iconMade = false
+    // ---- The HUD flask: intrface/TPbo_flask.png in the shared HUD row (IconNew in tp_common.nut),
+    // shown while the blade is coated, with the seconds (or blows) left written over it. Kept
+    // (invisible) once made.
+    icon = null              // set below, once the shared helpers are there
     flashUntil = 0           // a blessed blow: the flask brightens for a moment
-
-    function IconFree()
-    {
-        if (iconLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(iconLayer); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
-        if (iconBm >= 0) try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
-        iconLayer = -1; iconBm = -1; iconMade = false;
-    }
-    function IconMake()
-    {
-        if (iconMade || !ICON_ON) return;
-        iconMade = true;
-        try { iconBm = DarkOverlay.GetBitmap(ICON, "intrface\\"); } catch (e) { iconBm = -1; }
-        if (iconBm < 0) { Log("HUD flask picture " + ICON + " not found"); return; }
-        try { iconLayer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, iconBm, true); } catch (e) { iconLayer = -1; }
-        if (iconLayer < 0) { Log("couldn't make the HUD flask layer"); try { DarkOverlay.FlushBitmap(iconBm); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } iconBm = -1; }
-    }
     function Canvas()
     {
         local cw = 853, ch = 480;
@@ -234,13 +208,11 @@
     // The flask's left edge in the shared HUD row (as wide as the other icons: the count is
     // written over the flask's lower right corner).
     function RowX(s) { return HudRowX(ARCH, s); }
-    function IconDraw()
+    function FlaskDraw()
     {
-        local on = Coated();
-        if (on) IconMake();
-        if (iconLayer < 0) return;
-        local a = (Engine.SimTime() < flashUntil) ? 255 : 200;
-        HudIconDraw(iconLayer, ARCH, ICON_SIZE, ICON_Y, a, on);   // kept, invisible, when the coat is gone
+        if (Coated()) { IconShow(icon, ICON_ON); icon.alpha = (Engine.SimTime() < flashUntil) ? 255 : 200; }
+        else IconOff(icon);                                  // kept, invisible, when the coat is gone
+        IconDraw(icon, ARCH, ICON_SIZE, ICON_Y);
     }
     function CountDraw()
     {
@@ -260,6 +232,7 @@
 //@include tp_common.nut
 //@include tp_net.nut
 ::TPOil.setdelegate(::TPCommon);   // shared helpers (Log, Q, PutIn, MissionPos...)
+::TPOil.icon = ::TPOil.IconNew(::TPOil.ICON, "flask");
 {
     local cfg = ::TPConfig.Load("[" + ::TPOil.TAG + "]", ::TPConfig.Root(), "tp_blessedoil.json");
     if ("settings" in cfg) ::TPConfig.Apply("[" + ::TPOil.TAG + "]", ::TPOil, ::TPOil.SETTINGS, cfg.settings);
@@ -314,13 +287,9 @@ class TPBlessedOilCtl extends SqRootScript
         ::TPOil.player = self;
         ::TPOil.blows = IsDataSet("boBlows") ? GetData("boBlows") : 0;
         ::TPOil.until = IsDataSet("boUntil") ? GetData("boUntil") : 0;
-        if (::TPNet.Client()) {                         // one report chain (BeginScript can come several times)
-            local g = (IsDataSet("boCoatGen") ? GetData("boCoatGen") : 0) + 1;
-            SetData("boCoatGen", g);
-            SetOneShotTimer("TPOilCoatTick", 1.0, g);
-        }
+        if (::TPNet.Client()) ::TPCommon.StartChain(this, "boCoatGen", "TPOilCoatTick", 1.0);   // one report chain (BeginScript can come several times)
     }
-    function OnEndScript() { ::TPOil.IconFree(); }
+    function OnEndScript() { ::TPOil.IconFree(::TPOil.icon); }
 
     // co-op, on the client's game: our coat to the host every second ("<blows or ms left> <used-one
     // messages had> <weapon> <b|t>")
@@ -328,7 +297,7 @@ class TPBlessedOilCtl extends SqRootScript
     {
         local m = message();
         if (m.name == "TPOilCoatTick") {
-            if (m.data != (IsDataSet("boCoatGen") ? GetData("boCoatGen") : 0)) return;   // an older chain
+            if (!::TPCommon.ChainOK(this, "boCoatGen", m.data)) return;   // an older chain
             if (::TPNet.Client()) {
                 local w = "?";
                 try { if ("TfcWeaponKind" in getroottable()) w = ::TfcWeaponKind(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
@@ -357,10 +326,7 @@ class TPBlessedOilCtl extends SqRootScript
         if (!T.HasSword(self)) { T.Say("You have no sword to coat."); return; }
         local full = T.ByTime() ? T.Left() >= T.MAX_SECONDS * 1000 - 1000 : T.blows >= T.MAX_BLOWS;
         if (full) { T.Say("Your blade is already well coated."); return; }
-        local n = 1;
-        try { n = Property.Get(flask, "StackCount"); } catch (e) { ::TPOil.Quiet(e, __WHERE__); }
-        if (n > 1) Property.SetSimple(flask, "StackCount", n - 1);
-        else Object.Destroy(flask);
+        T.TakeOne(flask);
         if (T.ByTime()) {
             local now = Engine.SimTime(), left = T.Left() + (T.COAT_SECONDS * 1000).tointeger(), most = (T.MAX_SECONDS * 1000).tointeger();
             if (left > most) left = most;
@@ -403,11 +369,11 @@ class TPBOilNetRecv extends SqRootScript
     {
         if (!::TPNet.Host()) return;
         local w = ::TPNet.Words(message().data);
-        if (w.len() < 2) return;
+        if (w.len() < 4) return;
         local T = ::TPOil;
         T.pBlows = w[0].tointeger(); T.pAck = w[1].tointeger(); T.pSeen = Engine.SimTime();
-        if (w.len() >= 3) T.pWeap = w[2];
-        T.pMode = (w.len() >= 4 && w[3] == "t") ? "t" : "b";
+        T.pWeap = w[2];
+        T.pMode = (w[3] == "t") ? "t" : "b";
     }
     // on the client's game: the host's game blessed one of our blows ("<undead> <count> <time>")
     function OnTPOilSpentNet()
@@ -422,7 +388,7 @@ class TPBOilNetRecv extends SqRootScript
 
 class TPBOilOverlay extends IDarkOverlayHandler
 {
-    function DrawTOverlay() { try { ::TPOil.IconDraw(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } }
+    function DrawTOverlay() { try { ::TPOil.FlaskDraw(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } }
     function DrawHUD() { try { ::TPOil.CountDraw(); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } }
 }
 if ("g_TPBOilOverlay" in getroottable()) { try { DarkOverlay.RemoveHandler(::g_TPBOilOverlay); } catch (e) { ::TPOil.Quiet(e, __WHERE__); } }

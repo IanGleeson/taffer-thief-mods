@@ -1,5 +1,5 @@
 // ============================================================================
-//  Glass Eye  v1.1.8
+//  Glass Eye  v1.1.9
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A copper-cased scrying eye with a glass lens. Throw it (like a Flash Bomb) round a corner or into
@@ -22,7 +22,7 @@
 
 ::TPEye <- {
 
-    VERSION = "1.1.8"
+    VERSION = "1.1.9"
     TAG     = "GlassEye"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -75,14 +75,7 @@
     player = 0
     view = null               // while looking: { eye, cam (the view's carrier), from (player pos) }
 
-    // ---- Utilities (the shared ones are in tp_common.nut) ----
-    function Contents(container)
-    {
-        local out = [];
-        if (container == 0) return out;
-        foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), container, 0)) out.append(sLink(l).dest);
-        return out;
-    }
+    // ---- Utilities (the shared ones are in tp_common.nut: Contents, Objects...) ----
     function Carried(arch)
     {
         local a = Object.Named(arch), out = [];
@@ -98,36 +91,33 @@
     function IsHuman(o) { local h = Object.Named("Human"); return h != 0 && Object.InheritsFrom(o, h); }
 
     // ---- Archetype setup (the archetypes themselves are created by tp_glasseye.dml)
+    // every load: a saved game restores the archetypes as they were when saved
     function EnsureArchetypes()
     {
-        local a = Object.Named(ARCH), l = Object.Named(LOOK_ARCH);
-        if (a == 0 || l == 0) return false;
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
+        local l = Object.Named(LOOK_ARCH);
+        if (l == 0) return false;
+        // the eye: our model, thrown like the Flash Bomb (its physics), lands without a sound
+        // guards notice (they hear every collision sound the game has; none is made for "Flesh")
+        local a = SetupArch("TPGlassEye", "Flashbomb", ["PhysAttr"]);
+        if (a == 0) return false;
         Property.SetSimple(l, "ModelName", MODEL);
         Property.SetSimple(l, "GameName", "@tp: \"" + LOOK_NAME + "\"");
         Property.SetSimple(l, "GameDesc", "@tp: \"" + LOOK_DESC + "\"");
-        // (all of this every load too: a save made with an older version restores old values)
-        // the eye: thrown like the Flash Bomb (its physics), lands without a sound guards
-        // notice (they hear every collision sound the game has; none is made for "Flesh")
-        local fb = Object.Named("Flashbomb");
-        try { if (fb != 0 && Property.Possessed(fb, "PhysAttr")) Property.CopyFrom(a, "PhysAttr", fb); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         try { Property.Set(a, "PhysAttr", "Elasticity", 0.3); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         Property.SetSimple(a, "Class Tags", "Material Flesh");
-        Property.SetSimple(a, "CombineType", "TPGlassEye");
         Property.SetSimple(a, "CollisionType", 9);
         // the look token: can't be dropped, "use" runs its script
         try { Property.Set(l, "FrobInfo", "World Action", 0); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         try { Property.Set(l, "FrobInfo", "Inv Action", 2); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         try { Property.SetSimple(l, "NoDrop", true); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         Property.SetSimple(l, "CombineType", "TPEyeLook");
-        DbgOnce("archetype", "archetypes configured");
         return true;
     }
 
     function Keep() { SyncLook(); }
     // Not for sale while you bring one from your last mission (Persistent Equipment carries items).
     function Owned() { return ("TPEquip" in getroottable()) && ::TPEquip.Owned(ARCH) > 0; }
+    // (its own, not the shared one: one eye, and none while you own one)
     function StockRegular()
     {
         if (!ENABLED) return;
@@ -144,15 +134,14 @@
     }
 
     // Every Glass Eye in the mission: each eye adds itself when its script starts; the first
-    // call after a load also looks through all objects once (in case the eyes started first).
+    // call after a load also takes the shared list of them once (in case the eyes started first).
     eyes = {}
     eyesScanned = false
     function Eyes()
     {
         if (!eyesScanned) {
             eyesScanned = true;
-            local a = Object.Named(ARCH);
-            if (a != 0) for (local o = 1; o <= MAX_OBJ; o++) if (Object.Exists(o) && Object.InheritsFrom(o, a)) {
+            foreach (o in Objects(ARCH)) if (Object.Exists(o)) {
                 if (IsStandIn(o)) { Object.Destroy(o); continue; }   // co-op stand-ins in a saved game: the client's eyes aren't in it
                 eyes[o] <- true;
             }
@@ -335,25 +324,31 @@
     // He says something, in his own voice: raising him to the first alert level makes the game
     // play his own "Huh? Something there?" line (positional, subtitled), as any guard would. He
     // settles back once he has the eye.
-    QV_FETCHER = "tp_eye_fetcher"      // mission: the guard raised to alert 1 (to settle after a load)
+    QV_FETCHER = "tp_eye_fetcher"      // mission: the guard walking to the eye (called off after a load)
     function Say(g)
     {
         if (!SPEAKS) return;
-        Quest.Set(QV_FETCHER, g, eQuestDataType.kQuestDataMission);
         local ok = "?";
         try { ok = AI.SetMinimumAlert(g, eAIScriptAlertLevel.kLowAlert); } catch (e) { ok = "ERR " + e; }
         Dbg("guard " + g + " is puzzled (alert 1 -> " + ok + ")");
     }
     function Settle(g)
     {
-        if (Q(QV_FETCHER) == g) Quest.Set(QV_FETCHER, 0, eQuestDataType.kQuestDataMission);
+        if (Q(QV_FETCHER) == g) QDel(QV_FETCHER);
         if (!SPEAKS || g == 0 || !Object.Exists(g)) return;
         try { AI.SetMinimumAlert(g, eAIScriptAlertLevel.kNoAlert); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
+    }
+    // The fetch is called off (or forgotten by a load): he also stops walking to the eye (the
+    // high-priority goto it gave him would otherwise keep him going there).
+    function CallOff(g)
+    {
+        if (g != 0 && Object.Exists(g)) try { AI.ClearGoals(g); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
+        Settle(g);
     }
     function Order(g, eye)
     {
         try { AI.MakeGotoObjLoc(g, eye, eAIScriptSpeed.kNormalSpeed, eAIActionPriority.kHighPriorityAction); }
-        catch (e) { Dbg("goto order failed: " + e); }
+        catch (e) { Log("ERROR: guard " + g + " couldn't be sent to the eye: " + e); }
     }
     function Guards()
     {
@@ -361,12 +356,12 @@
         local now = Engine.SimTime();
         if (fetch != null) {
             local F = fetch;
-            if (!Object.Exists(F.eye) || InInventory(F.eye) || !Awake(F.guard)) { Dbg("fetch off"); Settle(F.guard); fetch = null; return; }
-            if (Busy(F.guard)) { ignore[F.guard] <- now + 30000; Settle(F.guard); Dbg("guard " + F.guard + " is on alert - fetch off"); fetch = null; return; }
+            if (!Object.Exists(F.eye) || InInventory(F.eye) || !Awake(F.guard)) { Dbg("fetch off"); CallOff(F.guard); fetch = null; return; }
+            if (Busy(F.guard)) { ignore[F.guard] <- now + 30000; CallOff(F.guard); Dbg("guard " + F.guard + " is on alert - fetch off"); fetch = null; return; }
             local gp = Object.Position(F.guard), ep = Object.Position(F.eye);
             local dx = ep.x - gp.x, dy = ep.y - gp.y;
             if (dx * dx + dy * dy <= TAKE_REACH * TAKE_REACH && fabs(ep.z - gp.z) < 5.0) { Take(F.guard, F.eye); fetch = null; return; }
-            if (now - F.t0 > FETCH_GIVEUP * 1000) { ignore[F.guard] <- now + 60000; Settle(F.guard); Dbg("guard " + F.guard + " gave up on the eye"); fetch = null; return; }
+            if (now - F.t0 > FETCH_GIVEUP * 1000) { ignore[F.guard] <- now + 60000; CallOff(F.guard); Dbg("guard " + F.guard + " gave up on the eye"); fetch = null; return; }
             if (now - F.order > 3000) { Order(F.guard, F.eye); F.order = now; }
             return;
         }
@@ -382,6 +377,7 @@
             foreach (e in list) {
                 if (!Noticed(g, e)) continue;
                 fetch = { guard = g, eye = e, t0 = now, order = now };
+                SetMission(QV_FETCHER, g);             // (a load forgets the fetch: he's called off then)
                 Order(g, e);
                 Say(g);
                 Log("guard " + g + " has spotted " + (IsStandIn(e) ? "the other player's" : "your") + " Glass Eye");
@@ -417,6 +413,10 @@
             try { Property.SetSimple(V.eye, "RenderType", 1); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }    // don't see the eye itself
             return;
         }
+        // the game brought the view back (the use key, or another mod's ForceCameraReturn)
+        local remote = true;
+        try { remote = Camera.IsRemote(); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
+        if (!remote) { Stop("the view came back"); return; }
         if (!Object.Exists(V.eye) || HolderOf(V.eye) != V.guard) { Stop("the eye moved"); return; }
         if (V.guard == 0) LimitPitch(V.cam, PITCH_MAX);
         local pp = Object.Position(player), dx = pp.x - V.from.x, dy = pp.y - V.from.y, dz = pp.z - V.from.z;
@@ -576,7 +576,7 @@ class TPGlassEyeScript extends ::TPItemScript
         if (IsDataSet("out") || InInventory() || ::TPEye.IsPlaced(self)) return;   // left lying in the mission: not thrown
         if (::TPEye.IsStandIn(self)) return;   // co-op: the host's stand-in for the client's eye
         local other = message().collObj;
-        if (other != 0 && other == ::TPEye.player) return;           // leaving the thrower's hand
+        if (::TPEye.IsThrower(other)) return;                         // leaving the thrower's hand
         // landed: it's out
         SetData("out", 1);
         local T = ::TPEye;
@@ -641,17 +641,16 @@ class TPEyeCtl extends SqRootScript
         local old = Object.Named(T.VIEW_NAME);
         if (old != 0) try { Object.Destroy(old); } catch (e) { ::TPEye.Quiet(e, __WHERE__); }
         local uneasy = T.Q(T.QV_FETCHER);              // saved while a guard walked to the eye
-        if (uneasy != 0) T.Settle(uneasy);
+        if (uneasy != 0) T.CallOff(uneasy);
         foreach (o in T.Eyes()) T.Show(o);            // saved mid-look (lying out or on a belt): show it again
-        local chain = (IsDataSet("eyeChain") ? GetData("eyeChain") : 0) + 1;
-        SetData("eyeChain", chain);
+        local chain = ::TPCommon.NewChain(this, "eyeChain");
         SetOneShotTimer("TPEyeKeep", 0.5, chain);
         SetOneShotTimer("TPEyeTick", T.TICK, chain);
     }
     function OnTimer()
     {
         local m = message();
-        if (m.data != GetData("eyeChain")) return;
+        if (!::TPCommon.ChainOK(this, "eyeChain", m.data)) return;
         if (m.name == "TPEyeKeep") { try { ::TPEye.Keep(); } catch (e) { ::TPEye.Log("ERROR: " + e); } return; }
         if (m.name == "TPEyeTick") {
             try { ::TPEye.Tick(); } catch (e) { ::TPEye.Log("ERROR: " + e); }

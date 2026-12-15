@@ -7,11 +7,27 @@
 // build.py stamps VERSION when it pastes this in; the newest copy loaded replaces older ones.
 // A newer copy is written into the table already there (::TPShare), not into a new one, so mods
 // that loaded earlier and delegate to it get the new code too.
-if (!("TPShare" in getroottable())) ::TPShare <- function(name, t) {
-    local rt = getroottable();
-    if (name in rt) foreach (k, v in t) rt[name][k] <- v;
-    else rt[name] <- t;
-};
+//
+// Rules for code in the shared files (packs are released separately, so an older pack's mod
+// tables can meet newer shared code, and the other way round):
+//   - ::TPShare replaces functions and UPPERCASE constants, and adds slots that are new, but keeps
+//     an existing lowercase slot (state such as cache, quietSeen, placingNow): a state slot keeps
+//     its shape for good; one that needs another shape gets a new name.
+//   - A shared function reads a mod-table field that came in a later version as
+//     Field("NAME", default), never bare, so an older mod's table without it still works.
+if (!("TPShareV" in getroottable()) || ::TPShareV < 2) {
+    ::TPShareV <- 2;
+    ::TPShare <- function(name, t) {
+        local rt = getroottable();
+        if (!(name in rt)) { rt[name] <- t; return; }
+        local old = rt[name];
+        foreach (k, v in t) {
+            local f = typeof v == "function" || typeof v == "native function";
+            if ((k in old) && !f && typeof k == "string" && k.len() > 0 && k[0] >= 'a' && k[0] <= 'z') continue;   // state: kept
+            old[k] <- v;
+        }
+    };
+}
 if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) ::TPShare("TPCommon", {
     VERSION = __SHARED_VERSION__
 
@@ -25,6 +41,23 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
 
     cache = {}            // shared by every mod: looked-up things, keyed with the map's name
 
+    // A field of the mod's own table that came in a later version of the shared code or the mods
+    // (see the rules at the top): its value, or dflt when the table is from a pack without it.
+    // (Squirrel's "in" doesn't look through the delegate, so this table's own slots don't count.)
+    function Field(name, dflt) { return (name in this) ? this[name] : dflt; }
+
+    // An archetype's or named object's id, looked up once per run of the scripts (the scripts
+    // start again at every load, so ids can't go stale). 0 (not found) isn't kept: asked again.
+    ids = {}
+    function Id(name)
+    {
+        local c = ::TPCommon.ids;
+        if (name in c) { local o = c[name]; if (o < 0 || Object.Exists(o)) return o; }
+        local o = Object.Named(name);
+        if (o != 0) c[name] <- o;
+        return o;
+    }
+
     // ---- Log ---------------------------------------------------------------------------------
     // Lines in darkscript.log start with [TAG]. Log: always written. Dbg: only with debug on, which is
     // the mod's own "debug" setting, or for every mod at once a file called tp_debug.txt in the
@@ -33,6 +66,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     function Log(msg) { print("[" + TAG + "] " + msg); }
     function Dev(key) { return ("TP_DEV" in getroottable()) && (key in ::TP_DEV) && ::TP_DEV[key]; }
     debugAll = null       // tp_debug.txt is there (null: not looked for yet)
+    attachWhy = ""        // why the last Attach failed (the engine's words)
     function DebugAll()
     {
         local c = ::TPCommon;
@@ -104,6 +138,17 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     function Q(name, dflt = 0) { return Quest.Exists(name) ? Quest.Get(name) : dflt; }
     function SetMission(name, v)  { Quest.Set(name, v, eQuestDataType.kQuestDataMission); }
     function SetCampaign(name, v) { Quest.Set(name, v, eQuestDataType.kQuestDataCampaign); }
+    // A mission variable no longer needed: deleted (Quest.Delete is in this engine's Quest service,
+    // so it isn't carried in every saved game from then on). In a network game it's set to 0
+    // instead, as before: a set reaches the partner's copy, a delete may not.
+    function QDel(name)
+    {
+        if (!Quest.Exists(name)) return;
+        local mp = false;
+        try { mp = Networking.IsMultiplayer(); } catch (e) { mp = false; }
+        if (!mp) try { Quest.Delete(name); return; } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+        SetMission(name, 0);
+    }
 
     // ---- Tools left lying in a mission (Found in the Levels) ------------------------------------
     // A placed tool isn't a thrown or fired one: its landing mustn't set it off (a smoke bomb
@@ -129,11 +174,11 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     }
     // Destroyed without being picked up: drop its mark, so a later object given its number isn't
     // taken for a placed one.
-    function Forget(o) { if (Q(PlacedVar(o)) != 0) SetMission(PlacedVar(o), 0); }
+    function Forget(o) { QDel(PlacedVar(o)); }
     function Unplace(o)
     {
         if (Q(PlacedVar(o)) == 0) return;
-        SetMission(PlacedVar(o), 0);
+        QDel(PlacedVar(o));
         if (!Object.Exists(o)) return;
         foreach (p in ["CollisionType", "PhysControl"])           // its resting bounce, and the hold that kept it still
             try { Property.Remove(o, p); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
@@ -190,17 +235,24 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     }
 
     // The shop's store (0 if the mission has no shop). Looked up once per mission for all mods.
+    // "None" is trusted within the same wall-clock second (one burst of callers: the mission can't
+    // change under them), for 10 s of game time once the game runs, and for good once it was
+    // found missing after the first 10 s of play (a store doesn't turn up that late).
     function FindStore()
     {
         local s = Object.Named("Store");
         if (s > 0 && Property.Possessed(s, "ItemStore")) return s;
-        local key = "store:" + MapName();
-        local c = ::TPCommon.cache;
-        if (key in c && (c[key] == 0 || (Object.Exists(c[key]) && Property.Possessed(c[key], "ItemStore")))) return c[key];
+        local key = "storeAt:" + MapName();      // (a new name: "store:" held a bare id)
+        local c = ::TPCommon.cache, now = Engine.SimTime(), wall = time();
+        if (key in c) {
+            local e = c[key];
+            if (e.o != 0 && Object.Exists(e.o) && Property.Possessed(e.o, "ItemStore")) return e.o;
+            if (e.o == 0 && (e.wall == wall || e.t > 10000 || (e.t > 0 && now >= e.t && now - e.t < 10000))) return 0;
+        }
         local found = 0;
         for (local o = 1; o <= MAX_OBJ; o++)
             if (Object.Exists(o) && Property.Possessed(o, "ItemStore")) { found = o; break; }
-        c[key] <- found;
+        c[key] <- { o = found, t = now, wall = wall };
         return found;
     }
 
@@ -321,13 +373,14 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         local store = FindStore();
         if (store == 0) return;
         SetMission(QV_STOCKED, 1);
-        if (MissionPos() < REGULAR_FROM && !Dev("unlockAll")) return;
-        if (REGULAR_STACK <= 0) { Dbg("shopStack 0: not sold"); return; }
+        if (MissionPos() < Field("REGULAR_FROM", 1) && !Dev("unlockAll")) return;
+        local stack = Field("REGULAR_STACK", 1);
+        if (stack <= 0) { Dbg("shopStack 0: not sold"); return; }
         local o = Object.Create(Object.Named(ARCH));
-        Object.SetName(o, SHOP_NAME);
-        Property.SetSimple(o, "StackCount", REGULAR_STACK);
+        Object.SetName(o, Field("SHOP_NAME", ARCH + "_Shop"));
+        Property.SetSimple(o, "StackCount", stack);
         PutIn(o, store);
-        Log("Shop stocked: " + REGULAR_STACK + " " + SHOP_NOUN + " @ " + PRICE + "g");
+        Log("Shop stocked: " + stack + " " + Field("SHOP_NOUN", NAME) + " @ " + PRICE + "g");
     }
 
     // ---- Settings ---------------------------------------------------------------------------------
@@ -353,7 +406,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     function ApplyMarket()
     {
         if (!("CFG_BM" in this)) return;
-        local m = { tier = BM_TIER, smin = BM_MIN, smax = BM_MAX };
+        local m = { tier = Field("BM_TIER", 0), smin = Field("BM_MIN", 1), smax = Field("BM_MAX", 1) };
         MarketParse("[" + TAG + "] settings:", CFG_BM, m);
         BM_TIER = m.tier; BM_MIN = m.smin; BM_MAX = m.smax;
     }
@@ -368,7 +421,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         try { mode = Property.Get(o, "AI_Mode"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         if (mode == 5) return false;
         try { if (Property.Possessed(o, "HitPoints") && Property.Get(o, "HitPoints") <= 0) return false; } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
-        local ko = Object.Named("M-KnockedOut");
+        local ko = ::TPCommon.Id("M-KnockedOut");
         return !(ko != 0 && Object.HasMetaProperty(o, ko));
     }
 
@@ -403,10 +456,9 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         if ((h & bit) == 0) return false;
         h = h & ~bit;
         if (!Object.Exists(o)) { TeamForget(o); return true; }   // gone: nothing to give back
-        SetMission("tp_teamh_" + id, h);
-        if (h != 0) return true;
+        if (h != 0) { SetMission("tp_teamh_" + id, h); return true; }
         local t = Q("tp_team_" + id) - 1;
-        SetMission("tp_team_" + id, 0);
+        QDel("tp_teamh_" + id); QDel("tp_team_" + id);
         try { Property.Remove(o, "AI_Team"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         if (t >= 0 && TeamOf(o) != t) TeamSet(o, t);          // it had a team of its own here
         return true;
@@ -415,8 +467,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     function TeamForget(o)
     {
         local id = o.tointeger();
-        if (Q("tp_teamh_" + id) != 0) SetMission("tp_teamh_" + id, 0);
-        if (Q("tp_team_" + id) != 0) SetMission("tp_team_" + id, 0);
+        QDel("tp_teamh_" + id); QDel("tp_team_" + id);
     }
 
     // ---- Unseeing for a while (Meat Bait) -----------------------------------------------------------
@@ -439,7 +490,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         if (n <= 0) return;
         if (n > 1 && Object.Exists(o)) { SetMission("tp_sighth_" + id, n - 1); return; }
         local v = Q("tp_sight_" + id) - 2;
-        SetMission("tp_sighth_" + id, 0); SetMission("tp_sight_" + id, 0);
+        QDel("tp_sighth_" + id); QDel("tp_sight_" + id);
         if (!Object.Exists(o)) return;
         try { Property.Remove(o, "AI_Vision"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         if (v >= 0) try { Property.SetSimple(o, "AI_Vision", v); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }   // it had its own value here
@@ -548,12 +599,17 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     // { allTools = {...}, tools = {...} }, each a table (empty when missing or the wrong kind).
     // root: where the Taffer's Tools scripts are (their .kpf). Worked out from a tools script, never
     // from here: this shared code may be the copy in another pack's .kpf.
+    // Read once per run of the scripts (every tool asks): treat what comes back as read-only.
+    toolsFiles = {}       // root -> the result
     function ToolsFile(root)
     {
+        local c = ::TPCommon.toolsFiles;
+        if (root in c) return c[root];
         local cfg = ::TPConfig.Load("[" + TAG + "]", root, TOOLS_FILE, true);
         local s = ("settings" in cfg && typeof cfg.settings == "table") ? cfg.settings : {};
         local out = { allTools = {}, tools = {} };
         foreach (k, _ in out) if (k in s && typeof s[k] == "table") out[k] = s[k];
+        c[root] <- out;
         return out;
     }
 
@@ -568,7 +624,7 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
                 foreach (k, v in t) if (k in TOOLS_FILE_SETTINGS) over[k] <- v;
         if (over.len() == 0) return;
         if (!("REGULAR_STACK" in this) && ("shopStack" in over)) delete over.shopStack;    // (one of a kind: the Glass Eye)
-        local wasOn = ENABLED, wasFrom = REGULAR_FROM, wasPrice = PRICE;
+        local wasOn = ENABLED, wasFrom = Field("REGULAR_FROM", 0), wasPrice = PRICE;
         ::TPConfig.Apply("[" + TAG + "] " + TOOLS_FILE, this, TOOLS_FILE_SETTINGS, over);
         if ("blackMarket" in over) ApplyMarket();
         if ("PRICE_SCALE" in this) {                                    // percent of the price, rounded
@@ -577,9 +633,9 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         }
         local what = "";
         if (ENABLED != wasOn) what += ENABLED ? " switched on" : " switched off";
-        if (REGULAR_FROM != wasFrom)
-            what += (REGULAR_FROM > MISSION_ORDER.len()) ? " never sold in the regular shop"
-                                                         : " sold from mission " + REGULAR_FROM;
+        local from = Field("REGULAR_FROM", 0);
+        if (from != wasFrom)
+            what += (from > MISSION_ORDER.len()) ? " never sold in the regular shop" : " sold from mission " + from;
         if (PRICE != wasPrice) what += " price " + PRICE;
         if (what != "") Log(TOOLS_FILE + ":" + what);
     }
@@ -619,21 +675,223 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
             if (!(r in rt)) rt[r] <- {};
         ::TPItemRegistry[ARCH] <- { arch = ARCH, enabled = ENABLED, carry = carry };
         if (!ENABLED) return;
-        local m = { arch = ARCH, tier = BM_TIER, smin = BM_MIN, smax = BM_MAX, price = PRICE,
-                    name = NAME, desc = Fill(DESC), regularFrom = REGULAR_FROM };
+        local tier = Field("BM_TIER", 0);
+        local m = { arch = ARCH, tier = tier, smin = Field("BM_MIN", 1), smax = Field("BM_MAX", 1), price = PRICE,
+                    name = NAME, desc = Fill(Field("DESC", "")), regularFrom = Field("REGULAR_FROM", 1) };
         local f = { arch = ARCH, name = NAME, weight = find[0], smin = find[1], smax = find[2] };
         if (more != null && ("canOffer" in more)) m.canOffer <- more.canOffer;
         if (more != null && ("canFind" in more)) f.canFind <- more.canFind;
-        if (BM_TIER > 0) ::TPMarketRegistry[ARCH] <- m;               // (tier 0: never offered)
+        if (tier > 0) ::TPMarketRegistry[ARCH] <- m;                  // (tier 0: never offered)
         else if (ARCH in ::TPMarketRegistry) delete ::TPMarketRegistry[ARCH];
         ::TPFindRegistry[ARCH] <- f;
         local w = clone wheel;
         if (!("arch" in w)) w.arch <- ARCH;
         if (!("label" in w)) w.label <- NAME;
         // the wheel's own shorter text, unless the player wrote a description of their own
-        if (!("desc" in w) || Changed("DESC")) w.desc <- DESC;
+        if (!("desc" in w) || Changed("DESC")) w.desc <- Field("DESC", "");
         w.desc = Fill(w.desc);
         ::TPWheelRegistry[w.key] <- w;
+    }
+
+    // ---- Helpers for the tools ---------------------------------------------------------------------
+    // Call them on the mod's table (::TPSlow.TakeOne(potion)), so their log lines carry its tag.
+
+    // Does an archetype (id or name) stack in the inventory? Every stackable item of the game has
+    // a CombineType (arrows too: their archetypes may have no StackCount, the shop rows set it on
+    // the object); our tools have both. Setting StackCount on an object of such an archetype works.
+    function Stacks(arch)
+    {
+        if (typeof arch == "string") arch = Object.Named(arch);
+        if (arch == 0) return false;
+        return Property.Possessed(arch, "StackCount") || Property.Possessed(arch, "CombineType");
+    }
+
+    // Use one from a stack: its count goes down by one, or the object goes when it was the last.
+    // Returns how many are left (0: the object is destroyed).
+    function TakeOne(stack)
+    {
+        local n = 1;
+        try { if (Property.Possessed(stack, "StackCount")) n = Property.Get(stack, "StackCount"); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+        if (n > 1) { Property.SetSimple(stack, "StackCount", n - 1); return n - 1; }
+        Object.Destroy(stack);
+        return 0;
+    }
+
+    // Is o a player: our own Garrett or the co-op partner's avatar (Garrett is an Avatar child, so
+    // both are)? For "leaving the thrower's hand" tests on collisions, which must also skip the
+    // partner's avatar for the copies of their shots.
+    function IsThrower(o)
+    {
+        if (o == 0 || !Object.Exists(o)) return false;
+        local av = ::TPCommon.Id("Avatar");
+        if (av != 0 && Object.InheritsFrom(o, av)) return true;
+        local g = ::TPCommon.Id("Garrett");
+        return g != 0 && Object.InheritsFrom(o, g);
+    }
+
+    // Timer chains that survive saved games without doubling. A chain's timers carry a number
+    // (its generation) kept in the script's data under key; starting the chain again (a new
+    // effect, or OnBeginScript after a load, where the saved timer also fires) bumps it, and a
+    // timer whose number isn't the current one is dropped:
+    //     OnBeginScript: if (running) ::TPCommon.StartChain(this, "gen", "MyTick", 0.25);
+    //     OnTimer:       if (m.name != "MyTick" || !::TPCommon.ChainOK(this, "gen", m.data)) return;
+    //                    ... if (more) SetOneShotTimer("MyTick", 0.25, m.data);
+    // script: the script instance (this). Scripts based on ::TPItemScript have the same three
+    // as methods: NewChain(key), ChainOK(key, data), StartChain(key, timer, delay).
+    function NewChain(script, key)
+    {
+        local g = (script.IsDataSet(key) ? script.GetData(key) : 0) + 1;
+        script.SetData(key, g);
+        return g;
+    }
+    function ChainOK(script, key, data) { return script.IsDataSet(key) && script.GetData(key) == data; }
+    function StartChain(script, key, timer, delay)
+    {
+        local g = NewChain(script, key);
+        script.SetOneShotTimer(timer, delay, g);
+        return g;
+    }
+
+    // Set up the tool's archetype (ARCH), every load (a saved game restores archetypes as they were
+    // when saved): its model (MODEL, if the table has one), shop name, description and price
+    // (SetShopProps), the properties named in copy taken from the archetype called src, its
+    // CombineType (null: left alone) and, with usable, "used from the inventory runs our script"
+    // (FrobInfo World Action 1, Inv Action 2). Returns the archetype's id, 0 if it's missing.
+    // Anything else the tool needs is set by the caller on the id returned.
+    function SetupArch(combine, src = null, copy = [], usable = false)
+    {
+        local a = Object.Named(ARCH);
+        if (a == 0) return 0;
+        if ("MODEL" in this) Property.SetSimple(a, "ModelName", MODEL);
+        SetShopProps(a);
+        local s = (src == null) ? 0 : Object.Named(src);
+        foreach (p in copy) {
+            try { if (s != 0 && Property.Possessed(s, p)) Property.CopyFrom(a, p, s); }
+            catch (e) { Dbg("copy " + p + " failed: " + e); }
+        }
+        if (combine != null) Property.SetSimple(a, "CombineType", combine);
+        if (usable) {
+            try { Property.Set(a, "FrobInfo", "World Action", 1); } catch (e) { Dbg("FrobInfo world: " + e); }
+            try { Property.Set(a, "FrobInfo", "Inv Action", 2); } catch (e) { Dbg("FrobInfo inv: " + e); }
+        }
+        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
+        return a;
+    }
+
+    // An object made at a place: BeginCreate (its scripts start at once), placed, EndCreate.
+    function CreateAt(arch, pos, facing = null)
+    {
+        local o = Object.BeginCreate(typeof arch == "string" ? Object.Named(arch) : arch);
+        Object.Teleport(o, pos, facing == null ? vector(0, 0, 0) : facing);
+        Object.EndCreate(o);
+        return o;
+    }
+    // src rides dst (a DetailAttachement link; src must have no physics) at pos, turned by rot,
+    // both in dst's frame. Returns the link, 0 if it couldn't be made (the caller reports it).
+    function Attach(src, dst, pos = null, rot = null)
+    {
+        local l = 0;
+        try {
+            l = Link.Create(LinkTools.LinkKindNamed("DetailAttachement"), src, dst);
+            LinkTools.LinkSetData(l, "Type", 0);
+            LinkTools.LinkSetData(l, "rel pos", pos == null ? vector(0, 0, 0) : pos);
+            LinkTools.LinkSetData(l, "rel rot", rot == null ? vector(0, 0, 0) : rot);
+        } catch (e) {
+            // a half-made link (created, data refused) is no attachment: take it away and say so
+            if (l) try { Link.Destroy(l); } catch (e2) { ::TPCommon.Quiet(e2, __WHERE__); }
+            ::TPCommon.attachWhy = "" + e;   // the caller's ERROR line says what failed and adds this
+            return 0;
+        }
+        return l;
+    }
+    // A sword (Swords child) that isn't someone else's: carried by plr, or loose and not on a creature.
+    // A guard's sword is held by its owner (contained or attached), so it never counts as ours.
+    function OurSword(o, plr)
+    {
+        try {
+            local sw = ::TPCommon.Id("Swords");
+            if (sw == 0 || o == 0 || !Object.Exists(o) || !Object.InheritsFrom(o, sw)) return false;
+            local con = LinkTools.LinkKindNamed("Contains");
+            if (plr != 0 && Link.AnyExist(con, plr, o)) return true;
+            if (Link.AnyExist(con, 0, o)) return false;              // in someone else's hands or pack
+            local att = LinkTools.LinkKindNamed("CreatureAttachment");
+            if (att != 0 && Link.AnyExist(att, 0, o)) return false;  // hung on a creature
+            return true;
+        } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+        return false;
+    }
+    // A light on an object with no light of its own: brightness, radius (ft) and, if hue is given,
+    // its colour (hue and saturation 0..1). Returns false if the engine refused a property.
+    function Glow(o, brightness, radius, hue = null, sat = 1.0)
+    {
+        try {
+            if (!Property.Possessed(o, "SelfLit")) Property.Add(o, "SelfLit");
+            Property.SetSimple(o, "SelfLit", brightness);
+            if (!Property.Possessed(o, "SelfLitRad")) Property.Add(o, "SelfLitRad");
+            Property.SetSimple(o, "SelfLitRad", radius.tofloat());
+            if (hue != null) {
+                if (!Property.Possessed(o, "LightColor")) Property.Add(o, "LightColor");
+                Property.Set(o, "LightColor", "hue", hue.tofloat());
+                Property.Set(o, "LightColor", "saturation", sat.tofloat());
+            }
+        } catch (e) { ::TPCommon.Quiet(e, __WHERE__); return false; }
+        return true;
+    }
+
+    // ---- A status icon in the HUD row ---------------------------------------------------------------
+    // One picture (intrface/<pic>.png) shown in the shared row while an effect lasts, following the
+    // HudIconDraw rules: its layer is made the first time it's shown (once per run), then kept and
+    // drawn every frame (invisibly while off); it's only given back by IconFree in OnEndScript.
+    //     icon = ::TPSlow.IconNew("TPfeather", "feather")     (in the mod's table)
+    //     effect starts / each tick:  IconShow(icon, ICON_ON); icon.alpha = IconAlphaFor(left, since, WARN)
+    //     effect ends:                IconOff(icon)
+    //     DrawTOverlay:               IconDraw(icon, ARCH, ICON_SIZE, ICON_Y)
+    //     OnEndScript:                IconFree(icon)
+    // The state table holds pic, what (its name in the log), bm, layer, made, on and alpha (0..255).
+    function IconNew(pic, what) { return { pic = pic, what = what, bm = -1, layer = -1, made = false, on = false, alpha = 0 }; }
+    // Shown from now on (made on the first call; one try per run). enabled false: never made.
+    // true if the icon has a layer.
+    function IconShow(ic, enabled = true)
+    {
+        ic.on = true;
+        if (ic.made || !enabled) return ic.layer >= 0;
+        ic.made = true;
+        try { ic.bm = DarkOverlay.GetBitmap(ic.pic, "intrface\\"); } catch (e) { ic.bm = -1; }
+        if (ic.bm < 0) { Log("ERROR: HUD " + ic.what + " picture " + ic.pic + " not found"); return false; }
+        try { ic.layer = DarkOverlay.CreateTOverlayItemFromBitmap(0, 0, 0, ic.bm, true); } catch (e) { ic.layer = -1; }
+        if (ic.layer < 0) {
+            Log("ERROR: couldn't make the HUD " + ic.what + " layer");
+            try { DarkOverlay.FlushBitmap(ic.bm); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+            ic.bm = -1;
+            return false;
+        }
+        Dbg("HUD " + ic.what + ": bitmap " + ic.bm + ", layer " + ic.layer);
+        return true;
+    }
+    // The effect is over: out of the row (the layer stays, drawn invisibly).
+    function IconOff(ic) { ic.on = false; ic.alpha = 0; }
+    // Every frame, from the mod's DrawTOverlay. id: its place in the row (the tool's ARCH).
+    function IconDraw(ic, id, size, up) { if (ic.layer >= 0) HudIconDraw(ic.layer, id, size, up, ic.alpha, ic.on); }
+    // Only in OnEndScript: destroying a layer during play can blank another mod's.
+    function IconFree(ic)
+    {
+        if (ic.layer >= 0) try { DarkOverlay.DestroyTOverlayItem(ic.layer); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+        if (ic.bm >= 0) try { DarkOverlay.FlushBitmap(ic.bm); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+        ic.layer = -1; ic.bm = -1; ic.made = false; ic.on = false; ic.alpha = 0;
+    }
+    // The icon's alpha (0..255) with left ms of the effect to go, since ms after it began: it fades
+    // in over 0.4 s, and over the last warn seconds it flickers, faster and fainter, until it's gone
+    // (hz: flicker rate at the start of the warning, rising by hzRise at the end).
+    function IconAlphaFor(left, since, warn, hz = 1.5, hzRise = 3.5)
+    {
+        local a = 215.0, w = warn * 1000.0;
+        if (since < 400) a *= since / 400.0;
+        if (w > 0 && left < w) {
+            local f = left / w, t = (w - left) / 1000.0;
+            local flick = 0.35 + 0.65 * (0.5 + 0.5 * cos(2 * PI * (hz + hzRise * (1.0 - f)) * t));
+            a *= sqrt(f < 0 ? 0.0 : f) * flick;
+        }
+        return a < 0 ? 0 : (a > 255 ? 255 : a.tointeger());
     }
 });
 
@@ -657,5 +915,18 @@ if (!("TPItemScriptVersion" in getroottable()) || ::TPItemScriptVersion < __SHAR
         function OnContained() { ::TPCommon.ContainedMsg(self, message()); }   // picked up: no longer a placed one
         function OnDestroy() { ::TPCommon.Forget(self); }                     // gone without being picked up
         function OnCombine() { try { ::TPCommon.Unplace(message().combiner); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); } }   // a found one added to this stack
+        // timer chains (see NewChain in ::TPCommon)
+        function NewChain(key) { return ::TPCommon.NewChain(this, key); }
+        function ChainOK(key, data) { return ::TPCommon.ChainOK(this, key, data); }
+        function StartChain(key, timer, delay) { return ::TPCommon.StartChain(this, key, timer, delay); }
     };
+}
+
+// Overlay layers outlive the scripts: loading a saved game or starting a mission starts the scripts
+// again but keeps the last run's layers, which nothing can reach any more (the engine allows only 64).
+// The first of our scripts to load in a run frees them, before any mod makes new ones (no mod makes
+// a layer while the scripts are still loading).
+if (!("TPOverlaysSwept" in getroottable())) {
+    ::TPOverlaysSwept <- true;
+    for (local h = 0; h < 64; h++) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
 }

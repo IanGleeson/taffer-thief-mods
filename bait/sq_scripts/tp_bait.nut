@@ -1,5 +1,5 @@
 // ============================================================================
-//  Meat Bait  v1.1.2
+//  Meat Bait  v1.1.3
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A haunch of venison gone high. Throw it: once it lies still, burricks,
@@ -19,7 +19,8 @@
 //  bait stays as an unseen point holding their "go back" spots. The bait
 //  lands without a sound (the game's flesh material, which no collision
 //  sound uses). One that can't get to it is let go after 15 seconds; a
-//  bait nothing comes to stops calling after 90 seconds.
+//  bait nothing comes to stops calling after 90 seconds. Picked up (or
+//  taken away) before it's eaten, the creatures it called are sent back too.
 //
 //  Co-op (Taffer's Co-op): a thrown bait reaches the other player's game (the
 //  co-op mod relays it). Only the host's game calls the creatures (they are
@@ -33,7 +34,7 @@
 
 ::TPBait <- {
 
-    VERSION = "1.1.2"
+    VERSION = "1.1.3"
     TAG     = "MeatBait"     // log prefix
     ENABLED = true       // false: this part is switched off (settings file)
 
@@ -96,21 +97,13 @@
     // ---- Archetype setup (the archetype itself is created by tp_bait.dml) --
     function EnsureArchetype()
     {
-        local a = Object.Named(ARCH);
+        // every load (SetupArch in tp_common.nut): model, shop entry, and thrown like a grenade (the
+        // engine throws Grenadz children), with the game's haunch's own physics sphere (sized to its
+        // model), silent where it lands
+        local a = SetupArch("TPBait", "DeerLeg", ["PhysAttr", "PhysDims"]);
         if (a == 0) return false;
-        Property.SetSimple(a, "ModelName", MODEL);
-        SetShopProps(a);                   // name, description (with its price) and price
-        // thrown like a grenade (the engine throws Grenadz children), with the game's haunch's own
-        // physics sphere (sized to its model), silent where it lands
-        local src = Object.Named("DeerLeg");
-        foreach (p in ["PhysAttr", "PhysDims"]) {
-            try { if (src != 0 && Property.Possessed(src, p)) Property.CopyFrom(a, p, src); }
-            catch (e) { Dbg("copy " + p + " failed: " + e); }
-        }
         Property.SetSimple(a, "Class Tags", "Material Flesh");
-        Property.SetSimple(a, "CombineType", "TPBait");
         Property.SetSimple(a, "CollisionType", 1);
-        DbgOnce("archetype", "archetype " + ARCH + " [" + a + "] configured");
         return true;
     }
 
@@ -132,17 +125,6 @@
         local p = Object.Position(bait), q = Object.Position(o);
         local dx = p.x - q.x, dy = p.y - q.y, dz = p.z - q.z;
         return dx * dx + dy * dy <= r * r && fabs(dz) <= 12.0;
-    }
-    // co-op: the other game's copy of a bait, the one lying nearest pos (0 if none within 6 ft)
-    function Nearest(pos)
-    {
-        local a = Object.Named(ARCH), best = 0, bd = 6.0;
-        if (a != 0) foreach (o in Objects(ARCH, 0.0)) {
-            if (!Object.Exists(o) || !Object.InheritsFrom(o, a) || Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, o)) continue;
-            local d = (Object.Position(o) - pos).Length();
-            if (d < bd) { bd = d; best = o; }
-        }
-        return best;
     }
     function Goto(o, bait)
     {
@@ -179,11 +161,16 @@ class TPBaitScript extends ::TPItemScript
     function OnBeginScript()
     {
         HearCollisions(true);
-        if (Get("btState", 0) > 0 && !InInventory()) Chain();   // a saved game: carry on
+        if (Get("btState", 0) > 0 && !InInventory()) StartChain("btGen", "TPBaitTick", ::TPBait.TICK);   // a saved game: carry on
     }
     function OnEndScript() { HearCollisions(false); }
     // gone by any other way (another script, the mission): the creatures it blinded get their sight back
-    function OnDestroy() { UnblindAll(); DropMarks(); base.OnDestroy(); }
+    // (and picked up into a stack you carry: that one is destroyed, not contained)
+    function OnDestroy()
+    {
+        try { SendHome(); } catch (e) { ::TPBait.Log("ERROR: " + e); }
+        UnblindAll(); DropMarks(); base.OnDestroy();
+    }
 
     // the eaters it has blinded (saved): "id;id;...". Their sight is held through the family's shared
     // SightHold, so two baits eaten by one creature give it back only when both are done.
@@ -227,6 +214,28 @@ class TPBaitScript extends ::TPItemScript
         if (IsDataSet("btHome")) ClearData("btHome");
     }
 
+    // Taken before it was eaten (picked up, or gone another way): the creatures it called are sent back
+    // to where they caught the smell (as Eaten does), else they walk on to where it lay. Their spots'
+    // markers go to the controller, which clears them away later (this bait may be gone by then).
+    function SendHome()
+    {
+        local T = ::TPBait, st = Get("btState", 0);
+        if (!T.HOME || (st != 2 && st != 3) || ::TPNet.Client()) return;   // (co-op: the host's game moves the creatures)
+        local here = IsDataSet("btPos") ? ::TPNet.Vec(::TPNet.Words(GetData("btPos")), 0) : Object.Position(self), marks = "";
+        foreach (id, h in Homes()) {
+            if (!Object.Exists(id) || !T.Awake(id) || T.Alert(id) >= 3) continue;
+            // it caught the smell about here anyway: it stays where it stands (the new order replaces "go to the bait")
+            local at = h[0], dx = at.x - here.x, dy = at.y - here.y;
+            if (dx * dx + dy * dy < T.HOME_MIN * T.HOME_MIN) at = Object.Position(id);
+            local mk = T.CreateAt("Marker", at);
+            T.Goto(id, mk);
+            marks += (marks == "" ? "" : " ") + mk;
+            T.Dbg("bait " + self + " taken: " + id + " walks back");
+        }
+        local p = T.player;
+        if (marks != "" && p != 0 && Object.Exists(p)) SendMessage(p, "TPBaitMarks", marks);
+    }
+
     // its script data and markers, before it goes
     function Forget()
     {
@@ -238,10 +247,10 @@ class TPBaitScript extends ::TPItemScript
     {
         if (Get("btState", 0) != 0 || InInventory() || ::TPBait.IsPlaced(self)) return;   // a find lying in the mission isn't thrown
         local other = message().collObj;
-        if (other != 0 && other == ::TPBait.player) return;   // leaving the thrower's hand
+        if (::TPBait.IsThrower(other)) return;   // leaving the thrower's hand (ours, or the partner's for their copy)
         SetData("btState", 1);
         SetData("btRest", 0);
-        Chain();
+        StartChain("btGen", "TPBaitTick", ::TPBait.TICK);
         ::TPBait.Dbg("bait " + self + " landed");
     }
 
@@ -251,6 +260,7 @@ class TPBaitScript extends ::TPItemScript
         base.OnContained();
         if (!InInventory()) return;
         if (IsDataSet("btPos")) Net("gone", GetData("btPos"));
+        try { SendHome(); } catch (e) { ::TPBait.Log("ERROR: " + e); }
         UnblindAll();
         DropMarks();
         foreach (k in ["btState", "btRest", "btEnd", "btQuit", "btPos", "btCall"]) if (IsDataSet(k)) ClearData(k);
@@ -266,23 +276,17 @@ class TPBaitScript extends ::TPItemScript
     // co-op: the other game's bait was eaten or picked up: this copy goes too
     function OnTPBaitRemove()
     {
+        try { SendHome(); } catch (e) { ::TPBait.Log("ERROR: " + e); }
         UnblindAll();
         ::TPBait.Dbg("co-op: bait " + self + " gone on the other game");
         Forget();
         Object.Destroy(self);
     }
 
-    function Chain()
-    {
-        local g = Get("btGen", 0) + 1;
-        SetData("btGen", g);
-        SetOneShotTimer("TPBaitTick", ::TPBait.TICK, g);
-    }
-
     function OnTimer()
     {
         local m = message();
-        if (m.name != "TPBaitTick" || m.data != Get("btGen", 0)) return;
+        if (m.name != "TPBaitTick" || !ChainOK("btGen", m.data)) return;
         local more = false;
         try { more = Tick(); } catch (e) { ::TPBait.Log("ERROR: " + e); }
         if (more) SetOneShotTimer("TPBaitTick", ::TPBait.TICK, m.data);
@@ -320,7 +324,7 @@ class TPBaitScript extends ::TPItemScript
             if (bchanged) SaveBlinded(blind);
             return After(now);
         }
-        foreach (o in T.Objects("AI", 5.0)) {
+        foreach (o in T.Objects("AI")) {
             if (!Object.Exists(o) || !T.IsEater(o) || !T.Awake(o) || (o in dropped)) continue;
             local sent = (o in eaters);
             if (!sent && (T.Alert(o) > T.MAX_ALERT || !T.Near(self, o, T.RADIUS))) continue;
@@ -395,9 +399,7 @@ class TPBaitScript extends ::TPItemScript
             // walked back to its spot after it was gone, towards whoever threw it)
             local dx = h[0].x - here.x, dy = h[0].y - here.y;
             if (dx * dx + dy * dy < T.HOME_MIN * T.HOME_MIN) h[0] = Object.Position(id);
-            local mk = Object.BeginCreate(Object.Named("Marker"));
-            Object.Teleport(mk, h[0], vector(0, 0, 0));
-            Object.EndCreate(mk);
+            local mk = T.CreateAt("Marker", h[0]);
             h[1] = mk;
             T.Goto(id, mk);
             T.Dbg("bait " + self + ": " + id + " walks back");
@@ -460,7 +462,34 @@ class TPBaitCtl extends SqRootScript
     function OnBeginScript() { ::TPCommon.MissionLine(); ::TPBait.player = self; }
     // co-op: a bait's news to the other player's game (TPBaitNet; SendEvent's repeats below)
     function OnTPBaitNetOut() { ::TPNet.SendEvent(this, "TPBaitNet", message().data); }
-    function OnTimer() { local m = message(); if (m.name == "TPBaitNet") ::TPNet.Send(m.name, m.data); }
+    // The spots creatures were sent back to from a bait taken before it was eaten ("marker marker ..."):
+    // removed HOME_MS later. Script data btMarks (saved): "marker:sim ms it goes;...".
+    function OnTPBaitMarks()
+    {
+        local s = IsDataSet("btMarks") ? GetData("btMarks") : "", until = Engine.SimTime() + ::TPBait.HOME_MS;
+        foreach (mk in ::TPNet.Words(message().data)) s += mk + ":" + until + ";";
+        SetData("btMarks", s);
+        ::TPCommon.StartChain(this, "btmGen", "TPBaitMarks", 5.0);
+    }
+    function OnTimer()
+    {
+        local m = message();
+        if (m.name == "TPBaitNet") { ::TPNet.Send(m.name, m.data); return; }
+        if (m.name != "TPBaitMarks" || !::TPCommon.ChainOK(this, "btmGen", m.data)) return;
+        local now = Engine.SimTime(), keep = "", ma = Object.Named("Marker");
+        try {
+            foreach (part in split(IsDataSet("btMarks") ? GetData("btMarks") : "", ";")) {
+                local w = split(part, ":");
+                if (w.len() != 2) continue;
+                local mk = w[0].tointeger();
+                if (now < w[1].tointeger()) { keep += part + ";"; continue; }
+                if (Object.Exists(mk) && ma != 0 && Object.InheritsFrom(mk, ma)) Object.Destroy(mk);
+            }
+        } catch (e) { ::TPBait.Log("ERROR: " + e); }
+        if (keep == "") { if (IsDataSet("btMarks")) ClearData("btMarks"); return; }
+        SetData("btMarks", keep);
+        SetOneShotTimer("TPBaitMarks", 5.0, m.data);
+    }
 }
 
 // On every avatar (tp_bait.dml puts it on the "Avatar" archetype): co-op, news of a bait on the other
@@ -473,21 +502,15 @@ class TPBaitNetRecv extends SqRootScript
         if (!::TPNet.Fresh("bait " + d)) return;
         local w = ::TPNet.Words(d);
         if (w.len() < 6) return;
-        local b = ::TPBait.Nearest(::TPNet.Vec(w, 1));
+        local b = ::TPNet.NearestCopy(::TPBait.ARCH, ::TPNet.Vec(w, 1), 6.0);
         ::TPBait.Dbg("co-op: bait " + w[0] + " on the other game; our copy " + b);
         if (b == 0) return;
         // gone: the host's copy is told (it may have creatures to give their sight back); on the client's
         // game a bait copy takes no messages once the co-op relay has it, so it's taken away here
         if (w[0] == "gone") {
             if (::TPNet.Host()) { SendMessage(b, "TPBaitRemove"); return; }
-            local px = "?";
-            try { px = Networking.IsProxy(b); } catch (e) { px = "? (" + e + ")"; }
-            try { Object.Destroy(b); } catch (e) { ::TPBait.Dbg("co-op: destroy failed: " + e); }
-            if (Object.Exists(b)) {                          // the game keeps it (a network copy): out of sight and reach
-                try { Property.SetSimple(b, "RenderType", 1); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
-                try { Property.Set(b, "FrobInfo", "World Action", 0); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
-            }
-            ::TPBait.Dbg("co-op: our copy " + b + " (proxy " + px + ") " + (Object.Exists(b) ? "kept by the game: hidden" : "removed"));
+            local gone = ::TPNet.RemoveCopy(b);              // (a network copy the game keeps: out of sight and reach)
+            ::TPBait.Dbg("co-op: our copy " + b + (gone ? " removed" : " kept by the game: hidden"));
         }
         else if (w[0] == "eat") try { Property.Set(b, "FrobInfo", "World Action", 0); } catch (e) { ::TPBait.Quiet(e, __WHERE__); }
     }

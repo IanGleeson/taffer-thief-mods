@@ -10,7 +10,8 @@ DML1
 CreateArch "FireParticleFX" "TP_TorchSmoke"
 CreateArch "FireParticleFX" "TP_TorchSparks"
 
-// Mist over water: placed by the script, a few dozen per mission.
+// Mist over water: placed by the script on a 10 ft grid over the water (14 ft in the Maw of
+// Chaos), from 2 emitters in Escape to about 300 in the Lost City and the Maw.
 CreateArch "SFX" "TP_WaterMist"
 
 // Controller on the player: applies the settings on every mission and saved-game load.

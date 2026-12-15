@@ -4,6 +4,8 @@ usage: python -I mods-src/tools/make_readmes.py
 """
 import json, os, re, sys, textwrap
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, SRC)
+import build  # noqa: E402  (mods-src/build.py: the mission names the scripts accept, retired packages)
 INSTALL = """INSTALLING
   1. Copy {pkg}.kpf into the game's "mods" folder, e.g.
      ...\\steamapps\\common\\Thief The Dark Project Remastered\\mods\\
@@ -1084,9 +1086,6 @@ WAYS_HEAD = """WAYS TO PLAY
     %USERPROFILE%\\Saved Games\\Nightdive Studios\\Thief Remastered\\
   (see SETTINGS)."""
 
-MISSION_NAMES = ["training", "bafford", "cragscleft", "bonehoard", "assassins", "guild", "sword",
-                 "haunted", "mage", "lost city", "caverns", "undercover", "return", "escape",
-                 "bedfellows", "maw"]       # as the scripts' TPConfig.Mission reads them
 TOOLS_SETTINGS = ('enabled', 'shopFrom', 'shopStack', 'price', 'priceScale', 'blackMarket')   # what tp_tools.json takes (tp_common.nut TOOLS_FILE_SETTINGS)
 
 
@@ -1112,7 +1111,7 @@ def tool_archs():
 
 
 def check_mission(where, v):
-    ok = (isinstance(v, int) and v > 0) or (isinstance(v, str) and any(m in v.lower() for m in MISSION_NAMES))
+    ok = (isinstance(v, int) and v > 0) or (isinstance(v, str) and build.mission_pos(v) > 0)   # as TPConfig.Mission reads it
     assert ok, where + ': ' + repr(v) + ' is not a mission'
 
 
@@ -1205,6 +1204,16 @@ def fill(part, body):
     return body
 
 
+def must_replace(text, old, new, count=-1):
+    """text (or each text of a list) with old replaced by new (the first count times); old must be
+    there, or the wording this change was written for has changed."""
+    if isinstance(text, list):
+        assert any(old in x for x in text), 'README text to replace not found: ' + old[:60]
+        return [x.replace(old, new, count) for x in text]
+    assert old in text, 'README text to replace not found: ' + old[:60]
+    return text.replace(old, new, count)
+
+
 def indent(text, n=2):
     return "\n".join((" " * n + l) if l.strip() else l for l in text.split("\n"))
 
@@ -1212,6 +1221,9 @@ def indent(text, n=2):
 for pkg in sorted(os.listdir(SRC)):
     info = modinfo(pkg)
     if info is None or pkg.startswith('_'):
+        continue
+    if not build.released(pkg):
+        print(pkg, 'skipped (retired: "release": false)')
         continue
     bundle = modinfo(pkg, 'bundle.json')
     if not bundle and pkg not in BODY:
@@ -1254,26 +1266,28 @@ for pkg in sorted(os.listdir(SRC)):
         tagtext = "[" + tag + "]"
     kpf = KPF_NAMES.get(pkg, pkg)
     install = INSTALL.format(pkg=kpf, title=title, upper=kpf.upper())
-    foot = FOOT.replace("lines from this mod start with [{tag}].", "lines from this mod start with " + tagtext + ".")
+    foot = must_replace(FOOT, "lines from this mod start with [{tag}].", "lines from this mod start with " + tagtext + ".")
     if pkg == 'tpeconomy':                    # its parts' "off" isn't "not sold" (Shop Goods off = the original goods)
-        parts = [x.replace("switches that part off (its items are no longer sold or offered). Or open\n"
-                           "  the .kpf with a zip tool and copy the whole file there to edit.",
-                           "switches that part off (Shop Goods off: the game's own goods are as in\n"
-                           "  the original game). Or open the .kpf with a zip tool and copy the\n"
-                           "  whole file there to edit.") for x in parts]
+        parts = must_replace(parts, "switches that part off (its items are no longer sold or offered). Or open\n"
+                                    "  the .kpf with a zip tool and copy the whole file there to edit.",
+                                    "switches that part off (Shop Goods off: the game's own goods are as in\n"
+                                    "  the original game). Or open the .kpf with a zip tool and copy the\n"
+                                    "  whole file there to edit.")
     if pkg == 'tpvisuals':                    # nothing added to the inventory: any time is fine
+        assert "\n\n  Best added" in install, 'README text to cut not found'
         install = install.split("\n\n  Best added")[0]
-        parts = [x.replace("switches that part off (its items are no longer sold or offered). Or open\n"
-                           "  the .kpf with a zip tool and copy the whole file there to edit. Changes\n"
-                           "  apply the next time a mission or saved game is loaded; mistakes are\n"
-                           "  reported in darkscript.log and skipped.",
-                           "switches that part off. Or open the .kpf with a zip tool and copy the\n"
-                           "  whole file there to edit. Changes apply the next time a mission or saved\n"
-                           "  game is loaded; mistakes are reported in darkscript.log and skipped.") for x in parts]
-        foot = foot.replace("campaign. Fan missions should work but haven't been tested.",
-                            "campaign. Fan missions are left as they are.")
+        parts = must_replace(parts, "switches that part off (its items are no longer sold or offered). Or open\n"
+                                    "  the .kpf with a zip tool and copy the whole file there to edit. Changes\n"
+                                    "  apply the next time a mission or saved game is loaded; mistakes are\n"
+                                    "  reported in darkscript.log and skipped.",
+                                    "switches that part off. Or open the .kpf with a zip tool and copy the\n"
+                                    "  whole file there to edit. Changes apply the next time a mission or saved\n"
+                                    "  game is loaded; mistakes are reported in darkscript.log and skipped.")
+        foot = must_replace(foot, "campaign. Fan missions should work but haven't been tested.",
+                                  "campaign. Fan missions are left as they are.")
     if pkg == 'routes':                       # replaces mission files: campaign only, above T1 Fixed
-        install = install.replace("then Apply.\n", "then Apply.\n  It has to be above T1 Fixed in the list of enabled mods.\n", 1)
+        install = must_replace(install, "then Apply.\n", "then Apply.\n  It has to be above T1 Fixed in the list of enabled mods.\n", 1)
+        assert "\n\n  Best added" in install, 'README text to cut not found'
         install = install.split("\n\n  Best added")[0]
         foot = ("For Thief: The Dark Project Remastered (Nightdive Studios), original\n"
                 "campaign. It changes only the campaign's own missions.\n"
