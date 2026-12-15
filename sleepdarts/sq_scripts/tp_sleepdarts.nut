@@ -165,20 +165,21 @@
     // ---- Co-op (Taffer's Co-op) ----------------------------------------------------------------
     // Guards think on the host's copy, and each copy flies its own twin of a shot, so the shooter's
     // own dart decides: on the host it acts at once; on the client it reports the guard it hit
-    // ("<dart> <time> <guard>"; guards from the saved game have the same number on both copies) and
+    // ("<dart> <time> <guard> <where it struck> <its facing>"; guards from the saved game have the same number on every copy) and
     // the host knocks him out, with the dart's twin (blamed on the shooter) as the source. Twins
     // never act on their own.
     // Only the host decides (its guard, its alert level: the shooter's copy of a guard can lag behind, so it once
-    // showed the dart glancing off while the host knocked him out). On alert, the host tells the shooter
-    // (TPDartGlance "<shooter's number> <dart> <guard> <time>") and the shooter's copy shows the glance.
+    // showed the dart glancing off while the host knocked him out). On alert the dart glances off on EVERY copy at
+    // the spot where it struck on the shooter's: the host drops it here and tells the others (TPDartGlance
+    // "<shooter's number> <dart> <guard> <time> <where> <facing>"); their own copies of the dart vanish in him.
     // The knockout's source is the shooter's stand-in (the co-op script's, blamed on their avatar), not the dart's
     // twin: a knockout strips its source's physics, and the twin, often still flying, stayed lying by the guard.
-    pending = {}            // co-op client: our dart -> { at, fac, t } where it struck, until the host answers
+    // Returns the dart dropping here (the caller, a script, sends it TPGlanceStart), or 0.
     function NetHit(d, from = 0)   // from: the shooter's avatar (the receiver's self)
     {
-        if (!::TPNet.Host()) return;
+        if (!::TPNet.Host()) return 0;
         local p = ::TPNet.Words(d);
-        if (p.len() < 3 || !::TPNet.Fresh("dart " + p[0] + " " + p[1])) return;
+        if (p.len() < 9 || !::TPNet.Fresh("dart " + p[0] + " " + p[1])) return 0;
         local hit = p[2].tointeger(), src = 0;
         if (from && ("TfcPeerOf" in getroottable())) {
             local P = null; try { P = ::TfcPeerOf(from); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
@@ -187,25 +188,22 @@
         if (src == 0 && ("TfcNet" in getroottable()) && ("koSrc" in ::TfcNet) && Object.Exists(::TfcNet.koSrc)) src = ::TfcNet.koSrc;
         if (src == 0) src = ::TPNet.Twin(p[0].tointeger(), 0, from);   // no stand-in yet: the twin
         Log("co-op: the other player's dart hit [" + hit + "]");
-        if (OnHit(src, hit) || !Object.Exists(hit) || !Property.Possessed(hit, "AI")) return;
-        local n = ::TPNet.Num(from);
-        if (n) ::TPNet.SendEvent(null, "TPDartGlance", n + " " + p[0] + " " + hit + " " + Engine.SimTime());
+        if (OnHit(src, hit) || !Object.Exists(hit) || !Property.Possessed(hit, "AI")) return 0;
+        local n = ::TPNet.Num(from), at = ::TPNet.Vec(p, 3), fac = ::TPNet.Vec(p, 6);
+        if (n) ::TPNet.SendEvent(null, "TPDartGlance", n + " " + p[0] + " " + hit + " " + Engine.SimTime() + " " + ::TPNet.VecText(at) + " " + ::TPNet.VecText(fac));
+        return GlanceAt(at, fac, hit);
     }
-    // client: the host says our dart glanced off that guard - show it where our dart struck. Returns the dropping
-    // dart (the caller, a script, sends it TPGlanceStart), or 0
+    // a client: the host says a dart glanced off that guard - it drops from where it struck, here too. Returns the
+    // dropping dart (the caller, a script, sends it TPGlanceStart), or 0
     function NetGlance(d)
     {
         local p = ::TPNet.Words(d), me = 0;
-        if (p.len() < 4 || !::TPNet.Fresh("glance " + p[1] + " " + p[3])) return 0;
-        try { me = Networking.MyPlayerNum(); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
-        if (p[0].tointeger() != me) return 0;   // another player's dart
-        local dart = p[1].tointeger(), g = p[2].tointeger();
-        if (!(dart in pending)) return 0;
-        local w = pending[dart];
-        delete pending[dart];
+        if (p.len() < 10 || !::TPNet.Fresh("glance " + p[0] + " " + p[1] + " " + p[3])) return 0;
+        local g = p[2].tointeger();
         if (!Object.Exists(g)) return 0;
-        Log("co-op: our dart glanced off [" + g + "] (on alert on the host's copy)");
-        return GlanceAt(w.at, w.fac, g);
+        try { me = Networking.MyPlayerNum(); } catch (e) { ::TPDarts.Quiet(e, __WHERE__); }
+        Log("co-op: " + (p[0].tointeger() == me ? "our" : "player " + p[0] + "'s") + " dart glanced off [" + g + "] (on alert on the host's copy)");
+        return GlanceAt(::TPNet.Vec(p, 4), ::TPNet.Vec(p, 7), g);
     }
 };
 
@@ -249,10 +247,9 @@ class TPSleepDartScript extends ::TPItemScript
         if (::TPNet.IsTwin(self)) return;       // co-op: the other player's dart; their own copy decides
         if (!::TPNet.Host()) {                  // co-op client: the host decides (knockout, or the glance it sends back)
             if (other > 0 && Object.Exists(other) && Property.Possessed(other, "AI")) {
-                local T = ::TPDarts, now = Engine.SimTime();
-                foreach (k, w in clone T.pending) if (now - w.t > 10000 || now < w.t) delete T.pending[k];
-                T.pending[self] <- { at = Object.Position(self), fac = Object.Facing(self), t = now };
-                try { ::TPNet.SendEvent(this, "TPDartHit", self + " " + now + " " + other); } catch (e) { ::TPDarts.Log("ERROR (co-op): " + e); }
+                local now = Engine.SimTime();
+                try { ::TPNet.SendEvent(this, "TPDartHit", self + " " + now + " " + other + " " + ::TPNet.VecText(Object.Position(self)) + " " + ::TPNet.VecText(Object.Facing(self))); }
+                catch (e) { ::TPDarts.Log("ERROR (co-op): " + e); }
             }
             return;
         }
@@ -283,7 +280,7 @@ class TPDartsCtl extends SqRootScript
 // player's messages arrive at their avatar here.
 class TPDartsNet extends SqRootScript
 {
-    function OnTPDartHit() { try { ::TPDarts.NetHit(message().data, self); } catch (e) { ::TPDarts.Log("ERROR (co-op dart): " + e); } }
+    function OnTPDartHit() { try { local o = ::TPDarts.NetHit(message().data, self); if (o) SendMessage(o, "TPGlanceStart"); } catch (e) { ::TPDarts.Log("ERROR (co-op dart): " + e); } }
     function OnTPDartGlance() { try { local o = ::TPDarts.NetGlance(message().data); if (o) SendMessage(o, "TPGlanceStart"); } catch (e) { ::TPDarts.Log("ERROR (co-op glance): " + e); } }
 }
 
