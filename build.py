@@ -111,6 +111,9 @@ SHARED = {
 
 INCLUDE = '//@include '
 DEFLATE_MIS = True     # rebuilt .mis files compress ~6:1; the game reads deflated kpf entries (tested before release)
+# Other files stored deflated in the kpf: these shrink (DDS textures ~40%, scripts ~70%); PNG and OGG are
+# compressed already and stay stored. Maps and Notes 125 -> ~62 MB (2026-12-16).
+DEFLATE_EXT = ('.dds', '.pcx', '.nut', '.dml', '.bin', '.str', '.txt', '.json', '.mtl')
 
 
 _versions = {}
@@ -456,7 +459,7 @@ def dist(names):
                     sys.exit(f'name clash in {pkg}: {rel} twice (names are case-insensitive in the game)')
                 seen[rel.lower()] = pkg
                 zi = zipfile.ZipInfo(rel, date_time=(2026, 12, 5, 0, 0, 0))
-                if rel.lower().endswith('.mis') and DEFLATE_MIS:
+                if (rel.lower().endswith('.mis') and DEFLATE_MIS) or rel.lower().endswith(DEFLATE_EXT):
                     zi.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(zi, content(ap))
         with zipfile.ZipFile(tmp) as z:
