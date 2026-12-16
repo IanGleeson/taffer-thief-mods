@@ -61,7 +61,7 @@ class Mission:
 
 class Panel:
     """World (x,y) -> page px inside rect (u0,v0,u1,v1); right = +y, down = +x (vanilla orientation).
-    rot=90 turns the plan a quarter (for tall areas in wide panels)."""
+    rot=90 turns the plan a quarter (for tall areas in wide panels), rot=270 a quarter the other way."""
     def __init__(self, polys, rect, pad=30, rot=0, world=None, trim=0):
         self.rect = rect; self.rot = rot
         xs = [v[0] for p in polys for v in p['verts']]; ys = [v[1] for p in polys for v in p['verts']]
@@ -78,6 +78,7 @@ class Panel:
     def T(self, v):
         x0, x1, y0, y1 = self.wb
         if self.rot == 0: return (self.ou + (v[1] - y0) * self.s, self.ov + (v[0] - x0) * self.s)
+        if self.rot == 270: return (self.ou + (v[0] - x0) * self.s, self.ov + (y1 - v[1]) * self.s)
         return (self.ou + (x1 - v[0]) * self.s, self.ov + (v[1] - y0) * self.s)
 
     def mask(self, polys, close=5, clip=True):

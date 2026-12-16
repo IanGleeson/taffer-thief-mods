@@ -1,3 +1,5 @@
+> SUPERSEDED 2026-12-16 by SECRETS_LIST.md (re-checked list) and v2_*.md (evidence). Several "NOT PLACED" claims here are wrong (mbscan_lib chunk bug).
+
 # Secrets & existing hints: Missions 1-4 (results_A)
 
 Main sources, cited by short name in the tables:

@@ -1,3 +1,5 @@
+> SUPERSEDED 2026-12-16 by SECRETS_LIST.md (re-checked list) and v2_*.md (evidence). Several "NOT PLACED" claims here are wrong (mbscan_lib chunk bug).
+
 # Secrets & hint audit: missions 10-13 (Undercover, Return to the Cathedral, Escape!, Strange Bedfellows)
 
 Sources used throughout:

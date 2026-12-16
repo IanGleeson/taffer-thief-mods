@@ -46,6 +46,9 @@ for side, xs in ((-1, x0 - 28), (1, x1 + 28)):
         b.core.stroke(pts, 3, G.BURNT, amp=0.2, seed=60 + k + side, closed=False)
 G.water_hatch(b.core, (lambda m: (cv2.rectangle(m, (x0 + 8, int(Y(-25)) + 8), (x1 - 8, int(Y(-48)) - 8), 255, -1), m)[1])(np.zeros((G.H, G.W), np.uint8)), spacing=20, amp=3, col=G.BURNT, width=2.2, seed=70)
 n.text(((x0 + x1) / 2, ybot + 60), 'WATER', 'brush', 48, INK)
+# 'you are here' on the elevation (herezones.py): each floor's box stands for that floor of the tower
+HERE_EXTRA = [dict(rect=(x0, int(Y(levels[i + 1])), x1, int(Y(levels[i]))), rooms=r'Water Tower', z=(levels[i] - 1, levels[i + 1] - 1))
+              for i in range(len(levels) - 1)]
 n.text((1990, 1120), 'flooded', 'hand', 38, BR, angle=-4)
 n.text((1990, 1160), 'at the bottom', 'hand', 38, BR, angle=-4)
 n.text((1705, 175), 'the one they left off', 'hand', 40, BR, angle=-2)

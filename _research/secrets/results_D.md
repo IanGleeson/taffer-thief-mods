@@ -1,3 +1,5 @@
+> SUPERSEDED 2026-12-16 by SECRETS_LIST.md (re-checked list) and v2_*.md (evidence). Several "NOT PLACED" claims here are wrong (mbscan_lib chunk bug).
+
 # Secrets audit, missions 14-17 (results_D)
 
 Main source: the Alex Fung / Michele Worley all-difficulty complete-loot walkthrough (the-spoiler.com, which now redirects to coregamers.com). Loot is given as (gold;gems;goods). thief.fandom.com returned HTTP 402 and could not be read. Hint evidence comes from the mission packets (notes.txt and the map PNGs) and from grepping the subtitles section of loc_english.txt.

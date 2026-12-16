@@ -1,4 +1,4 @@
-MAPS AND NOTES  1.2.8
+MAPS AND NOTES  1.3.0
 =====================
 
   Two kinds of help for the original missions, found in the levels or
@@ -22,10 +22,10 @@ MAP FRAGMENTS
       Lord Bafford's Manor        the cellars and the water under them
       Break from Cragscleft       the barracks and the officers' quarters
       Down in the Bonehoard       the burrick tunnels under the vaults
-      Assassins                   Ramirez's mansion from the inside
+      Assassins                   a grand house from the inside
       The Thieves' Guild          Reuben's and Donal's houses from the inside
       The Sword                   Constantine's mansion from the inside
-      The Haunted Cathedral       the cathedral and its grounds
+      The Haunted Cathedral       the houses round De Perrin Street
       The Mage Towers             the gardens, and the Water Tower
       The Lost City               the way down, and the library at the bottom
       Song of the Caverns         the caves on the way to Giry's
@@ -47,10 +47,9 @@ MAP FRAGMENTS
     The pages are traced from the missions' own floor plans, so they're
     accurate. They don't mark where the loot is.
 
-    Once you own the page, opening the map in an area it draws shows that
-    page with the part you're in lit up, as the mission's own maps do. Where
-    the fragment draws an area better than the mission's map (Ramirez's
-    rooms, the temple crypts), the fragment page is the one that opens.
+    Once you own the page, opening the map while you stand somewhere it draws
+    shows that page with the part you're in lit up, as the mission's own maps
+    do. Anywhere else, the mission's own map opens as usual.
 
   KNOWN LIMITATIONS
     - The scrap is placed when a mission starts; a saved game from before you
@@ -159,4 +158,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.2.8
+by Taffer - version 1.3.0

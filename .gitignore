@@ -18,3 +18,8 @@ treasurenotes/art_src/shots/
 treasurenotes/art_src/previews/
 treasurenotes/art_src/tools/out/
 mapfragments/art_src/out/
+# the fly-through screenshots behind the map pages' pictures, and the position logs that placed them
+# (shots/index.json + match_shots.py are kept; the drawings made from them are in shots/styled/)
+mapfragments/art_src/shots/m[0-9]*/
+mapfragments/art_src/shots/munplaced/
+mapfragments/art_src/shots/poslogs/

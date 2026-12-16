@@ -1,13 +1,20 @@
-"""'You are here' regions for the fragment pages (page 0 of each mission).
+"""'You are here' on the fragment pages (page 0 of each mission), by where Garrett stands.
 
-The map engine lights the region of the room object Garrett stands in (room property Automap =
-page, location; read live each time the map opens). Each room object mostly drawn on our page (ones
-vanilla leaves without a location, or vanilla ones we draw better: MIN_TAKEOVER) gets one region: P000RA.BIN (u16 l,t,r,b per region, 552x360 page space), P000Rnnn.dds (4x,
-the page crop, tinted like vanilla's lit regions inside the drawn area; opaque) and P000Rnnn.PCX, and
-the HERE table in tp_mapfragments.nut that the script applies once the fragment is owned.
+The map engine lights the region of the room object Garrett stands in (room property Automap = page,
+location; read live each time the map opens). Room objects are big (one can be a whole quarter), so
+instead of pointing whole rooms at the page, the page's drawing is cut into PIECES (room-sized parts,
+area-weighted k-means per panel, at most MAX_PIECES), and the script (tp_mapfragments.nut) looks up
+which piece Garrett's spot is in a few times a second: it points his room object at that piece, and
+gives every other room it touched back its vanilla Automap (off our drawing, the vanilla map shows).
 
-How it finds them: runs each m<N>_*.py page script with Panel.mask hooked (the m7 cathedral page
-has its own transforms, read after it runs), so it sees which floor polygons went where.
+Writes, per mission: P000RA.BIN (u16 l,t,r,b per piece, 552x360 page space), P000Rnnn.dds (4x, the
+page crop tinted like vanilla's lit regions inside the piece; opaque) and P000Rnnn.PCX, and the HERE
+table in tp_mapfragments.nut: the room objects (id, name, vanilla page, location) and the floor BOXES
+of each piece (x0 x1 y0 y1 zlo zhi piece room, whole feet; one box = a rectangle of floor of one room
+on one level, from the drawn floor polygons on a GRID ft grid).
+
+How it finds the drawing: runs each m<N>_*.py page script with Panel.mask hooked, so it sees which
+floor polygons went where.
 
 Run with the ComfyUI python (cv2):  python herezones.py [N ...]   (default: every mission)
 Writes out/here_<N>.png previews and out/here_sheet.png."""
@@ -24,9 +31,11 @@ W, H = G.W, G.H
 PKG = os.path.dirname(HERE)
 NUT = os.path.join(PKG, 'sq_scripts', 'tp_mapfragments.nut')
 MISSIONS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-MIN_DRAWN = 0.4      # an object the vanilla map leaves out gets a region if this share of its floor is drawn on the page
-MIN_TAKEOVER = 0.6   # an object vanilla does map moves to our page if this share is drawn (the fragment is the better map there)
-SMALL_PX = 90        # drawn area narrower/shorter than this (page px): joins the region around it
+MAX_PIECES = 16      # pieces (regions) per page
+PIECE_PX = 250 * 250  # page area (px) one piece aims at
+GRID = 2.0           # ft: the floor boxes' grid
+BAND = 8.0           # ft: a box holds floor within one band of this height
+MAX_BOXES = 1200     # more than this on the GRID grid: a coarser grid
 TINT = (0.72, 0.86, 1.18)   # vanilla lit regions: page colour times this (fitted on Bafford, Assassins, Undercover)
 
 
@@ -34,14 +43,15 @@ def area(vs):
     return abs(sum(vs[i][0] * vs[(i + 1) % len(vs)][1] - vs[(i + 1) % len(vs)][0] * vs[i][1] for i in range(len(vs)))) / 2
 
 
+EXTRA = {}           # n -> the page script's HERE_EXTRA: pieces for drawings that aren't traced plans
+
+
 def drawn_polys(n):
-    """[(transform id, poly, transform fn)] for every floor polygon the page script drew."""
+    """[(transform id, poly, transform fn)] for every floor polygon the page script drew. A page script may
+    also set HERE_EXTRA = [dict(rect=(l, t, r, b) page px, rooms=regex, z=(lo, hi))]: a drawing that is not
+    a traced plan (the Mage Towers' Water Tower elevation): each rect is a piece standing for those rooms'
+    floor between those heights (floor drawn on a plan already stays with the plan)."""
     rec = []
-    if n == 7:
-        g = runpy.run_path(os.path.join(HERE, 'm7_cathedral.py'), run_name='m7')
-        for p in g['main'] + g['gall']: rec.append(('main', p, g['T']))
-        for p in g['crypt']: rec.append(('crypt', p, g['TC']))
-        return rec
     orig = G.Panel.mask
     def hooked(self, polys, close=5, clip=True):
         ps = polys
@@ -53,68 +63,174 @@ def drawn_polys(n):
     G.Panel.mask = hooked
     try:
         script = glob.glob(os.path.join(HERE, 'm%d_*.py' % n))[0]
-        runpy.run_path(script, run_name='m%d' % n)
+        g = runpy.run_path(script, run_name='m%d' % n)
+        EXTRA[n] = g.get('HERE_EXTRA', [])
     finally:
         G.Panel.mask = orig
     return rec
 
 
-def regions(n):
-    """Regions for page 0: [{name, objs [(oid, name, vanilla (page, loc) or None, share)], mask, drawn}].
-    Objects vanilla groups under one location stay one region (its designers' areas); objects
-    vanilla leaves out are one region each; small ones (trigger rooms...) join the nearest region."""
+def pieces(n):
+    """[{name, mask, polys [(poly, T)]}] for page 0: the drawing cut into room-sized pieces."""
     cells, rooms, names, par, lookup = F.load(n)
-    total = {}
-    for p in F.floor_polys(n):
-        if p['room'] is not None and p['medium'] == 1:
-            total[p['room']] = total.get(p['room'], 0) + area(p['verts'])
-    per = {}            # oid -> {poly id: [poly, {tid: T}]}
+    seen = {}            # id(poly) -> [poly, {tid: T}]
     for tid, p, T in drawn_polys(n):
-        if p['room'] is None or p['medium'] != 1: continue
-        per.setdefault(p['room'], {}).setdefault(id(p), [p, {}])[1][tid] = T
-    groups, skipped = {}, []
-    for oid, ps in per.items():
-        drawn = sum(area(p['verts']) for p, _ in ps.values())
-        share = min(1.0, drawn / total[oid]) if total.get(oid) else 0
-        vanilla = lookup(oid)
-        if share < (MIN_TAKEOVER if vanilla else MIN_DRAWN):
-            skipped.append((oid, names.get(oid, '?'), round(share, 2), vanilla)); continue
-        g = groups.setdefault(('v',) + tuple(vanilla) if vanilla else ('o', oid), dict(objs=[], polys=[], drawn=0))
-        g['objs'].append((oid, names.get(oid, '?'), vanilla, round(share, 2), drawn))
-        g['polys'] += list(ps.values()); g['drawn'] += drawn
+        if p['room'] is None or p['medium'] not in (1, 2): continue      # 2: water (swimming)
+        seen.setdefault(id(p), [p, {}])[1][tid] = T
+    # a floor drawn in more than one panel (overlapping selections, e.g. the Sword's first floor by height
+    # and its second floor by room) goes to the panel whose floors are nearest its own height
+    zs = {}
+    for p, ts in seen.values():
+        for tid in ts: zs.setdefault(tid, []).append(p['z'])
+    zmed = {tid: float(np.median(v)) for tid, v in zs.items()}
+    panels = {}          # tid -> [(poly, T, cx, cy, area px)]
+    for p, ts in seen.values():
+        tid = min(ts, key=lambda t: abs(zmed[t] - p['z']))
+        T = ts[tid]
+        q = [T(v) for v in p['verts']]
+        panels.setdefault(tid, []).append((p, T, sum(u for u, v in q) / len(q), sum(v for u, v in q) / len(q), max(area(q), 1.0)))
+    tot = sum(sum(e[4] for e in ps) for ps in panels.values())
+    k = {t: max(1, int(round(sum(e[4] for e in ps) / PIECE_PX))) for t, ps in panels.items()}
+    while sum(k.values()) > MAX_PIECES:
+        t = max(k, key=lambda t: k[t]); k[t] -= 1
     out = []
-    for g in groups.values():
-        # the transform (panel) that holds most of the group: its picture is the lit one
-        by = {}
-        for p, ts in g['polys']:
-            for t in ts: by[t] = by.get(t, 0) + area(p['verts'])
-        tid = max(by, key=by.get)
-        m = np.zeros((H, W), np.uint8)
-        for p, ts in g['polys']:
-            if tid in ts: cv2.fillPoly(m, [np.array([ts[tid](v) for v in p['verts']], np.int32)], 255)
-        if not m.any(): continue
-        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-        g['objs'].sort(key=lambda o: -o[4])
-        out.append(dict(name=g['objs'][0][1], objs=[o[:4] for o in g['objs']], mask=m, drawn=g['drawn']))
-    def extent(r):
-        ys, xs = np.nonzero(r['mask']); return max(np.ptp(ys), np.ptp(xs))
-    big = [r for r in out if extent(r) >= SMALL_PX] or sorted(out, key=lambda r: -r['drawn'])[:1]
-    for r in out:
-        if r in big: continue
-        ys, xs = np.nonzero(r['mask']); cy, cx = ys.mean(), xs.mean()
-        def dist(b):
-            by_, bx = np.nonzero(b['mask']); return np.min((by_ - cy) ** 2 + (bx - cx) ** 2)
-        host = min(big, key=dist)
-        host['objs'] += r['objs']; host['mask'] = host['mask'] | r['mask']
-    big.sort(key=lambda r: (np.nonzero(r['mask'])[0].mean() // 300, np.nonzero(r['mask'])[1].mean()))
-    return big, skipped
+    for t, ps in panels.items():
+        P = np.array([[e[2], e[3]] for e in ps], np.float64); wts = np.array([e[4] for e in ps])
+        lab = kmeans(P, wts, k[t])
+        for j in range(k[t]):
+            mem = [ps[i] for i in range(len(ps)) if lab[i] == j]
+            if not mem: continue
+            m = np.zeros((H, W), np.uint8)
+            for p, T, _, _, _ in mem: cv2.fillPoly(m, [np.array([T(v) for v in p['verts']], np.int32)], 255)
+            m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+            cnt = {}
+            for p, T, _, _, a in mem: cnt[p['room']] = cnt.get(p['room'], 0) + a
+            out.append(dict(name=names.get(max(cnt, key=cnt.get), '?'), mask=m, polys=[(e[0], e[1]) for e in mem]))
+    out.sort(key=lambda r: (np.nonzero(r['mask'])[0].mean() // 300, np.nonzero(r['mask'])[1].mean()))
+    # (by their vertices: each Mission() builds its own copies of the level's floors)
+    key = lambda p: tuple(round(c, 2) for v in p['verts'] for c in v)
+    drawn = set(key(p) for p, ts in seen.values())
+    M = G.Mission(n)
+    for e in EXTRA.get(n, []):
+        ps = [p for p in M.select(rooms=e['rooms'], z=e['z'], medium=None) if key(p) not in drawn and p['room'] is not None]
+        if not ps: continue
+        l, t, r_, b_ = e['rect']
+        m = np.zeros((H, W), np.uint8); m[t:b_, l:r_] = 255
+        out.append(dict(name=names.get(ps[0]['room'], '?'), mask=m, polys=[(p, None) for p in ps]))
+    return out
+
+
+def kmeans(P, w, k, iters=40, seed=7):
+    """Area-weighted k-means on page points -> label per point (k-means++ start, fixed seed)."""
+    if k <= 1 or len(P) <= k: return np.zeros(len(P), int) if k <= 1 else np.arange(len(P))
+    rng = np.random.default_rng(seed)
+    C = [P[rng.choice(len(P), p=w / w.sum())]]
+    for _ in range(1, k):
+        d = np.min(((P[:, None, :] - np.array(C)[None]) ** 2).sum(-1), 1) * w
+        C.append(P[rng.choice(len(P), p=d / d.sum())])
+    C = np.array(C)
+    for _ in range(iters):
+        lab = np.argmin(((P[:, None, :] - C[None]) ** 2).sum(-1), 1)
+        nc = np.array([(P[lab == j] * w[lab == j, None]).sum(0) / w[lab == j].sum() if (lab == j).any() else C[j] for j in range(k)])
+        if np.allclose(nc, C): break
+        C = nc
+    return np.argmin(((P[:, None, :] - C[None]) ** 2).sum(-1), 1)
+
+
+def rooms_at(rooms, pts):
+    """Room object id at each point (N,3) -> array (0 = none); the first room whose planes hold it,
+    as floors.room_at does."""
+    out = np.zeros(len(pts), np.int64)
+    for r in rooms:
+        free = out == 0
+        if not free.any(): break
+        q = pts[free]
+        ok = np.ones(len(q), bool)
+        for nx, ny, nz, dd in r['planes']:
+            ok &= (q[:, 0] * nx + q[:, 1] * ny + q[:, 2] * nz + dd) <= 0.01
+            if not ok.any(): break
+        idx = np.nonzero(free)[0][ok]
+        out[idx] = r['oid']
+    return out
+
+
+def boxes(n, regs, grid=None):
+    """Floor boxes for the script: [(x0, x1, y0, y1, zlo, zhi, piece, room index)] in whole feet,
+    and the rooms [(oid, name, vanilla page, vanilla location)]. Every GRID cell of drawn floor gets
+    its own height (from its polygon's plane) and the room object that holds the spot 1.5 ft above
+    it (the room Garrett is in, standing there: one floor polygon can reach across two rooms, and
+    rooms are often one storey each). Boxes join cells of one piece, one room and one BAND of height.
+    A mission that needs more than MAX_BOXES on the GRID ft grid is done again on a coarser one (the
+    Maw's open caves)."""
+    if grid is None:
+        for gs in (GRID, GRID * 1.5, GRID * 2):
+            res = boxes(n, regs, gs)
+            if len(res[0]) <= MAX_BOXES: break
+        return res
+    GS = grid
+    cells, rooms, names, par, lookup = F.load(n)
+    room_ix, room_list, out = {}, [], []
+    allv = [v for r in regs for p, T in r['polys'] for v in p['verts']]
+    X0, Y0 = min(v[0] for v in allv) - 2, min(v[1] for v in allv) - 2
+    gw = int((max(v[1] for v in allv) - Y0) / GS) + 3; gh = int((max(v[0] for v in allv) - X0) / GS) + 3
+    ent = []             # (iy, ix, z, piece)
+    for k, r in enumerate(regs):
+        for p, T in r['polys']:
+            vs = np.array(p['verts'], np.float64)
+            m = np.zeros((gh, gw), np.uint8)
+            q = np.array([[(v[1] - Y0) / GS, (v[0] - X0) / GS] for v in vs])
+            cv2.fillPoly(m, [np.round(q).astype(np.int32)], 1)
+            if not m.any():
+                c = q.mean(0); m[int(c[1]), int(c[0])] = 1
+            iy, ix = np.nonzero(m)
+            # the polygon's plane: z at each cell centre (kept within the polygon's own heights)
+            nrm = np.cross(vs[1] - vs[0], vs[2] - vs[0])
+            cx, cy = X0 + (iy + 0.5) * GS, Y0 + (ix + 0.5) * GS
+            if abs(nrm[2]) > 1e-6:
+                z = vs[0][2] - (nrm[0] * (cx - vs[0][0]) + nrm[1] * (cy - vs[0][1])) / nrm[2]
+                z = np.clip(z, vs[:, 2].min(), vs[:, 2].max())
+            else:
+                z = np.full(len(iy), vs[:, 2].mean())
+            top = z if p['medium'] == 1 else np.maximum(z, p['ctop'])      # water: up to its surface
+            for a_, b_, c_, d_ in zip(iy, ix, z, top): ent.append((a_, b_, c_, d_, k))
+    ent = np.array(ent)
+    iy, ix, z, zt, pk = ent[:, 0].astype(int), ent[:, 1].astype(int), ent[:, 2], ent[:, 3], ent[:, 4].astype(int)
+    pts = np.stack([X0 + (iy + 0.5) * GS, Y0 + (ix + 0.5) * GS, z + 1.5], 1)
+    rid = rooms_at(rooms, pts)
+    band = np.floor(z / BAND).astype(int)
+    groups = {}
+    for i in range(len(ent)):
+        if rid[i] == 0: continue
+        groups.setdefault((pk[i], rid[i], band[i]), []).append(i)
+    for (k, oid, bd), idx in sorted(groups.items()):
+        idx = np.array(idx)
+        g = np.zeros((gh, gw), np.uint8); zl = np.full((gh, gw), 1e9); zh = np.full((gh, gw), -1e9)
+        g[iy[idx], ix[idx]] = 1
+        np.minimum.at(zl, (iy[idx], ix[idx]), z[idx]); np.maximum.at(zh, (iy[idx], ix[idx]), zt[idx])
+        if oid not in room_ix:
+            room_ix[oid] = len(room_list)
+            v = lookup(oid)
+            room_list.append((int(oid), names.get(oid, '?'), v[0] if v else -1, v[1] if v else -1))
+        used = np.zeros_like(g)
+        for y0, x0 in zip(*np.nonzero(g)):
+            if used[y0, x0]: continue
+            x1 = x0
+            while x1 + 1 < gw and g[y0, x1 + 1] and not used[y0, x1 + 1]: x1 += 1
+            y1 = y0
+            while y1 + 1 < gh and g[y1 + 1, x0:x1 + 1].all() and not used[y1 + 1, x0:x1 + 1].any(): y1 += 1
+            used[y0:y1 + 1, x0:x1 + 1] = 1
+            out.append((int(np.floor(X0 + y0 * GS)), int(np.ceil(X0 + (y1 + 1) * GS)),
+                        int(np.floor(Y0 + x0 * GS)), int(np.ceil(Y0 + (x1 + 1) * GS)),
+                        int(np.floor(zl[y0:y1 + 1, x0:x1 + 1].min())), int(np.ceil(zh[y0:y1 + 1, x0:x1 + 1].max())),
+                        int(k), room_ix[oid]))
+    return out, room_list
 
 
 def write(n, regs):
     """Region files into intrface/miss<N>/english (replacing the 1x1 dummy) + a preview."""
     d = os.path.join(PKG, 'intrface', 'miss%d' % n, 'english')
     for f in glob.glob(os.path.join(d, 'P000R*.*')): os.remove(f)
-    page = Image.open(os.path.join(HERE, 'pages', 'm7_frag_A.png' if n == 7 else 'm%d_frag.png' % n)).convert('RGB')
+    page = Image.open(os.path.join(HERE, 'pages', 'm%d_frag.png' % n)).convert('RGB')
     pa = np.asarray(page, np.float32)
     lit = np.clip(pa * np.array(TINT, np.float32), 0, 255).astype(np.uint8)
     rects = []
@@ -131,7 +247,9 @@ def write(n, regs):
         img = Image.fromarray((lit[t * 4:b * 4, l * 4:rr * 4] * k + pa[t * 4:b * 4, l * 4:rr * 4] * (1 - k)).astype(np.uint8))
         MF.dds_mipped(img, os.path.join(d, 'P000R%03d.dds' % i), 'DXT1')
         MF.pcx(img, os.path.join(d, 'P000R%03d.PCX' % i), size=(rr - l, b - t))
-        prev.paste(img, (l * 4, t * 4))
+        # preview: only the lit part (the game draws one region at a time; pasting whole rectangles
+        # would cover the pieces drawn before)
+        prev.paste(img, (l * 4, t * 4), Image.fromarray((k[..., 0] * 255).astype(np.uint8)))
         dr.rectangle((l * 4, t * 4, rr * 4, b * 4), outline=(200, 0, 0), width=4)
         dr.text((l * 4 + 10, t * 4 + 6), '%d %s' % (i, r['name']), fill=(200, 0, 0), font_size=40)
     open(os.path.join(d, 'P000RA.BIN'), 'wb').write(b''.join(struct.pack('<4H', *q) for q in rects))
@@ -141,37 +259,46 @@ def write(n, regs):
 
 
 def write_table(table):
+    """table: n -> (rooms, boxes). The boxes go in as one text per mission (parsed for the current
+    mission only)."""
     raw = open(NUT, encoding='utf-8', newline='').read()
     eol = '\r\n' if '\r\n' in raw else '\n'          # keep the file's own line endings
     src = raw.replace('\r\n', '\n')
     lines = []
     for n in sorted(table):
-        if not table[n]: continue
-        items = ', '.join('[%d, "%s", %d]' % e for e in table[n])
-        lines.append('        miss%d = [%s]' % (n, items))
+        rooms, bx = table[n]
+        if not rooms: continue
+        rs = ', '.join('[%d, "%s", %d, %d]' % e for e in rooms)
+        bs = ';'.join(' '.join(str(v) for v in b) for b in bx)
+        lines.append('        miss%d = { rooms = [%s],' % (n, rs))
+        lines.append('                  boxes = "%s" }' % bs)
     a, b = src.index('//@@HERE\n') + len('//@@HERE\n'), src.index('        //@@END HERE')
     src = src[:a] + '\n'.join(lines) + ('\n' if lines else '') + src[b:]
     open(NUT, 'w', encoding='utf-8', newline='').write(src.replace('\n', eol))
 
 
+def read_table():
+    src = open(NUT, encoding='utf-8').read()
+    src = src[src.index('//@@HERE'):src.index('//@@END HERE')]
+    table = {}
+    for m in re.finditer(r'miss(\d+) = \{ rooms = \[(.*?)\],\s*boxes = "([^"]*)" \}', src, re.S):
+        rooms = [(int(a), b, int(c), int(d)) for a, b, c, d in re.findall(r'\[(\d+), "([^"]*)", (-?\d+), (-?\d+)\]', m.group(2))]
+        bx = [tuple(int(v) for v in t.split()) for t in m.group(3).split(';') if t]
+        table[int(m.group(1))] = (rooms, bx)
+    return table
+
+
 if __name__ == '__main__':
     todo = [int(a) for a in sys.argv[1:]] or MISSIONS
-    old = open(NUT, encoding='utf-8').read()
-    table = {}
-    for m in re.finditer(r'miss(\d+) = \[(.*)\]', old[old.index('//@@HERE'):old.index('//@@END HERE')]):
-        table[int(m.group(1))] = [(int(a), b, int(c)) for a, b, c in re.findall(r'\[(\d+), "([^"]*)", (\d+)\]', m.group(2))]
+    table = read_table()
     report = {}
     for n in todo:
-        regs, skipped = regions(n)
-        table[n] = []
-        if regs:
-            rects = write(n, regs)
-            for i, r in enumerate(regs):
-                for o in r['objs']: table[n].append((o[0], o[1], i))
-        report[n] = dict(regions=[dict(loc=i, name=r['name'], objs=r['objs']) for i, r in enumerate(regs)],
-                         skipped=skipped)
-        print('miss%d: %d regions | skipped %s' % (n, len(regs), skipped), flush=True)
-        for i, r in enumerate(regs): print('   %d %s' % (i, [(o[1], o[2], o[3]) for o in r['objs']]), flush=True)
+        regs = pieces(n)
+        bx, rooms = boxes(n, regs) if regs else ([], [])
+        if regs: write(n, regs)
+        table[n] = (rooms, bx)
+        report[n] = dict(pieces=[r['name'] for r in regs], rooms=len(rooms), boxes=len(bx))
+        print('miss%d: %d pieces, %d rooms, %d boxes' % (n, len(regs), len(rooms), len(bx)), flush=True)
     write_table(table)
     json.dump(report, open(os.path.join(HERE, 'out', 'here_report.json'), 'w'), indent=1, default=str)
     shots = sorted(glob.glob(os.path.join(HERE, 'out', 'here_*.png')), key=lambda f: int(re.findall(r'here_(\d+)', f)[0]) if re.findall(r'here_(\d+)', f) else 99)

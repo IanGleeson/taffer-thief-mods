@@ -1,0 +1,12 @@
+Fonts added 2026-12-16 for the map-page styles (used only to draw text into the page pictures at
+build time; not shipped in the mod packages). From github.com/google/fonts:
+  ArchitectsDaughter-Regular.ttf  Architects Daughter  SIL Open Font License 1.1 (ofl/architectsdaughter)
+  ReenieBeanie.ttf                Reenie Beanie        SIL OFL 1.1 (ofl/reeniebeanie)
+  Zeyada.ttf                      Zeyada               SIL OFL 1.1 (ofl/zeyada)
+  GochiHand-Regular.ttf           Gochi Hand           SIL OFL 1.1 (ofl/gochihand)
+  UnifrakturMaguntia-Book.ttf     UnifrakturMaguntia   SIL OFL 1.1 (ofl/unifrakturmaguntia)
+  NothingYouCouldDo.ttf           Nothing You Could Do SIL OFL 1.1 (ofl/nothingyoucoulddo)
+  IMFeENrm28P.ttf                 IM Fell English      SIL OFL 1.1 (ofl/imfellenglish)
+  HomemadeApple-Regular.ttf       Homemade Apple       Apache License 2.0 (apache/homemadeapple)
+  RockSalt-Regular.ttf            Rock Salt            Apache License 2.0 (apache/rocksalt)
+Licence texts: https://openfontlicense.org and https://www.apache.org/licenses/LICENSE-2.0

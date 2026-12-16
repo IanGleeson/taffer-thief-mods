@@ -1,6 +1,6 @@
 {
 	"title": "Map Fragments",
 	"author": "Taffer",
-	"version": "1.1.2",
-	"description": "The maps you get before a job leave whole areas out. This adds one hand-drawn map page per mission for such an area (Ramirez's mansion from the inside, the temple crypts, the cathedral and others), drawn in the style of that mission's own map with notes in the margins. Buy the fragment from your fence before the mission, or find the scrap of map in the level."
+	"version": "1.2.0",
+	"description": "The maps you get before a job leave whole areas out. This adds one hand-drawn map page per mission for such an area (the temple crypts, the houses round De Perrin Street, the Water Tower and others), drawn in the style of that mission's own map with notes in the margins. Buy the fragment from your fence before the mission, or find the scrap of map in the level."
 }

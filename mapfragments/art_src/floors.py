@@ -38,6 +38,7 @@ def floor_polys(n, zmin=-1e9, zmax=1e9):
     cells, rooms, names, par, lookup = load(n)
     out = []
     for c in cells:
+        ctop = max(v[2] for pp in c['polys'] for v in pp['verts'])
         for p in c['polys']:
             if p['portal'] or not p['plane'] or p['plane'][2] < 0.7: continue
             vs = p['verts']
@@ -46,7 +47,7 @@ def floor_polys(n, zmin=-1e9, zmax=1e9):
             cen = (sum(v[0] for v in vs) / len(vs), sum(v[1] for v in vs) / len(vs), z + 1.0)
             r = room_at(rooms, cen)
             m = lookup(r['oid']) if r else None
-            out.append(dict(verts=vs, z=z, medium=c['medium'], room=r['oid'] if r else None, automap=m, sky=c['sky'], out=c['out']))
+            out.append(dict(verts=vs, z=z, medium=c['medium'], room=r['oid'] if r else None, automap=m, sky=c['sky'], out=c['out'], ctop=ctop))
     return out
 
 

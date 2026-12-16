@@ -1,3 +1,5 @@
+> SUPERSEDED 2026-12-16 by SECRETS_LIST.md (re-checked list) and v2_*.md (evidence). Several "NOT PLACED" claims here are wrong (mbscan_lib chunk bug).
+
 # Secrets & hints — missions 5, 6, 7, 9 (results_B)
 
 Main source: Alex Fung's all-difficulty complete-loot walkthrough. The old the-spoiler.com/thief.3/thiefNN.htm links now 301-redirect to coregamers.com. Loot values are given as (gold;gem;goods).

@@ -7,6 +7,12 @@ import io, os, struct
 from PIL import Image
 
 
+def dds_plain(img, path, fmt='DXT1'):
+    """One level, no mipmaps: for pictures the game never draws smaller than they are (book pages:
+    1280x960 shown at 960x720 or more). DXT1 when there is no transparency (half of DXT5)."""
+    img.convert('RGB' if fmt == 'DXT1' else 'RGBA').save(path, 'DDS', pixel_format=fmt)
+
+
 def dds_mipped(img, path, fmt='DXT5'):
     img = img.convert('RGBA')
     levels = []

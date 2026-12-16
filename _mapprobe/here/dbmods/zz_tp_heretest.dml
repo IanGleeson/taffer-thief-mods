@@ -1,0 +1,15 @@
+DML1
+
+// DEV ONLY: 'you are here' + map page + dart look check (never packaged)
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_HereTestMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPHereTest"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_HereTestMP"

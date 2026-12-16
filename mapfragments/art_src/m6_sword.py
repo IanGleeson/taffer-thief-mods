@@ -4,9 +4,9 @@ import frag as G
 import inkmap as K, cv2
 
 M = G.Mission(6)
-f1 = M.select(z=(-90, -50), outdoor=False, bbox=(29, 320, -112, 160), exclude=r'LittleBig')
+f1 = M.select(z=(-90, -60), outdoor=False, bbox=(29, 320, -112, 160), exclude=r'LittleBig')   # (to -50 took in the whole 2nd floor)
 f2 = M.select(rooms=r'SecondFloor|TrapRoom')
-f3 = M.select(rooms=r'ThirdFloor|SwordRoom|HallsNearAlcove|TunnelNearConv|AlcoveDoor')
+f3 = M.select(rooms=r'ThirdFloor|SwordRoom|HallsNearAlcove|TunnelNearConv|AlcoveDoor', z=(-60, 40))   # ('ThirdFloor' also reaches down to -170)
 print(len(f1), len(f2), len(f3))
 P1 = G.Panel(f1, (90, 230, 1080, 1340), pad=40, trim=1)
 P2 = G.Panel(f2, (1110, 200, 2110, 760), pad=40, trim=1.5)

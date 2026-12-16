@@ -32,7 +32,7 @@ lab(P, 74, 21, 'MESS', 38)
 lab(P, 21, 42, 'CHAPEL', 36, dy=-46)
 lab(P, 20, 62, 'SHRINE', 36, dy=48)
 lab(P, 50, 105, 'QUARRY', 46)
-u, v = lab(P, 125, 45, 'WAY OUT?', 38, dx=170, dy=20)
+u, v = lab(P, 125, 45, 'DEAD END', 38, dx=170, dy=20)
 lab(P, -7, -12, 'FROM THE PRISON', 34, dy=-60)
 # banners in the officers' rooms
 bq = PQ.T((81, 95))
