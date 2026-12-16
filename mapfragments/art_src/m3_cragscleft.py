@@ -1,46 +1,98 @@
-"""Fragment: Cragscleft barracks & officers' quarters (miss3), burnt style (paper: Bafford page 2, flipped)."""
-import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import frag as G
-import inkmap as K, cv2
-
+"""Cragscleft's barracks by a former prisoner, a burnt stick on a scrap of wrapping paper. Crude
+misspelt capitals, a tally of days, a scratched X for the banner, crude UP arrows for stairs.
+Third pass (2026-12-16): the places named on their floors; what he saw drawn crude where it is (bunks,
+the mess table, the hammer on the shrine, the officers' banners); the old chapel down in the mine drawn
+on a second, paler scrap and stuck on with a smear of tallow, his black thumb on its corner. The upper
+officers' room he never saw stays a smudge.
+Fourth pass (2026-12-16): the scrap's chapel cut down to the basin and the hammer banner in his burnt-stick hand;
+the lightning posts down the mine scratched onto the paper (shot 49)."""
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
+import kit as S, frag as G, helpers_a as A, shotart as SA
+import cv2, numpy as np
+# his hand, for the AI redraws of the shots (fourth pass: things cut out by their own outline)
+HAND = ("a crude drawing done with a burnt stick by a prisoner who cannot draw: thick smudgy black charcoal lines, "
+        "lumpy wobbly shapes, wrong perspective, a few heavy smeared strokes for the dark parts, black only, nothing neat")
 M = G.Mission(3)
 low = M.select(rooms=r'Upper', z=(-22, 6.5))
 low_w = M.select(rooms=r'Upper', z=(-22, 6.5), medium=2)
 hi = M.select(rooms=r'Quarters|^Upper <', z=(7, 22))
-P = G.Panel(low + low_w, (150, 200, 1500, 1330), pad=50)
-PQ = G.Panel(hi, (1560, 260, 2090, 900), pad=40)
-
-paper = G.vanilla_paper(2, 2, bh_thresh=18, grow=31, border=34, kernel=71, flip=True)
-b = G.Burnt()
+P = G.Panel(low + low_w, (170, 250, 1440, 1300), pad=40)
+PQ = G.Panel(hi, (1620, 300, 2080, 800), pad=40)
+C = S.CHAR
+pen = S.Pen('charcoal')
 mw = P.mask(low_w, close=3)
-b.plan(cv2.bitwise_or(P.mask(low), mw), wall_px=int(2.4 * P.s), width=6, seed=3)
-G.water_hatch(b.core, mw, spacing=22, amp=3, col=G.BURNT, width=2.4, seed=5)
-b.plan(PQ.mask(hi), wall_px=int(2.4 * PQ.s), width=6, seed=7)
+mlow = cv2.bitwise_or(P.mask(low), mw)
+pen.walls(mlow, seed=3, eps=2.5)
+pen.water(mw, seed=5)
+mq = PQ.mask(hi)
+pen.walls(mq, seed=7, eps=2.5)
+lay = S.Layout(pen, plan=cv2.bitwise_or(mlow, mq)); J = 1.3
+for Pn, ps in ((P, low), (PQ, hi)):
+    S.levels(pen, Pn, 3, ps, M, 1, C, 'rocksalt', 26, lay=lay, up_word='UP', ladder_word='LADER', lift_word='LIFT', max_labels=3)
+ymid = np.median([PQ.T(v)[1] for p in hi for v in p['verts']])
+up = [p for p in hi if np.mean([PQ.T(v)[1] for v in p['verts']]) < ymid]
+unk = PQ.mask(up) if up else None
 
-n = b.notes
-INK, RED, BR = G.TEXT, K.RED, K.BROWN
-n.text((560, 105), 'BARRACKS + QUARTERS', 'brush', 62, INK, angle=-1)
-n.stroke([(250, 150), (870, 144)], 5, INK, amp=1, seed=3, closed=False)
-n.text((1825, 215), "OFFICERS' QUARTERS", 'brush', 44, INK, angle=1)
-n.text((1825, 275), '(upstairs)', 'hand', 40, BR, angle=1)
-
-def lab(Pn, x, y, s, size=40, col=INK, angle=0, dx=0, dy=0, font='brush'):
-    u, v = Pn.T((x, y)); n.text((u + dx, v + dy), s, font, size, col, angle=angle); return u + dx, v + dy
-
-lab(P, 57, -10, 'BARRACKS', dy=-50)
-lab(P, 74, 21, 'MESS', 38)
-lab(P, 21, 42, 'CHAPEL', 36, dy=-46)
-lab(P, 20, 62, 'SHRINE', 36, dy=48)
-lab(P, 50, 105, 'QUARRY', 46)
-u, v = lab(P, 125, 45, 'DEAD END', 38, dx=170, dy=20)
-lab(P, -7, -12, 'FROM THE PRISON', 34, dy=-60)
-# banners in the officers' rooms
+# what he saw, drawn crude where it is
+def mark(kind, Pn, world, size, seed, w=5):
+    t = Pn.T(world); A.draw(pen, kind, t, size, C, seed=seed, width=w)
+    lay.block((t[0] - size * 1.15, t[1] - size * 1.15, t[0] + size * 1.15, t[1] + size * 1.15)); return t
+for i, w in enumerate([(43, -10), (61, -10)]): mark('bunk', P, w, 22, 10 + i)
+mark('table', P, (76, 14), 30, 14)
+alt = mark('hammer', P, (21, 65), 22, 15)
 bq = PQ.T((81, 95))
-n.circle(bq, 44, RED, 5, seed=11); n.text(bq, '?', 'brush', 52, RED)
-n.text((1825, 1040), "big Hammer banners", 'hand', 42, BR, angle=-2)
-n.text((1825, 1090), "- and a draught", 'hand', 42, BR, angle=-2)
-n.text((1825, 1140), "behind one of them?", 'hand', 42, BR, angle=-2)
-n.arrow((1700, 1000), (bq[0] - 20, bq[1] + 40), BR, 4, seed=12, bend=0.25)
-n.text((760, 1318), 'the guards eat and sleep here. go at night.', 'hand', 38, BR, angle=-1)
-G.save(b.compose(paper), 'm3_frag')
-print('ok', P.s, PQ.s)
+for i, w in enumerate([(57, 95), (81, 95)]):
+    t = PQ.T(w); t = (t[0], t[1] + (34 if i == 0 else -40)); A.draw(pen, 'banner', t, 34, C, seed=20 + i, width=5)
+    lay.block((t[0] - 34, t[1] - 34, t[0] + 34, t[1] + 34))
+
+# the old chapel down the mine, drawn on another scrap and stuck on
+SW, SH = 360, 240
+SX, SY = 1465, 600
+lay.block((SX - SW / 2 - 30, SY - SH / 2 - 20, SX + SW / 2 + 30, SY + SH / 2 + 110))
+
+# his words
+def lab(t, s, size=30, seed=0, **kw):
+    return A.label(lay, pen, t, s, 'rocksalt', size, C, jitter=J, seed=seed, lead_w=4, reach=220, shrink=(1.0, 0.8, 0.66), **kw)
+lay.place((700, 160), 'WERE THE GARDS SLEEP', 'rocksalt', 50, C, jitter=J, seed=1, search=30)
+lay.place((1850, 210), 'OFISERS', 'rocksalt', 38, C, jitter=J, seed=2, search=30)
+lay.place((1850, 262), 'UP STAIRS', 'rocksalt', 28, C, jitter=J, seed=3, search=30)
+lab((1040, 488), 'QUARY', 32, seed=8)
+def say(at, s, size, target=None, seed=0, angle=0):
+    x, y, w, h = lay.place(at, s, 'rocksalt', size, C, jitter=0 if angle else J, seed=seed, search=0, angle=angle)
+    if target:
+        ex = min(max(target[0], x - w / 2 - 6), x + w / 2 + 6); ey = min(max(target[1], y - h / 2 - 4), y + h / 2 + 4)
+        pen.n.stroke([(ex, ey), target], 4, C, amp=0.5, seed=seed, closed=False)
+say((245, 760), 'BUNKS', 26, (362, 760), 4)
+say((800, 830), 'MESS', 30, (650, 835), 5)
+say((890, 640), 'CHAPEL', 26, (836, 578), 6)
+lab((alt[0], alt[1] - 26), 'GOLD HAMER', 24, seed=7)
+say((300, 470), 'FROM THE CELLS', 22, None, 10, angle=90)
+lab((726, 1236), 'DEAD END', 26, seed=12)
+lay.block((1600, 1140, 2140, 1230))     # the tally, drawn below
+# the lightning posts down the mine, scratched straight onto the paper
+coils = SA.cut_image(SA.cut_drawing(49, 'coils_prisoner', 'two ringed posts with a spark between', HAND), C, width=300, sides={'b': 0.25}, seed=49, shake=3.2)
+CX, CY = 1370, 1035
+A.put(pen, coils, (CX, CY), angle=-2)
+lay.block((CX - coils.width / 2, CY - coils.height / 2, CX + coils.width / 2, CY + coils.height / 2))
+lay.place_lines((CX, CY + coils.height / 2 + 50), ['LITENING POSTS IN THE MINE', 'DONT GO BETWEN'], 'rocksalt', 22, C, jitter=J, seed=19, search=40)
+S.tally(pen, (1640, 1180), 23, seed=17)
+lay.block((1620, 1150, 2120, 1220))
+lay.place((990, 892), 'GARDS EAT AT NITE  GO THEN', 'rocksalt', 26, C, jitter=J, seed=18, search=30)
+
+paper = S.wrapping(seed=6)
+img = S.finish(pen, paper, [(unk, 'smudge', 5)] if unk is not None else [])
+
+# the scrap: paler paper, the chapel in charcoal, his caption under it
+sheet, m0 = A.scrap_sheet((SW, SH + 96), (196, 186, 164), seed=31)
+art = SA.cut_image(SA.cut_drawing(48, 'font_prisoner', 'stone basin and the hammer banner', HAND), C, height=SH - 24, sides={'b': 0.18}, seed=48, shake=2.4)
+sheet.alpha_composite(art, (int(m0 + SW / 2 - art.width / 2), m0 + 10))
+tmp = S.Pen('charcoal'); tmp.n = __import__('inkmap').Canvas(sheet.width, sheet.height)
+S.hand_text(tmp, (sheet.width / 2, m0 + SH + 22), 'OLD CHAPEL', 'rocksalt', 20, C, J, 41)
+S.hand_text(tmp, (sheet.width / 2, m0 + SH + 64), 'IN THE MINE', 'rocksalt', 20, C, J, 42)
+sheet.alpha_composite(tmp.n.layer.resize(sheet.size, __import__('PIL').Image.LANCZOS))
+img = A.glue(img, sheet, (SX, SY + 30), angle=-4, shadow=(6, 8), dark=0.35, blur=5)
+img = A.stain(img, (SX - SW / 2 + 26, SY - SH / 2 + 30), 34, seed=9, alpha=0.4)    # the tallow that holds it
+img = A.stain(img, (SX + SW / 2 - 20, SY - SH / 2 + 40), 26, seed=4, alpha=0.35)
+img = A.thumb(img, (SX + SW / 2 - 50, SY + SH / 2 + 30), col=(0.12, 0.11, 0.1), alpha=0.45, seed=7, size=32, angle=40)
+img.save(os.path.join(S.ART, 'out', 'm3_frag.png')); print('ok')

@@ -4,14 +4,14 @@ Extra map pages and notes for the original missions: help with finding your way,
 
 [h2]What's in it[/h2]
 [b]Map Fragments[/b]
-The maps you get before a job often leave whole areas out: "INSIDE ?", "LOCATION UNKNOWN", or a basement drawn as an empty box. Map Fragments adds a page to every mission's map for such an area, drawn in the style of that mission's own map, with notes and warnings in the margins. Examples: the crypts under the Hammer temple, the houses round De Perrin Street in the Old Quarter, the Water Tower in the Mage Towers.
+The maps you get before a job often leave whole areas out: "INSIDE ?", "LOCATION UNKNOWN", or a basement drawn as an empty box. Map Fragments adds a page to every mission's map for such an area, drawn by someone who was there (a novice, a kitchen girl, a prisoner, a grave robber, a scholar, a surveyor) on their own paper and in their own hand, with notes, sketches and warnings in the margins. Examples: the crypts under the Hammer temple, the houses round De Perrin Street in the Old Quarter, the Water Tower in the Mage Towers.
 [list]
 [*]Buy the fragment in the shop before the mission, or find the scrap of map somewhere in the level.
 [*]The page is added to your map as soon as you have it, and the scrap stays in your inventory with a note on it.
 [*]The pages are traced from the levels' own floor plans, so they're accurate. They don't mark loot.
 [/list]
 [b]Treasure Notes[/b]
-Guards' complaints, servants' letters, a grave robber's notebook, fences' tips: 33 notes, each pointing at a hidden treasure or a secret way in one of the missions. They're drawn on the game's own papers, and most carry a small picture of the spot or a hand-drawn plan of the room, made from the levels themselves. Some say plainly where to look; others only hint.
+Guards' complaints, servants' letters, a grave robber's notebook, fences' tips: 34 notes, each pointing at a hidden treasure or a secret way in one of the missions. Each is written on its writer's own paper, and most carry a small picture of the spot or a hand-drawn plan of the room, made from the levels themselves. Some say plainly where to look; others only hint.
 [list]
 [*]About two thirds lie in the missions, on tables, at dead men's camps or pinned to walls, usually before you reach the place they describe.
 [*]The rest are sold in the shop before the mission, for 25 to 60 gold.

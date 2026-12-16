@@ -512,22 +512,23 @@ FOR MOD AUTHORS
   Other mods can add their own entries. The registry notes at the end of
   sq_scripts/tp_weaponwheel.nut explain how."""),
 'treasurenotes': ("TreasureNotes", """WHAT IT DOES
-  Adds 33 notes that point at hidden loot and secret ways in the campaign:
+  Adds 34 notes that point at hidden loot and secret ways in the campaign:
   guards' complaints, servants' letters, a grave robber's notebook, fences'
-  tips. Each is drawn on one of the game's own papers. Most also carry a
-  small picture of the spot or a hand-drawn plan of the room. The pictures
-  were made from the levels themselves, so they show the real place. Some
-  notes say plainly where to look; others only hint.
+  tips. Each is written on its writer's own paper, in pencil, charcoal or
+  ink: wrapping paper, a ledger page, the back of a handbill, a scrap from
+  a cell. Most also carry a small drawing of the spot or a hand-drawn plan
+  of the room, made from the levels themselves, so they show the real
+  place. Some notes say plainly where to look; others only hint.
 
   - About two thirds of the notes are in the missions, on tables, beside
     dead men's camps or pinned to walls. You usually find one before you
     reach the place it describes. They come as folded letters, a sealed
     letter, crumpled paper, scrolls, a pocket notebook, a Keeper's journal
     and the back of an opera playbill.
-  - The rest are sold in the shop before the mission ("Tip: ...", 25 to 60
+  - The rest are sold in the shop before the mission ("Tip: ...", 30 to 60
     gold).
   - None of them hints at a secret that Map Fragments already covers.
-  - A Keeper's Training and Into the Maw of Chaos have no notes.
+  - A Keeper's Training, Undercover and Into the Maw of Chaos have no notes.
 
 KNOWN LIMITATIONS
   - The notes are put in place when a mission starts; a saved game from
@@ -542,8 +543,9 @@ KNOWN LIMITATIONS
   The maps you get before a job often leave whole areas out: "INSIDE ?",
   "LOCATION UNKNOWN", or a basement drawn as an empty box. This mod adds one
   extra map page to every mission of the campaign for such an area, drawn
-  by hand in the style of that mission's own map, with notes, circled
-  question marks and warnings in the margins.
+  by someone who was there: a novice, a kitchen girl, a prisoner, a grave
+  robber, a scholar, a surveyor. Each is on its maker's own paper and in
+  their own hand, with notes, sketches and warnings in the margins.
 
     A Keeper's Training         the sparring yard and the rooms past the gate
     Lord Bafford's Manor        the cellars and the water under them
@@ -554,13 +556,13 @@ KNOWN LIMITATIONS
     The Sword                   Constantine's mansion from the inside
     The Haunted Cathedral       the houses round De Perrin Street
     The Mage Towers             the gardens, and the Water Tower
-    The Lost City               the way down, and the library at the bottom
+    The Lost City               the old city under the ruins
     Song of the Caverns         the caves on the way to Giry's
     Undercover                  the crypts under the temple
-    Return to the Cathedral     the winter tunnels under the cloister
+    Return to the Cathedral     the winter passages under the cloister
     Escape!                     the caves under the mansion
-    Strange Bedfellows          the streets west of the temple
-    Into the Maw of Chaos       sketches of the places down there
+    Strange Bedfellows          the west way into the temple
+    Into the Maw of Chaos       the way down, in a scholar's journal
 
   Two ways to get one:
   - Buy it from your fence: each mission's shop sells "Map Fragment: ..."
@@ -572,7 +574,8 @@ KNOWN LIMITATIONS
   Missions without a shop (Training, Escape!) only have the scrap.
 
   The pages are traced from the missions' own floor plans, so they're
-  accurate. They don't mark where the loot is.
+  accurate. They don't mark where the loot is, though some of their makers
+  noticed things worth a second look.
 
   Once you own the page, opening the map while you stand somewhere it draws
   shows that page with the part you're in lit up, as the mission's own maps
@@ -1063,17 +1066,17 @@ WAYS = {
     ],
     'tpmapsnotes': [
         ("Bought or found (the default: nothing to change)",
-         "Each mission's map fragment can be bought or found. Of the 33 notes, 11 "
-         "are sold in the shop and 22 lie in the levels.",
+         "Each mission's map fragment can be bought or found. Of the 34 notes, 11 "
+         "are sold in the shop and 23 lie in the levels.",
          {}),
         ("Find them yourself",
-         "Nothing is sold. The map fragments are all in the levels, along with 22 "
+         "Nothing is sold. The map fragments are all in the levels, along with 23 "
          "of the notes; the 11 the shop would sell aren't anywhere.",
          {'tp_mapfragments.json': {"sellInShop": False},
           'tp_treasurenotes.json': {"sellInShop": False}}),
         ("Shop only",
          "Nothing is left in the levels. Every map fragment can be bought, along "
-         "with 11 of the notes; the 22 that lie in the levels aren't anywhere.",
+         "with 11 of the notes; the 23 that lie in the levels aren't anywhere.",
          {'tp_mapfragments.json': {"placeInLevel": False},
           'tp_treasurenotes.json': {"placeInLevel": False}}),
     ],

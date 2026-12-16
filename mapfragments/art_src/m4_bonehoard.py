@@ -1,43 +1,112 @@
-"""Fragment: the burrick tunnels under the Bonehoard (miss4), burnt style, vanilla page 1 paper."""
-import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import frag as G
-import inkmap as K, cv2, numpy as np
-
+"""the burrick tunnels (Bonehoard) in the grave robber Adolpho's old-fashioned hand, scratchy ink on
+stained vellum. Small drawn skulls where the burricks are, deep passages dashed, crude arrows up and down.
+Third pass (2026-12-16): the skulls are burrick skulls now (long jaw, crest), one for each beast and
+crossed out where three lay dead; the fire arrows he found on a shelf drawn where they lie, with a quick
+pen sketch of the shelf from where he stood; the dates he came down kept in the margin; a plate of the
+octagon halls cut from some old book pinned to the sheet, one corner torn off. His blood over the worst
+nest, where the drawing gives out.
+Fourth pass (2026-12-16): the shelf and the horn redrawn alone in his scratchy quill hand (cut out by their outline)."""
+import sys, os, math
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
+import kit as S, frag as G, helpers_a as A, shotart as SA
+import cv2, numpy as np
+from PIL import Image
+# his hand, for the AI redraws of the shots (fourth pass: things cut out by their own outline)
+HAND = ("a quick old-fashioned pen sketch by a grave robber with a scratchy quill: spidery dark brown ink lines, "
+        "quick scratchy cross-hatching in the shadows, practised but hasty, brown ink only, no colour")
 M = G.Mission(4)
 hi = M.select(rooms=r'BurrickTunnels', z=(-48, 30))
 lo = M.select(rooms=r'BurrickTunnels', z=(-130, -48))
 wat = M.select(rooms=r'BurrickTunnels', medium=2)
-P = G.Panel(hi + lo + wat, (120, 210, 2090, 1320), pad=40)
-
-paper = G.vanilla_paper(4, 1, bh_thresh=18, grow=31, border=34, kernel=71)
-b = G.Burnt()
+P = G.Panel(hi + lo + wat, (130, 230, 2080, 1300), pad=30)
+INK, LEAD, RED = (40, 22, 12), (110, 70, 44), (120, 26, 16)
+pen = S.Pen2('scratch', col=INK, width=4.2)
 mh = P.mask(hi); ml = P.mask(lo); mw = P.mask(wat, close=3)
-b.plan(cv2.bitwise_or(mh, mw), wall_px=int(3.0 * P.s), width=6, seed=4)
-G.water_hatch(b.core, mw, spacing=20, amp=3, col=G.BURNT, width=2.2, seed=6)
-# deep passages: dashed outlines (they run under the others)
+pen.walls(cv2.bitwise_or(mh, mw), seed=4)
+G.water_hatch(pen.c, mw, spacing=16, amp=2, col=INK, width=1.6, seed=6)
 only_low = cv2.subtract(ml, cv2.dilate(mh, np.ones((5, 5), np.uint8)))
-for i, c in enumerate(K.contours(only_low, eps=2, min_area=200)):
-    Pp = K.wobble(c, 0.8, 50 + i, step=4)
-    for j in range(0, len(Pp) - 5, 9):
-        b.core.stroke([tuple(q) for q in Pp[j:j + 5]], 4, G.BURNT, amp=0.2, seed=j, closed=False, taper=False)
+pen.walls(only_low, seed=50, dashed=True, min_area=200)
+plan = cv2.bitwise_or(mh, ml)
+lay = S.Layout(pen, plan=plan)
+S.levels(pen, P, 4, hi + lo, M, 1, INK, 'apple', 26, lay=lay, max_labels=4)
 
-n = b.notes
-INK, RED, BR = G.TEXT, K.RED, K.BROWN
-n.text((520, 100), 'BURRICK TUNNELS', 'brush', 66, INK, angle=-2)
-n.text((520, 170), 'under the Halls of Echoing Repose', 'hand', 42, BR, angle=-1)
+# a burrick skull for each beast, crossed through where they lay dead
+seen, dead_seen = [], []
+for x, y, z, yaw, nm in M.objects(r'Burrick'):
+    if nm not in ('Burrick', 'DeadBurrick1', 'DeadBurrick2'): continue
+    c = P.T((x, y))
+    if not (S.SAFE[0] < c[0] < S.SAFE[2] and S.SAFE[1] < c[1] < S.SAFE[3]): continue
+    isdead = nm.startswith('Dead')
+    if (isdead and dead_seen) or (not isdead and any(np.hypot(c[0] - q[0], c[1] - q[1]) < 50 for q in seen)): continue
+    if isdead: c = (c[0] + 10, c[1] + 40)     # the dead lie a little apart from the live one
+    cx, cy = lay.spot(c, 76, 56, search=60)
+    (dead_seen if isdead else seen).append((cx, cy))
+    A.draw(pen, 'burrick', (cx, cy), 32, RED, seed=len(seen) + 7 * len(dead_seen), width=3.0)
+    if nm.startswith('Dead'):
+        pen.n.stroke([(cx - 34, cy + 24), (cx + 34, cy - 24)], 3.4, INK, amp=0.3, seed=len(seen), closed=False)
+    lay.block((cx - 38, cy - 34, cx + 38, cy + 28))
+dead = dead_seen[0] if dead_seen else P.T((-1, 300))
 
-def lab(x, y, s, size=40, col=INK, angle=0, dx=0, dy=0, font='brush'):
-    u, v = P.T((x, y)); n.text((u + dx, v + dy), s, font, size, col, angle=angle); return u + dx, v + dy
-def callout(pt, txt, at, size=38, bend=0.15):
-    G.callout(n, pt, txt, at, INK, size, bend)
+# the fire arrows on the shelf, and the shelf as he drew it from the doorway
+fa = P.T((229.4, 88)); fa = (fa[0], fa[1] + 42)
+A.draw(pen, 'arrows', fa, 22, INK, seed=8, width=2.8); lay.block((fa[0] - 26, fa[1] - 26, fa[0] + 26, fa[1] + 26))
+e50 = A.entry(50)
+sk = SA.cut_image(SA.cut_drawing(50, 'shelf_adolpho', 'stone shelf with arrows', HAND), INK, width=430, sides={'r': 0.3}, seed=50, shake=1.2)
+q50 = SA.sight_mark(pen, P, e50, INK, length=36, spread=22, seed=50)
+SKX, SKY = fa[0] - 380, fa[1] - 80
+A.put(pen, sk, (SKX, SKY), angle=-3); lay.block((SKX - sk.width / 2, SKY - sk.height / 2, SKX + sk.width / 2, SKY + sk.height / 2))
+pen.n.arrow((SKX + 175, SKY + 20), (fa[0] - 34, fa[1] - 4), INK, 2, seed=9, bend=-0.15)
 
-callout(P.T((-15, 38)), 'UP TO THE OCTAGONS', (1330, 225), bend=0.2)
-callout(P.T((-38, -120)), 'TO THE LOWER OCTAGONS', (470, 830), size=34, bend=0.25)
-callout(P.T((51, 86)), 'UP TO THE VAULTS', (1790, 930), bend=-0.2)
-n.text((1810, 1250), '- - -  deeper, under the rest', 'hand', 40, BR, angle=-1)
-n.text((380, 1170), 'BURRICKS!', 'brush', 64, RED, angle=-4)
-n.stroke([(220, 1215), (540, 1205)], 6, RED, amp=1, seed=8, closed=False)
-n.text((390, 1260), "burricks nest in these tunnels.", 'hand', 40, BR, angle=-2)
-n.text((390, 1305), "they hear well.", 'hand', 40, BR, angle=-2)
-G.save(b.compose(paper), 'm4_frag')
-print('ok', P.s)
+# the plate cut from a book: room kept for it
+PW, PH = 420, 300
+PX, PY = 1830, 860
+lay.block((PX - PW / 2 - 30, PY - PH / 2 - 40, PX + PW / 2 + 30, PY + PH / 2 + 40))
+
+# the horn on its stone, drawn close up (the shot cut down to it; taken beyond these tunnels, so no mark)
+e52 = A.entry(52)
+horn = SA.cut_image(SA.cut_drawing(52, 'horn_adolpho', 'horn on its stone block', HAND), INK, height=165, sides={'b': 0.35}, seed=52, shake=1.2)
+HW, HH = horn.width, horn.height
+hx, hy = 2000, 330
+A.put(pen, horn, (hx, hy)); lay.block((hx - HW / 2 - 10, hy - HH / 2 - 10, hx + HW / 2 + 10, hy + HH / 2 + 10))
+pass     # no words: the horn needs none
+lay.block((hx - HW / 2 - 170, hy - 52, hx - HW / 2 - 6, hy + 24))
+
+
+lay.place((560, 160), 'the burrick tunnels', 'apple', 58, INK, search=30)
+lay.place((560, 228), 'under the Halls of Echoing Repose', 'apple', 30, INK, search=30)
+def say(at, lines, size, target, col=LEAD, seed=0):
+    x, y, w, h = A.write(lay, pen, at, lines, 'apple', size, col)
+    if target:
+        ex = min(max(target[0], x - w / 2 - 6), x + w / 2 + 6); ey = min(max(target[1], y - h / 2 - 2), y + h / 2 + 2)
+        pen.n.stroke([(ex, ey), target], 2, col, amp=0.4, seed=seed, closed=False)
+    return x, y, w, h
+say((480, 320), ['up to the octagons'], 30, P.T((-15, 38)), seed=1)
+say((250, 520), ['to the lower', 'octagons'], 28, P.T((-38, -120)), seed=2)
+say((700, 790), ['up to the vaults'], 30, P.T((51, 86)), seed=3)
+A.write(lay, pen, (SKX, SKY - 170), ['fire arrows on the shelf.', 'I left two'], 'apple', 26, INK)
+x, y, w, h = lay.place_lines((dead[0] + 10, dead[1] - 120), ['three lie dead in here'], 'apple', 26, RED, search=120)
+pen.n.arrow((x, y + h / 2 + 4), (dead[0], dead[1] - 30), RED, 2, seed=5, bend=0.1)
+A.write(lay, pen, (SKX, SKY + 145), ['- - -  deeper, under the rest'], 'apple', 24, INK)
+A.write(lay, pen, (1800, 1120), ['burricks nest where', 'I drew the skulls and', 'they hear every step'], 'apple', 27, RED)
+A.write(lay, pen, (1900, 1268), ['Adolpho'], 'apple', 40, INK)
+# the days he came down, kept in the corner
+A.write(lay, pen, (300, 770), ['down on', 'the 3rd, the 9th,', 'the 14th, the 22nd'], 'apple', 24, LEAD)
+
+cl = max(seen, key=lambda q: sum(np.hypot(q[0] - o[0], q[1] - o[1]) < 220 for o in seen)) if seen else (1100, 700)
+unk = np.zeros((G.H, G.W), np.uint8); cv2.circle(unk, (int(cl[0]), int(cl[1])), 95, 255, -1)
+paper = S.vellum(seed=22)
+img = S.finish(pen, paper, [(unk, 'blood', 6)])
+
+# the plate: cut square from a printed book, the octagon halls in a line engraving, a printed caption;
+# pinned through the top, the lower corner torn away
+sheet, m0 = A.scrap_sheet((PW, PH), (226, 216, 192), seed=40, torn_edges=False, fibres=False)
+art = SA.shot_image(SA.path_of(A.entry(51)), 'engraving', (PW - 60, PH - 80), ink=(30, 26, 22), seed=51, fade=0.02)
+d = __import__('PIL.ImageDraw', fromlist=['x']).Draw(sheet)
+d.rectangle([m0 + 26, m0 + 22, m0 + PW - 26, m0 + PH - 54], outline=(40, 34, 28, 255), width=2)
+sheet.alpha_composite(art, (m0 + 30, m0 + 26))
+A.print_text(sheet, (m0 + PW / 2, m0 + PH - 30), 'The Octagon Halls, looking down.', 'fell', 24, (40, 34, 28))
+A.print_text(sheet, (m0 + PW - 30, m0 + 12), '47', 'fell', 18, (60, 52, 44))
+sheet = A.tear_corner(sheet, 'br', 90, seed=4)
+img = A.glue(img, sheet, (PX, PY), angle=3, shadow=(8, 10), dark=0.4, blur=6)
+img = A.pin(img, (PX - 10, PY - PH / 2 + 4), col=(60, 60, 64))
+img.save(os.path.join(S.ART, 'out', 'm4_frag.png')); print('ok')
