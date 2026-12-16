@@ -254,10 +254,29 @@ def coop():
     return bg
 
 
+def engine():
+    shot = Image.open(os.path.join(SRC, '_coop', 'tfengine', 'art_src', 'modimage_shot.png')).convert('RGBA')
+    # in-game (2560x1440, run s2): the shop with the boxes beside Cash and a Black Market row's ribbon; the mouse
+    # cursor painted over with the row background (black)
+    ImageDraw.Draw(shot).rectangle((615, 695, 715, 805), fill=(0, 0, 0, 255))
+    left, top, cw = 100, 0, 1440
+    ch = int(cw * H / W)
+    bg = shot.crop((left, top, left + cw, top + ch)).resize((W, H), Image.LANCZOS)
+    edge = np.asarray(bg, np.float32)                    # the Inventory panel's cut-off words fade into the dark
+    x = np.linspace(0, 1, W)[None, :, None]
+    edge[..., :3] *= np.clip((0.97 - x) / 0.22, 0, 1) ** 1.3
+    y = np.linspace(0, 1, H)[:, None, None]             # and the rows below Gas Mine into black, under the caption
+    edge[..., :3] *= np.clip((0.77 - y) / 0.13, 0, 1) ** 1.2
+    bg = Image.fromarray(np.clip(edge, 0, 255).astype(np.uint8), 'RGBA')
+    shade(bg)
+    caption(bg, "Taffer's Engine", 'fixes for the engine, and a clearer shop')
+    return bg
+
+
 IMAGES = {'weaponwheel': wheel, 'musicbox': musicbox,
           'tpupgrades': lambda: ropes("Taffer's Upgrades", 'permanent upgrades, bought once'),
           'tptools': tools, 'tpeconomy': economy, 'tpmapsnotes': mapsnotes,
-          'tpvisuals': nightsky, '_coop/tfcoop': coop}
+          'tpvisuals': nightsky, '_coop/tfcoop': coop, '_coop/tfengine': engine}
 
 
 def main():
