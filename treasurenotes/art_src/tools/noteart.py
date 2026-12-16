@@ -112,7 +112,7 @@ def book(spec, outdir):
     s = np.asarray(sk).astype(np.float32) / 255
     a[SK[1]:SK[3], SK[0]:SK[2], :3] *= s ** 1.1          # multiply: white paper = no change
     out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
-    MF.dds_mipped(out, os.path.join(outdir, 'BOOK.dds'), 'DXT5')
+    MF.dds_plain(out, os.path.join(outdir, 'BOOK.dds'))      # opaque paper: DXT1, one level
     open(os.path.join(outdir, 'BOOK.mtl'), 'w').write('ui_scale 640 480\n')
     out.convert('RGB').resize((640, 480), Image.LANCZOS).quantize(256, method=Image.Quantize.MEDIANCUT).save(os.path.join(outdir, 'BOOK.PCX'))
     open(os.path.join(outdir, 'TEXTR.BIN'), 'wb').write(struct.pack('<4H', *TEXTR))

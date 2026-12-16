@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import noteart as NA
+import looks as LK
 G, K, MF = NA.G, NA.K, NA.MF
 
 BW, BH = 1280, 960
@@ -45,17 +46,27 @@ def map_piece(rect, spec):
     top = spec.get('top', 40 + 74 * len(spec.get('title', [])))
     r = (24, top, cw - 24, ch - spec.get('bottom', 30))
     P = G.Panel(dry + wet, r, pad=spec.get('pad', 30), rot=spec.get('rot', 0), world=spec['bbox'])
-    b = G.Burnt()
     mw = P.mask(wet, close=3) if wet else np.zeros((G.H, G.W), np.uint8)
     m = cv2.bitwise_or(P.mask(dry, close=spec.get('close', 5)), mw)
-    b.plan(m, wall_px=max(8, int(spec.get('wall', 2.2) * P.s)), width=spec.get('width', 6), seed=spec.get('seed', 3), min_area=60)
-    if len(wet): G.water_hatch(b.core, mw, spacing=20, amp=3, col=G.BURNT, width=2.2, seed=4)
-    n = b.notes
+    ink = tuple(spec.get('ink', NA.INK)); red = tuple(spec.get('red', NA.RED))
+    pen = None
+    if spec.get('pen'):                       # the writer's own pen (the map kit's): its line, its ink
+        kind = spec['pen']
+        pen = LK.S.Pen(kind) if kind in ('ink', 'charcoal', 'pencil') else LK.S.Pen2(kind, col=ink, width=spec.get('width', 4.0))
+        if hasattr(pen, 'col'): pen.col = ink
+        pen.walls(m, seed=spec.get('seed', 3))
+        if len(wet) and hasattr(pen, 'water'): pen.water(mw, seed=4)
+        n = pen.n
+    else:
+        b = G.Burnt()
+        b.plan(m, wall_px=max(8, int(spec.get('wall', 2.2) * P.s)), width=spec.get('width', 6), seed=spec.get('seed', 3), min_area=60)
+        if len(wet): G.water_hatch(b.core, mw, spacing=20, amp=3, col=G.BURNT, width=2.2, seed=4)
+        n = b.notes
     for i, s in enumerate(spec.get('title', [])):
-        n.text((cw / 2, 46 + i * 74), s, 'brush', int(spec.get('title_size', 54) * f / 1.5), NA.INK, angle=-1)
+        n.text((cw / 2, 46 + i * 74), s, spec.get('font', 'brush'), int(spec.get('title_size', 54) * f / 1.5), ink, angle=spec.get('title_angle', -1))
     pt = lambda x, y: P.T((x, y))
     edge = cv2.morphologyEx(m, cv2.MORPH_GRADIENT, np.ones((5, 5), np.uint8))
-    busy = cv2.dilate(np.maximum(edge, (b.rcore > 0.2).astype(np.uint8) * 255), np.ones((9, 9), np.uint8))[:ch, :cw].copy()
+    busy = cv2.dilate(np.maximum(edge, (b.rcore > 0.2).astype(np.uint8) * 255) if pen is None else edge, np.ones((9, 9), np.uint8))[:ch, :cw].copy()
     busy[:40 + 74 * len(spec.get('title', [])), :] = 255                 # keep clear of the title
     for mk in spec.get('marks', []):                                      # and of the circles
         if mk[0] in ('q', 'x', 'dot'):
@@ -63,9 +74,22 @@ def map_piece(rect, spec):
     ts = spec.get('ts', 1.0) * f / 1.5       # label size factor (bigger canvases get bigger lettering)
     for mk in spec.get('marks', []):
         k = mk[0]
-        if k == 'q':
+        if k == 'q':                          # the spot, marked the writer's way
             c = pt(mk[1], mk[2]); rr = (mk[3] if len(mk) > 3 else 40) * f / 1.5
-            n.circle(c, rr, NA.RED, 5, seed=int(abs(c[0]))); n.text(c, '?', 'brush', int(rr * 1.2), NA.RED)
+            qs = spec.get('qmark', 'q'); sd = int(abs(c[0]))
+            if qs == 'q': n.circle(c, rr, red, 5, seed=sd); n.text(c, '?', 'brush', int(rr * 1.2), red)
+            elif qs == 'x':
+                q = rr * 0.6
+                n.stroke([(c[0] - q, c[1] - q), (c[0] + q, c[1] + q)], 6, red, amp=1, seed=sd, closed=False)
+                n.stroke([(c[0] + q, c[1] - q), (c[0] - q, c[1] + q)], 6, red, amp=1, seed=sd + 1, closed=False)
+            elif qs == 'ring': n.circle(c, rr * 0.8, red, 4, seed=sd); n.circle(c, rr * 0.9, red, 3, seed=sd + 2)
+            elif qs == 'star':
+                for a_ in range(4):
+                    t_ = a_ * math.pi / 4; q = rr * 0.55
+                    n.stroke([(c[0] - q * math.cos(t_), c[1] - q * math.sin(t_)), (c[0] + q * math.cos(t_), c[1] + q * math.sin(t_))], 5, red, amp=0.6, seed=sd + a_, closed=False)
+            elif qs == 'dot': n.circle(c, rr * 0.22, red, int(rr * 0.4), seed=sd)
+            elif qs == 'blot':
+                for a_ in range(5): n.circle((c[0] + math.cos(a_) * rr * 0.12, c[1] + math.sin(a_ * 2) * rr * 0.1), rr * (0.18 + 0.04 * a_), red, int(rr * 0.25), seed=sd + a_)
         elif k == 'x':
             c = pt(mk[1], mk[2]); rr = 18
             n.stroke([(c[0] - rr, c[1] - rr), (c[0] + rr, c[1] + rr)], 6, NA.RED, amp=1, seed=1, closed=False)
@@ -74,19 +98,20 @@ def map_piece(rect, spec):
             c = pt(mk[1], mk[2]); n.circle(c, 9, NA.RED, 6, seed=3)
         elif k in ('label', 'warn', 'up'):
             c = pt(mk[1], mk[2]); dx, dy = mk[4]
-            col, font, size = {'label': (NA.INK, 'brush', 36), 'warn': (NA.RED, 'hand', 40), 'up': (NA.BR, 'hand', 40)}[k]
+            col, font, size = {'label': (ink, spec.get('font', 'brush'), 36), 'warn': (red, spec.get('wfont', 'hand'), 40), 'up': (tuple(spec.get('up_col', NA.BR)), spec.get('wfont', 'hand'), 40)}[k]
             size = int(size * ts)
             at = place(c, mk[3], font, size, (dx, dy), busy, (cw, ch))
             G.callout(n, (c[0], c[1]), mk[3], at, col=col, size=size, font=font, bend=0.12)
         elif k == 'text':
-            c = pt(mk[1], mk[2]); n.text((c[0] + mk[4][0], c[1] + mk[4][1]), mk[3], mk[5] if len(mk) > 5 else 'brush', int(32 * ts), NA.INK)
+            c = pt(mk[1], mk[2]); n.text((c[0] + mk[4][0], c[1] + mk[4][1]), mk[3], mk[5] if len(mk) > 5 else spec.get('font', 'brush'), int(32 * ts), ink)
         elif k == 'path':      # dashed route through world points
             pts = [pt(x, y) for x, y in mk[1]]
-            n.dots(pts, spacing=18, r=4, col=NA.RED, seed=5, closed=False)
+            n.dots(pts, spacing=18, r=4, col=red, seed=5, closed=False)
         elif k == 'note':
             (u, v), lines, col = mk[1], mk[2], mk[3]
             for i, s in enumerate(lines): n.text((u * f, v * f + i * 54), s, 'hand', int(42 * ts), col, angle=-2)
-    img = b.compose(np.ones((G.H, G.W, 3), np.float32)).crop((0, 0, cw, ch)).convert('RGB')
+    if pen is None: img = b.compose(np.ones((G.H, G.W, 3), np.float32)).crop((0, 0, cw, ch)).convert('RGB')
+    else: img = LK.S.finish(pen, np.ones((G.H, G.W, 3), np.float32)).crop((0, 0, cw, ch)).convert('RGB')
     return img.resize((rw, rh), Image.LANCZOS)
 
 
@@ -253,6 +278,16 @@ HANDS = {   # writer's hand -> (font file in art_src/fonts, base size at 1280x96
     'calli':   ('Quintessential-Regular.ttf', 36, 1.22),
     'delphin': ('Delphin-Two.otf', 38, 1.2),
     'fuzzy':   ('FuzzyBubbles-Bold.ttf', 31, 1.3),
+    'zeyada':  ('Zeyada.ttf', 46, 1.05),
+    'reenie':  ('ReenieBeanie.ttf', 44, 1.05),
+    'rocksalt': ('RockSalt-Regular.ttf', 26, 1.5),
+    'nothing': ('NothingYouCouldDo.ttf', 32, 1.35),
+    'apple':   ('HomemadeApple-Regular.ttf', 28, 1.55),
+    'gochi':   ('GochiHand-Regular.ttf', 36, 1.2),
+    'architect': ('ArchitectsDaughter-Regular.ttf', 30, 1.35),
+    'fraktur': ('UnifrakturMaguntia-Book.ttf', 34, 1.25),
+    'imfell':  ('IMFeENrm28P.ttf', 34, 1.22),
+    'marcellus': ('Marcellus-Regular.ttf', 30, 1.3),
 }
 TEXT_INK = (34, 20, 10)
 
@@ -271,7 +306,9 @@ def wrap(draw, text, ft, width):
 
 
 def bake_text(img, note):
-    """Write the note's words into its text box in the writer's hand, shrinking the size until it fits."""
+    """Write the note's words into its text box in the writer's hand and ink, shrinking the size until it
+    fits. note options: ink (rgb), jitter (px a line wanders), tilt (deg, the whole block), pencil (grainy
+    grey graphite), trail (the last lines slope down and fade: a hand giving out)."""
     import random
     fname, size, lh = HANDS[note.get('hand', 'thief')]
     path = os.path.join(G.HERE, 'fonts', fname)
@@ -279,7 +316,7 @@ def bake_text(img, note):
     x0 += 8; y0 += 6; x1 -= 8; y1 -= 6
     text = note['text'] if isinstance(note['text'], str) else note['text'][0]
     lay = Image.new('RGBA', img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    sz = size
+    sz = note.get('text_size', size)
     while True:
         ft = ImageFont.truetype(path, sz)
         lines = wrap(d, text, ft, x1 - x0)
@@ -287,19 +324,35 @@ def bake_text(img, note):
         if len(lines) * step <= (y1 - y0) or sz <= 18: break
         sz -= 1
     rnd = random.Random(hash(note['id']) & 0xffff)
-    y = y0
+    ink = tuple(note.get('ink', TEXT_INK)); jit = note.get('jitter', 2.0)
+    trail = note.get('trail', 0); nl = len([l for l in lines if l])
+    y = y0; drift = 0.0; k = 0
     for ln in lines:
         if ln:
-            d.text((x0 + rnd.uniform(-2, 2), y + rnd.uniform(-1.5, 1.5)), ln, font=ft, fill=TEXT_INK + (235,))
+            al = 235
+            if trail and k >= nl - trail:                     # the hand giving out
+                t = (k - (nl - trail) + 1) / trail
+                al = int(235 * (1 - 0.55 * t)); drift += sz * 0.25 * t
+            d.text((x0 + rnd.uniform(-jit, jit), y + drift + rnd.uniform(-jit, jit) * 0.6), ln, font=ft, fill=ink + (al,))
+            k += 1
         y += step
-    lay = lay.filter(ImageFilter.GaussianBlur(0.35))
+    if note.get('tilt'):
+        lay = lay.rotate(note['tilt'], resample=Image.BICUBIC, center=((x0 + x1) / 2, (y0 + y1) / 2))
+    if note.get('pencil'):                                    # graphite: grainy, never solid
+        A = np.asarray(lay).astype(np.float32).copy()
+        rng = np.random.default_rng(7)
+        A[..., 3] *= np.clip(0.55 + 0.6 * rng.random(A.shape[:2]), 0, 1)
+        lay = Image.fromarray(A.astype(np.uint8))
+    lay = lay.filter(ImageFilter.GaussianBlur(0.35 if not note.get('pencil') else 0.6))
     out = Image.alpha_composite(img.convert('RGBA'), lay)
     return out, sz, len(lines) * step > (y1 - y0)
 
 
 # ---- the note -----------------------------------------------------------------------------------
 def build(note, outdir=None, preview=None):
-    base = paper(note['paper'])
+    look = note.get('look')
+    if look: base, pmask = LK.sheet(look, note['id'])
+    else: base = paper(note['paper'])
     a = np.asarray(base).astype(np.float32)
     cv = K.Canvas(BW, BH)
     for p in note['pieces']:
@@ -327,6 +380,7 @@ def build(note, outdir=None, preview=None):
     lay = cv.layer.resize((BW, BH), Image.LANCZOS)
     img = Image.alpha_composite(img.convert('RGBA'), lay)
     img, note['_size'], note['_over'] = bake_text(img, note)
+    if look and look.get('wear'): img = LK.wear(img, look['wear'], pmask, seed=look.get('seed', 0))
     img.putalpha(base.getchannel('A'))
     if outdir: write(img, note, outdir)
     if preview: show(img, note, preview)
@@ -335,11 +389,11 @@ def build(note, outdir=None, preview=None):
 
 def write(img, note, outdir):
     os.makedirs(outdir, exist_ok=True)
-    MF.dds_mipped(img, os.path.join(outdir, 'BOOK.dds'), 'DXT5')
+    MF.dds_plain(img, os.path.join(outdir, 'BOOK.dds'))      # opaque paper: DXT1, one level
     open(os.path.join(outdir, 'BOOK.mtl'), 'w').write('ui_scale 640 480\n')
     img.convert('RGB').resize((640, 480), Image.LANCZOS).quantize(256, method=Image.Quantize.MEDIANCUT).save(os.path.join(outdir, 'BOOK.PCX'))
     open(os.path.join(outdir, 'TEXTR.BIN'), 'wb').write(struct.pack('<4H', *note['textr']))
-    src = PAPERS[note['paper']]
+    src = PAPERS[note['look'].get('frame', 'parch') if note.get('look') else note['paper']]
     t, ee = NA.kpf('thief.kpf'), NA.kpf('mods/thiefee.kpf')
     lower = {nm.lower(): nm for nm in t.namelist()}
     for f in ['BOOKR.BIN', 'BOOKR000.PCX', 'BOOKR001.PCX', 'BOOKR002.PCX', 'BOOKR003.PCX']:

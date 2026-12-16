@@ -1,22 +1,8 @@
 # id: (shot, style, cut-out subject or None, crop (2560x1440 px) or None, brighten)
 JOBS = {
     '2a': ('m2_00.png', 'crude', "heraldic cloth banner with the big letter B on it", (640, 150, 1900, 1250), 1.0),
-    '9b': ('m9_03.png', 'scribble', None, None, 1.2),
     '4a': ('m4_00.png', 'engraving', "golden skull resting on the edge of the carved stone coffin", (900, 200, 2560, 1320), 1.0),
-    '4b': ('m4_05.png', 'charcoal', None, (300, 0, 2300, 1330), 1.0),
-    '9a': ('m9_00.png', 'technical', None, None, 1.0),
     '9c': ('m9_06.png', 'engraving', "flat ceremonial face-mask (a hollow mask with eye holes, not a head) lying on the stone floor", (1500, 450, 2400, 1150), 1.0),
-    '10b': ('m10_01.png', 'woodcut', None, None, 1.0),
-    '11a': ('m11_00.png', 'scribble', None, (0, 150, 2560, 1330), 1.0),
-    '11b': ('m11_03.png', 'technical', None, None, 1.4),
-    '6b': ('m6_04.png', 'scribble', None, None, 1.2),
-    '6c': ('m6_06.png', 'charcoal', None, None, 1.0),
-    '15a': ('m15_00.png', 'scribble', None, (0, 150, 2560, 1330), 1.0),
     '15b': ('m15_02.png', 'engraving', "hanging tapestry with its round emblem", (700, 100, 2000, 1300), 1.0),
-    '15c': ('m15_03.png', 'charcoal', None, None, 1.0),
-    '16a': ('m16_00.png', 'technical', None, None, 1.2),
-    '16c': ('m16_03.png', 'scribble', None, None, 1.2),
     '6a': ('m6_02.png', 'crude', "carved stone face sticking its tongue out, set into a stone pillar", (850, 0, 1850, 1100), 1.2),
-    '17a': ('m17_02.png', 'engraving', None, (500, 0, 2100, 1250), 1.5),
-    '13x': ('m13_01.png', 'crude', None, None, 1.0),
 }

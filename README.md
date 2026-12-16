@@ -48,8 +48,8 @@ Eleven antique music boxes stand in the grand houses of the city: Lord Bafford's
 
 ### Maps and Notes
 
-- **Map Fragments:** one extra map page for every mission, for an area its own map leaves out (Ramirez's mansion from the inside, the crypts under the temple, the cathedral and its grounds). Each is drawn by hand in the style of that mission's map and traced from its floor plan. Buy it from your fence before the job or find the scrap in the level.
-- **Treasure Notes:** 33 notes that point at hidden loot and secret ways. Most lie in the levels and some are sold by your fence.
+- **Map Fragments:** one extra map page for every mission, for an area its own map leaves out (the crypts under the temple, the houses round De Perrin Street, the Water Tower). Each is drawn by hand in the style of that mission's map and traced from its floor plan. Buy it from your fence before the job or find the scrap in the level.
+- **Treasure Notes:** 34 notes that point at hidden loot and secret ways, each in its own writer's hand on their own paper. Most lie in the levels and some are sold by your fence.
 
 ### Weapon Wheel+
 

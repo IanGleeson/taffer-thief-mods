@@ -1,5 +1,5 @@
 // ============================================================================
-//  Treasure Notes  v1.0.7
+//  Treasure Notes  v1.1.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Notes that point at loot nobody tells you about: a guard's grumble, a dead
@@ -7,7 +7,7 @@
 //  spot. About two thirds of them lie somewhere in the levels; the rest are
 //  sold by your fence before the mission.
 //
-//  How it works: a mission has up to three notes (archetypes TP_TNote1..3).
+//  How it works: a mission has up to four notes (archetypes TP_TNote1..4).
 //  Their names, prices, texts (books/english/tpnXX.str) and art (books/tpnXX/)
 //  are set from the NOTES table below every time a mission or save loads.
 //  "found" notes are put in the level once, at the start of the mission;
@@ -18,7 +18,7 @@
 
 ::TPTNotes <- {
 
-    VERSION = "1.0.7"
+    VERSION = "1.1.0"
     TAG     = "TreasureNotes"   // log prefix
     ENABLED = true
 
@@ -36,7 +36,8 @@
     PRICE_PCT = 100     // shop prices, in percent of the prices below
     DEBUG     = false
 
-    ARCH       = "TP_TNote"            // + slot number 1..3
+    ARCH       = "TP_TNote"            // + slot number 1..SLOTS
+    SLOTS      = 4                     // archetypes TP_TNote1..4 in tp_treasurenotes.dml
     QV_PLACED  = "tp_tnotes_placed"    // mission: the found notes were put in the level
     QV_STOCKED = "tp_tnotes_stocked"   // mission: the shop was stocked
 
@@ -51,9 +52,8 @@
               desc = "Directions to a flooded room in the sewers by Lord Bafford's manor, with a rough plan." },
         ]
         miss3 = [
-            { id = "3a", how = "found", model = "scrollop", title = "Hammerite Memo", spot = [148.30, -38.60, -49.24, 90.00, "wall"] },
-            { id = "3b", how = "bought", model = "scroll", title = "Tip: The Broken Ledges", price = 40,
-              desc = "Something a miner left behind in the Cragscleft mines, and how to reach it." },
+            { id = "3c", how = "bought", model = "scroll", title = "Tip: The Lamp Ladder", price = 30,
+              desc = "Something a miner left at the top of a ladder in the first level of the Cragscleft mines." },
         ]
         miss4 = [
             { id = "4a", how = "found", model = "tpnbook", title = "Felix's Notebook", spot = [-86.00, -15.50, 0.00, 0.00, "floor"] },
@@ -63,6 +63,8 @@
         ]
         miss5 = [
             { id = "5a", how = "found", model = "tpfold", title = "Maid's Note", spot = [-8.00, -401.90, 42.58, 0.00] },
+            { id = "5b", how = "bought", model = "tpfold", title = "Tip: The Lower Docks", price = 30,
+              desc = "About a footlocker on the waterfront below the street." },
         ]
         miss6 = [
             { id = "6a", how = "bought", model = "tpfold", title = "Tip: The Stone Faces", price = 50,
@@ -71,10 +73,11 @@
             { id = "6c", how = "found", model = "tpcrump", title = "Servant's Note", spot = [301.60, -23.70, -53.42, 119.00] },
         ]
         miss7 = [
-            { id = "7a", how = "found", model = "tpseal", title = "Sealed Letter", spot = [247.10, -560.80, -44.48, 270.00] },
-            { id = "7b", how = "bought", model = "scroll", title = "Tip: The Watchman's Grave", price = 40,
-              desc = "How to get into the Watchman's Grave, where thieves used to leave a coin for luck." },
+            { id = "7a", how = "found", model = "tpfold", title = "Note to Tam", spot = [247.10, -560.80, -44.48, 270.00] },
+            { id = "7b", how = "bought", model = "scroll", title = "Tip: Over De Perrin Street", price = 40,
+              desc = "Where somebody hid a gold vase above De Perrin Street before the quarter was shut." },
             { id = "7c", how = "found", model = "tpcrump", title = "Scrawled Note", spot = [179.60, -304.50, -53.42, 334.00] },
+            { id = "7d", how = "found", model = "tpcrump", title = "Torn Note", spot = [218.50, -476.00, -74.00, 0.00, "floor"] },
         ]
         miss9 = [
             { id = "9a", how = "bought", model = "tpseal", title = "Tip: The Dark Gate", price = 30,
@@ -82,27 +85,24 @@
             { id = "9b", how = "found", model = "keepbook", title = "Journal Page", spot = [180.20, -78.20, -3.99, 0.00] },
             { id = "9c", how = "found", model = "lcscroll", title = "Sangar's Notes", spot = [274.50, -71.00, -6.00, 0.00, "floor"] },
         ]
-        miss10 = [
-            { id = "10a", how = "found", model = "hamscrol", title = "Novice's Confession", spot = [-169.30, -40.40, -44.42, 0.00] },
-            { id = "10b", how = "bought", model = "tpfold", title = "Tip: The Pilgrims' Hammer", price = 30,
-              desc = "About an offering at the great hammer in the Hammer temple." },
-        ]
         miss11 = [
             { id = "11a", how = "found", model = "scrollop", title = "Cook's Note", spot = [-74.90, -93.90, 2.58, 62.00, "wall"] },
             { id = "11b", how = "bought", model = "scroll", title = "Tip: The Roof of the Nave", price = 60,
               desc = "A roofer's directions to the beams over the cathedral nave." },
             { id = "11c", how = "found", model = "hamscrol", title = "Gravedigger's Note", spot = [-136.40, 21.40, -11.51, 315.00] },
+            { id = "11d", how = "found", model = "hamscrol", title = "Brother's Note", spot = [24.00, 4.70, 3.00, 90.00, "floor"] },
         ]
         miss12 = [
             { id = "12a", how = "found", model = "tpcrump", title = "Scratched Note", spot = [62.00, 193.00, -91.00, 90.00, "floor"] },
             { id = "12b", how = "found", model = "tpfold", title = "Scrap of Paper", spot = [142.00, 218.00, -106.25, 0.00, "floor"] },
+            { id = "12c", how = "found", model = "tpfold", title = "Maid's Note", spot = [248.00, 0.00, -70.00, 0.00, "floor"] },
         ]
         miss13 = [
             { id = "13a", how = "found", model = "hamscrol", title = "Hammerite Memo", spot = [-147.80, -41.60, -32.42, 90.00] },
         ]
         miss15 = [
-            { id = "15a", how = "bought", model = "tpfold", title = "Tip: The Roulette Wheel", price = 25,
-              desc = "How the Downwinders get past the Overlord's Fancy." },
+            { id = "15a", how = "bought", model = "tpfold", title = "Tip: The South Cellar Hearth", price = 40,
+              desc = "About a fireplace in the Downwinders' south cellars, next door to Magrin." },
             { id = "15b", how = "found", model = "tpcrump", title = "Note to Davey", spot = [29.00, -135.00, -9.50, 0.00] },
             { id = "15c", how = "found", model = "tpfold", title = "Grumbling Note", spot = [-179.50, -79.80, -16.42, 0.00] },
         ]
@@ -149,7 +149,7 @@
     function EnsureArchetypes()
     {
         local notes = Notes();
-        for (local i = 0; i < notes.len() && i < 3; i++) {
+        for (local i = 0; i < notes.len() && i < SLOTS; i++) {
             local n = notes[i], a = Object.Named(ARCH + (i + 1));
             if (a == 0) { Log("ERROR: archetype " + ARCH + (i + 1) + " missing - is tp_treasurenotes.dml loaded?"); return false; }
             Property.SetSimple(a, "GameName", "@tp: \"" + n.title + "\"");
@@ -173,7 +173,7 @@
         if (store == 0) return;                    // no shop before this mission
         SetMission(QV_STOCKED, 1);
         local notes = Notes();
-        for (local i = 0; i < notes.len() && i < 3; i++) {
+        for (local i = 0; i < notes.len() && i < SLOTS; i++) {
             if (notes[i].how != "bought") continue;
             local o = Object.Create(Object.Named(ARCH + (i + 1)));
             PutIn(o, store);
@@ -228,7 +228,7 @@
         SetMission(QV_PLACED, 1);
         if (!ENABLED || !FOUND) return;
         local notes = Notes();
-        for (local i = 0; i < notes.len() && i < 3; i++) {
+        for (local i = 0; i < notes.len() && i < SLOTS; i++) {
             local n = notes[i];
             if (n.how != "found") continue;
             if (player > 0 && Carries(player, ARCH + (i + 1))) continue;
