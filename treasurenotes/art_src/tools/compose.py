@@ -393,16 +393,26 @@ def write(img, note, outdir):
     open(os.path.join(outdir, 'BOOK.mtl'), 'w').write('ui_scale 640 480\n')
     img.convert('RGB').resize((640, 480), Image.LANCZOS).quantize(256, method=Image.Quantize.MEDIANCUT).save(os.path.join(outdir, 'BOOK.PCX'))
     open(os.path.join(outdir, 'TEXTR.BIN'), 'wb').write(struct.pack('<4H', *note['textr']))
+    # The page-turn regions (BOOKR.BIN, from the vanilla paper the layout came from) need their four
+    # pictures (normal + lit, left and right). They're cut from this note's own image, at the size the
+    # engine expects (ui_scale = region rounded up to 4; dds at 2x, mipped; pcx at 1x): the note looks the
+    # same whichever is drawn, and our dark margins pack to almost nothing (the copied vanilla ones were
+    # ~430 KB a note).
     src = PAPERS[note['look'].get('frame', 'parch') if note.get('look') else note['paper']]
-    t, ee = NA.kpf('thief.kpf'), NA.kpf('mods/thiefee.kpf')
+    t = NA.kpf('thief.kpf')
     lower = {nm.lower(): nm for nm in t.namelist()}
-    for f in ['BOOKR.BIN', 'BOOKR000.PCX', 'BOOKR001.PCX', 'BOOKR002.PCX', 'BOOKR003.PCX']:
-        kk = lower.get(('books/%s/%s' % (src, f)).lower())
-        if kk: open(os.path.join(outdir, f), 'wb').write(t.read(kk))
-    for f in ['BOOKR000', 'BOOKR001', 'BOOKR002', 'BOOKR003']:
-        for ext in ('.dds', '.mtl'):
-            nm = 'books/%s/%s%s' % (src, f, ext)
-            if nm in ee.namelist(): open(os.path.join(outdir, f + ext), 'wb').write(ee.read(nm))
+    rb = t.read(lower[('books/%s/BOOKR.BIN' % src).lower()])
+    open(os.path.join(outdir, 'BOOKR.BIN'), 'wb').write(rb)
+    r = struct.unpack('<%dH' % (len(rb) // 2), rb)
+    rgb = img.convert('RGB')
+    for k in range(4):
+        x0, y0, x1, y1 = r[(k % 2) * 4:(k % 2) * 4 + 4]
+        w, h = x1 - x0, y1 - y0
+        W, H = (w + 3) // 4 * 4, (h + 3) // 4 * 4
+        cut = rgb.crop((x0 * 2, y0 * 2, x0 * 2 + W * 2, y0 * 2 + H * 2))
+        MF.dds_mipped(cut, os.path.join(outdir, 'BOOKR%03d.dds' % k), 'DXT1')
+        MF.pcx(cut, os.path.join(outdir, 'BOOKR%03d.PCX' % k), size=(w, h))
+        open(os.path.join(outdir, 'BOOKR%03d.mtl' % k), 'w').write('ui_scale %d %d' % (W, H))
 
 
 def show(img, note, path):
