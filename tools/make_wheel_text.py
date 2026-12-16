@@ -87,8 +87,69 @@ def tool_entries():
         desc = re.search(r'desc = "((?:[^"\\]|\\.)*)"', call) or re.search(r'^\s*DESC\s*=\s*"((?:[^"\\]|\\.)*)"', s, re.M)
         label = re.search(r'label = "((?:[^"\\]|\\.)*)"', call) or name
         if label and desc:
-            out[key.group(1)] = (unq(label.group(1)), unq(desc.group(1)))
+            out[key.group(1)] = (unq(label.group(1)), fill(unq(desc.group(1)), s))
     return out
+
+
+# ---- a description's {placeholders}, filled as tp_common.nut's Fill() does with the tool's TextValues()
+# and its default settings (the constants in its script). A placeholder this can't work out stays, and
+# the wheel then shows its own text instead of the picture (the texts don't match).
+WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+         "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+
+
+def num_words(n):
+    if isinstance(n, float) and n != int(n):
+        return '%.1f' % n
+    n = int(n)
+    if n < 0 or n > 99:
+        return str(n)
+    return WORDS[n] if n < 20 else TENS[n // 10] + ('-' + WORDS[n % 10] if n % 10 else '')
+
+
+def many(n, noun):
+    return num_words(n) + ' ' + noun + ('' if n == 1 else 's')
+
+
+def time_words(sec):
+    whole = not (isinstance(sec, float) and sec != int(sec))
+    if whole and int(sec) >= 60 and int(sec) % 60 == 0:
+        m = int(sec) // 60
+        return 'a minute' if m == 1 else many(m, 'minute')
+    return many(int(sec) if whole else sec, 'second')
+
+
+def fill(text, src):
+    if '{' not in text:
+        return text
+    tv = re.search(r'function TextValues\(\)\s*\{\s*return\s*\{(.*?)\};', src, re.S)
+    if not tv:
+        return text
+    def const(name):
+        m = re.search(r'^\s*' + name + r'\s*=\s*(-?[0-9.]+)', src, re.M)
+        if not m:
+            return None
+        v = m.group(1)
+        return float(v) if '.' in v else int(v)
+    for k, expr in re.findall(r'(\w+)\s*=\s*((?:\w+\([^)]*\))|(?:\w+\[\w+\]))', tv.group(1)):
+        val = None
+        m = re.fullmatch(r'TimeWords\((\w+)\)', expr)
+        if m and const(m.group(1)) is not None:
+            val = time_words(const(m.group(1)))
+        m = re.fullmatch(r'Many\((\w+),\s*"([^"]*)"\)', expr)
+        if m and const(m.group(1)) is not None:
+            val = many(const(m.group(1)), m.group(2))
+        m = re.fullmatch(r'(\w+)\[(\w+)\]', expr)
+        if m and const(m.group(2)) is not None:
+            lst = re.search(r'^\s*' + m.group(1) + r'\s*=\s*\[(.*?)\]', src, re.M | re.S)
+            if lst:
+                items = [unq(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', lst.group(1))]
+                if 0 <= const(m.group(2)) < len(items):
+                    val = items[const(m.group(2))]
+        if val is not None:
+            text = text.replace('{' + k + '}', val)
+    return text
 
 
 # ---------------------------------------------------------------------------- drawing

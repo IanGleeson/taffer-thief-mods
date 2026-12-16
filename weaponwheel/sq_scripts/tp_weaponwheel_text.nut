@@ -65,7 +65,7 @@
         tp_glasseye = ["A copper-cased scrying eye. Throw it, then use 'Glass Eye: Look' to see what it sees; moving brings your view back. Pick it up again when you're done. A guard who spots it will take it, so you may have to pick his pocket.", 586, 22, 2]
         tp_gravedust = ["For a minute the undead take you for one of their own. Hurt one and that one knows you again.", 358, 12, 1]
         tp_invispotion = ["For ten seconds no one can see you, though they can still hear you.", 252, 12, 1]
-        tp_markdart = ["A pen-nib dart dipped in purple phosphor paste. Hit a guard and for three minutes you can see where he is, even through walls. He feels the sting, though.", 574, 12, 1]
+        tp_markdart = ["A blunt dart tipped with a ball of purple phosphor wax. Hit a guard and for three minutes you can see where he is, even through walls. He feels the hit, though.", 590, 12, 1]
         tp_scoutorb = ["Throw it and see from wherever it goes. Move, or press use again, to come back.", 298, 12, 1]
         tp_sleepdart = ["A needle dart carrying a vial of sleeping draught. Silently knocks out anyone who hasn't noticed something is wrong. It does nothing to a guard who is searching or alert.", 602, 22, 2]
         tp_slowfall = ["For five seconds you fall slowly and move slowly. A fall already under way is checked.", 324, 12, 1]

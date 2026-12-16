@@ -1,4 +1,4 @@
-TAFFER'S TOOLS  1.7.0
+TAFFER'S TOOLS  1.7.1
 =====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
@@ -141,10 +141,10 @@ DECOY BELL
 MARKING DARTS
 --------------------------------------------------------------------------
   WHAT IT DOES
-    A dart with a broad pen-nib head dipped in purple phosphor paste. Hit a
-    guard (or any creature) and for three minutes a glowing ring shows where
-    he is, even through walls, coloured by how alert he is: pale blue calm,
-    yellow uneasy, orange searching, red hunting, grey once he's down.
+    A blunt dart tipped with a ball of purple phosphor wax. Hit a guard (or
+    any creature) and for three minutes a glowing ring shows where he is,
+    even through walls, coloured by how alert he is: pale blue calm, yellow
+    uneasy, orange searching, red hunting, grey once he's down.
 
     - The ring is solid while you have a clear view of him and dashed when
       something is in between, so you know when he could see you too.
@@ -629,4 +629,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.7.0
+by Taffer - version 1.7.1

@@ -274,33 +274,34 @@ def dart_texture(W=512, H=512):
 
 
 # ---------------------------------------------------------------------------- Marking Dart
-# Its own model (a pen-nib head, cross flights) on the dart's texture layout: the nib's tip
-# coated in glowing purple phosphor paste, ochre twine and pale grey flights.
+# Its own model on the dart's texture layout: a blunt ball of purple wax paste bound to the
+# shaft with twine, like a practice arrow (no point), plain wood, dull grey cross flights.
 MDART_TEX = 'TPmdart'
 
 
 def mdart_mesh():
-    """Its own shape: a broad flat pen nib (slit, breather hole, tip coated in glowing
-    phosphor paste) on a brass ink-reservoir ferrule, a twine-wrapped shaft and four
-    rounded cross flights."""
+    """Its own shape: a twine-wrapped shaft ending in a round daub of wax paste (about an
+    inch across) held by a twine binding, and four rounded cross flights."""
     m = Mesh([MDART_TEX + '.png'])
     S, R = 10, 0.024
     L, G = DART_LEN, DART_GIRTH
     def P(prof): return [(x * L, r * G) for x, r in prof]
     m.lathe(P([(-1.79, 0.0), (-1.79, 0.020), (-1.775, 0.029), (-1.745, 0.030), (-1.73, R)]), D_NOCK, S)
-    m.lathe(P([(-1.73, R), (0.62, R)]), D_SHAFT, S)
+    m.lathe(P([(-1.73, R), (1.30, R)]), D_SHAFT, S)
     m.lathe(P([(-1.72, R), (-1.72, R + 0.005), (-1.62, R + 0.005), (-1.62, R)]), D_BAND, S, phase=0.3, smooth=False)
-    m.lathe(P([(0.48, R), (0.48, R + 0.005), (0.62, R + 0.005), (0.62, R)]), D_BAND, S, phase=0.3, smooth=False)
-    # brass reservoir: a ribbed ferrule narrowing into the nib's seat
-    m.lathe(P([(0.62, R), (0.62, 0.034), (0.66, 0.036), (0.68, 0.031), (0.70, 0.036), (0.72, 0.031),
-             (0.74, 0.036), (0.86, 0.036), (0.92, 0.026), (0.95, 0.018)]), D_BRASS, 14, smooth=False)
-    # the nib: two flat halves either side of the axis, slightly dished (a shallow V)
-    # body (shoulders, breather hole) and tines (slit, paste) - a waisted nib, as two convex pieces
-    body = P([(0.90, 0.0), (0.90, 0.034), (0.97, 0.088), (1.13, 0.094), (1.22, 0.058), (1.22, 0.0)])
-    tines = P([(1.22, 0.0), (1.22, 0.058), (1.36, 0.039), (1.56, 0.0)])
-    for ang in (math.radians(12), math.radians(180 - 12)):
-        m.vane(body, ang, 0.006, D_NEEDLE)
-        m.vane(tines, ang, 0.006, D_VIAL)
+    # twine binding that holds the wax, a little thicker towards the ball
+    m.lathe(P([(1.16, R), (1.16, R + 0.006), (1.27, R + 0.010), (1.31, R + 0.014)]), D_BAND, S, phase=0.3, smooth=False)
+    # the daub: a slightly egg-shaped ball of wax pressed over the end of the shaft.
+    # Profile in real feet (radius not scaled by the girth), so it stays round.
+    cx, rx, rr = 1.36, 0.068, 0.046               # its back (1.29) overlaps the shaft end
+    prof = []
+    for k in range(13):
+        a = math.pi * k / 12                       # 0 = back of the ball, pi = its front
+        x = cx - rx * math.cos(a)
+        r = rr * math.sin(a) * (1.0 - 0.06 * math.cos(a))   # a touch fuller at the front
+        prof.append((x, max(r, 0.0)))
+    prof[0] = (prof[0][0], R * G)                  # the back sits on the shaft
+    m.lathe([(x, r) for x, r in prof], D_VIAL, 16)
     # four rounded cross flights
     out = P([(-1.70, R), (-1.30, R), (-1.33, 0.075), (-1.42, 0.112), (-1.56, 0.128), (-1.68, 0.118), (-1.71, 0.08)])
     for k in range(4):
@@ -310,49 +311,41 @@ def mdart_mesh():
 
 def mdart_texture(W=512, H=512):
     tex = dart_texture(W, H)
+    # shaft: plain brown wood, no dark stain
+    h, w = size(D_SHAFT, W, H)
+    grain = noise(h, w, 3, 3, seed=41) * 0.5 + np.repeat(noise(1, w, 2, 2, seed=42), h, 0) * 0.5
+    streak = np.repeat(noise(h, 1, 40, 3, seed=43), w, 1)
+    put(tex, D_SHAFT, lerp((58, 44, 30), (98, 76, 52), grain * 0.8 + streak * 0.2))
+    # twine: dull hemp
     h, w = size(D_BAND, W, H)
     yy, xx = np.mgrid[0:h, 0:w]
     stripe = (np.sin((yy * 0.9 + xx * 0.25)) * 0.5 + 0.5) ** 1.5
-    put(tex, D_BAND, lerp((64, 46, 14), (170, 128, 46), stripe * 0.8 + noise(h, w, 4, 2) * 0.2))
+    put(tex, D_BAND, lerp((52, 42, 24), (124, 104, 66), stripe * 0.8 + noise(h, w, 4, 2, seed=44) * 0.2))
+    # flights: dull dark grey
     h, w = size(D_FLETCH, W, H)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     barbs = (np.sin((xx * 0.55 + (h - yy) * 0.9) * 0.9) * 0.5 + 0.5)
-    base = lerp((96, 100, 92), (176, 180, 168), barbs * 0.55 + noise(h, w, 6, 3) * 0.45)
+    base = lerp((46, 46, 44), (92, 92, 86), barbs * 0.55 + noise(h, w, 6, 3, seed=45) * 0.45)
     edge = np.clip(yy / h * 1.2, 0, 1)
-    base = base * (0.6 + 0.4 * edge[..., None])
+    base = base * (0.65 + 0.35 * edge[..., None])
     quill = np.exp(-((yy - (h - 3)) / 3.0) ** 2)
-    base = base * (1 - quill[..., None]) + np.array([210, 206, 190]) * quill[..., None]
+    base = base * (1 - quill[..., None]) + np.array([130, 126, 116]) * quill[..., None]
     put(tex, D_FLETCH, base)
+    # the wax daub (u around, v from the back of the ball (0) to its front (1)): purple wax paste,
+    # lumpy, a little paler where it was pressed thin at the front, darker where it meets the twine
     h, w = size(D_VIAL, W, H)
-    yy = np.mgrid[0:h, 0:w][0].astype(np.float32) / h
-    glow = 0.55 + 0.45 * np.sin(np.clip(yy, 0, 1) * math.pi)
-    paste = lerp((60, 120, 40), (190, 255, 120), np.clip(glow * 0.85 + noise(h, w, 10, 2) * 0.15, 0, 1))
-    bubble = np.exp(-((yy - 0.1) / 0.035) ** 2)
-    put(tex, D_VIAL, paste * (1 - bubble[..., None] * 0.6) + np.array([220, 240, 200]) * bubble[..., None] * 0.6)
-    # the nib (u = along the dart, v = from its outer edge (0) to the axis (1)), blued steel.
-    # Body (D_NEEDLE): engraved border, the breather hole on the axis, the start of the slit.
-    def steel(h, w, seed):
-        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        st = lerp((70, 76, 92), (184, 192, 208), noise(h, w, 5, 2, seed=seed))
-        return st * (0.72 + 0.28 * (yy / h))[..., None], xx / w, yy / h
-    h, w = size(D_NEEDLE, W, H)
-    nib, u, v = steel(h, w, 33)
-    hole = np.hypot((u - 0.78) * w, (v - 0.97) * h * 0.18) < 9
-    slit = (v > 0.94) & (u > 0.78)
-    border = (v < 0.06) | (np.abs(v - 0.10) < 0.02)
-    dark = (hole | slit).astype(np.float32)
-    nib = nib * (1 - 0.35 * border[..., None]) * (1 - dark[..., None]) + np.array([10, 10, 12]) * dark[..., None]
-    put(tex, D_NEEDLE, nib)
-    # Tines (D_VIAL): the slit runs to the point; the front half is coated in glowing paste.
-    h, w = size(D_VIAL, W, H)
-    t, u, v = steel(h, w, 34)
-    paste = np.clip((u - 0.35) / 0.25, 0, 1) * (0.85 + 0.15 * noise(h, w, 3, 2, seed=35))
-    glow = lerp((96, 30, 150), (214, 130, 255), noise(h, w, 4, 2, seed=36))      # purple phosphor paste
-    t = t * (1 - paste[..., None]) + glow * paste[..., None]
-    slit = (v > 0.92).astype(np.float32)
-    t = t * (1 - slit[..., None]) + np.array([10, 10, 12]) * slit[..., None]
-    put(tex, D_VIAL, t)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    v = yy / h
+    lump = noise(h, w, 10, 3, seed=46) * 0.6 + noise(h, w, 4, 2, seed=47) * 0.4
+    wax = lerp((62, 30, 96), (150, 96, 196), np.clip(lump * 0.8 + 0.25 * np.sin(v * math.pi), 0, 1))
+    wax = wax * (0.70 + 0.30 * np.clip(v / 0.25, 0, 1))[..., None]
+    put(tex, D_VIAL, wax)
     return tex
+
+
+def mdart_spec():
+    return spec_map([(D_SHAFT, 10, 24, 6), (D_BAND, 6, 18, 4), (D_FLETCH, 3, 10, 6),
+                     (D_VIAL, 45, 85, 10), (D_NOCK, 30, 50, 6)])
 
 
 # ---------------------------------------------------------------------------- Smoke Bomb (clay pot)
@@ -1790,7 +1783,7 @@ MODELS = [
     ('musicbox', 'tpmbox', mbox_mesh, MBOX_TEX, mbox_texture, mbox_spec),
     ('flarearrows', 'tpflare', flare_mesh, FLARE_TEX, flare_texture, flare_spec),
     ('decoybell', 'tpbell', bell_mesh, BELL_TEX, bell_texture, bell_spec),
-    ('markingdarts', 'tpmdart', mdart_mesh, MDART_TEX, mdart_texture, dart_spec),
+    ('markingdarts', 'tpmdart', mdart_mesh, MDART_TEX, mdart_texture, mdart_spec),
     ('glasseye', 'tpeye', eye_mesh, EYE_TEX, eye_texture, eye_spec),
     ('slowfall', 'tpslowf', slow_mesh, SLOW_TEX, slow_texture, slow_spec),
     ('vinearrows', 'tpvine', vine_mesh, VINE_TEX, vine_texture, vine_spec),

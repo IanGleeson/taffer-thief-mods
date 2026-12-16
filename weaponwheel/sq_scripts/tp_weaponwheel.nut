@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.2.3
+//  Weapon Wheel+  v1.2.4
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -23,7 +23,7 @@
 
 ::TPWheel <- {
 
-    VERSION = "1.2.3"
+    VERSION = "1.2.4"
     TAG     = "WeaponWheel"   // log prefix
     ENABLED = true            // false: the game's own wheels (this mod takes no keys and draws nothing)
 

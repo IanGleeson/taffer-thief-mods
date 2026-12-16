@@ -1,8 +1,8 @@
 // ============================================================================
-//  Marking Darts  v1.1.3
+//  Marking Darts  v1.2.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
-//  A dart tipped with phosphor paste. Hit a guard (or any creature) and for
+//  A blunt dart tipped with phosphor wax. Hit a guard (or any creature) and for
 //  three minutes a small marker shows where he is - through walls - coloured by
 //  how alert he is. He feels the sting: a moment's suspicion ("what was that?")
 //  but no search. The dart itself lands without a sound guards would notice.
@@ -17,7 +17,7 @@
 
 ::TPMarkDart <- {
 
-    VERSION = "1.1.3"
+    VERSION = "1.2.0"
     TAG     = "MarkingDarts"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -67,7 +67,7 @@
     ARCH  = "TP_MarkDart"
     MODEL = "tpmdart"         // obj/tpmdart.bin (+ obj/txt16/TPmdart.png)
     NAME  = "Marking Dart"
-    DESC  = "A pen-nib dart dipped in purple phosphor paste. Hit a guard and for {time} you can see where he is, even through walls. He feels the sting, though."
+    DESC  = "A blunt dart tipped with a ball of purple phosphor wax. Hit a guard and for {time} you can see where he is, even through walls. He feels the hit, though."
     // the description's {time}, from the settings (Fill in tp_common.nut)
     function TextValues() { return { time = TimeWords(MARK_SECONDS) }; }
     SOURCE = "markdart"       // our marks in ::TPMarks

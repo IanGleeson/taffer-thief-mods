@@ -3,7 +3,7 @@ Title: Marking Darts
 Tag a guard - and always know where he is.
 
 [h2]What it does[/h2]
-A dart with a broad pen-nib head dipped in purple phosphor paste. Hit a guard and for three minutes a small marker shows where he is, even through walls, coloured by how alert he is (pale blue calm, yellow uneasy, orange searching, red hunting). Off screen, a pointer at the edge shows which way he is.
+A blunt dart tipped with a ball of purple phosphor wax. Hit a guard and for three minutes a small marker shows where he is, even through walls, coloured by how alert he is (pale blue calm, yellow uneasy, orange searching, red hunting). Off screen, a pointer at the edge shows which way he is.
 [list]
 [*]He feels the sting: a moment's suspicion - he looks round, but doesn't search.
 [*]The dart lands without a sound guards would notice.

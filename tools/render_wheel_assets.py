@@ -210,6 +210,14 @@ for it in man['items']:
     ax = max(range(3), key=lambda i: dims[i])           # the length axis
     if thick != 1.0:
         sc = [thick] * 3; sc[ax] = 1.0; mdl.scale = sc
+        # round_tip: the last this many model units at the +end are stretched along the length by the
+        # same amount, so a round tip (the Marking Dart's wax ball) stays round instead of a flat disc
+        rt = it.get('round_tip')
+        if rt:
+            start = max(v.co[ax] for v in mdl.data.vertices) - rt
+            for v in mdl.data.vertices:
+                if v.co[ax] > start:
+                    v.co[ax] = start + (v.co[ax] - start) * thick
     if it.get('rope'):
         add_rope_coil(scene, mdl, holder, ax, thick, it['rope'])
     # pose: yaw about Z (flip), tilt in the screen plane (about Y), pitch tips the top towards the camera (about X)

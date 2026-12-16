@@ -40,7 +40,7 @@
     "showDistance": false,
     "maxRange": 0.0,
     "name": "Marking Dart",
-    "description": "A pen-nib dart dipped in purple phosphor paste. Hit a guard and for {time} you can see where he is, even through walls. He feels the sting, though.",
+    "description": "A blunt dart tipped with a ball of purple phosphor wax. Hit a guard and for {time} you can see where he is, even through walls. He feels the hit, though.",
     "blackMarket": {"tier": 1, "min": 2, "max": 4},
     "debug": false
   }

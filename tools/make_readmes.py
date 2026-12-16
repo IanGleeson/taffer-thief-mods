@@ -549,10 +549,10 @@ KNOWN LIMITATIONS
     Lord Bafford's Manor        the cellars and the water under them
     Break from Cragscleft       the barracks and the officers' quarters
     Down in the Bonehoard       the burrick tunnels under the vaults
-    Assassins                   Ramirez's mansion from the inside
+    Assassins                   a grand house from the inside
     The Thieves' Guild          Reuben's and Donal's houses from the inside
     The Sword                   Constantine's mansion from the inside
-    The Haunted Cathedral       the cathedral and its grounds
+    The Haunted Cathedral       the houses round De Perrin Street
     The Mage Towers             the gardens, and the Water Tower
     The Lost City               the way down, and the library at the bottom
     Song of the Caverns         the caves on the way to Giry's
@@ -574,10 +574,9 @@ KNOWN LIMITATIONS
   The pages are traced from the missions' own floor plans, so they're
   accurate. They don't mark where the loot is.
 
-  Once you own the page, opening the map in an area it draws shows that
-  page with the part you're in lit up, as the mission's own maps do. Where
-  the fragment draws an area better than the mission's map (Ramirez's
-  rooms, the temple crypts), the fragment page is the one that opens.
+  Once you own the page, opening the map while you stand somewhere it draws
+  shows that page with the part you're in lit up, as the mission's own maps
+  do. Anywhere else, the mission's own map opens as usual.
 
 KNOWN LIMITATIONS
   - The scrap is placed when a mission starts; a saved game from before you
@@ -663,10 +662,10 @@ SELECTING IT
   - Without it: the remaster's own wheels don't list it, so cycle to it with
     the next/previous item keys (Tab, [ or the mouse wheel by default)."""),
 'markingdarts': ("MarkingDarts", """WHAT IT DOES
-  A dart with a broad pen-nib head dipped in purple phosphor paste. Hit a
-  guard (or any creature) and for three minutes a glowing ring shows where
-  he is, even through walls, coloured by how alert he is: pale blue calm,
-  yellow uneasy, orange searching, red hunting, grey once he's down.
+  A blunt dart tipped with a ball of purple phosphor wax. Hit a guard (or
+  any creature) and for three minutes a glowing ring shows where he is,
+  even through walls, coloured by how alert he is: pale blue calm, yellow
+  uneasy, orange searching, red hunting, grey once he's down.
 
   - The ring is solid while you have a clear view of him and dashed when
     something is in between, so you know when he could see you too.
