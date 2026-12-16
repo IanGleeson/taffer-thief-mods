@@ -109,7 +109,7 @@
         // The shop adds purses straight to your cash, so a line in the starting gear says
         // where the extra came from. It's removed when the mission starts.
         if (target != player)
-            MakeLine(LABEL_NAME, "Saved gold: " + carry, "Gold you didn't spend before your last mission. It's included in your Cash total.", target);
+            MakeLine(LABEL_NAME, "Saved gold: " + carry + "g", "Gold you didn't spend before your last mission. It's included in your Cash total.", target);
     }
 
     // What's left after the fence's cut, rounded in your favour.
