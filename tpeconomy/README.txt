@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.6.1
+TAFFER'S ECONOMY  1.6.2
 =======================
 
   Four changes to the shop between missions:
@@ -433,4 +433,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.6.1
+by Taffer - version 1.6.2
