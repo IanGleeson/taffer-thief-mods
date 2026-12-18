@@ -574,8 +574,7 @@ KNOWN LIMITATIONS
     near where you start...). Pick it up.
   Either way the page is added to your map at once (a message says so),
   and the scrap stays in your inventory; use it to read the note on it.
-  Where no one sells the first page (Training and Escape! have no shop, and
-  in Assassins you don't know where the job leads), it lies in the level too.
+  Training and Escape! have no shop, so both their pages lie in the level.
   With Taffer's Engine 1.8.0 each page goes in at its place among the
   mission's own map pages; without it the first page comes before them and
   the second after.
