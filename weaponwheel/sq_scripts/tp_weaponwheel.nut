@@ -1,5 +1,5 @@
 // ============================================================================
-//  Weapon Wheel+  v1.2.4
+//  Weapon Wheel+  v1.2.5
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Replaces the three action wheels - weapons (hold Z), tools (X) and items
@@ -23,7 +23,7 @@
 
 ::TPWheel <- {
 
-    VERSION = "1.2.4"
+    VERSION = "1.2.5"
     TAG     = "WeaponWheel"   // log prefix
     ENABLED = true            // false: the game's own wheels (this mod takes no keys and draws nothing)
 
@@ -105,7 +105,7 @@
         { key = "gasarrow",   arch = "GasArrow",   angle = 216, label = "Gas Arrow",        desc = "This arrow explodes on impact into a cloud of knockout gas, putting most living creatures inside its area to sleep.", works = [2, 2, 0] }
         { key = "firearr",    arch = "FireArr",    angle = 252, label = "Fire Arrow",       desc = "This arrow will explode on impact, damaging its target and setting burnables such as torches on fire.", works = [2, 2, 2] }
         { key = "broadhead",  arch = "Broadhead",  angle = 288, label = "Broadhead Arrow",  desc = "This is a sharp arrow.", works = [2, 2, 1] }
-        { key = "sword",      arch = "Sword",      angle = 324, label = "Sword",            desc = "In addition to putting holes in the enemy, a sword can block a foe's attack.", works = [2, 2, 1] }
+        { key = "sword",      arch = ["Sword", "ConstantineSword"], angle = 324, label = "Sword",            desc = "In addition to putting holes in the enemy, a sword can block a foe's attack.", works = [2, 2, 1] }
     ]
 
     // The original tools wheel, clockwise from the top-left (spaced evenly).
@@ -543,6 +543,12 @@
             local d = Renamed(def), a = d.angle * PI / 180.0;
             local obj = ("obj" in d) ? d.obj : 0;
             if (obj == 0) foreach (k in Arches(d)) if (k.tolower() in inv.have) { obj = inv.have[k.tolower()]; break; }
+            // another item in a slot (Constantine's Sword in the Sword's, in Return to the Cathedral and Escape!): its own
+            // name and description from the game's string tables
+            if (obj > 0 && !("obj" in d) && Arches(d).len() > 1 && Object.GetName(Object.Archetype(obj)).tolower() != Arches(d)[0].tolower()) {
+                local l = ObjText(obj, "objnames", "GameName"), ds = ObjText(obj, "objdescs", "GameDesc");
+                if (l != "" || ds != "") { d = clone d; if (l != "") d.label = l; if (ds != "") d.desc = ds; }
+            }
             local count = -1;
             if (obj > 0) try { if (Property.Possessed(obj, "StackCount")) count = Property.Get(obj, "StackCount"); } catch (e) { ::TPWheel.Quiet(e, __WHERE__); }
             // the text's sizes and picture names are worked out once per open, when first drawn

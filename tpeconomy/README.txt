@@ -1,4 +1,4 @@
-TAFFER'S ECONOMY  1.6.4
+TAFFER'S ECONOMY  1.6.5
 =======================
 
   Four changes to the shop between missions:
@@ -23,6 +23,9 @@ PERSISTENT PURSE
     - The shop's starting gear has a "Saved gold" line showing how much of
       your cash it is.
     - Missions without a shop keep it safe for the next one that has one.
+      Before Escape! the shop screen has nothing for sale, so the loot you
+      brought out of Return to the Cathedral, less the fence's cut, is added
+      to your saved gold there and turns up in the next shop.
     - Works with an existing campaign: saving starts from your next shop.
 
 --------------------------------------------------------------------------
@@ -433,4 +436,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.6.4
+by Taffer - version 1.6.5

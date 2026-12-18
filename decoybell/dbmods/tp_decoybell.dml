@@ -7,7 +7,7 @@ DML1
 // like a Flash Bomb. Its look, physics and name are set by sq_scripts/tp_decoybell.nut.
 //  - "Don't Inherit" keeps any inherited script off it;
 //  - CollisionType 9 = bounce, no collision sound: guards don't hear it land or roll
-//    (it only calls them once it stops and rings - see the script).
+//    (it only calls them when it rings - see the script).
 CreateArch "Grenadz" "TP_DecoyBell"
 {
 	+ObjProp "SalePrice" = 175
@@ -15,6 +15,16 @@ CreateArch "Grenadz" "TP_DecoyBell"
 	+ObjProp "Scripts"
 	{
 		"Script 0" "TPDecoyBellScript"
+		"Don't Inherit" TRUE
+	}
+}
+
+// "Decoy Bell: Ring" - in your inventory while one of your bells is out and can still ring; use it to ring.
+CreateArch "Tulz" "TP_BellRing"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPBellRingScript"
 		"Don't Inherit" TRUE
 	}
 }

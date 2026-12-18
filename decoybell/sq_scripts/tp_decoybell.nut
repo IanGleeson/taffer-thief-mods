@@ -1,14 +1,16 @@
 // ============================================================================
-//  Decoy Bell  v1.1.3
+//  Decoy Bell  v1.2.0
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  A brass ball like a sleigh bell, with a little clockwork striker inside.
 //  Throw it (like a Flash Bomb) and it rolls a long way - about 40 ft on a flat
 //  floor, bouncing off walls - without a sound a guard would notice (you hear
 //  it land, roll and knock, from our own sound files, which guards never
-//  hear). Once it comes to rest, the clockwork rings it for a few seconds:
-//  guards who hear it come to investigate the spot, the way they do for a
-//  Noisemaker arrow. It's spent after ringing and can't be picked up again.
+//  hear). When it lands, "Decoy Bell: Ring" goes into your hand; once the bell is
+//  at rest, using that rings it for a few seconds (asked for while it still
+//  rolls, it rings as it stops): guards who hear it come to investigate the
+//  spot, the way they do for a Noisemaker arrow. It rings `rings` times (1 by
+//  default), then it's spent; once it has rung it can't be picked up again.
 //
 //  How the guards hear it: the game's guards only react to its own sound
 //  "schemas". The bell rings with its own sound for you, and at the same moment
@@ -23,7 +25,7 @@
 
 ::TPBell <- {
 
-    VERSION = "1.1.3"
+    VERSION = "1.2.0"
     TAG     = "DecoyBell"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -36,8 +38,11 @@
         rollDistance   = ["ROLL_DISTANCE", "num", 0, 500]
         rollSpeed      = ["ROLL_SPEED", "num", 2, 60]
         ringSeconds    = ["RING_SECONDS", "num", 0.5, 60]
+        rings          = ["RINGS", "int", 1, 20]
+        ringOnStop     = ["RING_ON_STOP", "bool"]
         lureEvery      = ["LURE_EVERY", "num", 0.5, 60]
         lureSchema     = ["LURE_SCHEMA", "text"]
+        lureReach      = ["LURE_REACH", "num", 0.5, 8]
         ringSound      = ["RING_SOUND", "text"]
         bumpSound      = ["BUMP_SOUND", "text"]
         landSound      = ["LAND_SOUND", "text"]
@@ -54,9 +59,13 @@
     REGULAR_STACK = 3
     ROLL_DISTANCE = 40.0     // feet it is kept rolling after it lands (then it slows to a stop)
     ROLL_SPEED    = 14.0     // feet per second it rolls at
-    RING_SECONDS  = 4.0      // how long the clockwork rings once it stops (= the sound's length)
+    RING_SECONDS  = 4.0      // how long the clockwork rings each time (= the sound's length)
+    RINGS         = 1        // how many times a bell can be rung (with 'Decoy Bell: Ring') before it's spent
+    RING_ON_STOP  = false    // true: it rings by itself as soon as it stops (its first ring), as before 1.2
     LURE_EVERY    = 2.0      // guards are called this often while it rings
     LURE_SCHEMA   = "noisemaker"   // the game sound guards react to (started and silenced at once)
+    LURE_REACH    = 2.0            // how far guards hear it: the sound's attenuation factor (SchAttFac) for the call;
+                                   // 1 = the Noisemaker sound's own reach (about 30 ft down an open street), 2 = 40 ft and more
     RING_SOUND    = "tpbell_ring"  // what you hear (snd/SFX/tpbell_ring.ogg); "" = none
     BUMP_SOUND    = "tpbell_bump"  // soft knock when it hits something (you only); "" = none
     LAND_SOUND    = "tpbell_land"  // thud as it lands (you only); "" = none
@@ -67,7 +76,10 @@
     ARCH  = "TP_DecoyBell"
     MODEL = "tpbell"         // obj/tpbell.bin (+ obj/txt16/TPbell.png)
     NAME  = "Decoy Bell"
-    DESC  = "A brass bell-ball with a clockwork striker. Throw it and it rolls a long way without a sound; once it stops it rings for a few seconds, and guards who hear it come to investigate. Single use."
+    RING_ARCH = "TP_BellRing"             // "Decoy Bell: Ring": carried while one of your bells is out and can still ring
+    RING_NAME = "Decoy Bell: Ring"
+    RING_DESC = "Set off the clockwork in your Decoy Bell. It rings for a few seconds, and guards who hear it come to look."
+    DESC  = "A brass bell-ball with a clockwork striker. Throw it and it rolls a long way without a sound. Once it has stopped, use 'Decoy Bell: Ring' to set it ringing for a few seconds, and guards who hear it come to investigate. Single use."
 
     QV_STOCKED = "tp_bell_stocked"     // mission: regular shop stocked
     SHOP_NAME  = "TP_Bell_Shop"   // the regular shop's object
@@ -103,7 +115,90 @@
         // has (all are "anomalies"). No collision sound is made for the "Flesh" material, so
         // the bell lands and bounces unheard by guards (the player hears our own soft knock).
         Property.SetSimple(a, "Class Tags", "Material Flesh");
+        // "Decoy Bell: Ring": the bell's look, can't be dropped, "use" runs its script
+        local r = Object.Named(RING_ARCH);
+        if (r == 0) return false;
+        Property.SetSimple(r, "ModelName", MODEL);
+        Property.SetSimple(r, "GameName", "@tp: \"" + RING_NAME + "\"");
+        Property.SetSimple(r, "GameDesc", "@tp: \"" + RING_DESC + "\"");
+        try { Property.Set(r, "FrobInfo", "World Action", 0); } catch (e) { Quiet(e, __WHERE__); }
+        try { Property.Set(r, "FrobInfo", "Inv Action", 2); } catch (e) { Quiet(e, __WHERE__); }
+        try { Property.SetSimple(r, "NoDrop", true); } catch (e) { Quiet(e, __WHERE__); }
+        Property.SetSimple(r, "CombineType", "TPBellRing");
         return true;
+    }
+
+    // ---- Ringing on command ------------------------------------------------------------------
+    // Your bells that are out and can still ring: id -> { st (1 rolling, 4 waiting), at (landing time) }.
+    // Each bell keeps its own entry up to date (Note); the other player's bells in co-op are never in it.
+    out = {}
+    ready = false        // set once the bells have noted themselves after a load (until then the token is left alone)
+    function Live()
+    {
+        local a = Object.Named(ARCH), gone = [];
+        foreach (o, _ in out)
+            if (!Object.Exists(o) || a == 0 || !Object.InheritsFrom(o, a) || Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, o)) gone.append(o);
+        foreach (o in gone) delete out[o];
+        return out;
+    }
+    function Tokens()
+    {
+        local t = [], a = Object.Named(RING_ARCH);
+        if (player == 0 || a == 0) return t;
+        foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), player, 0)) {
+            local o = sLink(l).dest;
+            if (Object.InheritsFrom(o, a)) t.append(o);
+        }
+        return t;
+    }
+    // The token is carried exactly while one of your bells is out and can still ring.
+    function SyncToken()
+    {
+        if (player == 0 || !ready) return 0;
+        local t = Tokens(), want = Live().len() > 0;
+        if (want && t.len() == 0) {
+            local o = Object.Create(Object.Named(RING_ARCH));
+            PutIn(o, player);
+            return o;
+        }
+        if (!want && t.len() > 0) {
+            // the Ring was in your hand: your other bells take its place
+            local held = 0;
+            try { held = DarkUI.InvItem(); } catch (e) { Quiet(e, __WHERE__); }
+            foreach (o in t) Object.Destroy(o);
+            if (t.find(held) != null) {
+                local a = Object.Named(ARCH);
+                foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), player, 0)) {
+                    local o = sLink(l).dest;
+                    if (a != 0 && Object.InheritsFrom(o, a)) { try { DarkUI.InvSelect(o); } catch (e) { Quiet(e, __WHERE__); } break; }
+                }
+            }
+        }
+        else for (local i = 1; i < t.len(); i++) Object.Destroy(t[i]);
+        return 0;
+    }
+    function SelectToken()
+    {
+        local t = Tokens();
+        if (t.len() > 0) try { DarkUI.InvSelect(t[0]); } catch (e) { Dbg("select ring: " + e); }
+    }
+    // Used: the waiting bell thrown last rings; else the rolling one thrown last rings once it stops.
+    function RingNext(script)
+    {
+        local best = 0, bestAt = -1, roll = 0, rollAt = -1;
+        foreach (o, e in Live()) {
+            if (e.st == 4 && e.at > bestAt) { best = o; bestAt = e.at; }
+            if (e.st == 1 && e.at > rollAt) { roll = o; rollAt = e.at; }
+        }
+        if (best == 0) best = roll;
+        if (best == 0) {
+            local ringing = false;
+            foreach (o, e in out) if (e.st == 2) ringing = true;
+            DarkUI.TextMessage(ringing ? "Your bell is still ringing." : "None of your bells can ring now.", 0, 2000);
+            SyncToken();
+            return;
+        }
+        script.SendMessage(best, "TPBellRingNow");
     }
 
     // (the regular shop: StockRegular in tp_common.nut, from SHOP_NAME / SHOP_NOUN)
@@ -155,8 +250,19 @@
         if (s == 0) { Dbg("lure schema " + LURE_SCHEMA + " not found"); return false; }
         local cb = (player > 0) ? player : bell;
         local ok = false;
+        // Its reach: the schema's attenuation factor (SchAttFac, higher = heard further) is set for this one call and put
+        // back at once, so the game's own Noisemaker arrows are unchanged. Verified (2026-12-18, Bafford street): the
+        // sound alone reaches a guard 30 ft away but not 35-39 ft; with 2 (or 4) a guard 39 ft away comes.
+        local had = false, old = null, set = false;
+        if (LURE_REACH != 1.0) try {
+            had = Property.PossessedSimple(s, "SchAttFac");   // its own value, not one it inherits
+            if (had) old = Property.Get(s, "SchAttFac");
+            Property.SetSimple(s, "SchAttFac", LURE_REACH);
+            set = true;
+        } catch (e) { Dbg("lure reach: " + e); }
         try { ok = Sound.PlaySchemaAtObject(cb, s, bell); } catch (e) { Dbg("lure failed: " + e); }
         try { Sound.HaltSchema(bell, LURE_SCHEMA, cb); } catch (e) { Dbg("lure halt failed: " + e); }
+        if (set) try { if (had) Property.SetSimple(s, "SchAttFac", old); else Property.Remove(s, "SchAttFac"); } catch (e) { Log("ERROR putting back the lure sound's reach: " + e); }
         Dbg("bell " + bell + " calls the guards (" + LURE_SCHEMA + " -> " + ok + ")");
         return ok;
     }
@@ -200,12 +306,13 @@
 // The family's lists: Black Market offers (cheaper once the regular shop sells them), carried to the next
 // mission by Persistent Equipment (at most 3), found in the levels (weight 2, one at a time), and
 // on Weapon Wheel+'s tools wheel after the Smoke Bomb (or the Flash Bomb).
-::TPBell.RegisterTool(3, [2, 1, 1], { wheel = "tools", after = ["tp_smokebomb", "flashbomb"], key = "tp_decoybell", works = [2, 1, 2] });
+::TPBell.RegisterTool(3, [2, 1, 1], { wheel = "tools", after = ["tp_smokebomb", "flashbomb"], key = "tp_decoybell", works = [2, 1, 2], arch = [::TPBell.ARCH, ::TPBell.RING_ARCH] });
 
 // On the bell itself (set by tp_decoybell.dml).
-//   data: state (1 rolling, 2 ringing, 3 spent), dist (ft rolled), lx/ly (last position),
-//         dx/dy (rolling direction), still, stuck, landed (ms), rung (ms), gen (timer chain),
-//         thud (co-op twin: its landing thud played; it never rolls, so its state stays 0)
+//   data: state (1 rolling, 2 ringing, 3 spent, 4 waiting to be rung), dist (ft rolled), lx/ly (last
+//         position), dx/dy (rolling direction), still, stuck, landed (ms), rung (ms), ringsLeft,
+//         queued (rung while rolling: rings when it stops), gen (timer chain), thud (co-op twin: its
+//         landing thud played; it never rolls)
 class TPDecoyBellScript extends ::TPItemScript
 {
     // The physics slides it (frictionless, like the Flash Bomb); spin it to match, so it rolls.
@@ -226,7 +333,31 @@ class TPDecoyBellScript extends ::TPItemScript
         if (st == 1) ::TPBell.ListCreatures();
         if (st == 2) RingSound();
         if (st == 1 || st == 2) StartChain("gen", "TPBellTick", ::TPBell.TICK);
+        Note();
     }
+    // Keeps this bell's entry in ::TPBell.out (and so the Ring token) in step with its state.
+    function Note()
+    {
+        local T = ::TPBell, st = Get("state", 0);
+        local live = st == 1 || st == 4 || (st == 2 && Get("ringsLeft", 0) > 0);   // (ringing with rings left: the token stays)
+        if (!::TPNet.IsTwin(self) && !InInventory() && live) { T.out[self] <- { st = st, at = Get("landed", 0) }; }
+        else if (self in T.out) { delete T.out[self]; }
+        T.SyncToken();
+    }
+    function OnTPBellNote() { Note(); }
+    // 'Decoy Bell: Ring' was used and chose this bell
+    function OnTPBellRingNow()
+    {
+        local st = Get("state", 0);
+        if (st == 4) { StartRinging(); StartChain("gen", "TPBellTick", ::TPBell.TICK); return; }
+        if (st == 1) {
+            SetData("queued", 1);
+            DarkUI.TextMessage("Your bell will ring when it stops rolling.", 0, 2000);
+            return;
+        }
+        Note();
+    }
+    function OnDestroy() { ::TPCommon.Forget(self); if (self in ::TPBell.out) { delete ::TPBell.out[self]; ::TPBell.SyncToken(); } }
     function OnEndScript() { HearCollisions(false); }
 
     function OnPhysCollision()
@@ -236,7 +367,12 @@ class TPDecoyBellScript extends ::TPItemScript
         if (::TPBell.IsThrower(other)) return;                          // leaving the thrower's hand
         if (Get("state", 0) != 0 || IsDataSet("thud")) { Bump(); return; }
         Land();
-        if (::TPNet.IsTwin(self)) { SetData("thud", 1); return; }   // co-op: the other player's bell rings where theirs stops (TPBellRingAt)
+        if (::TPNet.IsTwin(self)) {
+            SetData("thud", 1);
+            // it lies where it landed while the thrower's bell rolls and waits: not one to pick up (a second bell)
+            try { Property.Set(self, "FrobInfo", "World Action", 8); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
+            return;
+        }   // co-op: the other player's bell rings where theirs stops (TPBellRingAt)
         // Landed: start rolling, away from the thrower
         local p = Object.Position(self), v = vector();
         try { Physics.GetVelocity(self, v); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
@@ -252,8 +388,11 @@ class TPDecoyBellScript extends ::TPItemScript
         SetData("dx", dx); SetData("dy", dy);
         SetData("still", 0); SetData("stuck", 0);
         SetData("landed", Engine.SimTime());
+        SetData("ringsLeft", ::TPBell.RINGS);
         ::TPBell.ListCreatures();
         StartChain("gen", "TPBellTick", ::TPBell.TICK);
+        Note();
+        ::TPBell.SelectToken();                           // the Ring goes in your hand, ready to use
         ::TPBell.Dbg("bell " + self + " landed, rolling " + format("%.2f %.2f", dx, dy) + " at " + format("%.1f", hs) + " ft/s");
     }
 
@@ -289,21 +428,33 @@ class TPDecoyBellScript extends ::TPItemScript
     // co-op, on a twin (or a stand-in): the thrower's bell stopped here and rings
     function OnTPBellRingAt()
     {
-        if (Get("state", 0) >= 2 || InInventory()) return;
+        if (Get("state", 0) == 2 || InInventory()) return;   // (rung again later, with rings over 1: rings again)
         local pos = ::TPNet.Vec(::TPNet.Words(message().data), 0);
         try { Object.Teleport(self, pos, Object.Facing(self)); Physics.SetVelocity(self, vector(0, 0, 0)); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
         StartRinging();
         StartChain("gen", "TPBellTick", ::TPBell.TICK);
     }
     // picked up (a co-op twin too): it lands again with a thud next time
-    function OnContained() { ::TPCommon.ContainedMsg(self, message()); if (IsDataSet("thud")) ClearData("thud"); }
+    function OnContained()
+    {
+        ::TPCommon.ContainedMsg(self, message());
+        try { local ev = message().event; if (ev == eContainsEvent.kContainQueryAdd || ev == eContainsEvent.kContainQueryCombine) return; } catch (e) { ::TPBell.Quiet(e, __WHERE__); }
+        if (IsDataSet("thud")) ClearData("thud");
+        local st = Get("state", 0);
+        if (st == 1 || st == 4) {   // picked up before it rang: a fresh bell again (and its roll timer stops)
+            foreach (k in ["state", "dist", "lx", "ly", "dx", "dy", "still", "stuck", "landed", "ringsLeft", "queued"]) if (IsDataSet(k)) ClearData(k);
+            NewChain("gen");
+        }
+        Note();
+    }
 
     function OnTimer()
     {
         local m = message();
         if (m.name != "TPBellTick" || !ChainOK("gen", m.data)) return;
         local more = false;
-        try { more = (Get("state", 0) == 1) ? Roll() : Ring(); } catch (e) { ::TPBell.Log("ERROR: " + e); }
+        local st = Get("state", 0);
+        try { more = (st == 1) ? Roll() : ((st == 2) ? Ring() : false); } catch (e) { ::TPBell.Log("ERROR: " + e); }
         if (more) SetOneShotTimer("TPBellTick", ::TPBell.TICK, m.data);
     }
 
@@ -313,7 +464,8 @@ class TPDecoyBellScript extends ::TPItemScript
     {
         local T = ::TPBell;
         if (InInventory()) {                  // picked up before it rang: it can be thrown again
-            foreach (k in ["state", "dist", "lx", "ly", "dx", "dy", "still", "stuck", "landed"]) ClearData(k);
+            foreach (k in ["state", "dist", "lx", "ly", "dx", "dy", "still", "stuck", "landed", "ringsLeft", "queued"]) if (IsDataSet(k)) ClearData(k);
+            Note();
             return false;
         }
         local p = Object.Position(self), v = vector();
@@ -358,12 +510,21 @@ class TPDecoyBellScript extends ::TPItemScript
             SetData("still", still);
             if (still >= T.STILL_CHECKS || secs > T.ROLL_TIMEOUT) {
                 T.Dbg("bell " + self + " stopped after " + format("%.1f", dist) + " ft, " + format("%.1f", secs) + " s");
-                StartRinging();
-                return true;
+                return Stopped();
             }
         }
-        if (secs > T.ROLL_TIMEOUT) { StartRinging(); return true; }
+        if (secs > T.ROLL_TIMEOUT) return Stopped();
         return true;
+    }
+
+    // Still: it rings now if a ring was asked for while it rolled (or ringOnStop), else it waits for one.
+    function Stopped()
+    {
+        if (IsDataSet("queued") || ::TPBell.RING_ON_STOP) { StartRinging(); return true; }
+        SetData("state", 4);
+        Note();
+        ::TPBell.Dbg("bell " + self + " waits to be rung (" + Get("ringsLeft", 1) + " left)");
+        return false;
     }
 
     function StartRinging()
@@ -372,6 +533,9 @@ class TPDecoyBellScript extends ::TPItemScript
         SetData("state", 2);
         SetData("rung", Engine.SimTime());
         SetData("lured", -1);
+        SetData("ringsLeft", Get("ringsLeft", 1) - 1);
+        if (IsDataSet("queued")) ClearData("queued");
+        Note();
         // spent: stays where it stopped, and can't be picked up
         try { Property.Set(self, "FrobInfo", "World Action", 8); } catch (e) { ::TPBell.Quiet(e, __WHERE__); }   // 8 = Ignore
         try {
@@ -401,14 +565,22 @@ class TPDecoyBellScript extends ::TPItemScript
         local T = ::TPBell;
         local t = (Engine.SimTime() - GetData("rung")) / 1000.0;
         if (t >= T.RING_SECONDS) {
-            SetData("state", 3);
-            T.Dbg("bell " + self + " is spent");
+            local left = Get("ringsLeft", 0);
+            SetData("state", (left > 0 && !::TPNet.IsTwin(self)) ? 4 : 3);
+            Note();
+            T.Dbg("bell " + self + ((left > 0) ? " can ring " + left + " more time(s)" : " is spent"));
             return false;
         }
         local n = (t / T.LURE_EVERY).tointeger();
         if (n > GetData("lured")) { SetData("lured", n); T.Lure(self); }
         return true;
     }
+}
+
+// On the Ring token: use it to ring your bell.
+class TPBellRingScript extends SqRootScript
+{
+    function OnFrobInvBegin() { try { ::TPBell.RingNext(this); } catch (e) { ::TPBell.Log("ERROR: " + e); } }
 }
 
 // On the player (set by tp_decoybell.dml via metaproperty TP_BellMP).
@@ -423,7 +595,23 @@ class TPBellCtl extends SqRootScript
             ::TPBell.StockRegular();
         } catch (e) { ::TPBell.Log("ERROR: " + e); }
     }
-    function OnBeginScript() { ::TPCommon.MissionLine(); ::TPBell.player = self; }
+    function OnBeginScript()
+    {
+        ::TPCommon.MissionLine();
+        ::TPBell.player = self;
+        ::TPBell.out = {};                        // a saved game: every bell notes itself again
+        ::TPBell.ready = false;                   // (the token is left as saved until they have)
+        SetOneShotTimer("TPBellNoteAll", 0.3);
+    }
+    function OnTimer()
+    {
+        if (message().name != "TPBellNoteAll") return;
+        try {
+            foreach (o in ::TPBell.Objects(::TPBell.ARCH)) if (Object.Exists(o)) SendMessage(o, "TPBellNote");
+            ::TPBell.ready = true;
+            ::TPBell.SyncToken();
+        } catch (e) { ::TPBell.Log("ERROR: " + e); }
+    }
 }
 
 // On every avatar (tp_decoybell.dml puts it on the "Avatar" archetype): in a co-op game the other

@@ -849,6 +849,22 @@
         local cp = bell.cp, h = bell.h, r = h * PI / 180.0;
         local gx = cp.x + cos(r) * 20.0, gy = cp.y + sin(r) * 20.0;
         local sx = bell.sx, sy = bell.sy;                            // 12 ft to its side
+        if (v.len() > 2) {   // [schema, mode, D]: the guard D ft ahead along the longest open line, facing away; the sound at Garrett's feet
+            if (!("dh" in bell)) {
+                local hit = vector(), bl = 0.0, bh = h;
+                for (local d = 0; d < 360; d += 10) {
+                    local hh = bell.h + d, rr = hh * PI / 180.0, len = 70.0;
+                    if (Engine.PortalRaycast(cp, vector(cp.x + cos(rr) * 70.0, cp.y + sin(rr) * 70.0, cp.z), hit))
+                        len = sqrt((hit.x - cp.x) * (hit.x - cp.x) + (hit.y - cp.y) * (hit.y - cp.y));
+                    if (len > bl) { bl = len; bh = hh; }
+                }
+                bell.dh <- bh;
+                Log("bell probe: distance runs along heading " + bh + " (open " + format("%.1f", bl) + " ft)");
+            }
+            h = bell.dh; r = h * PI / 180.0;
+            gx = cp.x + cos(r) * v[2]; gy = cp.y + sin(r) * v[2];
+            sx = cp.x + cos(r) * 1.0; sy = cp.y + sin(r) * 1.0;
+        }
         local gz = Floor(gx, gy, cp.z), sz = Floor(sx, sy, cp.z);
         local g = Object.BeginCreate(Object.Named(::TP_DEV.bellProbe));
         Object.Teleport(g, vector(gx, gy, gz + 3.2), vector(0, 0, h));
@@ -870,7 +886,27 @@
             else {
                 // a marker object at the spot carries the sound
                 local mk = bell.mk;              // created with the guard (sounds fail on brand-new objects)
-                if (v[1] == "objsample") res = Sound.PlayAtObject(player, v[0], mk);
+                if (v[1] == "arrow") {   // a real one of archetype v[0] dropped onto the spot (its own script makes the noise)
+                    local a = Object.BeginCreate(Object.Named(v[0]));
+                    Object.Teleport(a, vector(bell.spot.x, bell.spot.y, bell.spot.z + 1.5), vector(0, 90, 0));
+                    Object.EndCreate(a);
+                    Physics.SetVelocity(a, vector(0, 0, -40.0));
+                    bell.arrow <- a;
+                    res = "arrow [" + a + "]";
+                    try { res += " SchPlayParams volume " + Property.Get(Object.Named("noisemaker"), "SchPlayParams", "Volume"); } catch (e) { res += " (volume: " + e + ")"; }
+                }
+                else if (v[1] == "objsample") res = Sound.PlayAtObject(player, v[0], mk);
+                else if (v[1] == "halt0att") {   // [schema, "halt0att", D, factor]: SchAttFac set for this one call, then put back
+                    local sch = Object.Named(v[0]), had = Property.Possessed(sch, "SchAttFac"), old = null;
+                    if (had) try { old = Property.Get(sch, "SchAttFac"); } catch (e) { old = "err " + e; }
+                    local set = "?";
+                    try { Property.SetSimple(sch, "SchAttFac", v[3]); set = Property.Get(sch, "SchAttFac"); } catch (e) { set = "ERR " + e; }
+                    res = Sound.PlaySchemaAtObject(player, sch, mk);
+                    local h = "?";
+                    try { h = Sound.HaltSchema(mk, v[0], player); } catch (e) { h = "ERR " + e; }
+                    if (had) Property.SetSimple(sch, "SchAttFac", old); else Property.Remove(sch, "SchAttFac");
+                    res = res + " halt -> " + h + "; SchAttFac was " + (had ? old : "(not set)") + ", set " + set + ", back " + (Property.Possessed(sch, "SchAttFac") ? Property.Get(sch, "SchAttFac") : "(not set)");
+                }
                 else {
                     res = Sound.PlaySchemaAtObject(player, Object.Named(v[0]), mk);
                     if (v[1] == "halt0") {
@@ -1029,8 +1065,30 @@
         local g = throwT.g;
         if (g != 0 && Object.Exists(g)) Log("bell throw control +" + format("%.1f", t) + "s: guard " + Alert(g) + " aware:" + Aware(g));
     }
+    // hand variant (hand = true): the bell stack in Garrett's inventory is selected and the harness throws it with a real
+    // right-click; the watch finds the thrown bell (a TP_DecoyBell no one holds)
+    function HandReady(player)
+    {
+        local stack = 0;
+        foreach (l in Link.GetAll(LinkTools.LinkKindNamed("Contains"), player, 0)) {
+            local o = sLink(l).dest;
+            if (Object.GetName(Object.Archetype(o)) == "TP_DecoyBell") stack = o;
+        }
+        try { DarkUI.InvSelect(stack); } catch (e) { Log("hand: select " + e); }
+        throwT.from <- Camera.GetPosition();
+        throwT.bell = 0;
+        Log("bell throw: HAND - bell stack [" + stack + "] selected, waiting for the harness right-click");
+    }
+    function FindLooseBell()
+    {
+        local a = Object.Named("TP_DecoyBell");
+        for (local o = 1; o < 8000; o++)
+            if (Object.Exists(o) && Object.Archetype(o) == a && !Link.AnyExist(LinkTools.LinkKindNamed("Contains"), 0, o)) return o;
+        return 0;
+    }
     function ThrowWatch(t)
     {
+        if (throwT.bell == 0) { throwT.bell = FindLooseBell(); if (throwT.bell != 0) Log("bell throw: hand-thrown bell [" + throwT.bell + "]"); }
         local b = throwT.bell, info = "";
         if (b != 0 && Object.Exists(b)) {
             local p = Object.Position(b), dx = p.x - throwT.from.x, dy = p.y - throwT.from.y;
@@ -1241,6 +1299,7 @@
     {
         if (bell != null && ("g" in bell) && Object.Exists(bell.g)) Object.Destroy(bell.g);
         if (bell != null && ("mk" in bell) && Object.Exists(bell.mk)) Object.Destroy(bell.mk);
+        if (bell != null && ("arrow" in bell) && Object.Exists(bell.arrow)) Object.Destroy(bell.arrow);
     }
 
     function Inventory(player)
@@ -1850,14 +1909,16 @@ class TPDevCtl extends SqRootScript
         if (n == "TPDevThrow") {
             local k = message().data;
             try {
-                // per variant v (k = v * 20 + ph): ph 0 setup, 1..3 wait, 4 throw, 5..16 watch (6 s)
-                local v = k / 20, ph = k % 20;
+                // per variant v (k = v * 100 + ph): ph 0 setup, 1..3 wait, 4 throw, then the watch (6 s, or the
+                // variant's watch = seconds)
+                local v = k / 100, ph = k % 100;
                 if (v >= ::TP_DEV.throwVariants.len()) { ::TPDev.Log("bell throw: done"); ::TPBell.BUMP_SOUND = "tpbell_bump"; ::TPBell.LURE_SCHEMA = "noisemaker"; ::TPBell.RING_SOUND = "tpbell_ring"; ::TPBell.ROLL_SPEED = 14.0; ::TPBell.ROLL_DISTANCE = 40.0; return; }
                 if (ph == 0) { local va = ::TP_DEV.throwVariants[v]; ::TPDev.ThrowSetup(va); SetOneShotTimer("TPDevThrow", ("gdist" in va) ? 0.3 : 0.5, ("gdist" in va) ? k + 4 : k + 1); }
                 else if (ph < 4) { ::TPDev.GuardOnly(ph * 0.5); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }
+                else if (ph == 4 && ("hand" in ::TP_DEV.throwVariants[v])) { ::TPDev.HandReady(self); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }
                 else if (ph == 4) { ::TPDev.ThrowBell(self, ::TP_DEV.throwVariants[v]); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }
-                else if (ph < 17) { ::TPDev.ThrowWatch((ph - 4) * 0.5); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }
-                else { ::TPDev.ThrowClear(); SetOneShotTimer("TPDevThrow", 0.5, (v + 1) * 20); }
+                else if (ph < 5 + 2 * (("watch" in ::TP_DEV.throwVariants[v]) ? ::TP_DEV.throwVariants[v].watch : 6)) { ::TPDev.ThrowWatch((ph - 4) * 0.5); SetOneShotTimer("TPDevThrow", 0.5, k + 1); }
+                else { ::TPDev.ThrowClear(); SetOneShotTimer("TPDevThrow", 0.5, (v + 1) * 100); }
             } catch (e) { ::TPDev.Log("bell throw ERROR: " + e); }
             return;
         }

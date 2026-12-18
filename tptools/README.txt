@@ -1,11 +1,11 @@
-TAFFER'S TOOLS  1.7.3
+TAFFER'S TOOLS  1.8.0
 =====================
 
   Sixteen new tools for a thief, each sold in the shop with its own model:
     Sleep Darts         - knock out guards who haven't noticed anything
     Smoke Bombs         - a thrown cloud guards can't see through
     Flare Arrows        - light up the dark and burn the undead
-    Decoy Bell          - rolls away unheard by guards, then rings to draw them
+    Decoy Bell          - rolls away unheard by guards, rings when you choose
     Marking Darts       - tag a guard and see where he is, through walls
     Glass Eye           - throw it, then look through it (guards may take it)
   and six from Thief II:
@@ -119,16 +119,23 @@ DECOY BELL
   WHAT IT DOES
     A palm-sized brass ball, like a sleigh bell, with a little clockwork
     striker inside. Throw it like a flash bomb and it rolls a long way (about
-    40 ft on a flat floor) without a sound a guard would notice. Once it comes
-    to rest, the clockwork rings it for a few seconds, and guards who hear it
+    40 ft on a flat floor) without a sound a guard would notice. When it lands,
+    "Decoy Bell: Ring" goes into your hand. Once the bell has come to rest, use
+    that and the clockwork rings it for a few seconds, and guards who hear it
     come to investigate the spot, just as they do for a Noisemaker arrow.
 
-    - Roll it down a corridor or across a courtyard to draw guards away from
-      where you want to go.
+    - Roll it down a corridor or across a courtyard, then wait for the moment
+      you want the guards to move. Use the Ring while it still rolls and it
+      rings as soon as it stops.
+    - Guards hear it about 40 ft away and more down an open street; walls and
+      doors cut that down (lureReach in the settings).
     - You hear it land with a thud, rumble and rattle as it rolls, and knock
       when it hits something. The guards hear none of that, only the ring.
     - Single use: once it has rung it's spent, and can't be picked up again.
-      (Pick it up before it stops and you can throw it again.)
+      Until then you can pick it up and throw it again. With several bells
+      out, the Ring rings the one you threw last.
+    - One ring per bell by default (rings in the settings). ringOnStop makes
+      it ring by itself as soon as it stops, as it used to.
     - Sold in the regular shop from Cragscleft Prison: 3 per mission, 175 gold
       each. With the Black Market mod it can be offered earlier.
 
@@ -567,7 +574,8 @@ SETTINGS
     tp_flarearrows.json - price, stock, when they're sold, how long and how bright a flare
       burns, how it treats the undead, its sparks and sounds
     tp_decoybell.json - price, stock, when they're sold, how far and fast it rolls, how long
-      it rings, the sound guards are told about and its own sounds
+      it rings, how far guards hear it, the sound they're told about and its
+      own sounds
     tp_markingdarts.json - price, stock, when they're sold, how long a mark lasts, the sting,
       and the markers: size, how solid, the fade, the pulse, edge arrows,
       distances and a range limit
@@ -629,4 +637,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.7.3
+by Taffer - version 1.8.0

@@ -1,5 +1,5 @@
 // ============================================================================
-//  Persistent Purse  v1.4.4
+//  Persistent Purse  v1.4.5
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  Shop cash you don't spend is carried into the next mission's shop, added
@@ -14,7 +14,7 @@
 
 ::TPPurse <- {
 
-    VERSION = "1.4.4"
+    VERSION = "1.4.5"
     TAG     = "PersistentPurse"   // log prefix
     ENABLED = true            // false: this part is switched off (settings file)
 
@@ -57,7 +57,9 @@
             return;
         }
         DbgOnce("controller", "controller running on " + player);
-        if (store != 0) SetMission(QV_HASSHOP, 1);
+        // Whether the mission has a shop is settled before the shop screen: once gameplay starts
+        // Escape! has an object with a store (none before), which must not count as a shop there.
+        if (store != 0 && !Quest.Exists("DrSMoneyStart") && Q("tp_noshop") != 1) SetMission(QV_HASSHOP, 1);
         GiveCarryOver(store, player);
         Fence(store);
         // The player script is re-created when gameplay starts (after the shop):
@@ -66,11 +68,11 @@
 
     function GiveCarryOver(store, player)
     {
-        if (Q(QV_PAID) == 1) return;                   // given already (or a save load)
+        if (Q(QV_PAID) == 1 || Q("tp_noshop") == 1) return;   // given already (or a save load), or no shop here
         if (store == 0) {
             if (Q("tp_noshop") != 1) {
                 SetMission("tp_noshop", 1);
-                Log("No shop in this mission - saved gold (" + Q(QV_PURSE) + "g) kept for later");
+                KeepLootForLater(player);
             }
             return;
         }
@@ -110,6 +112,33 @@
         // where the extra came from. It's removed when the mission starts.
         if (target != player)
             MakeLine(LABEL_NAME, "Saved gold: " + carry + "g", "Gold you didn't spend before your last mission. It's included in your Cash total.", target);
+    }
+
+    // A mission with no shop (Escape!): the game still opens the shop screen with the loot of the
+    // last mission as cash, but there's nothing to buy and the cash would be gone by the next shop.
+    // The fence's cut comes off now, as at any shop, and the rest joins the saved gold, so it turns
+    // up in the next shop. Cash shows 0 here, and lines in the starting gear say where it went.
+    // Once per mission start (a restart rolls the campaign values back; a saved game is past it).
+    function KeepLootForLater(player)
+    {
+        if (Quest.Exists("DrSMoneyStart")) return;        // past the shop screen
+        if ("TfcShopMoney" in getroottable()) {           // co-op: each player's own loot first (as Fence)
+            try { ::TfcShopMoney(); } catch (e) { Log("ERROR in co-op shop money: " + e); }
+        }
+        SetMission(QV_FENCED, 1);
+        local loot = Q("TOTAL_LOOT"), kept = Keep(loot), saved = Q(QV_PURSE);
+        if (loot > 0) {
+            SetCampaign(QV_PURSE, saved + kept);
+            SetCampaign("TOTAL_LOOT", 0);
+        }
+        Log("No shop in this mission: " + kept + "g of " + loot + "g loot kept for the next shop (fence's cut "
+            + FENCE_CUT + "%), saved gold now " + (saved + kept) + "g");
+        local sp = FindStartPoint();
+        if (sp == 0 || saved + kept <= 0) return;
+        MakeLine(LABEL_NAME, "Saved gold: " + (saved + kept) + "g", "No one sells anything here. Your gold, less the fence's cut, is kept for the next shop.", sp);
+        if (loot - kept > 0)
+            MakeLine(FENCE_NAME, "Fence's cut: " + (loot - kept) + "g (" + FENCE_CUT + "%)", "The fence keeps " + FENCE_CUT
+                + "% of the loot you brought out of your last mission, for turning it into coin.", sp);
     }
 
     // What's left after the fence's cut, rounded in your favour.

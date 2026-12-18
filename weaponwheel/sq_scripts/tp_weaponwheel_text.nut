@@ -58,7 +58,7 @@
         sword = ["In addition to putting holes in the enemy, a sword can block a foe's attack.", 278, 12, 1]
         tp_bait = ["Throw it, and burricks, spiders and beasts nearby go to it and eat for a while.", 286, 12, 1]
         tp_blessedoil = ["Coats your sword for thirty seconds: a zombie it strikes stays down once it's cut down, and haunts take the holy touch.", 444, 12, 1]
-        tp_decoybell = ["A brass bell-ball with a clockwork striker. Throw it and it rolls a long way without a sound; once it stops it rings for a few seconds, and guards who hear it come to investigate. Single use.", 602, 22, 2]
+        tp_decoybell = ["A brass bell-ball with a clockwork striker. Throw it and it rolls a long way without a sound. Once it has stopped, use 'Decoy Bell: Ring' to set it ringing for a few seconds, and guards who hear it come to investigate. Single use.", 588, 22, 2]
         tp_flare = ["Use it to light it, and again to throw it. It burns for twenty seconds.", 252, 12, 1]
         tp_flarearrow = ["Tipped with a magnesium flare that ignites where it lands and burns blinding white for ten seconds, lighting up everything around it, you included. Undead caught in its light burn away.", 584, 22, 2]
         tp_flashmine = ["Once armed, anyone who comes near sets it off, and it blinds everyone looking at it.", 314, 12, 1]
