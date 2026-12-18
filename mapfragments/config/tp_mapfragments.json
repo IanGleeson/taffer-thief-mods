@@ -1,17 +1,23 @@
 {
-  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"price\": 40 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
+  "_about": "To change these settings, put a file with this name in Saved Games/Nightdive Studios/Thief Remastered containing only what you want to change, e.g. { \"settings\": { \"shopPagePrice\": 150 } }. You can also copy this whole file there and edit it. Mistakes are reported in darkscript.log in that folder and skipped. Settings take effect when a mission (or saved game) is loaded.",
   "_help": {
-    "enabled": "false switches the mod off (no fragments sold, placed or unlocked) without removing it.",
-    "price": "Price of a map fragment in the shop.",
-    "sellInShop": "Sell the mission's fragment in the shop before the mission.",
-    "placeInLevel": "Put the scrap of map somewhere in the level (not if you bought it).",
+    "enabled": "false switches the mod off (no map pages sold, placed or unlocked) without removing it.",
+    "shopPagePrice": "Price of a mission's first map page (the early part, an outsider's view) in the shop.",
+    "shopPageInShop": "Sell the first map page in the shop before the mission.",
+    "shopPageInLevel": "Also put the first map page somewhere in the level (it always lies in the level in missions where no one sells it).",
+    "foundPagePrice": "Price of a mission's second map page (a later part, an insider's plan) if it is sold.",
+    "foundPageInShop": "Also sell the second map page in the shop before the mission.",
+    "foundPageInLevel": "Put the second map page somewhere in the level (not if you bought it).",
     "debug": "Log details to darkscript.log."
   },
   "settings": {
     "enabled": true,
-    "price": 60,
-    "sellInShop": true,
-    "placeInLevel": true,
+    "shopPagePrice": 200,
+    "shopPageInShop": true,
+    "shopPageInLevel": false,
+    "foundPagePrice": 200,
+    "foundPageInShop": false,
+    "foundPageInLevel": true,
     "debug": false
   }
 }

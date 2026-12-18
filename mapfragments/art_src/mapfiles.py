@@ -39,6 +39,11 @@ def pcx(img, path, size=(552, 360)):
     p.save(path, 'PCX')
 
 
+# page B of each mission: the page file after the game's own last one (thief.kpf intrface/missN/pageNNN)
+VANILLA_LAST = {1: 1, 2: 2, 3: 3, 4: 1, 5: 2, 6: 1, 7: 1, 9: 1, 10: 4, 11: 2, 12: 1, 13: 6, 14: 1, 15: 7, 16: 4, 17: 5}
+B_PAGE = {n: v + 1 for n, v in VANILLA_LAST.items()}
+
+
 def write_page(img, outdir, page):
     os.makedirs(outdir, exist_ok=True)
     n = dds_mipped(img.convert('RGB'), os.path.join(outdir, 'PAGE%03d.dds' % page), 'DXT1')

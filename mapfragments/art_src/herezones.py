@@ -31,6 +31,10 @@ W, H = G.W, G.H
 PKG = os.path.dirname(HERE)
 NUT = os.path.join(PKG, 'sq_scripts', 'tp_mapfragments.nut')
 MISSIONS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+# A page id names one of our pages: '5' = mission 5's page A (map page 0, script m5_*.py, HERE['miss5']),
+# '5b' = its page B (the page after the game's own, MF.B_PAGE[5], script m5b_*.py, HERE['miss5b']).
+def mnum(pid): return int(str(pid).rstrip('b'))
+def page_of(pid): return MF.B_PAGE[mnum(pid)] if str(pid).endswith('b') else 0
 MAX_PIECES = 16      # pieces (regions) per page
 PIECE_PX = 250 * 250  # page area (px) one piece aims at
 GRID = 2.0           # ft: the floor boxes' grid
@@ -43,11 +47,11 @@ def area(vs):
     return abs(sum(vs[i][0] * vs[(i + 1) % len(vs)][1] - vs[(i + 1) % len(vs)][0] * vs[i][1] for i in range(len(vs)))) / 2
 
 
-EXTRA = {}           # n -> the page script's HERE_EXTRA: pieces for drawings that aren't traced plans
-UNKNOWN = {}         # n -> where the page leaves a place out (kit.finish 'unknown' ops): lit as a rough glow there
+EXTRA = {}           # page id -> the page script's HERE_EXTRA: pieces for drawings that aren't traced plans
+UNKNOWN = {}         # page id -> where the page leaves a place out (kit.finish 'unknown' ops): lit as a rough glow there
 
 
-def drawn_polys(n):
+def drawn_polys(pid):
     """[(transform id, poly, transform fn)] for every floor polygon the page script drew. A page script may
     also set HERE_EXTRA = [dict(rect=(l, t, r, b) page px, rooms=regex, z=(lo, hi))]: a drawing that is not
     a traced plan (the Mage Towers' Water Tower elevation): each rect is a piece standing for those rooms'
@@ -71,21 +75,22 @@ def drawn_polys(n):
         return of(pen, paper, ops)
     S.finish = fin
     try:
-        script = glob.glob(os.path.join(HERE, 'm%d_*.py' % n))[0]
-        g = runpy.run_path(script, run_name='m%d' % n)
-        EXTRA[n] = g.get('HERE_EXTRA', [])
+        script = glob.glob(os.path.join(HERE, 'm%s_*.py' % pid))[0]
+        g = runpy.run_path(script, run_name='m%s' % pid)
+        EXTRA[pid] = g.get('HERE_EXTRA', [])
     finally:
         G.Panel.mask = orig
         S.finish = of
-    UNKNOWN[n] = unk
+    UNKNOWN[pid] = unk
     return rec
 
 
-def pieces(n):
-    """[{name, mask, polys [(poly, T)]}] for page 0: the drawing cut into room-sized pieces."""
+def pieces(pid):
+    """[{name, mask, polys [(poly, T)]}] for one page: the drawing cut into room-sized pieces."""
+    n = mnum(pid)
     cells, rooms, names, par, lookup = F.load(n)
     seen = {}            # id(poly) -> [poly, {tid: T}]
-    for tid, p, T in drawn_polys(n):
+    for tid, p, T in drawn_polys(pid):
         if p['room'] is None or p['medium'] not in (1, 2): continue      # 2: water (swimming)
         seen.setdefault(id(p), [p, {}])[1][tid] = T
     # a floor drawn in more than one panel (overlapping selections, e.g. the Sword's first floor by height
@@ -122,7 +127,7 @@ def pieces(n):
     key = lambda p: tuple(round(c, 2) for v in p['verts'] for c in v)
     drawn = set(key(p) for p, ts in seen.values())
     M = G.Mission(n)
-    for e in EXTRA.get(n, []):
+    for e in EXTRA.get(pid, []):
         ps = [p for p in M.select(rooms=e['rooms'], z=e['z'], medium=None) if key(p) not in drawn and p['room'] is not None]
         if not ps: continue
         l, t, r_, b_ = e['rect']
@@ -165,7 +170,7 @@ def rooms_at(rooms, pts):
     return out
 
 
-def boxes(n, regs, grid=None):
+def boxes(pid, regs, grid=None):
     """Floor boxes for the script: [(x0, x1, y0, y1, zlo, zhi, piece, room index)] in whole feet,
     and the rooms [(oid, name, vanilla page, vanilla location)]. Every GRID cell of drawn floor gets
     its own height (from its polygon's plane) and the room object that holds the spot 1.5 ft above
@@ -175,10 +180,11 @@ def boxes(n, regs, grid=None):
     Maw's open caves)."""
     if grid is None:
         for gs in (GRID, GRID * 1.5, GRID * 2):
-            res = boxes(n, regs, gs)
+            res = boxes(pid, regs, gs)
             if len(res[0]) <= MAX_BOXES: break
         return res
     GS = grid
+    n = mnum(pid)
     cells, rooms, names, par, lookup = F.load(n)
     room_ix, room_list, out = {}, [], []
     allv = [v for r in regs for p, T in r['polys'] for v in p['verts']]
@@ -237,16 +243,17 @@ def boxes(n, regs, grid=None):
     return out, room_list
 
 
-def write(n, regs):
+def write(pid, regs):
     """Region files into intrface/miss<N>/english (replacing the 1x1 dummy) + a preview."""
-    d = os.path.join(PKG, 'intrface', 'miss%d' % n, 'english')
-    for f in glob.glob(os.path.join(d, 'P000R*.*')): os.remove(f)
-    page = Image.open(os.path.join(HERE, 'pages', 'm%d_frag.png' % n)).convert('RGB')
+    pg = page_of(pid)
+    d = os.path.join(PKG, 'intrface', 'miss%d' % mnum(pid), 'english')
+    for f in glob.glob(os.path.join(d, 'P%03dR*.*' % pg)): os.remove(f)
+    page = Image.open(os.path.join(HERE, 'pages', 'm%s_frag.png' % pid)).convert('RGB')
     pa = np.asarray(page, np.float32)
     lit = np.clip(pa * np.array(TINT, np.float32), 0, 255).astype(np.uint8)
     rects = []
     prev = page.copy(); dr = ImageDraw.Draw(prev)
-    unk = UNKNOWN.get(n)
+    unk = UNKNOWN.get(pid)
     near = None if unk is None or not unk.any() else cv2.dilate(unk, np.ones((41, 41), np.uint8))
     for i, r in enumerate(regs):
         m = cv2.dilate(r['mask'], np.ones((15, 15), np.uint8))
@@ -271,32 +278,32 @@ def write(n, regs):
             kk = cv2.GaussianBlur(cv2.bitwise_and(m, cv2.bitwise_not(blob))[t * 4:b * 4, l * 4:rr * 4], (0, 0), 4).astype(np.float32)[..., None] / 255
             k = np.maximum(kb, kk)
         img = Image.fromarray((lit[t * 4:b * 4, l * 4:rr * 4] * k + pa[t * 4:b * 4, l * 4:rr * 4] * (1 - k)).astype(np.uint8))
-        MF.dds_mipped(img, os.path.join(d, 'P000R%03d.dds' % i), 'DXT1')
-        MF.pcx(img, os.path.join(d, 'P000R%03d.PCX' % i), size=(rr - l, b - t))
+        MF.dds_mipped(img, os.path.join(d, 'P%03dR%03d.dds' % (pg, i)), 'DXT1')
+        MF.pcx(img, os.path.join(d, 'P%03dR%03d.PCX' % (pg, i)), size=(rr - l, b - t))
         # preview: only the lit part (the game draws one region at a time; pasting whole rectangles
         # would cover the pieces drawn before)
         prev.paste(img, (l * 4, t * 4), Image.fromarray((k[..., 0] * 255).astype(np.uint8)))
         dr.rectangle((l * 4, t * 4, rr * 4, b * 4), outline=(200, 0, 0), width=4)
         dr.text((l * 4 + 10, t * 4 + 6), '%d %s' % (i, r['name']), fill=(200, 0, 0), font_size=40)
-    open(os.path.join(d, 'P000RA.BIN'), 'wb').write(b''.join(struct.pack('<4H', *q) for q in rects))
+    open(os.path.join(d, 'P%03dRA.BIN' % pg), 'wb').write(b''.join(struct.pack('<4H', *q) for q in rects))
     os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
-    prev.resize((1104, 720)).save(os.path.join(HERE, 'out', 'here_%d.png' % n))
+    prev.resize((1104, 720)).save(os.path.join(HERE, 'out', 'here_%s.png' % pid))
     return rects
 
 
 def write_table(table):
-    """table: n -> (rooms, boxes). The boxes go in as one text per mission (parsed for the current
+    """table: page id -> (rooms, boxes). The boxes go in as one text per mission (parsed for the current
     mission only)."""
     raw = open(NUT, encoding='utf-8', newline='').read()
     eol = '\r\n' if '\r\n' in raw else '\n'          # keep the file's own line endings
     src = raw.replace('\r\n', '\n')
     lines = []
-    for n in sorted(table):
+    for n in sorted(table, key=lambda k: (mnum(k), str(k))):
         rooms, bx = table[n]
         if not rooms: continue
         rs = ', '.join('[%d, "%s", %d, %d]' % e for e in rooms)
         bs = ';'.join(' '.join(str(v) for v in b) for b in bx)
-        lines.append('        miss%d = { rooms = [%s],' % (n, rs))
+        lines.append('        miss%s = { rooms = [%s],' % (n, rs))
         lines.append('                  boxes = "%s" }' % bs)
     a, b = src.index('//@@HERE\n') + len('//@@HERE\n'), src.index('        //@@END HERE')
     src = src[:a] + '\n'.join(lines) + ('\n' if lines else '') + src[b:]
@@ -307,15 +314,15 @@ def read_table():
     src = open(NUT, encoding='utf-8').read()
     src = src[src.index('//@@HERE'):src.index('//@@END HERE')]
     table = {}
-    for m in re.finditer(r'miss(\d+) = \{ rooms = \[(.*?)\],\s*boxes = "([^"]*)" \}', src, re.S):
+    for m in re.finditer(r'miss(\d+b?) = \{ rooms = \[(.*?)\],\s*boxes = "([^"]*)" \}', src, re.S):
         rooms = [(int(a), b, int(c), int(d)) for a, b, c, d in re.findall(r'\[(\d+), "([^"]*)", (-?\d+), (-?\d+)\]', m.group(2))]
         bx = [tuple(int(v) for v in t.split()) for t in m.group(3).split(';') if t]
-        table[int(m.group(1))] = (rooms, bx)
+        table[m.group(1)] = (rooms, bx)
     return table
 
 
 if __name__ == '__main__':
-    todo = [int(a) for a in sys.argv[1:]] or MISSIONS
+    todo = sys.argv[1:] or [pid for n in MISSIONS for pid in (str(n), str(n) + 'b') if glob.glob(os.path.join(HERE, 'm%s_*.py' % pid))]
     table = read_table()
     report = {}
     for n in todo:
@@ -324,11 +331,11 @@ if __name__ == '__main__':
         if regs: write(n, regs)
         table[n] = (rooms, bx)
         report[n] = dict(pieces=[r['name'] for r in regs], rooms=len(rooms), boxes=len(bx))
-        print('miss%d: %d pieces, %d rooms, %d boxes' % (n, len(regs), len(rooms), len(bx)), flush=True)
+        print('miss%s: %d pieces, %d rooms, %d boxes' % (n, len(regs), len(rooms), len(bx)), flush=True)
     write_table(table)
     json.dump(report, open(os.path.join(HERE, 'out', 'here_report.json'), 'w'), indent=1, default=str)
-    shots = sorted(glob.glob(os.path.join(HERE, 'out', 'here_*.png')), key=lambda f: int(re.findall(r'here_(\d+)', f)[0]) if re.findall(r'here_(\d+)', f) else 99)
-    shots = [s for s in shots if re.search(r'here_\d+\.png$', s)]
+    shots = sorted(glob.glob(os.path.join(HERE, 'out', 'here_*.png')), key=lambda f: (int(re.findall(r'here_(\d+)', f)[0]), f) if re.findall(r'here_(\d+)', f) else (99, f))
+    shots = [s for s in shots if re.search(r'here_\d+b?\.png$', s)]
     if shots:
         cols = 4; tw, th = 552, 360
         sheet = Image.new('RGB', (cols * tw, ((len(shots) + cols - 1) // cols) * th), 'white')

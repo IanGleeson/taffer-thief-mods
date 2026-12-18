@@ -1,4 +1,5 @@
-"""Write every fragment page + scrap note into mods-src/mapfragments, and print the FRAGMENTS table."""
+"""Write every map page (A and B) + scrap note into mods-src/mapfragments, and the FRAGMENTS table into
+sq_scripts/tp_mapfragments.nut. Page A = map page 0 (sold), page B = MF.B_PAGE[n] (found)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapfiles as MF
@@ -6,9 +7,9 @@ from PIL import Image
 
 import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')).replace('\\', '/') + '/'  # this checkout's mods-src
 PKG = MODS + r'mapfragments/'
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pages')   # the finished pages (out/ copied here)
 
-F = {  # n: (page png, title, shop description, scrap note, spot[, False = not sold in the shop])
+F = {  # page A, n: (page png, title, shop description, scrap note, spot[, False = not sold in the shop])
  1:  ('m1_frag', 'The Sparring Yard', "A novice's sketch of the sparring yard and the rooms past the portcullis.",
       "A novice's sketch on the back of a lesson sheet: the sparring yard, the porch, and the rooms behind the portcullis that novices aren't allowed into.", '[-122.2, 197.6, 10.58, 0]'),
  2:  ('m2_frag', "Bafford's Cellars", "A plan of the cellars under Lord Bafford's manor, drawn by a former servant.",
@@ -43,16 +44,45 @@ F = {  # n: (page png, title, shop description, scrap note, spot[, False = not s
       "The caves around Giry's home, drawn by one of Captain Colliard's men sent down after the spiders.", '[47.1, -46.2, -5.75, 0]'),
 }
 
+# page B, n: (page png, title, shop description, scrap note, spot)
+FB = {
+}
+# a page's place in the map's order with Taffer's Engine (the game's pages are 100, 200, ...): n: (A key, B key);
+# missing = A first (50), B after the game's pages
+KEYS = {
+}
+
+
+def str_file(path, note):
+    s = note + "\n\n(The plan has been added to your map.)"
+    open(path, 'wb').write(('\r\nPage_0: "' + s.replace('"', "'") + '"\r\n').replace('\n', '\r\n').replace('\r\r\n', '\r\n').encode('latin1'))
+
+
+def esc(t): return t.replace('"', '\\"')
+
+
 os.makedirs(PKG + 'books/english', exist_ok=True)
 lines = []
 for n, row in sorted(F.items()):
     png, title, desc, note, spot = row[:5]; shop = row[5] if len(row) > 5 else True
-    img = Image.open(os.path.join(OUT, png + '.png'))
-    MF.write_page(img, PKG + 'intrface/miss%d/english' % n, 0)
-    s = note + "\n\n(The plan has been added to your map.)"
-    open(PKG + 'books/english/tpmf%d.str' % n, 'wb').write(('\r\nPage_0: "' + s.replace('"', "'") + '"\r\n').replace('\n', '\r\n').replace('\r\r\n', '\r\n').encode('latin1'))
-    t = title.replace('"', '\\"'); dsc = desc.replace('"', '\\"')
-    lines.append('        miss%-2d = { title = "%s", spot = %s,%s\n                  desc = "%s" }' % (n, t, spot, '' if shop else ' shop = false,', dsc))
+    MF.write_page(Image.open(os.path.join(OUT, png + '.png')), PKG + 'intrface/miss%d/english' % n, 0)
+    str_file(PKG + 'books/english/tpmf%d.str' % n, note)
+    ka, kb = KEYS.get(n, (None, None))
+    a = 'a = { title = "%s", spot = %s,%s\n                        desc = "%s" }' % (esc(title), spot, (' key = %d,' % ka) if ka else '', esc(desc))
+    b = ''
+    if n in FB:
+        png2, title2, desc2, note2, spot2 = FB[n]
+        MF.write_page(Image.open(os.path.join(OUT, png2 + '.png')), PKG + 'intrface/miss%d/english' % n, MF.B_PAGE[n])
+        str_file(PKG + 'books/english/tpmf%db.str' % n, note2)
+        b = ',\n                  b = { title = "%s", page = %d, spot = %s,%s\n                        desc = "%s" }' % (
+            esc(title2), MF.B_PAGE[n], spot2, (' key = %d,' % kb) if kb else '', esc(desc2))
+        print('page', n, 'b', title2)
+    lines.append('        miss%-2d = { %s%s%s }' % (n, a, b, '' if shop else ', shop = false'))
     print('page', n, title)
-open(os.path.join(OUT, 'fragments_table.txt'), 'w').write('\n'.join(lines))
-print('table written')
+NUT = PKG + 'sq_scripts/tp_mapfragments.nut'
+src = open(NUT, encoding='utf-8', newline='').read()
+eol = '\r\n' if '\r\n' in src else '\n'; src = src.replace('\r\n', '\n')
+i = src.index('    FRAGMENTS = {\n') + len('    FRAGMENTS = {\n'); j = src.index('\n    }\n', i)
+src = src[:i] + '\n'.join(lines) + src[j:]
+open(NUT, 'w', encoding='utf-8', newline='').write(src.replace('\n', eol))
+print('FRAGMENTS table written into', NUT)
