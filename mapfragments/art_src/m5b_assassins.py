@@ -210,4 +210,4 @@ wx_, wy_, ww_, wh_ = lay.place_lines((1305, 1228), ['the watch round here takes 
 dg = lay.spot((wx_ - ww_ / 2 - 46, wy_), 70, 94, search=40)
 lay.block(TD.dagger(pen, dg, 44, RB, seed=41, w=2.2))
 paper = S.linen(seed=23)
-S.finish(pen, paper, [(unk, 'redact', 7)]).save(os.path.join(S.ART, 'out', 'm5_frag.png')); print('ok')
+S.finish(pen, paper, [(unk, 'redact', 7)]).save(os.path.join(S.ART, 'out', 'm5b_frag.png')); print('ok')

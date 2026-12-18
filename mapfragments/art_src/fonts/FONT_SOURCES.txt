@@ -10,3 +10,5 @@ build time; not shipped in the mod packages). From github.com/google/fonts:
   HomemadeApple-Regular.ttf       Homemade Apple       Apache License 2.0 (apache/homemadeapple)
   RockSalt-Regular.ttf            Rock Salt            Apache License 2.0 (apache/rocksalt)
 Licence texts: https://openfontlicense.org and https://www.apache.org/licenses/LICENSE-2.0
+Added 2026-12-18 (Cragscleft mines page, the foreman's hand):
+  JustAnotherHand-Regular.ttf     Just Another Hand    Apache License 2.0 (apache/justanotherhand)

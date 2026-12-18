@@ -9,10 +9,14 @@ the lightning posts down the mine scratched onto the paper (shot 49).
 Tips pass (2026-12-18): the periscope eyes at the guard posts below, under the bunks end; why they called him a
 heretic, under his tally (the tally moved up for it).
 Lore/doodle pass (2026-12-18): the empty guard posts, between the title and OFISERS (kept off the officers'
-smear); a crude hammer scratched in the bottom left corner."""
+smear); a crude hammer scratched in the bottom left corner.
+Two-pages pass (2026-12-18): this is page B now (found in the mines; m3_mines.py is page A, sold). The lightning
+posts are in the mines, so they went to the mines page with their warning; in their place his drawing of an
+eye on its pole drawn over the eyes line (the eyes stand at the guard posts by the cells, on neither page's
+plan, and the line is his), and the hammer he scratched in moved into the posts' gap, bigger."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, helpers_a as A, shotart as SA, tips_d as TD
+import kit as S, frag as G, helpers_a as A, shotart as SA, tips_d as TD, tips_f as TF
 import cv2, numpy as np
 # his hand, for the AI redraws of the shots (fourth pass: things cut out by their own outline)
 HAND = ("a crude drawing done with a burnt stick by a prisoner who cannot draw: thick smudgy black charcoal lines, "
@@ -72,28 +76,24 @@ say((800, 830), 'MESS', 30, (650, 835), 5)
 say((890, 640), 'CHAPEL', 26, (836, 578), 6)
 lay.place((alt[0] + 10, alt[1] - 95), 'GOLD HAMER', 'rocksalt', 16, C, jitter=J, seed=7, search=140)   # small, no line to it (user 2026-12-18: was too blatant)
 say((300, 470), 'FROM THE CELLS', 22, None, 10, angle=90)
-# tips pass (2026-12-18): the periscope eyes at the guard posts a floor down, under the bunks end
-lay.place_lines((370, 1075), ['EYES ON POLES AT THE', 'GARD POSTS BELOW.', 'BRUTHER KARRAS', 'MADE THEM.', 'KEEP OUT OF THERE LITE'], 'rocksalt', 20, C, jitter=J, seed=30, search=60)
 lab((726, 1236), 'DEAD END', 26, seed=12)
 lay.block((1600, 960, 2140, 1050))      # the tally, drawn below
-# the lightning posts down the mine, scratched straight onto the paper
-coils = SA.cut_image(SA.cut_drawing(49, 'coils_prisoner', 'two ringed posts with a spark between', HAND), C, width=300, sides={'b': 0.25}, seed=49, shake=3.2)
-CX, CY = 1370, 1035
-A.put(pen, coils, (CX, CY), angle=-2)
-lay.block((CX - coils.width / 2, CY - coils.height / 2, CX + coils.width / 2, CY + coils.height / 2))
-lay.place_lines((CX, CY + coils.height / 2 + 50), ['LITENING POSTS IN THE MINE', 'DONT GO BETWEN'], 'rocksalt', 22, C, jitter=J, seed=19, search=40)
+# tips pass (2026-12-18): the periscope eyes at the guard posts a floor down, under the bunks end; two-pages pass:
+# one drawn as he saw it, above the line
+lay.block(TF.crude_eye(pen, (228, 884), 78, C, seed=49, w=9.0))
+lay.place_lines((385, 1098), ['EYES ON POLES AT THE', 'GARD POSTS BELOW.', 'BRUTHER KARRAS', 'MADE THEM.', 'KEEP OUT OF THERE LITE'], 'rocksalt', 20, C, jitter=J, seed=30, search=40)
 S.tally(pen, (1640, 990), 23, seed=17)
 lay.block((1620, 960, 2120, 1050))
 lay.place_lines((1850, 1160), ['HERETIC THEY SED.', 'I ONLY SED', 'THE BUILDER DONT', 'NEED OUR GOLD'], 'rocksalt', 22, C, jitter=J, seed=23, search=40)
 lay.place((990, 892), 'GARDS EAT AT NITE  GO THEN', 'rocksalt', 26, C, jitter=J, seed=18, search=30)
 
 # lore/doodle pass (2026-12-18): the empty posts, in the gap between the title and OFISERS; a hammer
-# scratched in the corner
+# scratched in (two-pages pass: bigger, in the gap the lightning posts left at the bottom)
 if unk is not None:                                     # keep clear of the officers' smear and its '?'
     ys_, xs_ = np.nonzero(unk); lay.block((xs_.min() - 50, ys_.min() - 50, xs_.max() + 50, ys_.max() + 50))
 lay.place_lines((1460, 300), ['HAFE THE POSTS', 'STAND EMTY NOW.', 'FEWER BRUTHERS', 'EVRY MUNTH'], 'rocksalt', 22, C, jitter=J, seed=60, search=80)
-hx_, hy_ = lay.spot((250, 1236), 104, 108, search=60)
-lay.block(TD.crude_hammer(pen, (hx_, hy_), 50, C, seed=61, w=6.5, rot=-0.6))
+hx_, hy_ = lay.spot((1390, 1070), 150, 156, search=60)
+lay.block(TD.crude_hammer(pen, (hx_, hy_), 70, C, seed=61, w=7.0, rot=-0.6))
 
 paper = S.wrapping(seed=6)
 if unk is not None:                                     # he knows a room is up there, nothing more
@@ -112,4 +112,4 @@ img = A.glue(img, sheet, (SX, SY + 30), angle=-4, shadow=(6, 8), dark=0.35, blur
 img = A.stain(img, (SX - SW / 2 + 26, SY - SH / 2 + 30), 34, seed=9, alpha=0.4)    # the tallow that holds it
 img = A.stain(img, (SX + SW / 2 - 20, SY - SH / 2 + 40), 26, seed=4, alpha=0.35)
 img = A.thumb(img, (SX + SW / 2 - 50, SY + SH / 2 + 30), col=(0.12, 0.11, 0.1), alpha=0.45, seed=7, size=32, angle=40)
-img.save(os.path.join(S.ART, 'out', 'm3_frag.png')); print('ok')
+img.save(os.path.join(S.ART, 'out', 'm3b_frag.png')); print('ok')

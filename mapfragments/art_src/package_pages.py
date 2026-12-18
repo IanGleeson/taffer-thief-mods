@@ -14,12 +14,12 @@ F = {  # page A, n: (page png, title, shop description, scrap note, spot[, False
       "A novice's sketch on the back of a lesson sheet: the sparring yard, the porch, and the rooms behind the portcullis that novices aren't allowed into.", '[-122.2, 197.6, 10.58, 0]'),
  2:  ('m2_frag', "Bafford's Cellars", "A plan of the cellars under Lord Bafford's manor, drawn by a former servant.",
       "Drawn by Hettie, a kitchen girl who left Bafford's service last winter. It shows the cellars, the flooded parts and the stairs. She signed it with an H, in one corner.", '[54.9, 41.6, 2.58, 0]'),
- 3:  ('m3_frag', 'The Barracks', "The barracks, chapel and officers' quarters above the prison, drawn by a former prisoner.",
-      "Scratched on prison paper with a burnt stick: the barracks, the mess, the chapel and the officers' rooms above the cell blocks. Dikket the heretic drew it after they let him go.", '[72.2, -32.1, -14.50, 90]'),
+ 3:  ('m3_frag', 'The Cragscleft Mines', "The mine under Cragscleft, drawn by the foreman of the last crew that worked it.",
+      "Pencilled on the back of an ore tally from the mine office: the old quarry and the mine levels below the works. The man who drew it was foreman of the hired crew that dug there until the dead got up.", '[514.1, 138.4, -143.36, 0]'),
  4:  ('m4_frag', 'The Burrick Tunnels', "The grave robber Adolpho's sketch of the burrick tunnels under the Halls of Echoing Repose.",
       "A sketch by Adolpho, a grave robber, of the tunnels under the vaults and where they come up, with the dates of his visits in the margin.", '[110.4, 44.6, 35.52, 0]'),
- 5:  ('m5_frag', 'A Grand House, Inside', "The builder's plans of a grand house, with a thief's notes in red.",
-      "The builder's drawings of a grand house: both floors, the cellars, a section and the front. A thief paid a servant a week's take for them and wrote his own notes on them in red.", '[150.0, -110.0, 24.0, 0, "floor"]', False),
+ 5:  ('m5_frag', "The Night Watch's Beat", "A night watchman's beat plan of the streets from New Market up to Hightowne.",
+      "A City Watch beat plan, filled in by the watchman who walked it: the streets from New Market up through the Old Quarter and Riverside to Hightowne, and every lamp post on the way. The big house at the end is only drawn from outside.", '[150.0, -110.0, 24.0, 0, "floor"]'),
  6:  ('m6_frag', "Constantine's Mansion", "A rough plan of Constantine's house from the inside, as far as anyone could follow it.",
       "Three floors of Constantine's house in brown ink on blue paper, drawn, crossed out and drawn again.", '[309.8, -85.8, -69.42, 0]'),
  7:  ('m7_frag', 'De Perrin Street', "A copy of the Census Bureau's plan of the houses round De Perrin Street, with a thief's warnings written on it.",
@@ -46,10 +46,16 @@ F = {  # page A, n: (page png, title, shop description, scrap note, spot[, False
 
 # page B, n: (page png, title, shop description, scrap note, spot)
 FB = {
+ 3:  ('m3b_frag', 'The Barracks', "The barracks, chapel and officers' quarters above the prison, drawn by a former prisoner.",
+      "Scratched on a scrap of wrapping paper with a burnt stick: the barracks, the mess, the chapel and the officers' rooms above the cell blocks. Dikket the heretic drew it after they let him go, for someone who meant to get in through the mines.", '[381.0, 141.0, -132.0, 90, "floor"]'),
+ 5:  ('m5b_frag', 'A Grand House, Inside', "The builder's plans of a grand house, with a thief's notes in red.",
+      "The builder's drawings of a grand house: both floors, the cellars, a section and the front. A thief paid a servant a week's take for them and wrote his own notes on them in red.", '[134.3, -258.5, 42.58, 270]'),
 }
 # a page's place in the map's order with Taffer's Engine (the game's pages are 100, 200, ...): n: (A key, B key);
 # missing = A first (50), B after the game's pages
 KEYS = {
+ 3:  (150, 350),    # the mines after the game's cartoon of the mine levels; the barracks after the cell blocks
+ 5:  (150, 250),    # streets after the game's street map; the house plans after its page of the house
 }
 
 
