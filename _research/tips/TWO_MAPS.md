@@ -58,3 +58,13 @@ D = the thin four 1,10,11,13. Move each tip/landmark/bestiary/lore item to the p
 Phase 3, integrate (me): zones for both pages, write pages, tables, texts, README, before/after sheets.
 Phase 4, in game (ask first): both pages show in order, both light, shop sells A, B's scrap lies where planned.
 Phase 5: review the thin four.
+
+## Page order: Taffer's Engine 1.8.0 (v70, engine commit 58e2787, not released yet)
+Mission quest values `tfe_map_order_<page> = key` (game pages have key page x 100; 150 = between 1 and 2; a page outside
+the game's range shows too) and `tfe_map_hide_<page> = 1`. So: A = page 0 file, B = file after the last vanilla page, NO
+renumbering; each listed at its logical key once owned; unowned ones not listed / hidden. The game's held-back pages
+(miss5 p2, miss13 p4-6, miss16 p4, miss17 p2-5) stay hidden by tfe_map_hide until the game raises map_max_page (track the
+game's own max: a change we didn't write = the game's). Fallback without the engine (docs: do both): min 0 for A, max raised
+for B (then the held-back pages show early in those four missions). Bedfellows bug: vanilla min is 0, so our page 0 shows
+unbought: set min 1 / hide 0 until owned.
+Settings (user): configurable per page type; shop page price 200 (user).
