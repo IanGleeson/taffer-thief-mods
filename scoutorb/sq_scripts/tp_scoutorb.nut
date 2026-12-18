@@ -222,6 +222,7 @@
     lensLayer = -1
     function LensFree()
     {
+        LayerForget(lensLayer);
         if (lensLayer >= 0) try { DarkOverlay.DestroyTOverlayItem(lensLayer); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         if (lensBm >= 0) try { DarkOverlay.FlushBitmap(lensBm); } catch (e) { ::TPOrb.Quiet(e, __WHERE__); }
         lensLayer = -1; lensBm = -1;
@@ -241,6 +242,7 @@
         DarkOverlay.UpdateTOverlaySize(lensLayer, cw, ch);
         DarkOverlay.UpdateTOverlayPosition(lensLayer, 0, 0);
         DarkOverlay.UpdateTOverlayAlpha(lensLayer, on ? 255 : 0);
+        LayerRestore(lensLayer, lensBm);   // after a menu: the picture copied in again
         DarkOverlay.DrawTOverlayItem(lensLayer);
     }
 }

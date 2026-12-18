@@ -563,6 +563,31 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
         return x;
     }
 
+    // A layer made once from a picture and kept loses the picture when the game leaves the game view (the pause menu
+    // and other menus): the game frees every overlay item's texture there, and scripts aren't reloaded (RE and runs
+    // 18 December 2026). Called every frame from DrawTOverlay just before the layer is drawn: ten frames after the
+    // return from a menu (the layer gets its texture back on the first draw) the picture is copied in again. Works for
+    // layers made outside DrawHUD (in DrawTOverlay, a timer or a message); not for ones made inside DrawHUD.
+    function LayerRestore(layer, bm)
+    {
+        if (layer < 0 || bm < 0 || !("TPUiEnters" in getroottable())) return;
+        local rt = getroottable();
+        if (!("TPLayerUi" in rt)) rt.TPLayerUi <- {};
+        local seen = ::TPLayerUi, ui = ::TPUiEnters;
+        if (!(layer in seen)) { seen[layer] <- [ui, 0]; return; }   // new: made after the latest menu, as it is
+        local e = seen[layer];
+        if (e[0] == ui) return;
+        if (++e[1] < 10) return;
+        try {
+            if (!DarkOverlay.BeginTOverlayUpdate(layer)) return;    // not now (another update open): next frame
+            DarkOverlay.FillTOverlay(0, 0);                         // clear to transparent
+            DarkOverlay.DrawBitmap(bm, 0, 0);
+            DarkOverlay.EndTOverlayUpdate();
+        } catch (ex) { ::TPCommon.Quiet(ex, __WHERE__); }
+        e[0] = ui; e[1] = 0;
+    }
+    function LayerForget(layer) { if (layer >= 0 && "TPLayerUi" in getroottable() && layer in ::TPLayerUi) delete ::TPLayerUi[layer]; }
+
     // Draws a status icon's overlay layer, every frame from the mod's DrawTOverlay: on = in the row,
     // at this alpha; off = drawn invisibly, out of the row. Once made, an icon's layer is kept until
     // the scripts end: destroying a layer during play can blank another mod's icon (verified:
@@ -871,10 +896,11 @@ if (!("TPCommon" in getroottable()) || ::TPCommon.VERSION < __SHARED_VERSION__) 
     // The effect is over: out of the row (the layer stays, drawn invisibly).
     function IconOff(ic) { ic.on = false; ic.alpha = 0; }
     // Every frame, from the mod's DrawTOverlay. id: its place in the row (the tool's ARCH).
-    function IconDraw(ic, id, size, up) { if (ic.layer >= 0) HudIconDraw(ic.layer, id, size, up, ic.alpha, ic.on); }
+    function IconDraw(ic, id, size, up) { if (ic.layer >= 0) { LayerRestore(ic.layer, ic.bm); HudIconDraw(ic.layer, id, size, up, ic.alpha, ic.on); } }
     // Only in OnEndScript: destroying a layer during play can blank another mod's.
     function IconFree(ic)
     {
+        LayerForget(ic.layer);
         if (ic.layer >= 0) try { DarkOverlay.DestroyTOverlayItem(ic.layer); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         if (ic.bm >= 0) try { DarkOverlay.FlushBitmap(ic.bm); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
         ic.layer = -1; ic.bm = -1; ic.made = false; ic.on = false; ic.alpha = 0;
@@ -930,4 +956,11 @@ if (!("TPItemScriptVersion" in getroottable()) || ::TPItemScriptVersion < __SHAR
 if (!("TPOverlaysSwept" in getroottable())) {
     ::TPOverlaysSwept <- true;
     for (local h = 0; h < 256; h++) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+}
+// Counts the returns from menus (LayerRestore): one watcher a run, never removed. A guard of its own: a
+// pack with an older copy of this file may have done the sweep above first.
+if (!("TPUiEnters" in getroottable())) {
+    ::TPUiEnters <- 0;
+    ::TPUiWatcher <- (class extends IDarkOverlayHandler { function OnUIEnterMode() { ::TPUiEnters++; } })();
+    try { DarkOverlay.AddHandler(::TPUiWatcher); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
 }

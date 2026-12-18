@@ -516,6 +516,7 @@
     function IconsFree()
     {
         foreach (k, c in ICONS) {
+            LayerForget(c.layer);
             if (c.layer >= 0) try { DarkOverlay.DestroyTOverlayItem(c.layer); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
             if (c.bm >= 0) try { DarkOverlay.FlushBitmap(c.bm); } catch (e) { ::TPShop.Quiet(e, __WHERE__); }
             c.layer = -1; c.bm = -1; c.made = false;
@@ -558,6 +559,7 @@
                 local left = IconLength(k) - (now - from);
                 alpha = IconAlpha(left < 0 ? 0.0 : left.tofloat(), (now - from).tofloat());
             }
+            LayerRestore(c.layer, c.bm);   // after a menu: the picture copied in again
             HudIconDraw(c.layer, c.id, ICON_SIZE, ICON_Y, alpha, on);
         }
     }
