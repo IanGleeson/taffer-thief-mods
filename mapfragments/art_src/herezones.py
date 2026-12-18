@@ -22,7 +22,7 @@ import sys, os, re, struct, runpy, glob, json
 import numpy as np, cv2
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'styles'))
 import frag as G
 import floors as F
 import mapfiles as MF
@@ -44,6 +44,7 @@ def area(vs):
 
 
 EXTRA = {}           # n -> the page script's HERE_EXTRA: pieces for drawings that aren't traced plans
+UNKNOWN = {}         # n -> where the page leaves a place out (kit.finish 'unknown' ops): lit as a rough glow there
 
 
 def drawn_polys(n):
@@ -61,12 +62,22 @@ def drawn_polys(n):
         for p in ps: rec.append((id(self), p, self.T))
         return orig(self, polys, close, clip)
     G.Panel.mask = hooked
+    import kit as S
+    of = S.finish
+    unk = np.zeros((H, W), np.uint8)
+    def fin(pen, paper, ops=()):
+        for m, kind, seed in ops:
+            if str(kind).startswith('unknown'): unk[m > 0] = 255
+        return of(pen, paper, ops)
+    S.finish = fin
     try:
         script = glob.glob(os.path.join(HERE, 'm%d_*.py' % n))[0]
         g = runpy.run_path(script, run_name='m%d' % n)
         EXTRA[n] = g.get('HERE_EXTRA', [])
     finally:
         G.Panel.mask = orig
+        S.finish = of
+    UNKNOWN[n] = unk
     return rec
 
 
@@ -235,8 +246,19 @@ def write(n, regs):
     lit = np.clip(pa * np.array(TINT, np.float32), 0, 255).astype(np.uint8)
     rects = []
     prev = page.copy(); dr = ImageDraw.Draw(prev)
+    unk = UNKNOWN.get(n)
+    near = None if unk is None or not unk.any() else cv2.dilate(unk, np.ones((41, 41), np.uint8))
     for i, r in enumerate(regs):
         m = cv2.dilate(r['mask'], np.ones((15, 15), np.uint8))
+        blob = None
+        if near is not None and (m & near).any():
+            # a place the page leaves out: light a rough round glow there, not the floor's real shape
+            # (that would draw the hidden rooms back in); the rest of the piece as usual
+            part = (m & near)
+            hull = cv2.convexHull(np.argwhere(part > 0)[:, ::-1].astype(np.int32))
+            blob = np.zeros_like(m); cv2.fillConvexPoly(blob, hull, 255)
+            blob = cv2.dilate(blob, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
+            m = cv2.bitwise_or(cv2.bitwise_and(m, cv2.bitwise_not(near)), blob)
         ys, xs = np.nonzero(m)
         l, t = max(0, xs.min() // 4 - 1), max(0, ys.min() // 4 - 1)
         rr, b = min(552, xs.max() // 4 + 2), min(360, ys.max() // 4 + 2)
@@ -244,6 +266,10 @@ def write(n, regs):
         # opaque like vanilla's (the engine draws transparent pixels white): lit inside the drawn
         # area, the plain page around it
         k = cv2.GaussianBlur(m[t * 4:b * 4, l * 4:rr * 4], (0, 0), 4).astype(np.float32)[..., None] / 255
+        if blob is not None:                                  # the glow fades out softly
+            kb = cv2.GaussianBlur(blob[t * 4:b * 4, l * 4:rr * 4], (0, 0), 14).astype(np.float32)[..., None] / 255
+            kk = cv2.GaussianBlur(cv2.bitwise_and(m, cv2.bitwise_not(blob))[t * 4:b * 4, l * 4:rr * 4], (0, 0), 4).astype(np.float32)[..., None] / 255
+            k = np.maximum(kb, kk)
         img = Image.fromarray((lit[t * 4:b * 4, l * 4:rr * 4] * k + pa[t * 4:b * 4, l * 4:rr * 4] * (1 - k)).astype(np.uint8))
         MF.dds_mipped(img, os.path.join(d, 'P000R%03d.dds' % i), 'DXT1')
         MF.pcx(img, os.path.join(d, 'P000R%03d.PCX' % i), size=(rr - l, b - t))

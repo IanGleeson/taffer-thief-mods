@@ -7,7 +7,7 @@ drawn from marked; a teacup ring dried across one of them and the book's fold ru
 The counting room she never got into stays faded.
 Tips pass (2026-12-18): Remark 5 (the house guards below stairs, its number where they stand) and the groom's
 word on the spider added to Remark 3, the Remarks set closer; the casks with the skull drawn in their room."""
-import sys, os
+import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, icons as I, shotart as SA, helpers_a as A, tips_a as T
 import cv2, numpy as np
@@ -80,6 +80,10 @@ def num(world, k, dy=0):
         pen.n.stroke([(cx, cy), t], 2, INK, amp=0.2, seed=k, closed=False)
     pen.n.d.ellipse([(cx - 22) * 2, (cy - 22) * 2, (cx + 22) * 2, (cy + 22) * 2], fill=(236, 226, 198, 255), outline=INK + (255,), width=5)
     pen.n.text((cx, cy), str(k), 'marcellus', 30, INK)
+# the counting room she never found: not drawn, only her dotted guess at where it lies
+_c = pt(-24, 24); _r = 13 * P.s * 0.5
+pen.n.dots([(_c[0] + _r * math.cos(k * math.pi / 12), _c[1] + _r * 0.85 * math.sin(k * math.pi / 12)) for k in range(24)], spacing=14, r=2.4, col=INK, seed=9)
+lay.block((_c[0] - _r, _c[1] - _r, _c[0] + _r, _c[1] + _r))
 num((-24, 24), 1, 40); num((118, -40), 2); num((132, -24), 3); num((-4, 21), 4)
 num((17.6, -13.4), 5)                  # where the two house guards stand talking below stairs
 
@@ -103,7 +107,7 @@ for k, ls in lines:
 lay.place((1990, 1285), 'H.', 'delphin', 44, INK, search=40)          # Hettie's mark, in the corner
 
 paper = S.ledger(seed=5)
-img = S.finish(pen, paper, [(unk, 'fade', 4)])
+img = S.finish(pen, paper, [(unk, 'unknown:40', 4)])
 img = A.thumb(img, (430, 1110), col=(0.42, 0.3, 0.18), alpha=0.3, seed=5, size=30, angle=-20)   # a greasy thumb from the kitchen
 img = A.ring_stain(img, (1750, 1085), 80, seed=3, alpha=0.55, gap=(2.2, 3.0))     # her cup, set down on the page
 img.save(os.path.join(S.ART, 'out', 'm2_frag.png')); print('ok')

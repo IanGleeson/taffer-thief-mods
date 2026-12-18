@@ -26,10 +26,11 @@ G.water_hatch(pen.c, mw, spacing=10, amp=1, col=(70, 90, 110), width=1.2, seed=2
 pen.walls(mall, seed=7)
 pen.hachures(mall, seed=8)
 # stations, in the order he surveyed them, from the cellar door in
-ST = [((-80, -21), 'cellar door'), ((-140, -56), 'sewer'), ((-225, -57), "hermit's hut"), ((-192, -173), 'shrine, not entered'),
+ST = [((-80, -21), 'cellar door'), ((-140, -56), 'sewer'), ((-225, -57), "hermit's hut"), ((-202, -163), 'shrine, not entered'),
       ((-262, -279), 'deep water, craymen'), ((-414, -287), 'swim'), ((-489, -296), "Giry's"), ((-407, -407), 'up and out')]
 SHRINE = 3
-unk = S.region(P, (-190, -166), 19)
+unk = S.region(P, (-186, -170), 15)          # the shrine past its door: not drawn (he never went in)
+cv2.circle(unk, tuple(int(v) for v in P.T((-202, -163))), int(5 * P.s), 0, -1)   # he stood at the door
 
 # ---- the traverse: shortest way along the floor from station 1 to each of the others, as straight legs
 cost = np.where(cv2.erode(mall, np.ones((3, 3), np.uint8)) > 0, 1.0, 1e4)
@@ -220,4 +221,4 @@ B.entry(pen, lay, (826, 860), 'crayman', 'CRAYMAN.',
          "a fencing master, and dead", "he's too heavy to shift.", "The spiders won't follow", 'you into the water.'],
         'footlight', 22, INK, title_font='carleton', title_size=28, pic_w=220, pic_h=200, side='left', seed=171, search=60)
 paper = S.survey(seed=29)
-S.finish(pen, paper, [(unk, 'fade', 13)]).save(os.path.join(S.ART, 'out', 'm17_frag.png')); print('ok')
+S.finish(pen, paper, [(unk, 'unknown:45', 13)]).save(os.path.join(S.ART, 'out', 'm17_frag.png')); print('ok')

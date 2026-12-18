@@ -86,7 +86,7 @@ lay.place_lines((1850, 1160), ['HERETIC THEY SED.', 'I ONLY SED', 'THE BUILDER D
 lay.place((990, 892), 'GARDS EAT AT NITE  GO THEN', 'rocksalt', 26, C, jitter=J, seed=18, search=30)
 
 paper = S.wrapping(seed=6)
-img = S.finish(pen, paper, [(unk, 'smudge', 5)] if unk is not None else [])
+img = S.finish(pen, paper, [(unk, 'unknown_smudge', 5)] if unk is not None else [])
 
 # the scrap: paler paper, the chapel in charcoal, his caption under it
 sheet, m0 = A.scrap_sheet((SW, SH + 96), (196, 186, 164), seed=31)

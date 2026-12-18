@@ -108,7 +108,7 @@ lead(b_, (wh[0] - 6, wh[1] - 6), 153, stop=14)
 tnote((815, 370), ['tile in the hall past', 'his kitchen. you can', 'hear boots on it', 'from the street'], 154)
 
 paper = S.thin(seed=8)
-img = S.finish(pen, paper, [(unk, 'fade', 12)])
+img = S.finish(pen, paper, [(unk, 'unknown', 12)])
 img = C.rain_spots(img, paper, (1200, 200, 2080, 860), n=16, seed=3, rmin=9, rmax=26)
 img = C.rain_spots(img, paper, (150, 200, 1000, 700), n=5, seed=4, rmin=8, rmax=18)
 img = C.rain_spots(img, paper, (SC[0] - 120, SC[1] - 150, SC[0] + 120, SC[1] + 150), n=3, seed=6, rmin=10, rmax=20)
