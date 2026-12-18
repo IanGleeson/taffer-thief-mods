@@ -168,7 +168,7 @@ for t in np.linspace(0, 1, 160):
 for j in range(0, len(pts) - 2, 3):
     pen.n.stroke(pts[j:j + 2], 3.0, INK, amp=0.2, seed=j, closed=False, taper=False)
 pen.n.arrow(pts[-5], pts[-1], INK, 3, seed=5, bend=0)
-# lore/doodle pass (2026-12-18): one line in the free spot at the bottom middle, no drawing
-lay.place_lines((1470, 1190), ['his builders were paid', "in raw gold, I'm told"], 'zeyada', 30, INK, jitter=J, seed=60, search=80, align='l')
+# lore/doodle pass (2026-12-18): one line, no drawing, in the clear paper above the upstairs plan (was squeezed in at the bottom)
+lay.place_lines((1760, 180), ["his builders were paid in raw gold, I'm told"], 'zeyada', 32, INK, jitter=J, seed=60, search=60)
 paper = S.sugar(seed=24)
 S.finish(pen, paper, [(unk, 'scribble', 8)]).save(os.path.join(S.ART, 'out', 'm6_frag.png')); print('ok')
