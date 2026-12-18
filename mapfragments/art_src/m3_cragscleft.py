@@ -86,6 +86,8 @@ lay.place_lines((1850, 1160), ['HERETIC THEY SED.', 'I ONLY SED', 'THE BUILDER D
 lay.place((990, 892), 'GARDS EAT AT NITE  GO THEN', 'rocksalt', 26, C, jitter=J, seed=18, search=30)
 
 paper = S.wrapping(seed=6)
+if unk is not None:                                     # he knows a room is up there, nothing more
+    ys_, xs_ = np.nonzero(unk); S.rough_text(pen, (xs_.mean(), ys_.mean() + 10), '?', size=84, col=C, seed=33, font='rocksalt')
 img = S.finish(pen, paper, [(unk, 'unknown_smudge', 5)] if unk is not None else [])
 
 # the scrap: paler paper, the chapel in charcoal, his caption under it

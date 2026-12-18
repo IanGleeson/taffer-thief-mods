@@ -87,6 +87,7 @@ lay.place_lines((bx + 90, by + 120), ['through the bars: a hoop', 'on a pole, an
 pen.n.arrow((bx - 64, by - 10), (uc[0] + 50, uc[1]), GR, 2.2, seed=19, bend=-0.2)
 
 paper = S.drillbook(seed=21)
-img = S.finish(pen, paper, [(unk, 'unknown', 3)])
+rooms_only = unk.copy(); rooms_only[790:] = 0          # the hall below them, where the partner waits, stays drawn
+img = S.finish(pen, paper, [(rooms_only, 'unknown:60', 3)])
 img = A.eraser(img, paper, (EX - 70, EY - 100, EX + 60, EY + 100), seed=3, strength=0.86, grey_amt=0.08)     # the first keyhole, rubbed out
 img.save(os.path.join(S.ART, 'out', 'm1_frag.png')); print('ok')

@@ -23,8 +23,10 @@ mall = cv2.bitwise_or(P.mask(cel), mw)
 pen.walls(mall, seed=2)
 pen.water(mw, seed=4)
 lay = S.Layout(pen, plan=mall)
-S.levels(pen, P, 2, cel, M, 2, INK, 'delphin', 28, lay=lay, max_labels=2)
-unk = S.region(P, (-24, 24), 13)
+def _c(p): q = [P.T(v) for v in p['verts']]; return sum(x for x, _ in q) / len(q), sum(y for _, y in q) / len(q)
+hid = [p for p in cel if p['z'] > -47 and 720 < _c(p)[0] < 1030 and 320 < _c(p)[1] < 455]   # never found: the passage above and the stair to it
+S.levels(pen, P, 2, [p for p in cel if p not in hid], M, 2, INK, 'delphin', 28, lay=lay, max_labels=2)
+unk = cv2.dilate(P.mask(hid), np.ones((9, 9), np.uint8))
 def pt(x, y): return P.T((x, y))
 
 # what is kept where, drawn small and neat

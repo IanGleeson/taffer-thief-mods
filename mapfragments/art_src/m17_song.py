@@ -30,7 +30,9 @@ ST = [((-80, -21), 'cellar door'), ((-140, -56), 'sewer'), ((-225, -57), "hermit
       ((-262, -279), 'deep water, craymen'), ((-414, -287), 'swim'), ((-489, -296), "Giry's"), ((-407, -407), 'up and out')]
 SHRINE = 3
 unk = S.region(P, (-186, -170), 15)          # the shrine past its door: not drawn (he never went in)
-cv2.circle(unk, tuple(int(v) for v in P.T((-202, -163))), int(5 * P.s), 0, -1)   # he stood at the door
+cv2.fillPoly(unk, [np.array([(1505, 878), (1558, 878), (1558, 932), (1548, 962), (1604, 975), (1612, 1072), (1505, 1072)], np.int32)], 255)   # its stair ramps
+cv2.circle(unk, tuple(int(v) for v in P.T((-202, -163))), int(4 * P.s), 0, -1)   # he stood at the door
+unk_near = cv2.dilate(unk, np.ones((61, 61), np.uint8))     # no stair words or soundings in there
 
 # ---- the traverse: shortest way along the floor from station 1 to each of the others, as straight legs
 cost = np.where(cv2.erode(mall, np.ones((3, 3), np.uint8)) > 0, 1.0, 1e4)
@@ -67,7 +69,7 @@ for poly in legs:
         pen.c.d.ellipse([(v[0] - 4) * 2, (v[1] - 4) * 2, (v[0] + 4) * 2, (v[1] + 4) * 2], outline=(150, 40, 30, 255), width=3)
 
 lay = S.Layout(pen, plan=mall)
-S.levels(pen, P, 17, cav, M, 2, INK, 'footlight', 24, lay=lay, max_labels=3)
+S.levels(pen, P, 17, [p for p in cav if not unk_near[min(G.H - 1, max(0, int(np.mean([P.T(v)[1] for v in p['verts']])))), min(G.W - 1, max(0, int(np.mean([P.T(v)[0] for v in p['verts']]))))]], M, 2, INK, 'footlight', 24, lay=lay, max_labels=3)
 for i, c in enumerate(pts):
     S.station(pen, c, '', INK)
     lay.block((c[0] - 12, c[1] - 12, c[0] + 12, c[1] + 8))
@@ -93,6 +95,7 @@ for p in sorted(wat, key=lambda p: -parea([P.T(v) for v in p['verts']])):
     d = p['ctop'] - p['z']
     if d < 2: continue
     c = np.mean([P.T(v) for v in p['verts']], 0)
+    if 0 <= int(c[1]) < G.H and 0 <= int(c[0]) < G.W and unk_near[int(c[1]), int(c[0])]: continue
     if all(np.hypot(*(c - q)) > 110 for q, _ in snd): snd.append((c, d))
     if len(snd) >= 7: break
 for c, d in snd: lay.place(tuple(c), '%d' % round(d), 'footlight', 26, BLUE, search=30)
@@ -221,4 +224,4 @@ B.entry(pen, lay, (826, 860), 'crayman', 'CRAYMAN.',
          "a fencing master, and dead", "he's too heavy to shift.", "The spiders won't follow", 'you into the water.'],
         'footlight', 22, INK, title_font='carleton', title_size=28, pic_w=220, pic_h=200, side='left', seed=171, search=60)
 paper = S.survey(seed=29)
-S.finish(pen, paper, [(unk, 'unknown:45', 13)]).save(os.path.join(S.ART, 'out', 'm17_frag.png')); print('ok')
+S.finish(pen, paper, [(unk, 'unknown:70', 13)]).save(os.path.join(S.ART, 'out', 'm17_frag.png')); print('ok')
