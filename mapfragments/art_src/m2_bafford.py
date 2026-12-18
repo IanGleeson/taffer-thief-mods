@@ -75,9 +75,10 @@ s0 = pt(-36, 96); lay.callout((s0[0] + 10, s0[1] - 8), "servants' stair", (s0[0]
 lay.place((700, 130), 'The Cellars under the House', 'delphin', 60, INK, search=20)
 pen.n.stroke([(430, 172), (970, 170)], 2.5, INK, amp=0.4, seed=3, closed=False)
 
-def num(world, k, dy=0):
+def num(world, k, dy=0, aim=False):
     t = pt(*world); t = (t[0], t[1] + dy)
     cx, cy, w, h = lay.place(t, '00', 'marcellus', 30, INK, search=70, draw=False)
+    if aim: t = pt(*world)                                # the leader to the spot itself (the middle of her ring)
     if abs(cx - t[0]) + abs(cy - t[1]) > 18:
         pen.n.stroke([(cx, cy), t], 2, INK, amp=0.2, seed=k, closed=False)
     pen.n.d.ellipse([(cx - 22) * 2, (cy - 22) * 2, (cx + 22) * 2, (cy + 22) * 2], fill=(236, 226, 198, 255), outline=INK + (255,), width=5)
@@ -86,7 +87,7 @@ def num(world, k, dy=0):
 _c = pt(-24, 24); _r = 13 * P.s * 0.5
 pen.n.dots([(_c[0] + _r * math.cos(k * math.pi / 12), _c[1] + _r * 0.85 * math.sin(k * math.pi / 12)) for k in range(24)], spacing=14, r=2.4, col=INK, seed=9)
 lay.block((_c[0] - _r, _c[1] - _r, _c[0] + _r, _c[1] + _r))
-num((-24, 24), 1, 40); num((118, -40), 2); num((132, -24), 3); num((-4, 21), 4)
+num((-24, 24), 1, 40, aim=True); num((118, -40), 2); num((132, -24), 3); num((-4, 21), 4)
 num((17.6, -13.4), 5)                  # where the two house guards stand talking below stairs
 
 # the remarks

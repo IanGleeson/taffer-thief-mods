@@ -25,13 +25,21 @@ mall = cv2.bitwise_or(P.mask(cav), mw)
 G.water_hatch(pen.c, mw, spacing=10, amp=1, col=(70, 90, 110), width=1.2, seed=2)
 pen.walls(mall, seed=7)
 pen.hachures(mall, seed=8)
+# page px -> world (P.T is affine): for the spot where the passage from station 3 comes into the shrine's cavern
+_A = np.array([[*P.T((0, 0)), 1], [*P.T((100, 0)), 1], [*P.T((0, 100)), 1]], float)
+_X = np.linalg.solve(_A, np.array([[0, 0], [100, 0], [0, 100]], float))
+def WP(px): return tuple(np.array([px[0], px[1], 1.0]) @ _X)
+SH_IN = WP((1690, 903))                    # station 4: where he came into the shrine's cavern (he ran through it, no survey)
 # stations, in the order he surveyed them, from the cellar door in
-ST = [((-80, -21), 'cellar door'), ((-140, -56), 'sewer'), ((-225, -57), "hermit's hut"), ((-202, -163), 'shrine, not entered'),
+ST = [((-80, -21), 'cellar door'), ((-140, -56), 'sewer'), ((-225, -57), "hermit's hut"), (SH_IN, 'shrine, not entered'),
       ((-262, -279), 'deep water, craymen'), ((-414, -287), 'swim'), ((-489, -296), "Giry's"), ((-407, -407), 'up and out')]
 SHRINE = 3
 unk = S.region(P, (-186, -170), 15)          # the shrine past its door: not drawn (he never went in)
 cv2.fillPoly(unk, [np.array([(1505, 878), (1558, 878), (1558, 932), (1548, 962), (1604, 975), (1612, 1072), (1505, 1072)], np.int32)], 255)   # its stair ramps
-cv2.circle(unk, tuple(int(v) for v in P.T((-202, -163))), int(4 * P.s), 0, -1)   # he stood at the door
+# the whole cavern round the shrine, above the water (user: hide the upper floors too; 'not surveyed' = he ran through)
+def _pc(p): q = [P.T(v) for v in p['verts']]; return sum(a for a, _ in q) / len(q), sum(b for _, b in q) / len(q)
+_up = [p for p in cav if p['z'] > -12 and 1400 < _pc(p)[0] < 1680 and 840 < _pc(p)[1] < 1110 and 'Talisman' in ' '.join(M.chain(p))]
+unk = cv2.bitwise_or(unk, cv2.dilate(P.mask(_up), np.ones((9, 9), np.uint8)))
 unk_near = cv2.dilate(unk, np.ones((61, 61), np.uint8))     # no stair words or soundings in there
 
 # ---- the traverse: shortest way along the floor from station 1 to each of the others, as straight legs
@@ -53,7 +61,7 @@ for j in range(1, len(ST)):
     if len(sub) < 3: continue
     poly = cv2.approxPolyDP(sub, 13, False).reshape(-1, 2)
     legs.append(poly)
-door = tuple(int(v) for v in P.T((-202, -163)))                # the shrine's door: a short leg to it
+door = tuple(int(v) for v in P.T(SH_IN))                       # where he came into the shrine's cavern: a short leg to it
 path, _ = route_through_array(cost, pts[2][::-1], door[::-1], fully_connected=True, geometric=True)
 legs.append(cv2.approxPolyDP(np.array([(c, r) for r, c in path], np.int32).reshape(-1, 1, 2), 9, False).reshape(-1, 2)[-3:])
 mids = []
@@ -192,10 +200,10 @@ bx, by = SA.sight_mark(pen, P, e9, INK, length=34, spread=22, seed=9); lay.block
 e8 = D.shot(8)
 alt = boost(SA.cut_image(SA.cut_drawing(8, 'altar_surveyor', 'shrine platform', HAND), PENC, width=310, sides={'b': 0.25}, seed=8, shake=0.3), 1.9)
 b2 = D.card(pen, alt, (600, 1175), angle=1.8, pad=(30, 26, 18, 52), paper=(238, 236, 222), outline='torn', torn_sides='t',
-            ruled=(22, (110, 140, 170), (190, 90, 80)), caption=('4, the shrine from its door, looking %s' % D.compass_word(D.bearing(e8)), 'footlight', 17, PENC, 30),
+            ruled=(22, (110, 140, 170), (190, 90, 80)), caption=('the shrine from its door, looking %s' % D.compass_word(D.bearing(e8)), 'footlight', 17, PENC, 30),
             wear=[('ring', (0.78, 0.30), 58), ('damp', (1.0, 1.0), 120)], hold=['tape'], seed=8)
 lay.block(b2)
-bx, by = SA.sight_mark(pen, P, e8, INK, length=34, spread=22, seed=8); lay.block((bx - 8, by - 8, bx + 8, by + 8))
+# (no mark on the plan for this one: he drew it inside the part he never surveyed, which the plan leaves out)
 D.ring(pen, (720, 1030), 60, seed=4, alpha=0.22)                # the same cup, set down again on the sheet
 
 nsx, nsy, nsw, nsh = lay.place((P.T((-186, -170))[0] + 40, P.T((-186, -170))[1] + 66), 'not surveyed', 'footlight', 26, INK, search=60)
