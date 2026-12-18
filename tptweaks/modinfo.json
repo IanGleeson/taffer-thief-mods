@@ -1,0 +1,6 @@
+{
+	"title": "Taffer's Tweaks",
+	"author": "Taffer",
+	"version": "0.1.0",
+	"description": "Small changes to how the game works and looks, each switched on or off in Extras > Taffer's Engine > Mods. Mission Stats: the mission's numbers so far (time, loot, knockouts, whether you've been detected...) under the objectives in the pause menu. Shop Rows: shorter shop rows, so more fit on the screen. Shop Sorting: the shop's lists sorted by type, then by price or campaign order. Needs Taffer's Engine 1.7.0."
+}

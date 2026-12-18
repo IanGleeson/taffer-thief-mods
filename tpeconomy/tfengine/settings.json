@@ -1,0 +1,10 @@
+{
+  "title": "Taffer's Economy",
+  "settings": [
+    { "heading": "The shop page" },
+    { "key": "shopBoxes", "label": "Info boxes beside Cash", "type": "onoff", "default": true,
+      "help": "Shows saved gold and the fence's cuts in boxes beside Cash, instead of as lines in your starting gear." },
+    { "key": "shopRibbon", "label": "Black Market ribbon", "type": "onoff", "default": true,
+      "help": "Puts a purple ribbon on Black Market offers, in the wares and in what you have bought." }
+  ]
+}

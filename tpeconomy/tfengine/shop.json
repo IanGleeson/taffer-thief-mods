@@ -1,5 +1,5 @@
 {
-  "_about": "Taffer's Economy in Taffer's Engine's shop: the Black Market's stand-ins (each sold in place of the item its quest value names) and its marker, and the info boxes beside Cash.",
+  "_about": "Taffer's Economy in Taffer's Engine's shop: the Black Market's stand-ins (each sold in place of the item its quest value names) and its marker, and the tags its own shop page (shopgoods/menu/ext/pre_shop.lua and .rcss) styles: ec-bm on Black Market offers (the ribbon), ec-b1..ec-b3 on the info lines (shown as boxes beside Cash, the name cut to its value).",
   "standins": [
     {
       "archetype": "TP_BMSlot1",
@@ -45,18 +45,35 @@
   "markers": [
     " (Black Market"
   ],
-  "boxes": [
+  "tags": [
     {
-      "archetype": "TP_PurseLabel",
-      "caption": "Saved gold"
+      "tag": "ec-bm",
+      "nameContains": " (Black Market",
+      "when": "@self.shopRibbon"
     },
     {
-      "archetype": "TP_FenceLabel",
-      "caption": "Fence's cut"
+      "tag": "ec-b1",
+      "objects": [
+        "TP_PurseLabel"
+      ],
+      "nameAfter": ": ",
+      "when": "@self.shopBoxes"
     },
     {
-      "archetype": "TP_EquipLabel",
-      "caption": "Fence's cut of gear"
+      "tag": "ec-b2",
+      "objects": [
+        "TP_FenceLabel"
+      ],
+      "nameAfter": ": ",
+      "when": "@self.shopBoxes"
+    },
+    {
+      "tag": "ec-b3",
+      "objects": [
+        "TP_EquipLabel"
+      ],
+      "nameAfter": ": ",
+      "when": "@self.shopBoxes"
     }
   ]
 }

@@ -1,0 +1,6 @@
+{
+	"title": "Shop Sorting",
+	"author": "Taffer",
+	"version": "0.1.0",
+	"description": "The shop's lists sorted by type (arrows, bombs and thrown tools, potions, tools, maps and notes, everything else), then by price or in the order the campaign first offers each item; a Black Market offer stays next to the item it copies. The types' order can be changed."
+}

@@ -1,0 +1,103 @@
+/* Taffer's Economy on the shop page (Taffer's Engine 1.7.0 links this after the page's own stylesheets): the info lines in
+   boxes beside Cash (rows tagged ec-b1..ec-b3, the boxes made by pre_shop.lua) and a ribbon on Black Market offers (ec-bm).
+   The tags come from tpeconomy's tfengine/shop.json, only while their setting is on. */
+
+/* The Cash frame of the shop's own art, for the boxes */
+@spritesheet {
+    src: "/menu/assets/menu_fg_shop_16-10.dds";
+    ec_shop_frame: 1400px 0px 336px 90px;
+}
+
+@media (min-resolution: 1.2x) {
+    @spritesheet {
+        src: "/menu/assets/menu_fg_shop_16-10@2x.dds";
+        resolution: 2x;
+        ec_shop_frame: 2789px 0px 669px 180px;
+    }
+}
+
+/* /mods/@self/ is this mod's folder (Taffer's Engine puts in its kpf's name, or its Steam Workshop number) */
+@spritesheet {
+    src: "/mods/@self/menu/assets/ec_ribbon.png";
+    resolution: 2x;
+    ec_ribbon: 0px 0px 34px 144px;
+}
+
+/* The boxes: a row of them ending at the Cash frame; only the tagged rows show (ec_on) */
+
+ec_infos {
+    position: absolute;
+    left: 340dp;
+    top: 0dp;
+    width: 1050dp;
+    height: 90dp;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+ec_info {
+    display: none;
+}
+
+ec_info.ec_on {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 318dp;
+    height: 90dp;
+    margin-left: 12dp;
+
+    decorator: image(ec_shop_frame fill);
+    text-align: center;
+}
+
+ec_cap {
+    display: block;
+    margin-top: 4dp;
+
+    font-family: var(--alt-font-family);
+    font-size: 14pt;
+    color: #c9b49c;
+}
+
+ec_val {
+    display: block;
+
+    font-size: 20pt;
+}
+
+@media (max-aspect-ratio: 16/11) {
+    ec_infos {
+        left: 335dp;
+        width: 767dp;
+    }
+
+    ec_info.ec_on {
+        width: 245dp;
+        margin-left: 10dp;
+    }
+
+    ec_cap {
+        font-size: 12pt;
+    }
+
+    ec_val {
+        font-size: 18pt;
+    }
+}
+
+/* Starting gear: the info lines are in the boxes instead */
+
+shop_item.ec-b1, shop_item.ec-b2, shop_item.ec-b3 {
+    display: none;
+}
+
+/* Black Market offers: a plum ribbon over the row's left edge (scaled down with shorter rows) */
+
+shop_item.ec-bm {
+    decorator: image(ec_ribbon scale-down left top);
+}

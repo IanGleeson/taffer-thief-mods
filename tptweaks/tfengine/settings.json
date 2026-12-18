@@ -1,0 +1,19 @@
+{
+  "title": "Taffer's Tweaks",
+  "settings": [
+    { "heading": "Pause menu" },
+    { "key": "missionStats", "label": "Mission stats", "type": "onoff", "default": true,
+      "help": "The mission's numbers so far, as the debrief shows them at the end, under the objectives in the pause menu." },
+    { "heading": "Shop" },
+    { "key": "shopRows", "label": "Shop rows", "type": "choice", "default": "compact",
+      "choices": [ { "value": "normal", "label": "Normal" }, { "value": "compact", "label": "Compact" }, { "value": "dense", "label": "Dense" } ],
+      "help": "How tall the shop's rows are: Normal is the game's, Compact fits about 11 rows, Dense about 13." },
+    { "key": "shopSort", "label": "Sort the lists", "type": "onoff", "default": true,
+      "help": "Sorts the shop's lists by type, then within each type as chosen below. Off keeps the game's own order." },
+    { "key": "shopSortBy", "label": "Within a type", "type": "choice", "default": "price", "enabledBy": "shopSort",
+      "choices": [ { "value": "price", "label": "Price" }, { "value": "campaign", "label": "Campaign order" } ],
+      "help": "Within each type: by price, cheapest first, or in the order the campaign first offers each item. A Black Market offer stays next to the item it copies." },
+    { "key": "shopOrder", "label": "Order of the types", "type": "order", "itemsFrom": "shop.families", "enabledBy": "shopSort",
+      "help": "Where this type comes in the shop's lists. Left moves it up, right moves it down." }
+  ]
+}

@@ -22,6 +22,15 @@ that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 """
 
+TWEAKS_SETTINGS = """SETTINGS
+  Extras > Taffer's Engine, on the Mods tab: each tweak has its own row,
+  with a line saying what it does. Changes show the next time the page or
+  the mission is opened.
+
+NEEDS
+  Taffer's Engine (dxgi.dll in the game folder, with TFENGINE enabled in
+  Extras > Mods). Taffer's Co-op's download includes it."""
+
 FAMILY = """MORE MODS
   One of a set of mods by Taffer. Each works on its own."""
 
@@ -89,6 +98,11 @@ BUNDLE_INTRO = {
   the campaign.
     Longer Ropes     - rope arrows drop 45 ft of rope instead of 30
   Can be switched off (see SETTINGS).""",
+    'tptweaks': """  Small changes to how the game works and looks. Each is switched on or
+  off in Extras > Taffer's Engine > Mods (see SETTINGS).
+    Mission Stats    - the mission's numbers so far, in the pause menu
+    Shop Rows        - shorter shop rows, so more fit on the screen
+    Shop Sorting     - the shop's lists sorted by type, then by price""",
     'tpvisuals': """  Changes to how the original missions look. Each part can be switched
   off on its own (see SETTINGS).
     Night Skies      - a night sky for each mission: moon, clouds and stars
@@ -105,7 +119,11 @@ BUNDLE_INTRO = {
     Persistent Equipment - unused arrows, potions and tools carry over too
     Black Market         - extra, randomly rolled offers each mission
     Shop Goods           - prices, stock and names of the game's own goods
-  Each can be switched off on its own (see SETTINGS).""",
+  Each can be switched off on its own (see SETTINGS).
+  With Taffer's Engine 1.7.0 or later, the saved gold and the fence's cuts
+  sit in boxes beside the shop's Cash instead of as lines in your starting
+  gear, and Black Market offers carry a purple ribbon. Both can be switched
+  off in Extras > Taffer's Engine > Mods.""",
 }
 
 CONFIG = {
@@ -141,6 +159,36 @@ CONFIG = {
 }
 
 BODY = {
+'shoprows': ("", """WHAT IT DOES
+  The shop's rows are shorter, so more of the wares and of your gear fit
+  on the screen at once: Normal (the game's), Compact (the default, about
+  11 rows) or Dense (about 13 rows, in a smaller size)."""),
+'shopsort': ("", """WHAT IT DOES
+  The shop's lists are sorted by type: arrows, bombs and thrown tools,
+  potions, tools, maps and notes, everything else. Within a type, by price
+  (cheapest first) or in the order the campaign first offers each item. A
+  Black Market offer stays next to the item it copies.
+
+  - The types' order can be changed on the settings page: each type has a
+    row, and Left or Right moves it up or down.
+  - Other mods' items (Taffer's Tools, Maps and Notes) take the places
+    their mods give them.
+  - Off: the shop keeps the game's own order.
+  - Items that should come first in their type can be named in
+    tfengine.txt in the Saved Games folder, e.g.
+    tftweaks.shopFirst=GasArrow,FireArr"""),
+'missionstats': ("MissionStats", """WHAT IT DOES
+  The pause menu's Objectives page lists the mission's numbers so far
+  under the objectives, the rows the debrief shows when the mission ends:
+  time, whether you've been detected, loot collected (of all the loot in
+  the mission), pockets picked, locks picked, backstabs, knockouts,
+  aerials, damage dealt and taken, healing, kills, innocent kills and
+  bodies discovered.
+
+  - "Detected?" is the game's own record, the one the Ghost achievement
+    goes by.
+  - Loot collected counts what you carry; the second number is all the
+    loot in the mission when you started it."""),
 'thiefpurse': ("PersistentPurse", """WHAT IT DOES
   In the original game, gold you don't spend in the shop before a mission is
   lost. With this mod it's kept: whatever you leave unspent is put aside
@@ -1252,7 +1300,7 @@ for pkg in sorted(os.listdir(SRC)):
             ptitle = modinfo(part, 'part.json')['title']
             tag, body = BODY[part]
             body = fill(part, body)
-            tags.append("[" + tag + "]")
+            if tag: tags.append("[" + tag + "]")   # (a part without a script has no log tag)
             parts += ["-" * 74, ptitle.upper(), "-" * 74, indent(body, 2), ""]
             if part in CONFIG:
                 cfg, what, example = CONFIG[part]
@@ -1265,7 +1313,10 @@ for pkg in sorted(os.listdir(SRC)):
         parts += ["-" * 74, ""]
         if pkg in WAYS:
             parts += [ways_text(pkg), ""]
-        parts += [BUNDLE_SETTINGS.format(files="\n".join(files)), ""]
+        if pkg == 'tptweaks':                 # its settings are on Taffer's Engine's settings page, not in files
+            parts += [TWEAKS_SETTINGS, ""]
+        else:
+            parts += [BUNDLE_SETTINGS.format(files="\n".join(files)), ""]
         tagtext = ", ".join(tags)
     else:
         tag, body = BODY[pkg]
@@ -1285,6 +1336,9 @@ for pkg in sorted(os.listdir(SRC)):
                                     "switches that part off (Shop Goods off: the game's own goods are as in\n"
                                     "  the original game). Or open the .kpf with a zip tool and copy the\n"
                                     "  whole file there to edit.")
+    if pkg == 'tptweaks':                     # nothing added to the inventory: any time is fine
+        assert "\n\n  Best added" in install, 'README text to cut not found'
+        install = install.split("\n\n  Best added")[0]
     if pkg == 'tpvisuals':                    # nothing added to the inventory: any time is fine
         assert "\n\n  Best added" in install, 'README text to cut not found'
         install = install.split("\n\n  Best added")[0]

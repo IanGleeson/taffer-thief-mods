@@ -1,0 +1,9 @@
+{
+  "_about": "Taffer's Tweaks in Taffer's Engine's shop: Shop Sorting. The sort block turns the engine's sort on and names the settings it follows (Extras > Taffer's Engine > Mods).",
+  "sort": {
+    "on": "@self.shopSort",
+    "by": "@self.shopSortBy",
+    "order": "@self.shopOrder",
+    "first": "@self.shopFirst"
+  }
+}

@@ -7,6 +7,10 @@ TAFFER'S ECONOMY  1.6.5
     Black Market         - extra, randomly rolled offers each mission
     Shop Goods           - prices, stock and names of the game's own goods
   Each can be switched off on its own (see SETTINGS).
+  With Taffer's Engine 1.7.0 or later, the saved gold and the fence's cuts
+  sit in boxes beside the shop's Cash instead of as lines in your starting
+  gear, and Black Market offers carry a purple ribbon. Both can be switched
+  off in Extras > Taffer's Engine > Mods.
 
 --------------------------------------------------------------------------
 PERSISTENT PURSE

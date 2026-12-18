@@ -1,0 +1,9 @@
+/* Taffer's Tweaks, Shop Rows (pre_shop.lua puts the class on the page): normal is the game's 76dp rows 10dp apart; compact
+   (the default) 60dp, 6dp apart; dense 50dp, 4dp apart, in a smaller size. At most about 26 rows are on screen at once in
+   both lists together, under the shop's 30 item-picture slots. */
+.tft_rows_compact shop_item { height: 60dp; margin-bottom: 6dp; }
+.tft_rows_compact shop_model.item { width: 60dp; height: 60dp; }
+.tft_rows_compact shop_name { height: 60dp; }
+.tft_rows_dense shop_item { height: 50dp; margin-bottom: 4dp; font-size: 18pt; }
+.tft_rows_dense shop_model.item { width: 50dp; height: 50dp; }
+.tft_rows_dense shop_name { height: 50dp; }

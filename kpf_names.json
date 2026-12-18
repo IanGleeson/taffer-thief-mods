@@ -9,6 +9,7 @@
     "weaponwheel": "tfwheel",
     "routes": "tfroutes",
     "tpvisuals": "tfvis",
-    "_coop/tfcoop": "tfcoop"
+    "_coop/tfcoop": "tfcoop",
+    "tptweaks": "tftweaks"
   }
 }
