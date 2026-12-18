@@ -255,7 +255,7 @@ def coop():
 
 
 def engine():
-    shot = Image.open(os.path.join(SRC, '_coop', 'tfengine', 'art_src', 'modimage_shot.png')).convert('RGBA')
+    shot = Image.open(os.path.join(SRC, '_engine', 'tfengine', 'art_src', 'modimage_shot.png')).convert('RGBA')
     # in-game (2560x1440, run s2): the shop with the boxes beside Cash and a Black Market row's ribbon; the mouse
     # cursor painted over with the row background (black)
     ImageDraw.Draw(shot).rectangle((615, 695, 715, 805), fill=(0, 0, 0, 255))
@@ -276,7 +276,7 @@ def engine():
 IMAGES = {'weaponwheel': wheel, 'musicbox': musicbox,
           'tpupgrades': lambda: ropes("Taffer's Upgrades", 'permanent upgrades, bought once'),
           'tptools': tools, 'tpeconomy': economy, 'tpmapsnotes': mapsnotes,
-          'tpvisuals': nightsky, '_coop/tfcoop': coop, '_coop/tfengine': engine}
+          'tpvisuals': nightsky, '_coop/tfcoop': coop, '_engine/tfengine': engine}
 
 
 def main():

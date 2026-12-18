@@ -1,5 +1,6 @@
 # Taffer's mods (mods-src). The co-op mod has its own repository.
 _coop/
+_engine/
 
 # copies of installed .kpf packs, kept before reinstalling
 _backups/
