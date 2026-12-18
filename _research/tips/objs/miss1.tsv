@@ -1,0 +1,245 @@
+oid	name	archetypes	model	x	y	z	on_page
+5	Starting Point	Marker < Fnord < Object	waypt	28.5	6.5	3.0	False
+6		Chandelier < Lights < Physical < Object	chdlr	-112.5	83.5	28.5	False
+7		ElecWallLight < Lanterns < Lights < Physical	eleclgh	-116.8	101.3	13.5	False
+8		ElecWallLight < Lanterns < Lights < Physical	eleclgh	-109.2	101.3	13.5	False
+9		Tree03 < RegularTree < Trees < Vegetation	tree03	-55.1	162.5	5.3	False
+10		Tree03 < RegularTree < Trees < Vegetation	tree03	-25.5	147.6	5.3	False
+11		Tree03 < RegularTree < Trees < Vegetation	tree03	-17.3	147.7	5.3	False
+12	amb windp END	AmbientSound < Fnord < Object	waypt	24.1	232.4	4.8	False
+13		Tree03 < RegularTree < Trees < Vegetation	tree03	11.6	156.4	5.3	False
+14		Broadhead < Projectile < Physical < Object	arrow	-193.9	161.6	2.7	False
+15		Tree03 < RegularTree < Trees < Vegetation	tree03	-58.3	178.9	5.3	False
+16		table < Tables < Furniture < Physical	table	-119.3	204.6	1.3	True
+17		Tree01 < RegularTree < Trees < Vegetation	tree01	-117.0	215.0	4.9	True
+18		Tree02 < RegularTree < Trees < Vegetation	tree02	-150.1	239.1	4.6	True
+19	Default Room	Base Room		0.0	0.0	0.0	False
+20	Stealth	Default Room < Base Room		0.0	0.0	0.0	False
+21	Hearing	Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+22	Sight	Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+23	Transition	Default Room < Base Room		0.0	0.0	0.0	False
+24	Combat	Default Room < Base Room		0.0	0.0	0.0	False
+25	Porch	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+26	TableArea	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+27	ShootingArea	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+28	SparringArea	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+29	PortArea	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+30	Movement	Default Room < Base Room		0.0	0.0	0.0	False
+31	VisionStealthRestart	Marker < Fnord < Object	waypt	-25.1	0.1	3.2	False
+32	HearingStealthRestart	Marker < Fnord < Object	waypt	-113.0	44.0	3.0	False
+33	ObstacleTop1	Movement < Default Room < Base Room		0.0	0.0	0.0	False
+34	ObstacleTop2	Movement < Default Room < Base Room		0.0	0.0	0.0	False
+35	Stream	Movement < Default Room < Base Room		0.0	0.0	0.0	False
+36	ObstacleTop3	Movement < Default Room < Base Room		0.0	0.0	0.0	False
+37	ObstacleTop4	Movement < Default Room < Base Room		0.0	0.0	0.0	False
+38	ToolFrobTestDoor	KeeperDoor < MatMetal < Materials < MetaProperty	doorkeep	-105.0	228.0	4.0	True
+39	SightPlatformTop	Sight < Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+40	TestSword	Sword < Swords < Weapon < Physical	swords	-123.8	196.7	10.7	True
+41	HearingSuccessDoor	Port3Vert2Horz < Portcullis < slidy_door < Door	porticu	-113.0	103.0	11.9	False
+42	GreenRoom	Default Room < Base Room		0.0	0.0	0.0	False
+43	BasicInventoryTest	Marker < Fnord < Object	waypt	-122.2	196.3	14.4	True
+44	TargetPracticeTest	Marker < Fnord < Object	waypt	-163.0	211.9	12.5	True
+45	SparringAreaCenter	Marker < Fnord < Object	waypt	-130.0	228.5	2.4	True
+46	PorchDoorTrigger	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+47	FinalRoom	Movement < Default Room < Base Room		0.0	0.0	0.0	False
+48	TestApple	Apple < Food < Household < Physical	apple	-192.6	153.7	2.7	False
+49	TestKey	Key4 < Key < Physical < Object	key4a	-188.7	157.3	0.8	False
+50	SightPostTestSpot	Marker < Fnord < Object	waypt	-64.5	0.2	2.7	False
+51	InventoryUseTest	Marker < Fnord < Object	waypt	-119.9	206.5	5.1	True
+52	ToolFrobTest	Marker < Fnord < Object	waypt	-107.5	227.9	6.0	True
+53	JumpingTest	Marker < Fnord < Object	waypt	-16.6	178.0	23.8	False
+54	MantellingTest	Marker < Fnord < Object	waypt	22.9	190.6	23.8	False
+55		table < Tables < Furniture < Physical	table	-122.4	197.2	9.3	True
+56	SoundPostTestSpot	Marker < Fnord < Object	waypt	-112.9	87.0	2.7	False
+57	WorldFrobTest	Marker < Fnord < Object	waypt	-79.0	0.0	16.8	False
+58	HearDoorLocker	Hearing < Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+59	CombatDoorLocker	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+60	VOManager	Marker < Fnord < Object	waypt	-18.7	0.9	7.8	False
+61	SightPenDoor	GateSmall < spinny_door < Door < TerrainLike	gatesm	-36.0	0.0	2.0	False
+62	TestRope	PlacedRope < Rope < climbable < TerrainLike	rope	-41.0	178.0	20.0	False
+63	IntroTest	Marker < Fnord < Object	waypt	21.4	-0.0	3.6	False
+64	Library	Default Room < Base Room		0.0	0.0	0.0	False
+65	SightEntranceway	Sight < Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+66	HearEntranceway	Hearing < Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+67	HearPlatformTop	Hearing < Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+68	VisualStealthTest	Marker < Fnord < Object	waypt	-49.8	1.9	16.8	False
+69	HearingDetector	Merchant < Bystander < Human < Animal	expkeep	-112.9	93.9	11.3	False
+70	WorldFrobTestDoor	KeeperDoor < MatMetal < Materials < MetaProperty	doorkeep	-81.0	0.0	11.0	False
+71	IntroLight2	Lantern < Lanterns < Lights < Physical	roblant	-22.4	0.0	11.5	False
+72		OmniLightPoint < HackLight < Fnord < Object	waypt	-80.2	-8.5	19.0	False
+73	RopeTest	Marker < Fnord < Object	waypt	-45.8	177.8	19.0	False
+74	HearingPenDoor	GateSmall < spinny_door < Door < TerrainLike	gatesm	-113.0	48.6	2.0	False
+75	AppleMarker	Marker < Fnord < Object	waypt	-117.7	205.5	2.7	True
+76	BottleMarker	Marker < Fnord < Object	waypt	-121.5	204.0	3.0	True
+77		Broadhead < Projectile < Physical < Object	arrow	-195.3	159.7	2.7	False
+78	KeyMarker	Marker < Fnord < Object	waypt	-119.7	205.2	2.6	True
+79	PartnerRooms	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+80	Dummy	PracticeDummy < Target < Furniture < Physical	targetb	-127.0	209.0	3.0	True
+81	CloseGateSpot	Marker < Fnord < Object	waypt	-132.6	267.8	2.4	True
+82	SightDetector	Merchant < Bystander < Human < Animal	expkeep	-75.6	0.0	9.5	False
+83	TriggerSpot	PartnerRooms < Combat < Default Room < Base Room		0.0	0.0	0.0	False
+84		LockerDoor < slidy_door < Door < TerrainLike	door16	-127.0	211.0	-0.2	True
+85		PlacedRope < Rope < climbable < TerrainLike	rope	24.0	226.0	14.0	False
+86	TargetSmall	Bullseye < MatCarpet < Materials < MetaProperty		-184.9	212.1	6.8	True
+87	TargetMed	Bullseye < MatCarpet < Materials < MetaProperty		-184.8	215.9	6.8	True
+88		SpotLightPoint < HackLight < Fnord < Object	shovel	-61.9	-0.0	20.5	False
+89	TargetBig	Bullseye < MatCarpet < Materials < MetaProperty		-184.8	208.0	6.8	True
+90	amb hall 2	AmbientSound < Fnord < Object	waypt	-113.0	0.0	16.8	False
+91	TestBottle	HealingPotion < Potions < Tulz < Physical	vile1	-191.8	158.9	3.0	False
+92		Chest < Container < Physical < Object	quiver2	-121.0	197.7	10.8	True
+93		Chest < Container < Physical < Object	bow2	-121.5	197.2	10.7	True
+94		DestroyTrap < TrapTrig < Fnord < Object	waypt	-122.3	198.8	10.7	True
+95		DestroyTrap < TrapTrig < Fnord < Object	waypt	-120.6	198.8	10.7	True
+96	SightDoorLocker	Sight < Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+97	amb wind window	AmbientSound < Fnord < Object	waypt	-117.9	194.1	16.9	True
+98	amb sightrm enter	AmbientSound < Fnord < Object	waypt	-39.3	0.8	25.4	False
+99	amb hall 1	AmbientSound < Fnord < Object	waypt	7.3	0.2	4.9	False
+100	amb sightrm exit	AmbientSound < Fnord < Object	waypt	-61.5	-0.1	21.1	False
+101	HearingStealthTest	Marker < Fnord < Object	waypt	-115.6	76.7	16.8	False
+102	amb audio room enter	AmbientSound < Fnord < Object	waypt	-113.0	58.5	19.7	False
+103	amb audio room exit	AmbientSound < Fnord < Object	waypt	-113.8	86.4	18.7	False
+104	amb birds	AmbientSound < Fnord < Object	waypt	-139.6	194.7	11.1	True
+105	PartnerDoneSpot	Marker < Fnord < Object	waypt	-152.1	266.3	2.4	True
+106	amb nightlp	AmbientSound < Fnord < Object	waypt	-150.1	239.2	6.0	True
+107	amb hall 3	AmbientSound < Fnord < Object	waypt	-113.1	119.4	18.1	False
+108	Flow Group 1	Water Blue Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	False
+109	amb hall 4	AmbientSound < Fnord < Object	waypt	-85.5	228.3	3.9	True
+110	IntroDoor	KeeperDoor < MatMetal < Materials < MetaProperty	doorkeep	11.2	0.0	6.5	False
+111	amb birds off	AmbientSound < Fnord < Object	waypt	-94.5	228.1	4.8	True
+112	Flow Group 2	Water Flow Group < Flow Group		0.0	0.0	0.0	False
+113		Tree03 < RegularTree < Trees < Vegetation	tree03	-54.9	172.0	5.3	False
+114	amb wind soft	AmbientSound < Fnord < Object	waypt	-47.1	200.9	4.8	False
+115	amb off2	AmbientSound < Fnord < Object	waypt	-47.0	214.2	4.8	False
+116	DummySwordTest	Marker < Fnord < Object	waypt	-128.4	211.6	7.7	True
+117	amb trans2	AmbientSound < Fnord < Object	waypt	-47.1	207.5	14.6	False
+118	amb water tunnel E	AmbientSound < Fnord < Object	waypt	-6.3	199.0	2.5	False
+119	SparringPartner	Sword Guard < Grunts < Swordsman < Guard	mguard	-124.1	267.5	3.3	True
+120	PartnerPortcullis	HorzPortcullis < Portcullis < slidy_door < Door	porticuh	-117.0	260.0	3.9	True
+121	amb water loud	AmbientSound < Fnord < Object	waypt	-7.3	178.1	4.8	False
+122		SpotLightPoint < HackLight < Fnord < Object	shovel	-41.5	23.5	21.0	False
+123	amb trans3	AmbientSound < Fnord < Object	waypt	23.7	238.9	5.2	False
+124	amb start	AmbientSound < Fnord < Object	waypt	28.4	6.4	8.9	False
+125	amb off END	AmbientSound < Fnord < Object	waypt	23.9	242.6	5.2	False
+126	amb nightlp hi	AmbientSound < Fnord < Object	waypt	-33.0	150.6	33.0	False
+127	amb hall 3 end	AmbientSound < Fnord < Object	waypt	-81.0	184.2	18.1	False
+128	amb reset2	AmbientSound < Fnord < Object	waypt	-116.8	256.5	4.8	True
+129		SpotLightPoint < HackLight < Fnord < Object	shovel	-41.5	-11.9	8.0	False
+130	amb wind spar door	AmbientSound < Fnord < Object	waypt	-116.9	247.2	4.8	True
+131		OmniLightPoint < HackLight < Fnord < Object	waypt	-80.2	8.5	22.5	False
+132		Key3 < Key < Physical < Object	key3a	-126.8	266.6	3.9	True
+133	amb water tunnel W	AmbientSound < Fnord < Object	waypt	-7.2	142.9	2.5	False
+134		Tree01 < RegularTree < Trees < Vegetation	tree01	-136.9	240.6	4.9	True
+135		SpotLightPoint < HackLight < Fnord < Object	shovel	-64.5	11.1	8.0	False
+136		OmniLightPoint < HackLight < Fnord < Object	waypt	-45.7	-23.1	19.0	False
+137	PartnerSwordTest	Marker < Fnord < Object	waypt	-124.2	228.6	2.4	True
+138		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	-77.2	0.0	18.5	False
+139		Lantern < Lanterns < Lights < Physical	roblant	-113.0	113.5	19.0	False
+140		Lantern < Lanterns < Lights < Physical	roblant	-105.2	134.0	19.0	False
+141		Lantern < Lanterns < Lights < Physical	roblant	-81.0	161.0	19.0	False
+142		Lantern < Lanterns < Lights < Physical	roblant	-117.0	184.2	19.0	False
+143		Lantern < Lanterns < Lights < Physical	roblant	-91.0	228.5	10.6	True
+144		Lantern < Lanterns < Lights < Physical	roblant	-73.0	227.5	10.6	True
+145		Lantern < Lanterns < Lights < Physical	roblant	-59.0	228.5	10.6	False
+146		Lantern < Lanterns < Lights < Physical	roblant	-47.0	228.0	10.6	False
+147		Lantern < Lanterns < Lights < Physical	roblant	-47.0	217.6	10.6	False
+148		Lantern < Lanterns < Lights < Physical	roblant	-47.0	204.8	15.0	False
+149		OmniLightPoint < HackLight < Fnord < Object	waypt	-59.5	-22.4	19.0	False
+150		SpotLightPoint < HackLight < Fnord < Object	shovel	-55.4	-21.0	20.5	False
+151	PorchDoor	Portcullis < slidy_door < Door < TerrainLike	porticu	-118.0	188.6	18.0	True
+152		SpotLightPoint < HackLight < Fnord < Object	shovel	-63.9	1.0	21.0	False
+153		SpotLightPoint < HackLight < Fnord < Object	shovel	-54.5	11.1	8.0	False
+154		SpotLightPoint < HackLight < Fnord < Object	shovel	-36.0	-10.9	8.0	False
+155		Nigh-Invulnerable < Vulnerabilities < MetaProperty		42.0	280.0	3.5	False
+156		SpotLightPoint < HackLight < Fnord < Object	shovel	-41.5	23.5	21.0	False
+157		SpotLightPoint < HackLight < Fnord < Object	shovel	-63.9	1.0	21.0	False
+158		SpotLightPoint < HackLight < Fnord < Object	shovel	-55.4	-21.0	20.5	False
+159		OmniLightPoint < HackLight < Fnord < Object	waypt	-113.0	83.7	29.5	False
+160		OmniLightPoint < HackLight < Fnord < Object	waypt	-119.8	0.5	15.2	False
+161	Combat-EAX=WarmHallway	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+162		Basketball < sword_hilt < junk < Debris	hamball	-171.0	278.6	0.6	True
+163	MapPopUp	Library < Default Room < Base Room		0.0	0.0	0.0	False
+164		FrobInert < MetaProperty		36.5	0.0	6.5	False
+165		Torch < Lights < Physical < Object	newt02	22.0	-8.5	16.4	False
+166		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	21.7	8.5	17.5	False
+167		OmniLightPoint < HackLight < Fnord < Object	waypt	12.1	4.5	26.0	False
+168		OmniLightPoint < HackLight < Fnord < Object	waypt	12.1	-5.0	26.0	False
+169		OmniLightPoint < HackLight < Fnord < Object	waypt	12.1	-0.1	26.0	False
+170		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	21.7	8.5	17.5	False
+171		Compass2 < Compass < Tulz < Physical	compass2	27.2	4.6	6.0	False
+172		Torch < Lights < Physical < Object	newt02	22.0	8.6	16.4	False
+173		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	34.5	-2.9	8.0	False
+174		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	34.5	-2.9	8.0	False
+175		Torch < Lights < Physical < Object	newt02	34.8	-2.9	6.9	False
+176		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	34.5	2.9	8.0	False
+177		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	34.5	2.9	8.0	False
+178	Combat-EAX=SharpHallway	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+179		OmniLightPoint < HackLight < Fnord < Object	waypt	-66.4	22.6	19.0	False
+180		OmniLightPoint < HackLight < Fnord < Object	waypt	-51.9	22.6	19.0	False
+181		OmniLightPoint < HackLight < Fnord < Object	waypt	-42.9	22.6	19.0	False
+182		Bedroll < MatCarpet < Materials < MetaProperty	bedroll	-179.8	255.4	0.9	True
+183		Torch < Lights < Physical < Object	newt02	34.8	2.9	6.9	False
+184		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	13.0	3.0	8.0	False
+185		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	13.0	3.0	8.0	False
+186	SightLight	HangingSpot < HangingLantern < Lanterns < Lights	elecspot	-32.0	0.0	17.2	False
+187		OmniLightPoint < HackLight < Fnord < Object	waypt	-45.7	-25.5	19.0	False
+188		OmniLightPoint < HackLight < Fnord < Object	waypt	-51.7	-25.5	19.0	False
+189		OmniLightPoint < HackLight < Fnord < Object	waypt	-51.4	25.6	19.0	False
+190		Door3 < D3.5x7Wood < Door3.5x7 < spinny_door	door03	-157.5	297.0	3.5	True
+191		HangElecLight < HangingLantern < Lanterns < Lights	eleclghh	-99.7	66.2	23.2	False
+192		OmniLightPoint < HackLight < Fnord < Object	waypt	35.1	-0.0	26.0	False
+193		OmniLightPoint < HackLight < Fnord < Object	waypt	35.1	4.5	26.0	False
+194		SpotLightPoint < HackLight < Fnord < Object	shovel	35.2	-4.5	17.5	False
+195		OmniLightPoint < HackLight < Fnord < Object	waypt	35.6	-4.5	26.0	False
+196		OmniLightPoint < HackLight < Fnord < Object	waypt	36.5	-4.4	17.5	False
+197		OmniLightPoint < HackLight < Fnord < Object	waypt	36.6	-0.0	17.5	False
+198		OmniLightPoint < HackLight < Fnord < Object	waypt	36.6	4.5	17.5	False
+199		SpotLightPoint < HackLight < Fnord < Object	shovel	35.2	-4.5	25.5	False
+200		SpotLightPoint < HackLight < Fnord < Object	shovel	35.2	2.0	17.5	False
+201		HangElecLight < HangingLantern < Lanterns < Lights	eleclghh	-125.8	66.7	23.2	False
+202		Torch < Lights < Physical < Object	newt02	12.7	2.9	6.9	False
+203		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	13.0	-3.0	8.0	False
+204		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	13.0	-3.0	8.0	False
+205		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	21.7	-8.5	17.5	False
+206		Torch < Lights < Physical < Object	newt02	12.7	-3.1	6.9	False
+207		SpotLightPoint < HackLight < Fnord < Object	shovel	-113.0	83.0	28.5	False
+208		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	21.7	-8.5	17.5	False
+209	Combat-EAX=SharpMedRoom	Combat < Default Room < Base Room		0.0	0.0	0.0	False
+210	Library-EAX=Hallway	Library < Default Room < Base Room		0.0	0.0	0.0	False
+211	Stealth-EAX=WarmHallway	Stealth < Default Room < Base Room		0.0	0.0	0.0	False
+212		ElecWallLight < Lanterns < Lights < Physical	eleclgh	-153.4	275.2	6.0	True
+213		Tree01 < RegularTree < Trees < Vegetation	tree01	-34.9	147.8	4.9	False
+214		ladder12 < ladder < climbable < TerrainLike	ladder12	-187.1	206.0	8.0	True
+215		CrushingWall < MatStone < Materials < MetaProperty	crushwal	-148.0	285.0	4.5	True
+216		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	24.0	280.0	10.0	False
+217		Marker < Fnord < Object	waypt	11.2	0.0	6.5	False
+218		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	-115.1	81.0	26.2	False
+219		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	-109.3	83.6	26.2	False
+220		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	-114.7	86.4	26.2	False
+221		Marker < Fnord < Object	waypt	-81.0	0.0	11.0	False
+222		OmniLightPoint < HackLight < Fnord < Object	waypt	-59.2	-25.5	19.0	False
+223		OmniLightPoint < HackLight < Fnord < Object	waypt	-58.4	25.6	19.0	False
+224		OmniLightPoint < HackLight < Fnord < Object	waypt	-45.7	25.5	19.0	False
+225		TrolPt < Marker < Fnord < Object	waypt	42.0	-16.0	17.0	False
+226		TrolPt < Marker < Fnord < Object	waypt	32.8	-15.9	17.0	False
+227		TrolPt < Marker < Fnord < Object	waypt	28.1	-8.7	17.0	False
+228		TrolPt < Marker < Fnord < Object	waypt	23.3	-11.3	17.0	False
+229		TrolPt < Marker < Fnord < Object	waypt	14.8	-5.3	17.0	False
+230		Door3 < D3.5x7Wood < Door3.5x7 < spinny_door	door03	6.0	280.0	3.5	False
+231	FinalDoor	Keeper4x8 < door4x8 < spinny_door < Door	doortran	24.0	237.0	4.0	False
+232		TrolPt < Marker < Fnord < Object	waypt	14.4	5.1	17.0	False
+233		TrolPt < Marker < Fnord < Object	waypt	18.3	9.3	17.0	False
+234		TrolPt < Marker < Fnord < Object	waypt	14.7	25.7	17.0	False
+235		TrolPt < Marker < Fnord < Object	waypt	42.0	25.7	17.0	False
+236	IntroLight1	Lantern < Lanterns < Lights < Physical	roblant	-5.4	0.0	11.5	False
+237		Merchant < Bystander < Human < Animal	expkeep	42.0	6.0	17.0	False
+238		Marker < Fnord < Object	waypt	-157.5	297.0	3.5	True
+239		Marker < Fnord < Object	waypt	-105.0	228.0	4.0	True
+240		Marker < Fnord < Object	waypt	24.0	237.0	4.0	False
+241	FPMISS1	AmbientSound < Fnord < Object	waypt	-187.0	150.0	2.0	False
+252		OmniLightPoint < HackLight < Fnord < Object	waypt	-80.2	8.5	18.5	False
+341		Nigh-Invulnerable < Vulnerabilities < MetaProperty		30.0	262.0	3.5	False
+342		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	24.0	280.0	10.4	False
+343		table < Tables < Furniture < Physical	table	24.0	284.1	1.3	False
+346		PlainVase < vase < Dish < Household	vile4	22.9	283.5	3.0	False
+348		TrVaseGreen < TrVase < IsLoot < MetaProperty	trvase	25.2	284.0	3.3	False
+349		Potted1 < PottedPlants < Vegetation < Physical	plant03	28.3	258.2	1.2	False

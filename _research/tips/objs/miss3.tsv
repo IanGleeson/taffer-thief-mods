@@ -1,0 +1,1341 @@
+oid	name	archetypes	model	x	y	z	on_page
+3		HangingShort < HangingLantern < Lanterns < Lights	eleclgh2	20.0	30.0	6.2	True
+4		HangingShort < HangingLantern < Lanterns < Lights	eleclgh2	22.0	30.0	6.2	True
+5	Flow Group 4	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+6	Flow Group 5	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+7	Flow Group 10	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+8	Flow Group 7	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+9	Flow Group 8	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+10		ElecWallLight < Lanterns < Lights < Physical	eleclgh	72.4	-27.9	-10.6	False
+11	PriestTalkTrigger	HolyPlace < Upper < Default Room < Base Room		0.0	0.0	0.0	True
+12	SecureDoorWatch1	Marker < Fnord < Object	waypt	102.6	-43.4	-25.0	False
+13		BigFloorLever < Levers < Switches < Gizmo	lever03	149.5	14.0	-54.1	False
+14		Lockbox < Lockboxes < Locks < Physical	lockboxl	74.1	-26.0	-22.5	False
+15		Door11 < slidy_door < Door < TerrainLike	door11h	58.5	-27.5	-13.5	False
+16		BeltHealingPotion < HealingPotion < Potions < Tulz	vile1a	180.7	-11.1	-84.1	False
+17	Prison	Default Room < Base Room		0.0	0.0	0.0	True
+18		Torch < Lights < Physical < Object	newt02	169.0	-10.3	-79.0	False
+19		Flat Switch < Levers < Switches < Gizmo	swchupc	117.3	-46.5	-12.5	False
+20		FrobInert < MetaProperty		58.5	26.5	-37.2	False
+21		FrobInert < MetaProperty		59.5	-56.0	-39.5	False
+22		Torch < Lights < Physical < Object	newt02	92.3	35.0	-41.5	False
+23		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	36.5	-49.0	-25.0	False
+24		Flat Switch < Levers < Switches < Gizmo	swchupc	117.3	-46.5	-11.8	False
+25		Door8 < slidy_door < Door < TerrainLike	door08h	66.0	16.0	-13.3	False
+26		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	119.0	-42.0	-11.2	False
+27		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	161.8	51.4	-76.6	False
+28		BigFloorLever < Levers < Switches < Gizmo	lever03	119.8	-6.2	-54.1	False
+29		BigFloorLever < Levers < Switches < Gizmo	lever03	120.2	46.2	-54.1	False
+30		HammerMold2 < molds < MiscGizmos < Gizmo	hammold2	122.5	43.8	-54.0	False
+31		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	95.5	5.0	-14.0	False
+32		Haunt < Undead < Creature < Physical	exphamz4	293.3	29.9	-91.3	False
+33		SmeltingCauldr < MiscGizmos < Gizmo < Physical	smelt	155.5	13.5	-49.8	False
+34		Door1 < D3.5x7Wood < Door3.5x7 < spinny_door	door01	102.5	56.0	-36.5	False
+35		Torch < Lights < Physical < Object	newt02	66.0	-26.7	-36.5	False
+36	vo0302	Lagoony < MineLev1 < TheMines < Default Room		0.0	0.0	0.0	True
+37		SmeltingCauldr < MiscGizmos < Gizmo < Physical	smelt	126.5	46.5	-49.8	False
+38	Upper	Default Room < Base Room		0.0	0.0	0.0	True
+39		Flat Switch < Levers < Switches < Gizmo	swchupc	117.2	-46.5	-13.2	False
+40		Bunkbed < Bedparts < Furniture < Physical	bunkbed	61.0	-10.0	-1.2	True
+41	Bay3	Factory < FactoryLevel < Default Room < Base Room		0.0	0.0	0.0	True
+42		Pipe08 < Pipes < Plumbing < Gizmo	Pipe08	126.0	-39.0	-42.0	False
+43	GoingUp	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+44	Fancy	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+45	HolyPlace	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+46		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	169.0	-10.0	-77.9	False
+47	Block 4 ledger	printledger < Book < Household < Physical	bookgry	119.1	-44.2	-15.2	False
+48	Default Room	Base Room		0.0	0.0	-91.7	False
+49		Door5 < door4x7 < spinny_door < Door	door05	41.0	82.5	12.8	True
+50		Door5 < door4x7 < spinny_door < Door	door05	69.0	82.5	12.7	True
+51		Door5 < door4x7 < spinny_door < Door	door05	38.0	113.5	12.5	False
+52		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	66.0	-8.0	5.5	True
+53		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	161.7	40.5	-76.6	False
+54		BigFloorLever < Levers < Switches < Gizmo	lever03	126.2	40.2	-54.1	False
+55		Lantern < Lanterns < Lights < Physical	roblant	181.7	40.8	-78.5	False
+56		Bunkbed < Bedparts < Furniture < Physical	bunkbed	70.0	-11.0	-1.2	True
+57		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	48.0	-8.0	5.5	True
+58	Quarry	Default Room < Base Room		0.0	0.0	0.0	True
+59		Stocks < Torture < Furniture < Physical	stocks	66.0	-16.3	-25.7	False
+60	Block 1 ledger	printledger < Book < Household < Physical	bookgry	13.0	18.0	-15.2	False
+61	CuttysCell	CuttyCellEnvirons < 1_Block4 < Prison < Default Room		0.0	0.0	0.0	True
+62		Door9 < slidy_door < Door < TerrainLike	door09	55.0	-29.0	-24.2	False
+63		Door9 < slidy_door < Door < TerrainLike	door09	77.0	0.0	-24.3	False
+64		Pipe06 < Pipes < Plumbing < Gizmo	Pipe06	126.0	-27.0	-46.8	False
+65		Door9 < slidy_door < Door < TerrainLike	door09	55.0	5.0	-24.2	False
+66		FrobInert < MetaProperty		66.0	-40.0	-13.2	False
+67		Door5 < door4x7 < spinny_door < Door	door05	66.0	-1.0	-0.5	True
+68		Bunkbed < Bedparts < Furniture < Physical	bunkbed	52.0	-11.0	-1.2	True
+69	2_Block2	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+70	2_Block1	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+71	1_Block3	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+72	1_Block2	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+73		Pipe01 < Pipes < Plumbing < Gizmo	Pipe01	123.2	-49.0	-45.9	False
+74		Bunkbed < Bedparts < Furniture < Physical	bunkbed	43.0	-10.0	-1.2	True
+75		Pipe02 < Pipes < Plumbing < Gizmo	Pipe02	125.0	-49.2	-44.0	False
+76	Foyer	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+77		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	101.8	5.0	-14.0	False
+78		HammerMold2 < molds < MiscGizmos < Gizmo	hammold2	117.6	-3.7	-54.0	False
+79		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	85.5	5.0	-14.0	False
+80		wooden chair < Chair < Furniture < Physical	chair	118.8	-38.4	-16.0	False
+81		table < Tables < Furniture < Physical	table	118.6	-44.0	-16.5	False
+82		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	105.5	-49.0	-25.0	False
+83	vo0301	Lagoony < MineLev1 < TheMines < Default Room		0.0	0.0	116.0	False
+84		Door11 < slidy_door < Door < TerrainLike	door11h	116.0	-36.5	-13.5	False
+85	PriestConv	Marker < Fnord < Object	waypt	31.8	66.4	3.5	True
+86	vo0313	1_Block1 < Prison < Default Room < Base Room		0.0	0.0	56.7	False
+87		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	26.5	-49.0	-25.0	False
+88		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	105.5	-35.0	-25.0	False
+89		Torch < Lights < Physical < Object	newt02	142.0	-72.0	-44.3	False
+90		Pipe06 < Pipes < Plumbing < Gizmo	Pipe06	121.0	-65.5	-48.8	False
+91		Pipe08 < Pipes < Plumbing < Gizmo	Pipe08	135.8	-70.0	-44.0	False
+92		ControlPanel < Levers < Switches < Gizmo	control	121.0	-60.0	-48.9	False
+93		JumperSwitch < Levers < Switches < Gizmo	swchthr	123.2	-51.5	-47.0	False
+94		Transformer03 < Transformers < Electrics < Gizmo	eltransf	120.5	-55.3	-47.2	False
+95		BeltHealingPotion < HealingPotion < Potions < Tulz	vile1a	49.3	22.2	-0.6	True
+96		Pipe03 < Pipes < Plumbing < Gizmo	Pipe03	126.0	-22.5	-42.7	False
+97		Gear01 < Gear < Gizmo < Physical	gear01	122.2	-30.8	-44.0	False
+98		Gear02 < Gear < Gizmo < Physical	gear02	122.2	-35.9	-44.0	False
+99		Gear03 < Gear < Gizmo < Physical	gear03	122.2	-33.4	-44.2	False
+100		ElevatorButton < Buttons < Switches < Gizmo	elevbut	286.3	73.0	-142.2	False
+101		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	234.2	-39.9	-86.2	False
+102		M-Prisoner < AI_B_m3 < AI_Behaviors < MetaProperty		106.5	-30.7	-25.8	False
+103		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	105.5	-29.0	-14.0	False
+104		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	95.5	-29.0	-14.0	False
+105		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	105.5	11.0	-25.0	False
+106		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	105.5	25.0	-25.0	False
+107		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	85.5	25.0	-25.0	False
+108		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	85.5	11.0	-25.0	False
+109		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	85.5	-35.0	-25.0	False
+110		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	95.5	11.0	-25.0	False
+111		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	46.5	-29.0	-14.0	False
+112		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	46.5	5.0	-14.0	False
+113		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	16.5	5.0	-14.0	False
+114		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	36.5	5.0	-14.0	False
+115		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	36.5	11.0	-25.0	False
+116		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	46.5	11.0	-25.0	False
+117		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	36.5	25.0	-25.0	False
+118		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	26.5	25.0	-25.0	False
+119		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	46.5	25.0	-25.0	False
+120		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	30.2	11.0	-25.0	False
+121		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	85.5	-29.0	-14.0	False
+122		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	36.5	-29.0	-14.0	False
+123		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	26.5	-29.0	-14.0	False
+124		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	16.5	-29.0	-14.0	False
+125		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	36.5	-35.0	-25.0	False
+126		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	46.5	-35.0	-25.0	False
+127		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	46.5	-49.0	-25.0	False
+128		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	30.2	-35.0	-25.0	False
+129		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	26.5	5.0	-14.0	False
+130		Door9 < slidy_door < Door < TerrainLike	door09	77.0	-29.0	-24.3	False
+131		Flat Switch < Levers < Switches < Gizmo	swchupc	115.8	-46.5	-12.5	False
+132		Flat Switch < Levers < Switches < Gizmo	swchupc	115.8	-46.5	-11.8	False
+133		SmeltingCauldr < MiscGizmos < Gizmo < Physical	smelt	113.5	-6.5	-49.7	False
+134		Flat Switch < Levers < Switches < Gizmo	swchupc	114.3	-46.3	-12.5	False
+135		Flat Switch < Levers < Switches < Gizmo	swchupc	114.2	-46.3	-11.8	False
+136		Flat Switch < Levers < Switches < Gizmo	swchupc	114.2	-46.3	-13.2	False
+137		Flat Switch < Levers < Switches < Gizmo	swchupc	114.2	-46.3	-14.0	False
+138		Flat Switch < Levers < Switches < Gizmo	swchupc	115.8	-46.5	-13.2	False
+139		BigFloorLever < Levers < Switches < Gizmo	lever03	114.1	0.3	-54.1	False
+140		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	99.6	-2.3	-53.4	False
+141		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	103.0	-2.4	-53.4	False
+142		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	106.3	-2.4	-53.4	False
+143		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	99.7	1.0	-53.4	False
+144	vo0315	1_Block4 < Prison < Default Room < Base Room		0.0	0.0	-6.044810909182736e+27	False
+145	vo0303	ControlRoom < FactoryLevel < Default Room < Base Room		0.0	0.0	-50.0	False
+146	Hammer Crate	WoodCrateHamme < Furniture < Physical < Object	hamcrate	103.8	1.5	-53.5	False
+147		WoodCrateLid < Furniture < Physical < Object	wcratel	107.2	1.0	-53.6	False
+148		TrolPt < Marker < Fnord < Object	waypt	115.0	-42.0	-26.0	False
+149		TrolPt < Marker < Fnord < Object	waypt	115.0	-16.0	-26.0	False
+150		TrolPt < Marker < Fnord < Object	waypt	77.0	-16.0	-15.0	False
+151		TrolPt < Marker < Fnord < Object	waypt	77.0	-40.0	-15.0	False
+152		HammerMold2 < molds < MiscGizmos < Gizmo	hammold2	152.7	17.5	-54.0	False
+153		TrolPt < Marker < Fnord < Object	waypt	70.0	-40.0	-15.0	False
+154		TrolPt < Marker < Fnord < Object	waypt	64.4	-38.8	-15.0	False
+155		TrolPt < Marker < Fnord < Object	waypt	55.0	-40.0	-15.0	False
+156		TrolPt < Marker < Fnord < Object	waypt	55.0	-16.0	-15.0	False
+157		TrolPt < Marker < Fnord < Object	waypt	17.0	-16.0	-26.0	False
+158		TrolPt < Marker < Fnord < Object	waypt	17.0	-42.0	-26.0	False
+159		TrolPt < Marker < Fnord < Object	waypt	55.0	-39.0	-26.0	False
+160		TrolPt < Marker < Fnord < Object	waypt	55.0	-33.0	-26.0	False
+161		TrolPt < Marker < Fnord < Object	waypt	53.4	-26.5	-26.0	False
+162		TrolPt < Marker < Fnord < Object	waypt	62.0	-18.0	-26.0	False
+163		TrolPt < Marker < Fnord < Object	waypt	71.6	-18.0	-26.0	False
+164		TrolPt < Marker < Fnord < Object	waypt	76.9	-25.0	-26.0	False
+165		TrolPt < Marker < Fnord < Object	waypt	78.9	-32.3	-26.0	False
+166		TrolPt < Marker < Fnord < Object	waypt	77.0	-39.0	-26.0	False
+167		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		79.9	-3.0	-22.5	False
+168		BugCloud < BugFX < SFX < Object	FX_Particle	316.3	153.4	-149.0	False
+169		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		57.9	-26.0	-22.5	False
+170		Marker < Fnord < Object	waypt	21.0	68.0	3.1	True
+171		RequireAnyTrap < TrapTrig < Fnord < Object	waypt	103.2	-43.6	-25.0	False
+172		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		57.9	2.0	-22.5	False
+173		Lockbox < Lockboxes < Locks < Physical	lockboxl	113.0	-37.1	-13.8	False
+174		Marker < Fnord < Object	waypt	14.4	57.9	3.1	True
+175		Flat Switch < Levers < Switches < Gizmo	swchupc	115.8	22.5	-13.2	False
+176		Flat Switch < Levers < Switches < Gizmo	swchupc	114.2	22.3	-14.0	False
+177		Flat Switch < Levers < Switches < Gizmo	swchupc	117.2	22.5	-13.2	False
+178		Flat Switch < Levers < Switches < Gizmo	swchupc	117.2	22.5	-11.8	False
+179		Flat Switch < Levers < Switches < Gizmo	swchupc	117.3	22.5	-12.5	False
+180		Flat Switch < Levers < Switches < Gizmo	swchupc	115.8	22.5	-11.8	False
+181		Flat Switch < Levers < Switches < Gizmo	swchupc	115.8	22.5	-12.5	False
+182		Flat Switch < Levers < Switches < Gizmo	swchupc	114.2	22.3	-13.2	False
+183		Flat Switch < Levers < Switches < Gizmo	swchupc	114.2	22.3	-11.8	False
+184		Flat Switch < Levers < Switches < Gizmo	swchupc	114.2	22.3	-12.5	False
+185		Flat Switch < Levers < Switches < Gizmo	swchupc	16.2	22.5	-13.2	False
+186		Flat Switch < Levers < Switches < Gizmo	swchupc	17.8	22.3	-14.0	False
+187		Flat Switch < Levers < Switches < Gizmo	swchupc	17.7	22.3	-13.2	False
+188		Flat Switch < Levers < Switches < Gizmo	swchupc	17.7	22.3	-11.8	False
+189		Flat Switch < Levers < Switches < Gizmo	swchupc	17.7	22.3	-12.5	False
+190		Flat Switch < Levers < Switches < Gizmo	swchupc	16.2	22.5	-11.8	False
+191		Flat Switch < Levers < Switches < Gizmo	swchupc	16.2	22.5	-12.5	False
+192		Flat Switch < Levers < Switches < Gizmo	swchupc	14.8	22.5	-13.2	False
+193		Flat Switch < Levers < Switches < Gizmo	swchupc	14.7	22.5	-11.8	False
+194		Flat Switch < Levers < Switches < Gizmo	swchupc	14.7	22.5	-12.5	False
+195		Flat Switch < Levers < Switches < Gizmo	swchupc	16.3	-46.5	-13.2	False
+196		Flat Switch < Levers < Switches < Gizmo	swchupc	17.8	-46.3	-14.0	False
+197		Flat Switch < Levers < Switches < Gizmo	swchupc	14.8	-46.5	-13.2	False
+198		Flat Switch < Levers < Switches < Gizmo	swchupc	14.8	-46.5	-11.8	False
+199		Flat Switch < Levers < Switches < Gizmo	swchupc	14.8	-46.5	-12.5	False
+200		Flat Switch < Levers < Switches < Gizmo	swchupc	16.3	-46.5	-11.8	False
+201		Flat Switch < Levers < Switches < Gizmo	swchupc	16.3	-46.5	-12.5	False
+202		Flat Switch < Levers < Switches < Gizmo	swchupc	17.8	-46.3	-13.2	False
+203		Flat Switch < Levers < Switches < Gizmo	swchupc	17.7	-46.3	-11.8	False
+204		Flat Switch < Levers < Switches < Gizmo	swchupc	17.8	-46.3	-12.5	False
+205		FrobInert < MetaProperty		116.0	12.5	-13.5	False
+206		Water < Projectile < Physical < Object	arrowwat	375.7	137.6	-137.6	False
+207		Lockbox < Lockboxes < Locks < Physical	lockboxl	113.0	13.1	-13.8	False
+208		FrobInert < MetaProperty		16.0	12.5	-13.5	False
+209		Water < Projectile < Physical < Object	arrowwat	375.2	136.9	-137.6	False
+210		Lockbox < Lockboxes < Locks < Physical	lockboxl	19.0	13.1	-13.8	False
+211		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		19.0	-37.1	-13.8	False
+212		Water < Projectile < Physical < Object	arrowwat	375.2	135.7	-137.6	False
+213		FrobInert < MetaProperty		16.0	-36.5	-13.5	False
+214		Noise < Projectile < Physical < Object	noisearr	378.9	137.4	-137.6	False
+215		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		63.0	-42.9	-12.5	False
+216		Noise < Projectile < Physical < Object	noisearr	378.8	136.7	-137.6	False
+217		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		69.0	18.9	-11.5	False
+218		table < Tables < Furniture < Physical	table	118.7	20.4	-16.5	False
+219		wooden chair < Chair < Furniture < Physical	chair	118.8	14.3	-16.0	False
+220		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	119.0	18.0	-11.2	False
+221		table < Tables < Furniture < Physical	table	13.3	19.5	-16.5	False
+222		Key3 < Key < Physical < Object	key3a	77.8	-35.8	-42.6	False
+223		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	13.0	18.0	-11.2	False
+224		table < Tables < Furniture < Physical	table	13.3	-44.4	-16.5	False
+225		wooden chair < Chair < Furniture < Physical	chair	13.2	-38.4	-16.0	False
+226		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	13.0	-42.0	-11.2	False
+227		BigFloorLever < Levers < Switches < Gizmo	lever03	155.2	19.8	-54.1	False
+228		Lockbox < Lockboxes < Locks < Physical	lockboxl	86.9	-32.0	-42.0	False
+229		TrolPt < Marker < Fnord < Object	waypt	124.2	-59.9	-47.3	False
+230		Lockbox < Lockboxes < Locks < Physical	lockboxl	57.5	-58.9	-39.0	False
+231		Lockbox < Lockboxes < Locks < Physical	lockboxl	61.5	-58.9	-39.0	False
+232		TrolPt < Marker < Fnord < Object	waypt	124.2	-55.1	-47.3	False
+233		TrolPt < Marker < Fnord < Object	waypt	16.0	18.0	-24.0	False
+234		TrolPt < Marker < Fnord < Object	waypt	16.0	-8.0	-24.0	False
+235		TrolPt < Marker < Fnord < Object	waypt	55.0	-8.0	-13.0	False
+236		TrolPt < Marker < Fnord < Object	waypt	55.0	16.0	-13.0	False
+237		TrolPt < Marker < Fnord < Object	waypt	62.0	16.0	-13.0	False
+238		TrolPt < Marker < Fnord < Object	waypt	68.2	15.3	-13.0	False
+239		TrolPt < Marker < Fnord < Object	waypt	77.0	16.0	-13.0	False
+240		TrolPt < Marker < Fnord < Object	waypt	77.0	-8.0	-13.0	False
+241		TrolPt < Marker < Fnord < Object	waypt	115.0	-8.0	-24.0	False
+242		TrolPt < Marker < Fnord < Object	waypt	115.0	18.0	-24.0	False
+243		TrolPt < Marker < Fnord < Object	waypt	77.0	15.0	-24.0	False
+244		TrolPt < Marker < Fnord < Object	waypt	77.0	6.0	-24.0	False
+245		TrolPt < Marker < Fnord < Object	waypt	78.6	4.5	-24.0	False
+246		TrolPt < Marker < Fnord < Object	waypt	70.0	-7.0	-24.0	False
+247		TrolPt < Marker < Fnord < Object	waypt	62.0	-7.0	-24.0	False
+248		TrolPt < Marker < Fnord < Object	waypt	55.0	1.0	-24.0	False
+249		TrolPt < Marker < Fnord < Object	waypt	54.1	7.0	-24.0	False
+250		TrolPt < Marker < Fnord < Object	waypt	55.0	15.0	-24.0	False
+251	amb hole	AmbientSound < Fnord < Object	waypt	245.5	65.1	-105.3	False
+252		WaterCrystal < Crystal < Tulz < Physical	watercry	292.9	114.0	-89.8	False
+253	LagoonUnderwate	Lagoony < MineLev1 < TheMines < Default Room		0.0	0.0	1.0220408785823707e+31	False
+254	SecretGrotto	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+255	GrottoUnderwate	SecretGrotto < Upper < Default Room < Base Room		0.0	0.0	3.898776544885142e+25	False
+256		HammBanner < Banner < Decorative < Physical	Banasi	80.8	95.0	13.0	True
+257	Block 3 Ledger	printledger < Book < Household < Physical	bookgry	12.5	-46.8	-14.6	False
+258		Pail < Household < Physical < Object	pail	55.0	19.0	-3.5	True
+259		Butcher Knife < Utensil < Dish < Household	knife02	55.0	25.3	-0.4	True
+260		Knife < Utensil < Dish < Household	knife01	61.6	25.5	-0.4	True
+261		Rolling Pin < Kitchen < Household < Physical	wrollpin	62.4	24.6	-0.4	True
+262		Wood Mallet < Kitchen < Household < Physical	wmallet	60.6	27.1	-0.4	True
+263		Wood Spoon < Utensil < Dish < Household	spoon	61.2	24.9	-0.4	True
+264	amb CB1	AmbientSound < Fnord < Object	waypt	52.0	50.1	-28.7	False
+265		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	92.0	35.0	-40.4	False
+266	amb mines stairs	TrolPt < Marker < Fnord < Object	waypt	176.2	-2.8	-84.4	False
+267		Cutting Board < Kitchen < Household < Physical	wcutbd	61.8	27.9	-0.5	True
+268	amb machrm bars	TrolPt < Marker < Fnord < Object	waypt	111.4	-60.0	-44.9	False
+269	Lagoony	MineLev1 < TheMines < Default Room < Base Room		0.0	0.0	-0.1	True
+270		Marker < Fnord < Object	waypt	28.7	58.5	3.1	True
+271	Bay2	Factory < FactoryLevel < Default Room < Base Room		0.0	0.0	0.5	True
+272	Lagoon	Lagoony < MineLev1 < TheMines < Default Room		0.0	0.0	13.5	False
+273	Flow Group 12	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+274	Entrance	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+275	MachineRoom	FactoryLevel < Default Room < Base Room		0.0	0.0	0.0	True
+276		Flour Jar < Jar < Dish < Household	jarflour	54.3	28.3	-0.0	True
+277		Salt Jar < Jar < Dish < Household	jarsalt	53.7	26.9	-0.2	True
+278		Sugar Jar < Jar < Dish < Household	jarsugar	54.3	30.1	-0.1	True
+279	2-SpiralStair	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+280	2-Room	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+281	Courtyard	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+282	1_Block1	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+283	Bay1	Factory < FactoryLevel < Default Room < Base Room		0.0	0.0	0.0	True
+284	1-SpiralStair	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+285	2_Block4	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+286	2_Block3	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+287	Escape	Default Room < Base Room		0.0	0.0	0.0	True
+288		Torch < Lights < Physical < Object	newt02	142.0	-48.0	-44.3	False
+289		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	164.0	-12.5	-86.2	False
+290		Torch < Lights < Physical < Object	newt02	118.0	-72.0	-44.3	False
+291		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	154.5	-12.0	-86.2	False
+292		Pick < Shovel < Equipment < Physical	pick	168.2	-10.5	-86.5	False
+293	Q_UnderWater	Q_Flooded < Quarry < Default Room < Base Room		0.0	0.0	0.0	True
+294		Shovel < Equipment < Physical < Object	shovel	166.4	-10.4	-86.0	False
+295		Tall Pan < Pan < Dish < Household	pan01	61.6	17.8	-0.0	True
+296	PrisonKitchen	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+297	Tunnel	Default Room < Base Room		0.0	0.0	-0.1	True
+298	Messhall	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+299	Quarters	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+300	Barracks	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+301	Shrine	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+302	1_Block4	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+303		Cutting Board < Kitchen < Household < Physical	wcutbd	53.0	23.0	0.1	True
+304		Deep Cooker < Pan < Dish < Household	pan03	62.1	19.2	-0.0	True
+305		TrolPt < Marker < Fnord < Object	waypt	79.0	-31.0	-44.0	False
+306		DeerLeg < Food < Household < Physical	DeerLeg	55.1	22.3	-0.3	True
+307		BreadLoaf < Food < Household < Physical	Bread	60.5	25.1	-0.4	True
+308		DeerLeg < Food < Household < Physical	DeerLeg	54.3	24.2	-0.3	True
+309		Cheese < Food < Household < Physical	cheese	61.7	23.1	-0.3	True
+310		Carrots < Food < Household < Physical	carrots	60.6	20.6	-0.4	True
+311		Cucumber < Food < Household < Physical	cuke	62.2	20.6	-0.4	True
+312	amb start	AmbientSound < Fnord < Object	waypt	502.6	152.4	-137.1	False
+313		Apple < Food < Household < Physical	apple	61.1	22.2	-0.4	True
+314		Apple < Food < Household < Physical	apple	61.5	22.5	-0.4	True
+315		Apple < Food < Household < Physical	apple	61.8	22.2	-0.4	True
+316		Cucumber < Food < Household < Physical	cuke	62.5	21.4	-0.4	True
+317		SpeedPotion < Potions < Tulz < Physical	speedpot	373.5	139.4	-137.6	False
+318		Knife < Utensil < Dish < Household	knife01	60.9	22.1	-0.4	True
+319		Cheese < Food < Household < Physical	cheese	61.0	23.5	-0.3	True
+320		Cheese < Food < Household < Physical	cheese	61.8	23.5	-0.3	True
+321		Carrots < Food < Household < Physical	carrots	60.6	21.0	-0.4	True
+322		BreadLoaf < Food < Household < Physical	Bread	61.4	26.5	-0.4	True
+323		BreadLoaf < Food < Household < Physical	Bread	62.4	27.1	-0.4	True
+324	amb mach mines f3	TrolPt < Marker < Fnord < Object	waypt	161.0	-27.9	-48.8	False
+325	amb Mines_p1	TrolPt < Marker < Fnord < Object	waypt	157.8	-18.3	-69.7	False
+326	amb Mines_p4	TrolPt < Marker < Fnord < Object	waypt	161.0	-18.4	-50.5	False
+327	amb Mines_p2	TrolPt < Marker < Fnord < Object	waypt	148.6	-9.9	-64.3	False
+328	amb Machrm	TrolPt < Marker < Fnord < Object	waypt	145.8	-60.0	-45.7	False
+329	amb Machrm_p1	TrolPt < Marker < Fnord < Object	waypt	156.6	-58.6	-45.7	False
+330	amb mach_p2	TrolPt < Marker < Fnord < Object	waypt	161.0	-45.2	-50.1	False
+331	amb Mines_p3	TrolPt < Marker < Fnord < Object	waypt	161.2	-1.8	-57.8	False
+332	amb mr2 p2	AmbientSound < Fnord < Object	waypt	92.5	30.3	-41.7	False
+333		BreadLoaf < Food < Household < Physical	Bread	62.3	26.3	-0.4	True
+334		GoldHammer < Hammers < Weapon < Physical	hamgold	17.2	11.6	0.1	True
+335		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	91.8	25.0	-25.0	False
+336		wooden chair < Chair < Furniture < Physical	chair	74.5	28.0	-2.6	True
+337	vo0308	Factory < FactoryLevel < Default Room < Base Room		0.0	0.0	23.3	False
+338	vo0329	Lagoon < Lagoony < MineLev1 < TheMines		0.0	0.0	0.0	True
+339		wooden chair < Chair < Furniture < Physical	chair	72.0	24.0	-2.6	True
+340		TrolPt < Marker < Fnord < Object	waypt	77.0	-19.0	-41.0	False
+341		TrolPt < Marker < Fnord < Object	waypt	77.0	-12.0	-41.0	False
+342		TrolPt < Marker < Fnord < Object	waypt	68.0	-12.0	-41.0	False
+343		TrolPt < Marker < Fnord < Object	waypt	68.0	-22.0	-44.0	False
+344		TrolPt < Marker < Fnord < Object	waypt	60.0	-22.0	-44.0	False
+345		TrolPt < Marker < Fnord < Object	waypt	60.0	-12.0	-41.0	False
+346		TrolPt < Marker < Fnord < Object	waypt	48.0	-12.0	-38.0	False
+347		TrolPt < Marker < Fnord < Object	waypt	50.0	-23.0	-38.0	False
+348		TrolPt < Marker < Fnord < Object	waypt	57.0	-30.0	-38.0	False
+349		TrolPt < Marker < Fnord < Object	waypt	66.0	-30.0	-38.0	False
+350		TrolPt < Marker < Fnord < Object	waypt	62.0	-49.0	-38.0	False
+351		TrolPt < Marker < Fnord < Object	waypt	66.0	-58.0	-38.0	False
+352		TrolPt < Marker < Fnord < Object	waypt	66.0	-78.0	-34.0	False
+353		TrolPt < Marker < Fnord < Object	waypt	80.0	-78.0	-31.0	False
+354		TrolPt < Marker < Fnord < Object	waypt	78.0	-69.0	-28.0	False
+355		TrolPt < Marker < Fnord < Object	waypt	70.0	-62.0	-28.0	False
+356		TrolPt < Marker < Fnord < Object	waypt	73.2	-50.3	-26.0	False
+357		TrolPt < Marker < Fnord < Object	waypt	90.8	-40.4	-25.0	False
+358		TrolPt < Marker < Fnord < Object	waypt	184.0	-13.0	-85.0	False
+359		TrolPt < Marker < Fnord < Object	waypt	176.9	-13.0	-84.7	False
+360		TrolPt < Marker < Fnord < Object	waypt	177.0	2.0	-85.0	False
+361		TrolPt < Marker < Fnord < Object	waypt	175.0	-25.0	-84.8	False
+362		TrolPt < Marker < Fnord < Object	waypt	172.0	-30.0	-84.8	False
+363		TrolPt < Marker < Fnord < Object	waypt	164.0	-31.0	-84.7	False
+364		TrolPt < Marker < Fnord < Object	waypt	161.0	-37.0	-84.8	False
+365		TrolPt < Marker < Fnord < Object	waypt	164.0	-43.0	-84.8	False
+366		TrolPt < Marker < Fnord < Object	waypt	170.0	-44.0	-84.8	False
+367		TrolPt < Marker < Fnord < Object	waypt	170.0	-70.0	-88.2	False
+368		TrolPt < Marker < Fnord < Object	waypt	184.0	-80.0	-92.0	False
+369	block 2 ledger	printledger < Book < Household < Physical	bookgry	118.6	19.6	-15.1	False
+370		HangingShort < HangingLantern < Lanterns < Lights	eleclgh2	351.0	31.0	-84.8	False
+371		EarthArrow < Projectile < Physical < Object	ertharo	373.8	140.3	-137.6	False
+372		TrolPt < Marker < Fnord < Object	waypt	170.0	-44.0	-85.0	False
+373		TrolPt < Marker < Fnord < Object	waypt	164.0	-43.0	-85.0	False
+374		TrolPt < Marker < Fnord < Object	waypt	161.0	-37.0	-85.0	False
+375		TrolPt < Marker < Fnord < Object	waypt	164.0	-31.0	-85.0	False
+376		TrolPt < Marker < Fnord < Object	waypt	172.0	-30.0	-85.0	False
+377		TrolPt < Marker < Fnord < Object	waypt	175.0	-25.0	-85.0	False
+378	vo0328	Escape < Default Room < Base Room		0.0	0.0	116.0	False
+379		wooden chair < Chair < Furniture < Physical	chair	72.0	18.0	-2.6	True
+380		wooden chair < Chair < Furniture < Physical	chair	77.8	19.2	-2.6	True
+381	amb machrm_p1A	AmbientSound < Fnord < Object	waypt	119.9	-17.6	-40.4	False
+382	amb turbine rm	AmbientSound < Fnord < Object	waypt	129.8	-41.2	-44.0	False
+383	amb mr2	AmbientSound < Fnord < Object	waypt	102.1	30.5	-41.2	False
+384	AmbMachineRoom	TrolPt < Marker < Fnord < Object	waypt	101.3	-49.6	-44.9	False
+385	amb Arcs	TrolPt < Marker < Fnord < Object	waypt	121.1	-55.1	-45.7	False
+386	amb Zot	TrolPt < Marker < Fnord < Object	waypt	134.8	-77.6	-45.7	False
+387		wooden chair < Chair < Furniture < Physical	chair	74.5	14.2	-2.6	True
+388		Lockbox < Lockboxes < Locks < Physical	lockboxl	59.1	29.5	-36.8	False
+389	CellStation2	TrolPt < Marker < Fnord < Object	waypt	21.0	-41.5	-14.4	False
+390	CellFloor2	TrolPt < Marker < Fnord < Object	waypt	32.0	-42.0	-25.0	False
+391	CellStation1	TrolPt < Marker < Fnord < Object	waypt	111.0	-41.4	-14.4	False
+392	CellFloor1	TrolPt < Marker < Fnord < Object	waypt	95.0	-42.0	-25.0	False
+393		Candle+Stick2 < Candle < Lights < Physical	canstic2	76.0	16.0	0.4	True
+394		WoodBowl < Bowl < Dish < Household	bowlwd	77.6	17.1	-0.9	True
+395		bottle2 < Bottle < Dish < Household	bottle2	76.9	16.6	-0.5	True
+396		IronGoblet < Goblet < Dish < Household	gobiron	76.5	17.2	-0.9	True
+397		BreadLoaf < Food < Household < Physical	Bread	78.0	17.5	-1.0	True
+398		MetalPlate < Plate < Dish < Household	platemtl	77.0	17.5	-1.0	True
+399		Knife < Utensil < Dish < Household	knife01	75.9	17.4	-1.0	True
+400	CellStation4	TrolPt < Marker < Fnord < Object	waypt	21.0	18.5	-14.4	False
+401	CellFloor4	TrolPt < Marker < Fnord < Object	waypt	39.0	19.0	-25.0	False
+402		Marker < Fnord < Object	waypt	66.0	4.0	-18.5	False
+403	amb ShockHmr	TrolPt < Marker < Fnord < Object	waypt	105.4	38.5	-40.2	False
+404	amb Fan	TrolPt < Marker < Fnord < Object	waypt	118.2	6.6	-42.6	False
+405	amb Tapping	TrolPt < Marker < Fnord < Object	waypt	128.0	-78.0	-45.7	False
+406	amb Gears	TrolPt < Marker < Fnord < Object	waypt	123.3	-33.7	-45.7	False
+407	amb abyss only	AmbientSound < Fnord < Object	waypt	7.1	-13.5	-22.7	False
+408	amb CB2	AmbientSound < Fnord < Object	waypt	80.1	48.9	-28.7	False
+409		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	303.8	173.2	-150.9	False
+410	amb drum-abyss	AmbientSound < Fnord < Object	waypt	20.8	-10.2	-0.0	True
+411		FrobInert < MetaProperty		84.0	-33.5	-42.5	False
+412		OrnateBowl < Bowl < Dish < Household	bowlorn	16.8	12.2	0.1	True
+413		GoldHammer < Hammers < Weapon < Physical	hamgold	25.3	11.7	0.1	True
+414		OrnateBowl < Bowl < Dish < Household	bowlorn	24.7	12.2	0.1	True
+415	Prayer Book	HammerBook < Book < Household < Physical	hambook	22.0	61.0	3.7	True
+416		ElecWallLight < Lanterns < Lights < Physical	eleclgh	41.0	102.3	15.0	True
+417		Pew < Pews < Church < Furniture	pew	69.0	100.0	11.2	True
+418		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	293.3	88.0	-150.9	False
+419		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	92.0	35.0	-40.4	False
+420		CauldronSmoke < FireFX < SFX < Object	FX_particle	155.5	13.5	-49.8	False
+421		CaudronFire < FireFX < SFX < Object	FX_particle	155.5	13.5	-49.8	False
+422		CauldronBubbles < FireFX < SFX < Object	FX_particle	155.5	13.5	-49.8	False
+423		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	66.0	-27.0	-35.2	False
+424		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	66.0	-27.0	-35.2	False
+425		CauldronSmoke < FireFX < SFX < Object	FX_particle	126.5	46.5	-49.8	False
+426		CaudronFire < FireFX < SFX < Object	FX_particle	126.5	46.5	-49.8	False
+427		CauldronBubbles < FireFX < SFX < Object	FX_particle	126.5	46.5	-49.8	False
+428		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	142.3	-72.3	-43.2	False
+429		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	142.3	-72.3	-43.2	False
+430		HammerSpellHandsA < MagicParticleFX < SFX < Object	FX_particle	104.2	-31.1	-24.6	False
+431		HammerSpellHandsB < MagicParticleFX < SFX < Object	FX_particle	104.2	-31.1	-24.6	False
+432	amb drum-mees2	AmbientSound < Fnord < Object	waypt	44.6	11.9	4.5	True
+433	amb water3	AmbientSound < Fnord < Object	waypt	36.7	46.6	-8.8	False
+434	amb water4	AmbientSound < Fnord < Object	waypt	13.6	40.8	-8.8	False
+435	amb chants obj	AmbientSound < Fnord < Object	waypt	55.7	47.3	11.2	False
+436	amb eees	AmbientSound < Fnord < Object	waypt	117.5	45.0	2.4	True
+437		Vantage Pt < Marker < Fnord < Object	waypt	6.9	-19.7	-22.2	False
+438	Flow Group 11	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+439	amb chants	AmbientSound < Fnord < Object	waypt	55.7	49.8	11.2	False
+440	amb holywater2	AmbientSound < Fnord < Object	waypt	259.0	124.8	-147.0	False
+441	amb CB3	AmbientSound < Fnord < Object	waypt	52.7	-64.3	-26.4	False
+442	amb CB4	AmbientSound < Fnord < Object	waypt	76.6	-68.2	-26.4	False
+443		TrolPt < Marker < Fnord < Object	waypt	134.8	-75.9	-47.3	False
+444	amb prison mees trans	AmbientSound < Fnord < Object	waypt	21.0	-5.1	0.8	True
+445	amb Machrm2	AmbientSound < Fnord < Object	waypt	93.3	2.9	-50.7	False
+446	amb drum-mees	AmbientSound < Fnord < Object	waypt	20.9	-2.9	0.8	True
+447	amb eees book	AmbientSound < Fnord < Object	waypt	20.9	62.1	4.9	True
+448	amb watercalm2	AmbientSound < Fnord < Object	waypt	40.2	126.4	-0.4	False
+449		CauldronSmoke < FireFX < SFX < Object	FX_particle	113.5	-6.5	-49.7	False
+450	amb watercalm3	AmbientSound < Fnord < Object	waypt	15.5	102.0	-0.4	False
+451		GoldCStick < Candle < Lights < Physical	trcandle	19.8	30.4	1.0	True
+452	CellStation3	TrolPt < Marker < Fnord < Object	waypt	111.0	18.5	-14.4	False
+453	CellFloor3	TrolPt < Marker < Fnord < Object	waypt	97.0	19.0	-25.0	False
+454	NearCuttysCell	CuttyCellEnvirons < 1_Block4 < Prison < Default Room		0.0	0.0	0.0	True
+455	GuardPostSouth	Marker < Fnord < Object	waypt	78.4	-36.2	-42.6	False
+456	GuardPostEast	TrolPt < Marker < Fnord < Object	waypt	57.0	18.0	-37.4	False
+457		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	31.0	82.0	18.4	True
+458	GuardPostWest	TrolPt < Marker < Fnord < Object	waypt	56.5	-49.0	-37.4	False
+459		Pew < Pews < Church < Furniture	pew	28.0	91.0	11.1	True
+460		GoldChair < Chair < Furniture < Physical	chairgld	37.0	98.0	11.1	True
+461		alarmlite < AlarmLights < Lights < Physical	alarm	55.5	-58.6	-36.3	False
+462		alarmlite < AlarmLights < Lights < Physical	alarm	56.5	-58.6	-36.3	False
+463		alarmlite < AlarmLights < Lights < Physical	alarm	55.5	28.6	-34.8	False
+464		alarmlite < AlarmLights < Lights < Physical	alarm	54.6	28.6	-34.8	False
+465	Sewer	Default Room < Base Room		0.0	0.0	-16.3	False
+466	Flow Group 6	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+467	Worker 1	M-FactoryWorker < AI_B_m3 < AI_Behaviors < MetaProperty		118.8	34.7	-51.2	False
+468	Bay 1	TrolPt < Marker < Fnord < Object	waypt	115.9	39.8	-52.0	False
+469	Crate Spot	TrolPt < Marker < Fnord < Object	waypt	104.9	4.8	-53.5	False
+470	OnWayToBarricks	Prison < Default Room < Base Room		0.0	0.0	0.0	True
+471	some flee point	TrolPt < Marker < Fnord < Object	waypt	84.1	-26.9	-42.5	False
+472	Bay 2	TrolPt < Marker < Fnord < Object	waypt	146.6	23.2	-52.0	False
+473		alarmlite < AlarmLights < Lights < Physical	alarm	156.6	22.4	-50.5	False
+474		alarmlite < AlarmLights < Lights < Physical	alarm	118.0	-7.6	-48.0	False
+475	Bay 3	TrolPt < Marker < Fnord < Object	waypt	121.7	1.6	-52.0	False
+476	Worker 3	FrobInert < MetaProperty		120.1	-0.7	-52.6	False
+477		BigZapArc < Spark < SFX < Object	FX_particle	241.0	87.2	-139.9	False
+478	Worker 2	FrobInert < MetaProperty		149.6	21.7	-52.6	False
+479		alarmlite < AlarmLights < Lights < Physical	alarm	107.6	18.0	-16.0	False
+480		FrobInert < MetaProperty		180.8	-10.3	-84.1	False
+481	PostGuardSouth	FrobInert < MetaProperty		78.5	-36.0	-42.6	False
+482	TrolGuardWestA	FrobInert < MetaProperty		78.5	-31.0	-42.6	False
+483	PostGuardEast	M-AlarmRespEast < AI_B_m3 < AI_Behaviors < MetaProperty		56.2	18.1	-37.0	False
+484	PostGuardWest	M-AlarmRespWest < AI_B_m3 < AI_Behaviors < MetaProperty		56.5	-49.0	-39.6	False
+485	CellStaGuard2	FrobInert < MetaProperty		21.0	-42.0	-14.4	False
+486	CellStaGuard1	M-PrisonAlarmRinger501 < M-PrisonAlarmRinger < AI_B_m3 < AI_Behaviors		111.0	-42.0	-14.4	False
+487	CellStaGuard3	M-PrisonAlarmRinger502 < M-PrisonAlarmRinger < AI_B_m3 < AI_Behaviors		111.0	18.0	-14.4	False
+488	CellStaGuard4	M-PrisonAlarmRinger503 < M-PrisonAlarmRinger < AI_B_m3 < AI_Behaviors		21.0	18.0	-14.0	False
+489	TrolGuardEastA	FrobInert < MetaProperty		64.0	-8.5	-24.6	False
+490		Door5 < door4x7 < spinny_door < Door	door05	51.0	-1.0	-0.5	True
+491		GoldCStick < Candle < Lights < Physical	trcandle	22.4	30.4	1.0	True
+492		Warhammer < Hammers < Weapon < Physical	hamlong	148.5	-35.8	-51.2	False
+493		GoldNugget < Nuggets < Swag < Treasure	nuggold	281.2	171.4	-151.8	False
+494		SilverNugget < Nuggets < Swag < Treasure	nugsilv	280.7	170.9	-151.8	False
+495		Door1 < D3.5x7Wood < Door3.5x7 < spinny_door	door01	63.5	32.2	-0.5	True
+496		FrobInert < MetaProperty		169.5	-9.0	-84.3	False
+497		alarmlite < AlarmLights < Lights < Physical	alarm	107.6	-42.0	-16.0	False
+498		alarmlite < AlarmLights < Lights < Physical	alarm	24.4	-42.0	-16.0	False
+499		alarmlite < AlarmLights < Lights < Physical	alarm	24.4	18.0	-16.0	False
+500		Button < Buttons < Switches < Gizmo	button	21.0	-38.6	-13.8	False
+501		Button < Buttons < Switches < Gizmo	button	111.0	-38.6	-13.8	False
+502		Button < Buttons < Switches < Gizmo	button	111.0	14.6	-13.8	False
+503		Button < Buttons < Switches < Gizmo	button	21.0	14.6	-13.8	False
+504		HammBanner < Banner < Decorative < Physical	Banasi	57.3	95.0	13.0	True
+505		wooden chair < Chair < Furniture < Physical	chair	13.4	14.4	-16.4	False
+506		SmallHammerIco < Statue < Decorative < Physical	hamicon	118.0	36.5	-1.2	True
+507		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	65.9	-36.0	-33.7	False
+508	AnimStainGlass	TrolPt < Marker < Fnord < Object	waypt	8.4	62.0	8.0	True
+509	StrobStainGlass	TrolPt < Marker < Fnord < Object	waypt	33.7	62.0	8.0	True
+510		TrolPt < Marker < Fnord < Object	waypt	22.0	118.2	10.0	False
+511		TrolPt < Marker < Fnord < Object	waypt	310.7	-40.9	-92.4	False
+512	Broadhead Arrow	Broadhead < Projectile < Physical < Object	arrow	224.4	-95.6	-95.9	False
+513	Short Sword	Sword < Swords < Weapon < Physical	swords	226.9	-93.7	-94.3	False
+514	CuttyConv	TrolPt < Marker < Fnord < Object	waypt	106.4	-59.0	-25.0	False
+515	ConvRoom	GuardStations < Tunnel < Default Room < Base Room		0.0	0.0	0.0	True
+516		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	311.5	67.2	-104.7	False
+517		TrolPt < Marker < Fnord < Object	waypt	22.5	75.5	4.0	True
+518		FrobInert < MetaProperty		21.9	117.8	11.7	False
+519		FrobInert < MetaProperty		14.3	-10.4	0.0	True
+520		TrolPt < Marker < Fnord < Object	waypt	7.0	-11.0	0.0	True
+521		TrolPt < Marker < Fnord < Object	waypt	35.0	-11.0	0.0	True
+522		TrolPt < Marker < Fnord < Object	waypt	35.0	3.0	0.0	True
+523		TrolPt < Marker < Fnord < Object	waypt	89.0	3.0	0.0	True
+524		TrolPt < Marker < Fnord < Object	waypt	89.0	46.0	0.0	True
+525		TrolPt < Marker < Fnord < Object	waypt	118.0	46.0	0.0	True
+526		TrolPt < Marker < Fnord < Object	waypt	89.6	46.5	-0.5	True
+527		TrolPt < Marker < Fnord < Object	waypt	89.6	38.8	-0.5	True
+528		TrolPt < Marker < Fnord < Object	waypt	73.1	38.8	-0.5	True
+529		TrolPt < Marker < Fnord < Object	waypt	73.1	3.5	-0.5	True
+530		TrolPt < Marker < Fnord < Object	waypt	35.4	3.5	-0.5	True
+531		TrolPt < Marker < Fnord < Object	waypt	35.4	-10.3	-0.5	True
+532		TrolPt < Marker < Fnord < Object	waypt	-7.0	21.0	0.0	True
+533		TrolPt < Marker < Fnord < Object	waypt	-7.0	41.0	0.0	True
+534		TrolPt < Marker < Fnord < Object	waypt	49.0	41.0	0.0	True
+535		TrolPt < Marker < Fnord < Object	waypt	49.0	21.0	0.0	True
+536		M-QuaffHeal < AI_B_Gen < AI_Behaviors < MetaProperty		49.0	21.5	-0.6	True
+537	TrolGuardEastB	FrobInert < MetaProperty		70.0	16.0	-13.3	False
+538	TrolGuardWestB	Ham Guard < Hammerite < Human < Animal	exphamh4	62.0	-40.0	-13.3	False
+539		Gear03 < Gear < Gizmo < Physical	gear03	103.5	36.6	-47.5	False
+540		Gear01 < Gear < Gizmo < Physical	gear01	103.5	40.5	-51.0	False
+541		Gear03 < Gear < Gizmo < Physical	gear03	147.8	29.5	-52.8	False
+542		Gear03 < Gear < Gizmo < Physical	gear03	152.3	29.5	-52.8	False
+543		Gear02 < Gear < Gizmo < Physical	gear02	122.6	-7.5	-47.6	False
+544		Gear01 < Gear < Gizmo < Physical	gear01	126.6	-7.5	-52.4	False
+545		Gauge04 < Gauge < Gizmo < Physical	Gauge04	127.9	42.7	-49.5	False
+546		Gauge04 < Gauge < Gizmo < Physical	Gauge04	156.9	22.4	-52.5	False
+547		Gauge04 < Gauge < Gizmo < Physical	Gauge04	119.4	-7.9	-50.5	False
+548		ElecWallLight < Lanterns < Lights < Physical	eleclgh	33.0	102.3	15.0	True
+549		Marker < Fnord < Object	waypt	127.2	-48.0	-48.2	False
+550		TrolPt < Marker < Fnord < Object	waypt	56.4	1.2	-24.0	False
+551		Statue < Decorative < Physical < Object		560.0	149.0	-112.0	False
+552		Pipe01 < Pipes < Plumbing < Gizmo	Pipe01	119.5	60.2	-47.5	False
+553		TrolPt < Marker < Fnord < Object	waypt	76.7	-2.2	-24.0	False
+554		TrolPt < Marker < Fnord < Object	waypt	62.0	17.1	-13.0	False
+555		Lockbox < Lockboxes < Locks < Physical	lockboxl	34.9	79.0	14.0	True
+556		BigZapArc < Spark < SFX < Object	FX_particle	240.9	87.2	-139.6	False
+557		Torch < Lights < Physical < Object	newt02	118.0	-48.0	-44.3	False
+558		LockerDoor < slidy_door < Door < TerrainLike	door16	35.1	77.0	14.0	True
+559		Key3 < Key < Physical < Object	key3a	79.3	-31.2	-42.6	False
+560		Key3 < Key < Physical < Object	key3a	56.5	18.8	-37.0	False
+561		Key3 < Key < Physical < Object	key3a	56.7	-48.2	-39.6	False
+562		Key3 < Key < Physical < Object	key3a	21.2	-41.2	-14.4	False
+563		Key3 < Key < Physical < Object	key3a	110.8	-42.8	-14.4	False
+564		Key3 < Key < Physical < Object	key3a	110.8	17.2	-14.4	False
+565		Key3 < Key < Physical < Object	key3a	21.2	18.8	-14.0	False
+566		Key3 < Key < Physical < Object	key3a	64.2	-7.8	-24.6	False
+567		Key3 < Key < Physical < Object	key3a	70.2	16.8	-13.2	False
+568		Key3 < Key < Physical < Object	key3a	62.2	-39.2	-13.2	False
+569		EmptyFlatcar < Cars < Equipment < Physical	platcar1	292.9	-1.0	-89.6	False
+570	VictoryScroll	Scroll < Household < Physical < Object	scroll	36.0	77.0	13.2	True
+571		NormalMinecar < Cars < Equipment < Physical	platcar4	254.0	81.2	-145.7	False
+572	PortOperator	Ham Guard < Hammerite < Human < Animal	exphamh4	124.1	-59.9	-47.3	False
+573		Door5 < door4x7 < spinny_door < Door	door05	47.5	87.0	12.8	True
+574	StartSpot	TrolPt < Marker < Fnord < Object	waypt	84.7	-8.5	-38.0	False
+575		TrolPt < Marker < Fnord < Object	waypt	95.6	-8.1	-38.0	False
+576		TrolPt < Marker < Fnord < Object	waypt	107.0	-18.0	-37.0	False
+577		TrolPt < Marker < Fnord < Object	waypt	107.0	-29.0	-37.0	False
+578		TrolPt < Marker < Fnord < Object	waypt	107.0	-39.0	-40.0	False
+579		TrolPt < Marker < Fnord < Object	waypt	101.0	-39.0	-40.8	False
+580		TrolPt < Marker < Fnord < Object	waypt	101.0	-52.0	-45.0	False
+581		TrolPt < Marker < Fnord < Object	waypt	101.0	-60.0	-46.0	False
+582	NorthPortSpotA	TrolPt < Marker < Fnord < Object	waypt	108.0	-61.7	-46.0	False
+583	SouthPortSpotA	TrolPt < Marker < Fnord < Object	waypt	114.0	-55.6	-46.0	False
+584		TrolPt < Marker < Fnord < Object	waypt	114.8	-44.8	-46.0	False
+585		TrolPt < Marker < Fnord < Object	waypt	128.0	-44.8	-46.0	False
+586		TrolPt < Marker < Fnord < Object	waypt	137.9	-60.0	-48.0	False
+587		TrolPt < Marker < Fnord < Object	waypt	161.0	-60.0	-46.0	False
+588		TrolPt < Marker < Fnord < Object	waypt	161.0	-43.7	-49.8	False
+589	EndSpot	TrolPt < Marker < Fnord < Object	waypt	161.0	-18.3	-49.8	False
+590		ladder10 < ladder < climbable < TerrainLike	ladder10	349.0	97.1	-127.0	False
+591	A TrolPt	TrolPt < Marker < Fnord < Object	waypt	161.1	-44.6	-49.2	False
+592		Port4Vert3Horz < Portcullis < slidy_door < Door	porticu3	130.0	-41.0	-44.9	False
+593	Starting Point	Marker < Fnord < Object	waypt	505.7	150.8	-142.5	False
+594		TrolPt < Marker < Fnord < Object	waypt	318.4	-6.6	-88.0	False
+595		TrolPt < Marker < Fnord < Object	waypt	329.8	-15.4	-88.0	False
+596	MRTrigger	FactoryTunnelSouth < FactoryTunnel < FactoryLevel < Default Room		0.0	0.0	0.0	True
+597		Port4Vert3Horz < Portcullis < slidy_door < Door	porticu3	111.0	-60.0	-44.9	False
+598		TrolPt < Marker < Fnord < Object	waypt	161.0	-60.0	-46.0	False
+599		TrolPt < Marker < Fnord < Object	waypt	137.9	-60.0	-48.0	False
+600		TrolPt < Marker < Fnord < Object	waypt	128.0	-44.8	-46.0	False
+601		TrolPt < Marker < Fnord < Object	waypt	114.8	-44.8	-46.0	False
+602	SouthPortSpotB	TrolPt < Marker < Fnord < Object	waypt	113.5	-60.9	-46.0	False
+603	NorthPortSpotB	TrolPt < Marker < Fnord < Object	waypt	104.1	-60.0	-46.0	False
+604		TrolPt < Marker < Fnord < Object	waypt	101.5	-60.6	-46.0	False
+605		TrolPt < Marker < Fnord < Object	waypt	101.0	-39.0	-40.8	False
+606		TrolPt < Marker < Fnord < Object	waypt	107.0	-39.0	-40.0	False
+607		TrolPt < Marker < Fnord < Object	waypt	107.0	-18.0	-37.0	False
+608		TrolPt < Marker < Fnord < Object	waypt	95.6	-8.1	-38.0	False
+609		ElecWallLight < Lanterns < Lights < Physical	eleclgh	63.0	106.3	15.0	True
+610		ladder10 < ladder < climbable < TerrainLike	ladder10	349.0	93.1	-117.0	False
+611		Noise < Projectile < Physical < Object	noisearr	224.7	-93.6	-94.6	False
+612		HealingPotion < Potions < Tulz < Physical	vile1	379.3	134.3	-137.6	False
+613		ElecWallLight < Lanterns < Lights < Physical	eleclgh	63.0	83.7	15.0	True
+614		ElecWallLight < Lanterns < Lights < Physical	eleclgh	75.0	83.7	15.0	True
+615		CoalFlatcar < Cars < Equipment < Physical	platcar3	227.9	18.5	-85.5	False
+616		ElecWallLight < Lanterns < Lights < Physical	eleclgh	75.0	106.3	15.0	True
+617		FrobInert < MetaProperty		16.3	62.1	3.9	True
+618		boulder < rubble < Debris < Physical	rock2	236.0	58.0	-117.5	False
+619		CarBumper < Furniture < Physical < Object	platbump	238.2	67.0	-145.9	False
+620		CarBumper < Furniture < Physical < Object	platbump	247.5	82.0	-145.9	False
+621		MineLight < Lanterns < Lights < Physical	eleclmin	293.5	59.6	-156.8	False
+622		MineLight < Lanterns < Lights < Physical	eleclmin	293.6	59.6	-122.6	False
+623		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	66.1	22.0	-33.5	False
+624		Pick < Shovel < Equipment < Physical	pick	355.0	30.0	-99.9	False
+625		FnordLock < TrapTrig < Fnord < Object	waypt	118.6	48.1	-54.2	False
+626		FnordLock < TrapTrig < Fnord < Object	waypt	157.7	20.6	-54.2	False
+627		FnordLock < TrapTrig < Fnord < Object	waypt	149.2	11.7	-54.2	False
+628		FnordLock < TrapTrig < Fnord < Object	waypt	127.4	39.3	-54.2	False
+629		FnordLock < TrapTrig < Fnord < Object	waypt	122.2	-5.7	-54.2	False
+630		FnordLock < TrapTrig < Fnord < Object	waypt	115.6	2.0	-54.2	False
+631		Inverter < TrapTrig < Fnord < Object	waypt	118.7	-7.1	-50.5	False
+632		Inverter < TrapTrig < Fnord < Object	waypt	158.2	22.6	-52.5	False
+633		Inverter < TrapTrig < Fnord < Object	waypt	126.5	41.5	-49.5	False
+634		Warhammer < Hammers < Weapon < Physical	hamlong	125.0	41.3	-54.0	False
+635		Warhammer < Hammers < Weapon < Physical	hamlong	153.3	20.7	-54.0	False
+636		Warhammer < Hammers < Weapon < Physical	hamlong	117.0	-0.6	-54.0	False
+637		Lantern < Lanterns < Lights < Physical	roblant	213.0	34.0	-77.0	False
+638		Lantern < Lanterns < Lights < Physical	roblant	240.0	32.2	-82.0	False
+639		Lantern < Lanterns < Lights < Physical	roblant	250.8	17.0	-81.0	False
+640		Key1 < Key < Physical < Object	key1a	45.8	96.5	16.0	True
+641		TrolPt < Marker < Fnord < Object	waypt	343.6	11.9	-88.3	False
+642		Lantern < Lanterns < Lights < Physical	roblant	356.0	46.0	-86.0	False
+643		Lantern < Lanterns < Lights < Physical	roblant	347.0	60.0	-84.0	False
+644	Flow Group 13	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+645		MineLight < Lanterns < Lights < Physical	eleclmin	326.0	104.1	-147.4	False
+646		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	287.0	73.0	-140.7	False
+647		MineLight < Lanterns < Lights < Physical	eleclmin	311.6	150.3	-147.5	False
+648		TrolPt < Marker < Fnord < Object	waypt	351.0	32.0	-96.0	False
+649		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	169.0	-10.0	-77.9	False
+650		MineLight < Lanterns < Lights < Physical	eleclmin	358.6	183.5	-151.8	False
+651	amb watercalm4	AmbientSound < Fnord < Object	waypt	107.5	83.4	-1.5	True
+652		Broadhead < Projectile < Physical < Object	arrow	376.5	144.6	-137.6	False
+653		MineLight < Lanterns < Lights < Physical	eleclmin	317.5	61.5	-142.7	False
+654		Lantern < Lanterns < Lights < Physical	roblant	337.5	-1.6	-82.0	False
+655		HangElecLight < HangingLantern < Lanterns < Lights	eleclghh	318.0	-6.1	-79.3	False
+656		SpotLightPoint < HackLight < Fnord < Object	shovel	35.0	-0.8	-10.2	False
+657		HangElecLight < HangingLantern < Lanterns < Lights	eleclgh2	294.2	57.8	-163.3	False
+658		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	300.8	55.2	-84.7	False
+659		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	332.7	47.4	-84.7	False
+660		Lantern < Lanterns < Lights < Physical	roblant	293.0	2.6	-81.1	False
+661		Lantern < Lanterns < Lights < Physical	roblant	258.5	66.7	-138.0	False
+662		Lantern < Lanterns < Lights < Physical	roblant	266.5	82.0	-138.0	False
+663	Q_Flooded	Quarry < Default Room < Base Room		0.0	0.0	0.0	True
+664		Lantern < Lanterns < Lights < Physical	roblant	142.9	56.5	-73.5	False
+665		Lantern < Lanterns < Lights < Physical	roblant	139.0	40.5	-66.8	False
+666		Lantern < Lanterns < Lights < Physical	roblant	135.0	55.0	-61.5	False
+667		MineLight < Lanterns < Lights < Physical	eleclmin	280.0	-3.2	-87.5	False
+669		Lantern < Lanterns < Lights < Physical	roblant	223.2	34.0	-77.0	False
+670		Lantern < Lanterns < Lights < Physical	roblant	212.0	16.0	-77.0	False
+671		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	318.3	76.9	-84.7	False
+672	amb water	AmbientSound < Fnord < Object	waypt	96.8	55.7	-1.5	False
+673		HammerSpellTrail < MagicParticleFX < SFX < Object	FX_particle	1.6	-1.1	-1.5	True
+674		Lantern < Lanterns < Lights < Physical	roblant	286.8	124.9	-140.0	False
+675	amb wind off	AmbientSound < Fnord < Object	waypt	399.9	133.9	-157.1	False
+676		Lantern < Lanterns < Lights < Physical	roblant	386.5	169.6	-160.6	False
+677		Pick < Shovel < Equipment < Physical	pick	384.7	171.2	-160.9	False
+678		Lantern < Lanterns < Lights < Physical	roblant	296.0	119.6	-138.0	False
+679		Marker < Fnord < Object	waypt	510.7	170.6	-148.1	False
+680		Door8 < slidy_door < Door < TerrainLike	door08h	166.0	-37.5	-49.3	False
+681		Door8 < slidy_door < Door < TerrainLike	door08h	156.0	-37.5	-49.2	False
+682		HangElecLight < HangingLantern < Lanterns < Lights	eleclghh	135.8	-2.3	-42.7	False
+683		HangElecLight < HangingLantern < Lanterns < Lights	eleclghh	142.6	-8.5	-39.8	False
+684		HangElecLight < HangingLantern < Lanterns < Lights	eleclghh	142.2	-28.5	-39.7	False
+685		Lantern < Lanterns < Lights < Physical	roblant	151.1	-36.1	-40.2	False
+686		Lantern < Lanterns < Lights < Physical	roblant	151.1	-27.4	-40.2	False
+687		HangElecLight < HangingLantern < Lanterns < Lights	eleclghh	173.7	-54.3	-39.0	False
+688	Store	Marker < Fnord < Object	waypt	379.4	142.7	-137.6	False
+689		TerrPt < Marker < Fnord < Object	waypt	293.5	71.2	-93.0	False
+690		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	294.1	139.3	-150.2	False
+691		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	298.0	138.9	-150.8	False
+692		Shovel < Equipment < Physical < Object	shovel	214.5	73.8	-130.6	False
+693		SpotLightPoint < HackLight < Fnord < Object	shovel	45.5	-0.7	-10.2	False
+694		GoldNugget < Nuggets < Swag < Treasure	nuggold	295.7	-83.1	-110.8	False
+695		Shovel < Equipment < Physical < Object	shovel	212.8	75.1	-130.6	False
+696		Pick < Shovel < Equipment < Physical	pick	209.0	77.2	-129.3	False
+697		Gear03 < Gear < Gizmo < Physical	gear03	294.9	133.8	-151.7	False
+698		Pick < Shovel < Equipment < Physical	pick	247.8	75.0	-146.5	False
+699		Shovel < Equipment < Physical < Object	shovel	251.2	94.3	-147.8	False
+700		table < Tables < Furniture < Physical	table	283.5	27.4	-90.7	False
+701		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	286.6	23.4	-90.9	False
+702		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	286.1	23.3	-88.6	False
+703		Jackhammer < MiscGizmos < Gizmo < Physical	jackhamm	275.4	68.2	-95.5	False
+704		SpotLightPoint < HackLight < Fnord < Object	shovel	45.9	-24.0	-10.2	False
+705		SpotLightPoint < HackLight < Fnord < Object	shovel	26.1	-24.1	-10.2	False
+706		HolyH2O < Potions < Tulz < Physical	hwflask	284.2	111.7	-89.7	False
+707		HolyH2O < Potions < Tulz < Physical	hwflask	285.0	112.5	-89.7	False
+708		GoldHammer < Hammers < Weapon < Physical	hamgold	308.9	137.0	-83.1	False
+709		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	344.7	33.2	-98.8	False
+710		SpotLightPoint < HackLight < Fnord < Object	shovel	35.9	-24.1	-10.2	False
+711		TrolPt < Marker < Fnord < Object	waypt	292.8	18.5	-88.6	False
+712		Shovel < Equipment < Physical < Object	shovel	354.6	50.8	-94.8	False
+713		Shovel < Equipment < Physical < Object	shovel	355.0	45.3	-96.8	False
+714		Shovel < Equipment < Physical < Object	shovel	323.0	49.0	-89.0	False
+715		Pick < Shovel < Equipment < Physical	pick	329.3	52.2	-91.4	False
+716		SpotLightPoint < HackLight < Fnord < Object	shovel	15.9	-23.9	-10.2	False
+717		Gear01 < Gear < Gizmo < Physical	gear01	270.5	-6.7	-89.0	False
+718		SpotLightPoint < HackLight < Fnord < Object	shovel	26.0	-28.0	-21.2	False
+719		Blackjack < Weapon < Physical < Object	blacjack	153.3	188.0	-69.0	False
+720		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	342.9	30.0	-98.2	False
+721	Q_Outside	Quarry < Default Room < Base Room		0.0	0.0	0.0	True
+722		TrolPt < Marker < Fnord < Object	waypt	289.2	5.0	-88.6	False
+723		TrolPt < Marker < Fnord < Object	waypt	292.4	40.8	-88.6	False
+724		ElevPlatform < Lift < MatMetal < Materials	elevator	293.5	71.2	-150.3	False
+725		TerrPt < Marker < Fnord < Object	waypt	293.5	71.2	-150.3	False
+726		TrolPt < Marker < Fnord < Object	waypt	265.2	42.7	-88.6	False
+727		TrolPt < Marker < Fnord < Object	waypt	289.3	57.2	-88.6	False
+728		EarthArrow < Projectile < Physical < Object	ertharo	151.9	182.2	-65.1	False
+729		Zombie < ZombieTypes < Undead < Creature	expZOM	343.6	11.9	-88.7	False
+730		TrolPt < Marker < Fnord < Object	waypt	317.5	64.7	-88.3	False
+731		TrolPt < Marker < Fnord < Object	waypt	318.1	100.1	-87.4	False
+732		HolyH2O < Potions < Tulz < Physical	hwflask	290.8	128.5	-89.7	False
+733		TrolPt < Marker < Fnord < Object	waypt	332.6	54.2	-88.3	False
+734		HangingLamp < HangingLantern < Lanterns < Lights	hlamp	171.0	-37.2	-40.7	False
+735		Flame < FireFX < SFX < Object	flame1c	57.5	9.1	-1.6	True
+736		Key1 < Key < Physical < Object	key1a	21.7	117.1	11.7	False
+737		SpotLightPoint < HackLight < Fnord < Object	shovel	46.0	-28.1	-21.2	False
+738		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	169.7	-33.7	-51.5	False
+739		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	169.2	-30.1	-50.9	False
+740		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	169.3	-57.0	-51.6	False
+741		WoodCrateHamme < Furniture < Physical < Object	hamcrate	169.2	-54.4	-51.3	False
+742	amb mees obj	AmbientSound < Fnord < Object	waypt	42.5	11.9	5.8	True
+743		FrobInert < MetaProperty		142.0	-25.8	-49.0	False
+744		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	173.5	-40.5	-47.1	False
+745		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	173.5	-42.8	-47.1	False
+746		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	173.3	-37.6	-47.1	False
+747	amb exit	AmbientSound < Fnord < Object	waypt	415.5	150.2	-128.5	False
+748		MineLight < Lanterns < Lights < Physical	eleclmin	286.1	72.5	-163.8	False
+749		stool < Chair < Furniture < Physical	stool	169.0	-41.8	-52.2	False
+750		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	169.3	-56.9	-49.4	False
+751		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	173.4	-40.5	-44.8	False
+752		FrobInert < MetaProperty		173.4	-54.1	-49.2	False
+753		Coil < Coils < Electrics < Gizmo	Coil	140.0	-28.0	-48.4	False
+754		Pipe03 < Pipes < Plumbing < Gizmo	Pipe03	140.5	-31.0	-49.4	False
+755		Pipe03 < Pipes < Plumbing < Gizmo	Pipe03	140.4	-10.3	-49.4	False
+756		Pipe06 < Pipes < Plumbing < Gizmo	Pipe06	137.2	-6.2	-51.5	False
+757		Pipe06 < Pipes < Plumbing < Gizmo	Pipe06	135.5	-6.2	-51.5	False
+758		Pipe06 < Pipes < Plumbing < Gizmo	Pipe06	141.0	-16.4	-51.5	False
+759		Pipe06 < Pipes < Plumbing < Gizmo	Pipe06	141.0	-18.1	-51.5	False
+760		SpotLightPoint < HackLight < Fnord < Object	shovel	46.0	-54.7	-21.2	False
+761		Lantern < Lanterns < Lights < Physical	roblant	173.8	-68.4	-38.4	False
+762		CoalFlatcar < Cars < Equipment < Physical	platcar3	329.7	-21.4	-89.6	False
+763		M-DoesPatrol < AI_B_Gen < AI_Behaviors < MetaProperty		310.5	-41.0	-92.4	False
+764	amb exit trans	AmbientSound < Fnord < Object	waypt	394.8	142.1	-128.8	False
+765		SpotLightPoint < HackLight < Fnord < Object	shovel	35.8	-54.4	-21.2	False
+766		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	151.1	-24.0	-50.9	False
+767		FootLocker < Container < Physical < Object	footlock	148.3	-38.6	-51.0	False
+768		SmalBarrel0 < Barrel 0 < Barrel < Physical	barrela	152.0	-40.2	-50.9	False
+769		SpotLightPoint < HackLight < Fnord < Object	shovel	26.1	-54.3	-21.2	False
+770		SilverNugget < Nuggets < Swag < Treasure	nugsilv	295.0	-87.5	-110.8	False
+771		SilverNugget < Nuggets < Swag < Treasure	nugsilv	282.9	-91.8	-110.8	False
+772	amb waterfall2	AmbientSound < Fnord < Object	waypt	59.3	54.8	-8.2	False
+773		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	293.3	90.4	-150.9	False
+774	amb drum only	AmbientSound < Fnord < Object	waypt	40.8	11.9	6.5	True
+775		Zombie < ZombieTypes < Undead < Creature	expZOM	252.8	87.1	-147.3	False
+776		OmniLightPoint < HackLight < Fnord < Object	waypt	134.6	12.5	-44.1	False
+777		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	240.1	86.4	-146.8	False
+778		HammBanner < Banner < Decorative < Physical	Banasi	152.9	-72.5	-44.5	False
+779		HammBanner < Banner < Decorative < Physical	Banasi	150.0	-84.9	-44.5	False
+780		HammBanner < Banner < Decorative < Physical	Banasi	158.4	-64.7	-44.5	False
+781		Door8 < slidy_door < Door < TerrainLike	door08h	146.0	-78.5	-45.5	False
+782		Lantern < Lanterns < Lights < Physical	roblant	150.1	-81.9	-35.6	False
+783		WoodCrateHamme < Furniture < Physical < Object	hamcrate	162.9	-75.8	-47.5	False
+784		WoodCrateHamme < Furniture < Physical < Object	hamcrate	155.3	-67.4	-47.5	False
+785		WoodCrateHamme < Furniture < Physical < Object	hamcrate	154.4	-75.7	-47.5	False
+786		WoodCrateHamme < Furniture < Physical < Object	hamcrate	161.4	-78.5	-47.5	False
+787		WoodCrateHamme < Furniture < Physical < Object	hamcrate	154.9	-67.0	-45.0	False
+788		WoodCrateHamme < Furniture < Physical < Object	hamcrate	162.2	-77.7	-44.5	False
+789		WoodCrateLid < Furniture < Physical < Object	wcratel	160.6	-76.8	-48.2	False
+790		WoodCrateLid < Furniture < Physical < Object	wcratel	156.3	-69.1	-48.2	False
+791		WoodCrateLid < Furniture < Physical < Object	wcratel	155.4	-72.4	-49.0	False
+792		M-DoesPatrol < AI_B_Gen < AI_Behaviors < MetaProperty		330.0	52.2	-87.9	False
+793		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	229.8	52.3	-118.9	False
+794		OmniLightPoint < HackLight < Fnord < Object	waypt	133.6	12.5	-41.5	False
+795		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	329.8	69.2	-146.9	False
+796	amb drum only2	AmbientSound < Fnord < Object	waypt	55.8	45.4	11.2	True
+797		SpotLightPoint < HackLight < Fnord < Object	shovel	133.7	12.3	-41.5	False
+798	amb chants outside	AmbientSound < Fnord < Object	waypt	38.7	110.1	13.0	False
+799		M-DoesPatrol < AI_B_Gen < AI_Behaviors < MetaProperty		289.1	57.1	-88.4	False
+800	amb wind end	AmbientSound < Fnord < Object	waypt	38.3	116.9	13.4	False
+801		MineLight < Lanterns < Lights < Physical	eleclmin	282.6	71.5	-85.3	False
+802		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	300.9	55.5	-146.8	False
+803		Pipe01 < Pipes < Plumbing < Gizmo	porticuh	57.2	11.0	-3.0	True
+804		Num_One < Numbers < Graffiti < Decorative	none	48.6	12.0	-23.0	False
+805		OmniLightPoint < HackLight < Fnord < Object	waypt	349.2	129.9	-97.9	False
+806		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	134.1	-60.5	-48.0	False
+807		Zombie < ZombieTypes < Undead < Creature	expZOM	181.5	31.2	-87.3	False
+808	Q_OutOfBounds	Q_Outside < Quarry < Default Room < Base Room		0.0	0.0	0.0	True
+809		SparkShower < SFX < Object	FX_particle	152.7	16.4	-52.0	False
+810		SparkShower < SFX < Object	FX_particle	116.3	-3.6	-52.0	False
+811		Lantern < Lanterns < Lights < Physical	eleclgh2	318.0	120.0	-67.3	False
+812		Lantern < Lanterns < Lights < Physical	eleclgh2	294.1	120.0	-67.3	False
+813		DestroyedOldPew < Pews < Church < Furniture	PewBeDes	312.4	115.0	-89.1	False
+814		DestroyedOldPew < Pews < Church < Furniture	PewBeDes	299.3	128.1	-89.1	False
+815		OldPew < Pews < Church < Furniture	PewBench	298.7	114.0	-89.2	False
+816		OldPew < Pews < Church < Furniture	PewBench	312.2	126.0	-89.2	False
+817		OldPew < Pews < Church < Furniture	PewBench	304.4	108.1	-89.3	False
+818		DestroyedOldPew < Pews < Church < Furniture	PewBeDes	318.6	127.5	-89.1	False
+819		Altar < Church < Furniture < Physical	altar	291.9	120.2	-88.4	False
+820		Lantern < Lanterns < Lights < Physical	roblant	215.8	79.2	-115.6	False
+821		SparkShower < SFX < Object	FX_particle	123.6	43.7	-52.1	False
+822		Marker < Fnord < Object	waypt	16.0	-36.5	-13.5	False
+823		HammerSpell < CritterShots < Projectile < Physical	HamShot	0.0	0.0	0.0	True
+824		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	171.0	-37.3	-41.2	False
+825		Lantern < Lanterns < Lights < Physical	roblant	184.7	55.0	-77.6	False
+826		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	119.0	-42.0	-11.7	False
+827		BoundsTrigger < TrapTrig < Fnord < Object	waypt	280.6	2.6	-87.8	False
+828		TrolPt < Marker < Fnord < Object	waypt	259.0	1.3	-89.6	False
+829		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	119.0	18.0	-11.7	False
+830	amb water start	AmbientSound < Fnord < Object	waypt	458.7	140.5	-148.1	False
+831		Torch < Lights < Physical < Object	newt02	-2.3	-14.4	-22.0	True
+832		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	300.8	72.8	-140.7	False
+833	amb waterfall3	AmbientSound < Fnord < Object	waypt	-11.8	41.7	-19.9	False
+834	amb mines end	AmbientSound < Fnord < Object	waypt	91.6	98.2	11.5	True
+835	ClankyGrate	ControlRoom < FactoryLevel < Default Room < Base Room		0.0	0.0	-91.7	False
+836	amb prison	AmbientSound < Fnord < Object	waypt	91.4	-20.4	-40.0	False
+837		Gemstone < Jewelry < Swag < Treasure	trcrysta	402.4	138.9	-163.9	False
+838		Num_Two < Numbers < Graffiti < Decorative	ntwo	48.6	24.0	-23.0	False
+839		M-ZombiePossum < M-ZombieBehaviors < AI_B_Gen < AI_Behaviors		212.2	73.9	-130.3	False
+840		M-PosedCorpse < AI_B_Gen < AI_Behaviors < MetaProperty		212.4	81.0	-130.3	False
+841		HammerCorpse < Hammerite < Human < Animal	expbeneg	220.0	73.2	-130.3	False
+842		Num_Three < Numbers < Graffiti < Decorative	nthree	38.4	12.0	-23.0	False
+843	amb prison trans2	AmbientSound < Fnord < Object	waypt	91.5	-23.0	-40.0	False
+844		Skull < bones < Remains < Debris	skull	46.0	33.8	-28.6	False
+845		TrolPt < Marker < Fnord < Object	waypt	211.8	76.3	-127.9	False
+846		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	13.0	18.0	-11.7	False
+847		HangingShort < HangingLantern < Lanterns < Lights	eleclgh2	257.0	3.0	-77.4	False
+848	amb water5	AmbientSound < Fnord < Object	waypt	-29.3	25.3	-20.1	False
+849	amb chants2	AmbientSound < Fnord < Object	waypt	77.0	94.5	13.0	True
+850		M-ZombiePossum < M-ZombieBehaviors < AI_B_Gen < AI_Behaviors		270.5	66.7	-147.3	False
+851	amb waterfall4	AmbientSound < Fnord < Object	waypt	-29.6	9.8	-27.9	False
+852		TrolPt < Marker < Fnord < Object	waypt	289.3	59.1	-143.9	False
+853	amb mines exit	AmbientSound < Fnord < Object	waypt	388.4	142.0	-128.8	False
+854		TrolPt < Marker < Fnord < Object	waypt	168.9	56.0	-86.9	False
+855	amb wind start	AmbientSound < Fnord < Object	waypt	505.2	153.9	-137.2	False
+856		TrolPt < Marker < Fnord < Object	waypt	151.5	-26.0	-49.4	False
+857		TrolPt < Marker < Fnord < Object	waypt	131.2	-21.9	-45.7	False
+858		TrolPt < Marker < Fnord < Object	waypt	128.1	-11.8	-45.4	False
+859		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	168.8	51.3	-86.9	False
+860		WoodCrateSealed < Crate < BashyDoor < Vulnerabilities	wcratec	168.7	48.5	-86.9	False
+861	amb waterfall5	AmbientSound < Fnord < Object	waypt	-3.2	-3.2	-41.2	False
+862	amb water6	AmbientSound < Fnord < Object	waypt	27.6	-17.4	-41.0	False
+863		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	13.0	-42.0	-11.7	False
+864		Num_Five < Numbers < Graffiti < Decorative	nfive	28.6	12.0	-23.0	False
+865		Num_Four < Numbers < Graffiti < Decorative	nfour	38.4	24.0	-23.0	False
+866	LoadoutCache	Marker < Fnord < Object	waypt	507.0	145.3	-137.1	False
+867		Compass2 < Compass < Tulz < Physical	compass2	504.1	144.8	-137.1	False
+868		Ham Priest < Hammerite < Human < Animal	exphamw2	-0.3	-0.5	-24.8	False
+869		TrolPt < Marker < Fnord < Object	waypt	129.0	-35.9	-44.8	False
+870		SpeedPotion < Potions < Tulz < Physical	speedpot	373.3	138.6	-137.6	False
+871		TrolPt < Marker < Fnord < Object	waypt	173.9	-67.4	-46.6	False
+872		TrolPt < Marker < Fnord < Object	waypt	158.3	-66.9	-46.6	False
+873		TrolPt < Marker < Fnord < Object	waypt	154.0	-82.3	-46.6	False
+874		TrolPt < Marker < Fnord < Object	waypt	174.2	-56.2	-49.4	False
+875	JackTheBoxman	M-KnockedOut < AI_B_Gen < AI_Behaviors < MetaProperty	exppris1	36.0	-28.4	-28.1	False
+876		Key1 < Key < Physical < Object	key1a	16.5	62.9	3.9	True
+877		Gemstone < Jewelry < Swag < Treasure	trcrysta	36.4	77.8	13.1	True
+878		FrobInert < MetaProperty		26.6	58.7	3.5	True
+879		Papyrus < Scroll < Household < Physical	scroll	378.4	140.0	-141.7	False
+880		TrolPt < Marker < Fnord < Object	waypt	183.6	44.7	-86.0	False
+881		TrolPt < Marker < Fnord < Object	waypt	182.0	26.0	-86.0	False
+882		Shovel < Equipment < Physical < Object	shovel	209.9	50.7	-85.6	False
+883		Lockbox < Lockboxes < Locks < Physical	lockboxl	74.1	-32.0	-22.5	False
+884	amb water2	AmbientSound < Fnord < Object	waypt	297.6	-40.1	-89.9	False
+885		HealingPotion < Potions < Tulz < Physical	vile1	376.9	143.2	-137.6	False
+886		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		79.9	3.0	-22.5	False
+887		Lockbox < Lockboxes < Locks < Physical	lockboxl	57.9	-32.0	-22.5	False
+888	amb holywater	AmbientSound < Fnord < Object	waypt	289.5	128.0	-86.0	False
+889		MatStone < Materials < MetaProperty		87.8	98.0	11.0	False
+890		3.5x4secret-door < slidy_door < Door < TerrainLike	adoor1	87.8	98.0	15.0	False
+891		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	48.0	-8.0	5.1	True
+892		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	31.0	82.0	18.0	True
+893		table < Tables < Furniture < Physical	table	84.4	100.6	10.3	True
+894		SpotLightPoint < HackLight < Fnord < Object	shovel	22.0	31.5	5.2	True
+895		SpotLightPoint < HackLight < Fnord < Object	shovel	20.0	31.5	5.2	True
+896		FineWine < IsLoot < MetaProperty	trbottle	82.7	100.3	12.2	True
+897		FineWine < IsLoot < MetaProperty	trbottle	83.2	100.4	12.2	True
+898	Schlock	Skull < bones < Remains < Debris	skull	266.8	2.8	-87.7	False
+899		Water < Projectile < Physical < Object	arrowwat	376.4	142.2	-95.9	False
+900		TerrPt < Marker < Fnord < Object	waypt	293.5	71.2	-174.0	False
+901		TerrPt < Marker < Fnord < Object	waypt	293.5	71.2	-113.5	False
+902		ElevatorButton < Buttons < Switches < Gizmo	elevbut	287.0	73.0	-169.4	False
+903		EarthArrow < Projectile < Physical < Object	ertharo	376.5	141.5	-95.0	False
+904		ElevPlatform < Lift < MatMetal < Materials	elevator	119.5	57.3	-63.8	False
+905		SpotLightPoint < HackLight < Fnord < Object	shovel	349.0	94.0	-118.3	False
+906	amb water cave enter	AmbientSound < Fnord < Object	waypt	360.1	176.7	-149.8	False
+907	amb mines enter	AmbientSound < Fnord < Object	waypt	351.3	177.3	-149.8	False
+908		ElevatorButton < Buttons < Switches < Gizmo	elevbut	287.0	73.0	-108.4	False
+909		MineLight < Lanterns < Lights < Physical	eleclmin	398.4	140.9	-128.0	False
+910		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		57.9	8.0	-22.5	False
+911		ElevatorButton < Buttons < Switches < Gizmo	elevbut	287.0	73.0	-170.3	False
+912		ElevatorButton < Buttons < Switches < Gizmo	elevbut	286.3	73.0	-143.9	False
+913		ElevatorButton < Buttons < Switches < Gizmo	elevbut	286.3	73.0	-144.8	False
+914		Num_Six < Numbers < Graffiti < Decorative	nsix	28.6	24.0	-23.0	False
+915		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		113.0	-35.9	-11.5	False
+916		ElevatorButton < Buttons < Switches < Gizmo	elevbut	287.0	73.0	-110.1	False
+917		ElevatorButton < Buttons < Switches < Gizmo	elevbut	287.0	73.0	-88.5	False
+918		ElevatorButton < Buttons < Switches < Gizmo	elevbut	287.0	73.0	-87.6	False
+919		ElevatorButton < Buttons < Switches < Gizmo	elevbut	287.0	73.0	-86.7	False
+920		Num_Ten < Numbers < Graffiti < Decorative	nten	19.2	6.0	-12.0	False
+921		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		113.0	11.9	-11.6	False
+922		rock < rubble < Debris < Physical	rock	397.0	134.8	-162.7	False
+923		MaleServ1 < Servant < Bystander < Human	exppris3	105.9	-70.0	-53.3	False
+924		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		19.0	11.9	-11.5	False
+925		MineLight < Lanterns < Lights < Physical	eleclmin	228.1	-38.3	-87.4	False
+926		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		19.0	-35.9	-11.5	False
+927		Shovel < Equipment < Physical < Object	shovel	386.4	131.9	-163.8	False
+928		ladder10 < ladder < climbable < TerrainLike	ladder10	117.5	49.1	-62.0	False
+929		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		69.0	-42.9	-12.5	False
+930		Lantern < Lanterns < Lights < Physical	roblant	112.0	56.0	-33.0	False
+931		ElevatorButton < Buttons < Switches < Gizmo	elevbut	114.2	59.5	-37.1	False
+932	Cutty	Unwell < AI_B_m3 < AI_Behaviors < MetaProperty	expcuty4	104.1	-57.8	-25.9	False
+933		ElevatorButton < Buttons < Switches < Gizmo	elevbut	114.2	59.5	-37.9	False
+934		FrobInert < MetaProperty		162.2	42.0	-84.3	False
+935		TrolPt < Marker < Fnord < Object	waypt	156.3	40.4	-86.9	False
+936		TrolPt < Marker < Fnord < Object	waypt	132.5	55.1	-67.7	False
+937		EarthCrystal < Crystal < Tulz < Physical	earthcry	108.6	-68.5	-53.1	False
+938		Warhammer < Hammers < Weapon < Physical	hamlong	35.3	95.7	12.4	True
+939		M-ResettingLockbox < AI_B_m3 < AI_Behaviors < MetaProperty		63.0	18.9	-11.5	False
+940		LockerDoor < slidy_door < Door < TerrainLike	door16	81.1	85.2	13.2	True
+941		Lockbox < Lockboxes < Locks < Physical	lockboxl	80.9	88.6	13.3	True
+942		SecCamera2 < Cameras < Robot < Creature	camera2	65.9	-49.2	-34.3	False
+943		Necklace < Jewelry < Swag < Treasure	trneckl	82.1	84.7	12.3	True
+944		Gemstone < Jewelry < Swag < Treasure	trcrysta	81.7	85.2	12.3	True
+945		Lockbox < Lockboxes < Locks < Physical	lockboxl	86.9	-35.0	-42.0	False
+946		HammerScroll < Scroll < Household < Physical	hamscrol	45.8	93.3	14.7	True
+947		Lockbox < Lockboxes < Locks < Physical	lockboxl	56.8	28.9	-36.8	False
+948		GoldCoinStack < Lucre < Swag < Treasure	coinsgol	108.3	-66.8	-53.7	False
+949		MetalDoor21 < door4x8 < spinny_door < Door	door21	174.0	40.0	-84.0	False
+950		Font < Church < Furniture < Physical	holyfont	289.5	128.0	-88.3	False
+951		TrolPt < Marker < Fnord < Object	waypt	193.6	20.9	-86.0	False
+952		SteamPuffSpout < GasFX < SFX < Object	waypt	125.1	-50.2	-45.1	False
+953		SteamPuffSpout < GasFX < SFX < Object	waypt	123.3	-49.5	-44.4	False
+954		FrobInert < MetaProperty		291.0	113.0	-89.1	False
+955		FineWine < IsLoot < MetaProperty	trbottle	83.7	100.5	12.2	True
+956	amb subtr var	AmbientSound < Fnord < Object	waypt	317.7	103.1	-86.9	False
+957		SteamPuffSpout < GasFX < SFX < Object	waypt	122.1	-66.5	-47.5	False
+958		Transformer03 < Transformers < Electrics < Gizmo	eltransf	237.4	59.9	-144.2	False
+959	CuttyCellEnvirons	1_Block4 < Prison < Default Room < Base Room		0.0	0.0	0.0	True
+960		Bush01 < Bushes < Vegetation < Physical	bush01	241.7	-126.1	-84.0	False
+961		Bush01 < Bushes < Vegetation < Physical	bush01	250.2	-124.0	-82.0	False
+962		CoalFlatcar < Cars < Equipment < Physical	platcar3	234.3	-106.3	-101.3	False
+963		Tiara < Jewelry < Swag < Treasure	trcrown	35.5	76.4	13.2	True
+964		Papyrus < Scroll < Household < Physical	scroll	376.4	139.9	-141.7	False
+965		Num_Nine < Numbers < Graffiti < Decorative	nnine	28.5	6.0	-12.0	False
+966		Num_Eight < Numbers < Graffiti < Decorative	neight	38.5	6.0	-12.0	False
+967		Num_Seven < Numbers < Graffiti < Decorative	nseven	48.3	6.0	-12.0	False
+968	FactoryLevel	Default Room < Base Room		0.0	0.0	-91.7	False
+969	ControlRoom	FactoryLevel < Default Room < Base Room		0.0	0.0	-91.7	False
+970		Num_One < Numbers < Graffiti < Decorative	none	48.1	-48.0	-23.0	False
+971	FactoryStoreRoom	FactoryLevel < Default Room < Base Room		0.0	0.0	-91.7	False
+972	FactoryTunnel	FactoryLevel < Default Room < Base Room		0.0	0.0	-91.7	False
+973		FrobInert < MetaProperty		349.2	112.0	-105.8	False
+974		Plant01 < OutsidePlants < Vegetation < Physical	plant01	255.5	-119.5	-82.9	False
+975		MineLight < Lanterns < Lights < Physical	eleclmin	330.4	65.0	-106.0	False
+976		MineLight < Lanterns < Lights < Physical	eleclmin	367.2	137.5	-128.0	False
+977	FactoryTunnelSouth	FactoryTunnel < FactoryLevel < Default Room < Base Room		0.0	0.0	-91.7	False
+978		Tree02 < RegularTree < Trees < Vegetation	tree02	244.8	-123.8	-80.5	False
+979		Plant01 < OutsidePlants < Vegetation < Physical	plant01	236.2	-125.7	-84.2	False
+980		Plant01 < OutsidePlants < Vegetation < Physical	plant01	229.3	-119.5	-82.8	False
+981	PowerStation	FactoryLevel < Default Room < Base Room		0.0	0.0	-91.7	False
+982	FactoryTunnelNorth	FactoryTunnel < FactoryLevel < Default Room < Base Room		0.0	0.0	-91.7	False
+983	FactoryElevator	FactoryLevel < Default Room < Base Room		0.0	0.0	-91.7	False
+984		Tree02 < RegularTree < Trees < Vegetation	tree02	253.5	-107.3	-77.4	False
+985	UpperQuarry	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+986	UpperQuarryUnderwater	UpperQuarry < Upper < Default Room < Base Room		0.0	0.0	-91.7	False
+987	MineLev1	TheMines < Default Room < Base Room		0.0	0.0	-91.7	False
+988	MineLev2	TheMines < Default Room < Base Room		0.0	0.0	-91.7	False
+989	MineLev4	TheMines < Default Room < Base Room		0.0	0.0	-91.7	False
+990	MineLev3	TheMines < Default Room < Base Room		0.0	0.0	-91.7	False
+991	TheMines	Default Room < Base Room		0.0	0.0	-91.7	False
+992		SteamPuffSpout < GasFX < SFX < Object	waypt	122.1	-64.4	-48.4	False
+993		spine-pelvis < bones < Remains < Debris	skelc3	26.8	-1.5	-17.5	False
+994		Skull < bones < Remains < Debris	skull	28.2	-3.0	-17.5	False
+995		arm+hand < bones < Remains < Debris	skelc5	28.0	-0.3	-17.7	False
+996		leg+foot < bones < Remains < Debris	skelc4	24.2	2.1	-17.7	False
+997		tibia < bones < Remains < Debris	bone1	25.8	0.9	-17.8	False
+998		MineLight < Lanterns < Lights < Physical	eleclmin	300.0	73.4	-85.3	False
+999		tibia < bones < Remains < Debris	bone1	24.7	-0.0	-17.8	False
+1000		leg+foot < bones < Remains < Debris	skelc4	23.2	-1.0	-17.7	False
+1001		tibia < bones < Remains < Debris	bone1	26.4	-3.3	-17.8	False
+1002		EarthCrystal < Crystal < Tulz < Physical	earthcry	295.4	16.6	-186.5	False
+1003	LuckyCharm	HandOfGlory < QuestItems < Treasure < Physical	handogl	23.8	-3.5	-17.9	False
+1004		tibia < bones < Remains < Debris	bone1	24.9	-3.6	-17.9	False
+1005		tibia < bones < Remains < Debris	bone1	24.9	-3.4	-17.9	False
+1006		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	236.0	18.0	-80.7	False
+1007		HangingSpot < HangingLantern < Lanterns < Lights	elecspot	320.0	124.5	-139.9	False
+1008		Num_Three < Numbers < Graffiti < Decorative	nthree	38.5	-48.0	-23.0	False
+1009		Num_Five < Numbers < Graffiti < Decorative	nfive	28.4	-48.0	-23.0	False
+1010		SilverCoinStack < Lucre < Swag < Treasure	coinssil	108.7	-67.2	-53.7	False
+1011		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	304.0	171.0	-144.7	False
+1012		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	281.2	167.6	-144.7	False
+1013		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	268.0	150.2	-144.7	False
+1014		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	275.3	116.4	-144.7	False
+1015		ElecWallLight < Lanterns < Lights < Physical	eleclgh	119.5	49.6	-49.9	False
+1016		TerrPt < Marker < Fnord < Object	waypt	119.5	57.3	-63.8	False
+1017		ElevatorButton < Buttons < Switches < Gizmo	elevbut	122.5	53.5	-59.9	False
+1018		TerrPt < Marker < Fnord < Object	waypt	119.5	57.3	-41.0	False
+1019		ElevatorButton < Buttons < Switches < Gizmo	elevbut	122.5	53.5	-59.1	False
+1020		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	276.4	74.0	-140.7	False
+1021		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	294.0	55.2	-140.7	False
+1022		SilverCoinStack < Lucre < Swag < Treasure	coinssil	108.6	-66.7	-53.7	False
+1023		SilverCoinStack < Lucre < Swag < Treasure	coinssil	108.3	-66.4	-53.7	False
+1024		SilverCoinStack < Lucre < Swag < Treasure	coinssil	108.0	-66.5	-53.7	False
+1025		CopperCoinStack < Lucre < Swag < Treasure	coinscop	107.9	-66.8	-53.7	False
+1026		WaterCrystal < Crystal < Tulz < Physical	watercry	108.6	-67.9	-53.1	False
+1027		MineLight < Lanterns < Lights < Physical	eleclmin	227.8	66.0	-141.0	False
+1028		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	211.7	-57.7	-88.4	False
+1029		DestroyTrap < TrapTrig < Fnord < Object	waypt	211.3	-63.7	-88.4	False
+1030		TeleportTrap < TrapTrig < Fnord < Object	waypt	106.5	-66.7	-53.8	False
+1031		ladder15 < ladder < climbable < TerrainLike	ladder15	208.1	36.5	-86.7	False
+1032		IronGoblet < Goblet < Dish < Household	gobiron	84.9	100.5	11.8	True
+1033		IronGoblet < Goblet < Dish < Household	gobiron	85.7	100.5	11.8	True
+1034		M-PosedCorpse < AI_B_Gen < AI_Behaviors < MetaProperty		316.5	153.5	-151.3	False
+1035	amb add mines_var	AmbientSound < Fnord < Object	waypt	341.6	168.4	-148.6	False
+1036	amb add var	AmbientSound < Fnord < Object	waypt	318.4	73.6	-89.3	False
+1037		spine-pelvis < bones < Remains < Debris	skelc3	266.8	2.8	-89.6	False
+1038		arm+hand < bones < Remains < Debris	skelc5	267.8	4.0	-89.2	False
+1039		arm+hand < bones < Remains < Debris	skelc5	266.8	1.5	-89.9	False
+1040		tibia < bones < Remains < Debris	bone1	267.6	2.0	-90.3	False
+1041		tibia < bones < Remains < Debris	bone1	267.6	3.6	-90.3	False
+1042		burnt_wood1 < burnt_wood < Debris < Physical	charedw1	241.9	69.6	-148.0	False
+1043		burnt_wood2 < burnt_wood < Debris < Physical	charedw2	242.2	63.8	-147.9	False
+1044		burnt_wood1 < burnt_wood < Debris < Physical	charedw1	244.6	60.9	-148.0	False
+1045		leg+foot < bones < Remains < Debris	skelc4	268.5	3.7	-90.9	False
+1046		burnt_wood1 < burnt_wood < Debris < Physical	charedw1	237.4	67.3	-148.0	False
+1047		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	346.8	174.3	-144.7	False
+1048		leg+foot < bones < Remains < Debris	skelc4	268.6	2.0	-90.9	False
+1049		DeadfallTrap < TrapTrig < Fnord < Object	waypt	270.4	2.9	-87.8	False
+1050		HammerSpellCore < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1051		EmitterTrap < TrapTrig < Fnord < Object	arrow	266.9	2.8	-87.7	False
+1052		MineLight < Lanterns < Lights < Physical	eleclmin	296.0	78.6	-143.0	False
+1053		HangingSpot < HangingLantern < Lanterns < Lights	elecspot	297.9	138.2	-141.7	False
+1054		DestroyTrap < TrapTrig < Fnord < Object	waypt	270.4	3.7	-87.8	False
+1055		BugHalo < BugFX < SFX < Object	FX_Particle	289.1	57.1	-88.4	False
+1056		Num_Six < Numbers < Graffiti < Decorative	nsix	28.4	-36.0	-23.0	False
+1057		GoldCStick < Candle < Lights < Physical	trcandle	309.2	138.1	-81.8	False
+1058		HealingPotion < Potions < Tulz < Physical	vile1	332.2	130.2	-89.6	False
+1059		Broadhead < Projectile < Physical < Object	arrow	284.5	23.3	-91.8	False
+1060		Broadhead < Projectile < Physical < Object	arrow	283.6	24.3	-91.8	False
+1061	amb mines factory	AmbientSound < Fnord < Object	waypt	143.6	41.9	-72.5	False
+1062		SteamPuffSpout < GasFX < SFX < Object	waypt	127.1	-79.4	-45.2	False
+1063		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	114.9	-42.7	-20.7	False
+1064		alarmlite < AlarmLights < Lights < Physical	alarm	152.5	-62.6	-43.3	False
+1065		BugHalo < BugFX < SFX < Object	FX_Particle	330.0	52.2	-87.9	False
+1066		HealingPotion < Potions < Tulz < Physical	vile1	81.9	85.6	12.6	True
+1067		HolyH2O < Potions < Tulz < Physical	hwflask	19.4	64.1	3.8	True
+1068		HolyH2O < Potions < Tulz < Physical	hwflask	20.6	63.8	3.8	True
+1069		GoldHammer < Hammers < Weapon < Physical	hamgold	21.4	64.5	3.6	True
+1070		WaterCrystal < Crystal < Tulz < Physical	watercry	53.4	22.5	0.4	True
+1071		Knife < Utensil < Dish < Household	knife01	53.4	22.9	0.2	True
+1072		Knife < Utensil < Dish < Household	knife01	53.4	23.3	0.2	True
+1073		Broadhead < Projectile < Physical < Object	arrow	72.8	-6.8	-1.2	True
+1074		FootLocker < Container < Physical < Object	footlock	72.6	-6.2	-2.2	True
+1075		FootLocker < Container < Physical < Object	footlock	54.7	-5.9	-2.2	True
+1076		Purse < Lucre < Swag < Treasure	lotpouc2	54.2	-6.3	-2.2	True
+1077		SteamPuffSpout < GasFX < SFX < Object	waypt	111.7	0.9	-49.6	False
+1078	amb mines var off	AmbientSound < Fnord < Object	waypt	262.7	2.7	-87.7	False
+1079		GoldNugget < Nuggets < Swag < Treasure	nuggold	214.0	54.1	-85.8	False
+1080		SilverNugget < Nuggets < Swag < Treasure	nugsilv	214.4	52.8	-85.8	False
+1081		SilverNugget < Nuggets < Swag < Treasure	nugsilv	214.3	51.4	-85.8	False
+1082		GoldNugget < Nuggets < Swag < Treasure	nuggold	213.5	53.1	-85.8	False
+1083		GoldNugget < Nuggets < Swag < Treasure	nuggold	251.3	95.0	-123.8	False
+1084		SilverNugget < Nuggets < Swag < Treasure	nugsilv	252.1	95.0	-123.8	False
+1085		Marker < Fnord < Object	waypt	66.0	-49.1	-39.5	False
+1086		SecCamera2 < Cameras < Robot < Creature	camera2	66.1	18.4	-34.0	False
+1087		alarmlite < AlarmLights < Lights < Physical	alarm	55.0	13.4	-34.8	False
+1088		Marker < Fnord < Object	waypt	66.1	18.3	-37.8	False
+1089	HamConv	Marker < Fnord < Object	waypt	83.8	-38.7	-42.6	False
+1090	GuardStations	Tunnel < Default Room < Base Room		0.0	0.0	-0.1	True
+1091	amb machrm side	AmbientSound < Fnord < Object	waypt	145.8	-75.9	-45.7	False
+1092		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	95.5	-49.0	-25.0	False
+1093	amb lagoony	AmbientSound < Fnord < Object	waypt	232.3	-92.2	-91.8	False
+1094		alarmlite < AlarmLights < Lights < Physical	alarm	127.6	41.5	-48.0	False
+1095		ladder15 < ladder < climbable < TerrainLike	ladder15	124.0	49.1	-64.0	False
+1096		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	85.5	-49.0	-25.0	False
+1097		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	91.8	-35.0	-25.0	False
+1098		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	115.5	5.0	-14.0	False
+1099		HorzPortcullis < Portcullis < slidy_door < Door	porticuh	115.5	-29.0	-14.0	False
+1100	Factory	FactoryLevel < Default Room < Base Room		0.0	0.0	0.0	True
+1101		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	54.9	26.9	-33.5	False
+1102	StartConv	Lagoony < MineLev1 < TheMines < Default Room		0.0	0.0	-0.1	True
+1103	StairConv	Marker < Fnord < Object	waypt	185.3	-19.3	-84.1	False
+1104	TopConvTrigger	FactoryTunnelSouth < FactoryTunnel < FactoryLevel < Default Room		0.0	0.0	-91.7	False
+1105	amb wind lagoony	AmbientSound < Fnord < Object	waypt	237.1	-97.1	-91.8	False
+1106		Gauge01 < Gauge < Gizmo < Physical	Gauge01	157.1	23.5	-50.2	False
+1107		Gauge01 < Gauge < Gizmo < Physical	Gauge01	157.1	23.5	-51.0	False
+1108		Gauge01 < Gauge < Gizmo < Physical	Gauge01	157.1	23.5	-51.7	False
+1109		Gauge01 < Gauge < Gizmo < Physical	Gauge01	157.1	23.5	-52.5	False
+1110	amb mines off	AmbientSound < Fnord < Object	waypt	227.1	-72.2	-91.8	False
+1111	amb trans lagoony	AmbientSound < Fnord < Object	waypt	227.0	-69.8	-90.0	False
+1112	amb mines on lagoony	AmbientSound < Fnord < Object	waypt	226.9	-63.2	-88.5	False
+1113		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	61.7	-56.1	-33.7	False
+1114		HangingShort < HangingLantern < Lanterns < Lights	eleclgh2	294.0	11.8	-177.9	False
+1115		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	66.0	-55.4	-33.7	False
+1116		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	56.2	-56.2	-34.7	False
+1117		alarmlite < AlarmLights < Lights < Physical	alarm	56.8	-45.4	-36.3	False
+1118		FlickerTrigger < TrapTrig < Fnord < Object	waypt	67.8	-55.3	-33.7	False
+1119		FlickerTrigger < TrapTrig < Fnord < Object	waypt	67.8	-55.2	-33.7	False
+1120		TrolPt < Marker < Fnord < Object	waypt	173.6	-72.4	-92.8	False
+1121	amb mach side2	TrolPt < Marker < Fnord < Object	waypt	146.2	-81.4	-46.4	False
+1122	amb water pool	AmbientSound < Fnord < Object	waypt	180.7	-85.1	-92.8	False
+1123	amb mines factory2	AmbientSound < Fnord < Object	waypt	174.7	-74.3	-92.8	False
+1124	amb elev p1	AmbientSound < Fnord < Object	waypt	116.9	54.8	-36.4	False
+1125	amb elev shaft	AmbientSound < Fnord < Object	waypt	119.6	54.5	-51.1	False
+1126		IronGoblet < Goblet < Dish < Household	gobiron	28.5	77.7	13.6	True
+1127		IronGoblet < Goblet < Dish < Household	gobiron	28.4	77.1	13.6	True
+1128		IronGoblet < Goblet < Dish < Household	gobiron	28.4	76.4	13.6	True
+1129		Pipe08 < Pipes < Plumbing < Gizmo	Pipe08	112.9	-43.1	-42.0	False
+1130		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	284.1	27.2	-84.7	False
+1131	amb pipes1	AmbientSound < Fnord < Object	waypt	141.0	-17.2	-50.5	False
+1132	amb pipes2	AmbientSound < Fnord < Object	waypt	140.5	-10.3	-48.8	False
+1133		TrolPt < Marker < Fnord < Object	waypt	115.2	-44.9	-44.7	False
+1134		Candlestick < Candle < Lights < Physical	canhold	45.5	98.4	14.1	True
+1135		Candlestick < Candle < Lights < Physical	canhold	45.5	97.5	14.1	True
+1136		Num_Four < Numbers < Graffiti < Decorative	nfour	38.5	-36.0	-23.0	False
+1137	amb water7	AmbientSound < Fnord < Object	waypt	47.6	-38.5	-40.8	False
+1138		OmniLightPoint < HackLight < Fnord < Object	waypt	420.4	134.1	-151.5	False
+1139		Num_Two < Numbers < Graffiti < Decorative	ntwo	48.1	-36.0	-23.0	False
+1140		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	55.0	15.1	-33.5	False
+1141		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	66.0	14.3	-33.5	False
+1142		Num_Seven < Numbers < Graffiti < Decorative	nseven	48.4	-30.1	-12.0	False
+1143		Num_Eight < Numbers < Graffiti < Decorative	neight	38.6	-30.1	-12.0	False
+1144		MineLight < Lanterns < Lights < Physical	eleclmin	259.0	73.4	-102.3	False
+1145		NormalMinecar < Cars < Equipment < Physical	platcar4	476.0	151.0	-145.7	False
+1146		Num_Nine < Numbers < Graffiti < Decorative	nnine	28.5	-30.1	-12.0	False
+1147	GettingNrVO	Factory < FactoryLevel < Default Room < Base Room		0.0	0.0	0.0	True
+1148		Coil < Coils < Electrics < Gizmo	Coil	241.1	82.8	-143.6	False
+1149		Coil < Coils < Electrics < Gizmo	Coil	240.8	91.6	-143.6	False
+1150		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	61.5	27.0	-33.5	False
+1151		EmptyFlatcar < Cars < Equipment < Physical	platcar1	514.1	138.4	-145.6	False
+1152		Shovel < Equipment < Physical < Object	shovel	472.4	155.6	-147.8	False
+1153		Pick < Shovel < Equipment < Physical	pick	471.5	158.7	-147.9	False
+1154		CarBumper < Furniture < Physical < Object	platbump	508.0	132.0	-145.9	False
+1155		Num_Ten < Numbers < Graffiti < Decorative	nten	18.7	-30.0	-12.0	False
+1156		Num_Seven < Numbers < Graffiti < Decorative	nseven	83.9	-30.0	-12.0	False
+1157		Font < Church < Furniture < Physical	holyfont	259.0	125.0	-150.3	False
+1158		Key1 < Key < Physical < Object	key1a	35.0	97.8	11.2	True
+1159		Num_Eight < Numbers < Graffiti < Decorative	neight	93.7	-30.0	-12.0	False
+1160		MineLight < Lanterns < Lights < Physical	eleclmin	225.5	51.1	-114.0	False
+1161		Num_Nine < Numbers < Graffiti < Decorative	nnine	103.5	-30.0	-12.0	False
+1162		ribcage < bones < Remains < Debris	skelc6	45.7	32.6	-28.6	False
+1163		Gauge01 < Gauge < Gizmo < Physical	Gauge01	135.8	-78.2	-45.0	False
+1164		Gauge01 < Gauge < Gizmo < Physical	Gauge01	133.2	-78.2	-45.0	False
+1165		leg+foot < bones < Remains < Debris	skelc4	45.1	30.3	-28.7	False
+1166		Gauge03 < Gauge < Gizmo < Physical	Gauge03	134.5	-78.2	-43.2	False
+1167		Gauge04 < Gauge < Gizmo < Physical	Gauge04	134.5	-78.2	-44.5	False
+1168		leg+foot < bones < Remains < Debris	skelc4	48.1	29.2	-28.7	False
+1169		arm+hand < bones < Remains < Debris	skelc5	43.8	31.9	-28.6	False
+1170		arm+hand < bones < Remains < Debris	skelc5	48.1	34.3	-28.6	False
+1171	Flow Group 1	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+1172		Num_Ten < Numbers < Graffiti < Decorative	nten	113.2	-30.0	-12.0	False
+1173		Torch < Lights < Physical < Object	newt02	207.6	-4.3	-83.5	False
+1174	amb watercalm5	AmbientSound < Fnord < Object	waypt	46.8	-64.7	-40.8	False
+1175	amb water8	AmbientSound < Fnord < Object	waypt	64.7	-86.4	-40.8	False
+1176		Num_One < Numbers < Graffiti < Decorative	none	83.6	-36.0	-24.0	False
+1177		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	204.0	-33.0	-76.7	False
+1178		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	213.6	-44.7	-76.7	False
+1179		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	184.4	3.2	-79.7	False
+1180		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	174.5	-26.4	-75.7	False
+1181		Num_Three < Numbers < Graffiti < Decorative	nthree	93.2	-36.0	-24.0	False
+1182		Num_Five < Numbers < Graffiti < Decorative	nfive	103.6	-36.0	-24.0	False
+1183		Num_Six < Numbers < Graffiti < Decorative	nsix	103.6	-48.0	-24.0	False
+1184		Num_Four < Numbers < Graffiti < Decorative	nfour	93.2	-48.0	-24.0	False
+1185		Num_Two < Numbers < Graffiti < Decorative	ntwo	83.6	-48.0	-24.0	False
+1186		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	169.9	-45.1	-79.7	False
+1187		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	169.7	-56.9	-81.8	False
+1188		HammBanner < Banner < Decorative < Physical	Banasi	254.1	125.0	-148.0	False
+1189		Num_One < Numbers < Graffiti < Decorative	none	83.5	24.0	-24.0	False
+1190		Num_Three < Numbers < Graffiti < Decorative	nthree	93.5	24.0	-24.0	False
+1191		MatStone < Materials < MetaProperty		271.0	125.0	-148.0	False
+1192		Num_Five < Numbers < Graffiti < Decorative	nfive	103.8	24.0	-24.0	False
+1193		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	118.0	36.5	3.5	True
+1194		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	255.4	58.5	-84.7	False
+1195		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	276.2	41.7	-84.7	False
+1196		SpotLightPoint < HackLight < Fnord < Object	shovel	105.7	-55.0	-21.2	False
+1197		SpotLightPoint < HackLight < Fnord < Object	shovel	35.8	-27.7	-21.2	False
+1198		SpotLightPoint < HackLight < Fnord < Object	shovel	25.2	-0.5	-10.2	False
+1199		Num_Six < Numbers < Graffiti < Decorative	nsix	103.8	12.0	-24.0	False
+1200		SpotLightPoint < HackLight < Fnord < Object	shovel	133.7	27.7	-41.5	False
+1201		OmniLightPoint < HackLight < Fnord < Object	waypt	133.5	27.5	-41.5	False
+1202		Num_Four < Numbers < Graffiti < Decorative	nfour	93.5	12.0	-24.0	False
+1203		Num_Two < Numbers < Graffiti < Decorative	ntwo	83.5	12.0	-24.0	False
+1204		Num_Seven < Numbers < Graffiti < Decorative	nseven	83.5	6.0	-12.0	False
+1205		CoalFlatcar < Cars < Equipment < Physical	platcar3	255.7	65.1	-145.6	False
+1206		HangSpotFlush < HangingLantern < Lanterns < Lights	elecspo2	69.6	16.0	-9.7	False
+1207		Turbine < Turbines < Electrics < Gizmo	Turbine	134.7	-13.2	-45.9	False
+1208		Num_Eight < Numbers < Graffiti < Decorative	neight	93.4	6.0	-12.0	False
+1209		Num_Nine < Numbers < Graffiti < Decorative	nnine	103.5	6.0	-12.0	False
+1210		Num_Ten < Numbers < Graffiti < Decorative	nten	113.2	6.0	-12.0	False
+1211		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	94.3	9.3	-50.4	False
+1212	TithesVO	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+1213		Jackhammer < MiscGizmos < Gizmo < Physical	jackhamm	220.0	26.0	-93.5	False
+1214		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	21.1	7.6	0.1	True
+1215	PrisonKitchenVO	Upper < Default Room < Base Room		0.0	0.0	0.0	True
+1216		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	58.0	27.4	-0.1	True
+1217		rock < rubble < Debris < Physical	rock	476.2	162.4	-145.9	False
+1218		rock < rubble < Debris < Physical	rock	500.8	122.2	-148.4	False
+1219		rock < rubble < Debris < Physical	rock	454.4	144.4	-155.4	False
+1220		HammerSpellTrail < MagicParticleFX < SFX < Object	FX_particle	0.4	0.0	0.0	True
+1221		HammerspellSparkle < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1222		Marker < Fnord < Object	waypt	30.8	-2.7	-28.6	False
+1223		M-PosedCorpse < AI_B_Gen < AI_Behaviors < MetaProperty	exppris2	95.8	-25.1	-17.1	False
+1224	amb prison transB	AmbientSound < Fnord < Object	waypt	104.9	-25.7	-45.8	False
+1225	amb waterfall6	AmbientSound < Fnord < Object	waypt	96.3	-90.6	-59.7	False
+1226		HammerSpellTrail < MagicParticleFX < SFX < Object	FX_particle	1.6	-1.1	-1.5	True
+1227		HammerSpellTrail < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1228	amb watercalm7	AmbientSound < Fnord < Object	waypt	110.2	-102.3	-59.7	False
+1229		ZomTorso < BodyParts < Remains < Debris	zom5	199.9	2.5	-87.5	False
+1230		ZomHead < BodyParts < Remains < Debris	zom10	201.6	2.5	-87.6	False
+1231	amb waterfall7	AmbientSound < Fnord < Object	waypt	133.4	-101.7	-67.5	False
+1232	NearChattyGuards	GuardStations < Tunnel < Default Room < Base Room		0.0	0.0	-0.1	True
+1233	amb prison transC	AmbientSound < Fnord < Object	waypt	95.2	-13.0	-49.7	False
+1234		HangingShort < HangingLantern < Lanterns < Lights	eleclgh2	193.0	22.6	-81.0	False
+1235		Key1 < Key < Physical < Object	key1a	108.0	-70.4	-53.9	False
+1236	Flow Group 2	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+1237	Flow Group 3	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+1238		alarmlite < AlarmLights < Lights < Physical	alarm	52.4	-32.0	-21.0	False
+1239		alarmlite < AlarmLights < Lights < Physical	alarm	52.4	8.0	-21.0	False
+1240		alarmlite < AlarmLights < Lights < Physical	alarm	79.6	3.0	-21.0	False
+1241		alarmlite < AlarmLights < Lights < Physical	alarm	79.6	-32.0	-21.0	False
+1242		MaleServ1 < Servant < Bystander < Human	exppris3	96.5	-53.7	-26.0	False
+1243		MaleServ1 < Servant < Bystander < Human	expserv2	85.2	-30.9	-25.8	False
+1244		M-Prisoner < AI_B_m3 < AI_Behaviors < MetaProperty	exppris3	36.2	-53.8	-26.0	False
+1245		FemServ3 < Servant < Bystander < Human	expwo3	46.0	-25.0	-14.7	False
+1246		Merchant < Bystander < Human < Animal	merchant	16.3	-23.0	-14.7	False
+1247		MaleServ1 < Servant < Bystander < Human	expserv2	45.5	1.0	-14.8	False
+1248		MaleServ1 < Servant < Bystander < Human	exppris2	35.5	31.8	-25.8	False
+1249		M-Prisoner < AI_B_m3 < AI_Behaviors < MetaProperty	exppris2	46.5	5.2	-25.7	False
+1250		MaleServ1 < Servant < Bystander < Human	exppris3	86.0	6.0	-25.8	False
+1251		MaleServ1 < Servant < Bystander < Human	exppris2	105.6	29.5	-25.8	False
+1252		Marker < Fnord < Object	waypt	154.9	-1.0	-84.6	False
+1253		Marker < Fnord < Object	waypt	185.9	-77.2	-92.5	False
+1254		Marker < Fnord < Object	waypt	217.4	32.0	-92.5	False
+1255		BugHalo < BugFX < SFX < Object	FX_Particle	181.5	31.2	-87.3	False
+1256		Marker < Fnord < Object	waypt	219.4	16.6	-84.8	False
+1257		Vantage Pt < Marker < Fnord < Object	waypt	16.6	62.1	3.9	True
+1258		Vantage Pt < Marker < Fnord < Object	waypt	26.8	62.9	3.9	True
+1259		Vantage Pt < Marker < Fnord < Object	waypt	21.6	56.4	3.9	True
+1260		Marker < Fnord < Object	waypt	235.0	-45.6	-85.8	False
+1261		EscapePoint < Marker < Fnord < Object	waypt	154.9	-3.1	-84.3	False
+1262		EscapePoint < Marker < Fnord < Object	waypt	186.8	-79.4	-92.8	False
+1263		EscapePoint < Marker < Fnord < Object	waypt	192.1	24.9	-85.3	False
+1264		EscapePoint < Marker < Fnord < Object	waypt	232.3	-47.0	-85.3	False
+1265		HammerSpell < CritterShots < Projectile < Physical	HamShot	0.0	0.0	0.0	True
+1266	amb wind2	AmbientSound < Fnord < Object	waypt	428.2	134.2	-152.4	False
+1267	amb trans2	AmbientSound < Fnord < Object	waypt	353.3	177.2	-149.8	False
+1268		HammerSpellCore < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1269		HammerSpellTrail < MagicParticleFX < SFX < Object	FX_particle	0.4	0.0	0.0	True
+1270		HammerSpellTrail < MagicParticleFX < SFX < Object	FX_particle	1.6	-1.1	-1.5	True
+1271		HammerspellSparkle < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1272	amb waterfall end	AmbientSound < Fnord < Object	waypt	154.7	-101.7	-87.8	False
+1273	amb mines waterfall	AmbientSound < Fnord < Object	waypt	156.1	-101.5	-91.7	False
+1274		CaudronFire < FireFX < SFX < Object	FX_particle	113.5	-6.5	-49.7	False
+1275		CauldronBubbles < FireFX < SFX < Object	FX_particle	113.5	-6.5	-49.7	False
+1276		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	142.3	-47.7	-43.2	False
+1277		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	142.3	-47.7	-43.2	False
+1278		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	117.7	-72.3	-43.2	False
+1279		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	117.7	-72.3	-43.2	False
+1280		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	117.7	-47.7	-43.2	False
+1281		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	117.7	-47.7	-43.2	False
+1282		HammerSpellHandsA < MagicParticleFX < SFX < Object	FX_particle	16.6	59.9	5.1	True
+1283		HammerSpellHandsB < MagicParticleFX < SFX < Object	FX_particle	16.6	59.9	5.1	True
+1284		HammerSpell < CritterShots < Projectile < Physical	HamShot	0.0	0.0	0.0	True
+1285		HammerSpellCore < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1286		HammerSpellTrail < MagicParticleFX < SFX < Object	FX_particle	0.4	0.0	0.0	True
+1287		HammerspellSparkle < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1288		burnt_wood1 < burnt_wood < Debris < Physical	charedw1	320.7	151.6	-152.0	False
+1289		Marker < Fnord < Object	waypt	156.0	-37.5	-49.2	False
+1290		Marker < Fnord < Object	waypt	146.0	-78.5	-45.5	False
+1291		Marker < Fnord < Object	waypt	102.5	56.0	-36.5	False
+1292		Marker < Fnord < Object	waypt	84.0	-33.5	-42.5	False
+1293		Marker < Fnord < Object	waypt	174.0	40.0	-84.0	False
+1294		Marker < Fnord < Object	waypt	166.0	-37.5	-49.2	False
+1295		Marker < Fnord < Object	waypt	59.5	-56.0	-39.5	False
+1296		Marker < Fnord < Object	waypt	58.5	26.5	-37.2	False
+1297		Marker < Fnord < Object	waypt	55.0	5.0	-24.2	False
+1298		Marker < Fnord < Object	waypt	55.0	-29.0	-24.2	False
+1299		Marker < Fnord < Object	waypt	58.5	-27.5	-13.5	False
+1300		Marker < Fnord < Object	waypt	66.0	-40.0	-13.2	False
+1301		Marker < Fnord < Object	waypt	116.0	-36.5	-13.5	False
+1302		Marker < Fnord < Object	waypt	51.0	-1.0	-0.5	True
+1303		Marker < Fnord < Object	waypt	116.0	12.5	-13.5	False
+1304		Marker < Fnord < Object	waypt	66.0	16.0	-13.2	False
+1305		Marker < Fnord < Object	waypt	16.0	12.5	-13.5	False
+1306		Marker < Fnord < Object	waypt	66.0	-1.0	-0.5	True
+1307		Marker < Fnord < Object	waypt	63.5	32.2	-0.5	True
+1308		Marker < Fnord < Object	waypt	69.0	82.5	12.8	True
+1309		HugeSpider < Spider < Animal < FireDamaged	spidey7	288.4	64.0	-171.9	False
+1310		FlameSparx < FireParticleFX < FireFX < SFX	FX_Particle	57.5	9.1	-2.5	True
+1311		FireplaceSmoke < FireplaceFX < FireParticleFX < FireFX	FX_Particle	57.5	9.1	-2.5	True
+1312		FireplaceYellow < FireplaceFX < FireParticleFX < FireFX	FX_Particle	57.5	9.1	-2.5	True
+1313		FireplaceOrange < FireplaceFX < FireParticleFX < FireFX	FX_Particle	57.5	9.1	-2.5	True
+1314		Marker < Fnord < Object	waypt	41.0	82.5	12.8	True
+1315		Marker < Fnord < Object	waypt	47.5	87.0	12.8	True
+1316		Marker < Fnord < Object	waypt	38.0	113.5	12.5	False
+1317		Marker < Fnord < Object	waypt	77.0	-29.0	-24.2	False
+1318		Marker < Fnord < Object	waypt	77.0	0.0	-24.2	False
+1319		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	76.0	16.0	1.9	True
+1320		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	-2.0	-14.4	-20.9	True
+1321		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	-2.0	-14.4	-20.9	True
+1322		HammerSpellHandsA < MagicParticleFX < SFX < Object	FX_particle	-1.1	-1.0	-25.2	False
+1323		HammerSpellHandsB < MagicParticleFX < SFX < Object	FX_particle	-1.1	-1.0	-25.2	False
+1324		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	207.3	-4.4	-82.4	False
+1325		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	207.3	-4.4	-82.4	False
+1326		Port3Vert2Horz < Portcullis < slidy_door < Door	porticu	252.2	66.0	-90.9	False
+1327		CandleFlameSmall < FireParticleFX < FireFX < SFX	FX_Particle	66.0	-8.0	5.1	True
+1328		OmniLightPoint < HackLight < Fnord < Object	waypt	238.7	75.7	-90.0	False
+1329		AmbientSound < Fnord < Object	waypt	106.3	-9.2	-35.9	False
+1330	work nuage	Marker < Fnord < Object	waypt	118.7	8.8	-51.8	False
+1331		AmbientSound < Fnord < Object	waypt	108.7	-13.3	-48.4	False
+1332		ladder20 < ladder < climbable < TerrainLike	ladder20	290.1	63.1	-158.0	False
+1333		Statue < Decorative < Physical < Object		74.5	26.0	2.2	True
+1334		Statue < Decorative < Physical < Object		74.5	16.0	1.7	True
+1335		OmniLightPoint < HackLight < Fnord < Object	waypt	320.6	93.0	-87.1	False
+1336		OmniLightPoint < HackLight < Fnord < Object	waypt	317.8	62.4	-87.3	False
+1337		OmniLightPoint < HackLight < Fnord < Object	waypt	336.9	58.0	-87.3	False
+1360		table < Tables < Furniture < Physical	table	71.8	-32.5	-15.8	False
+1361		OldChair < Chair < Furniture < Physical	chairold	66.0	-24.8	-15.5	False
+1363		wooden chair < Chair < Furniture < Physical	chair	72.0	-29.2	-15.6	False
+1364		Warhammer < Hammers < Weapon < Physical	hamlong	72.4	-26.0	-15.5	False
+1365		Pew < Pews < Church < Furniture	pew	66.0	-34.2	-14.9	False
+1366		WoodCrateHamme < Furniture < Physical < Object	hamcrate	60.2	-33.8	-15.5	False

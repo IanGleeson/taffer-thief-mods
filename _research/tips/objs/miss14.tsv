@@ -1,0 +1,1438 @@
+oid	name	archetypes	model	x	y	z	on_page
+5		TrolPt < Marker < Fnord < Object	waypt	14.0	16.0	20.7	True
+6	EyePedestalPt	Marker < Fnord < Object	waypt	115.4	257.6	-391.3	True
+7	Flow Group 5	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+8	Flow Group 6	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+9	Flow Group 7	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+10	Flow Group 8	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+11	Flow Group 9	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+12	Flow Group 10	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+13	Flow Group 11	Water Blue Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+14	Flow Group 12	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+15	Flow Group 13	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+16	Flow Group 14	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+17	Flow Group 15	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+18	Flow Group 16	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+19	Flow Group 17	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+20	Flow Group 18	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+21	Flow Group 19	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+22	Flow Group 20	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+23	Flow Group 21	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+24	Flow Group 22	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+25	Flow Group 23	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+26	Flow Group 24	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+27	Flow Group 25	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+28	Flow Group 26	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+29	Flow Group 29	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+30	Flow Group 30	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+31		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-361.5	156.5	178.5	False
+32		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-358.0	150.0	178.5	False
+33		CraymanFetal < FetalCreatures < EndgameFX < SFX	mawcray	-140.0	280.0	-376.0	True
+34	Starting Point	Marker < Fnord < Object	waypt	-400.0	154.0	171.0	True
+35		CraymanCocoon < Cocoons < EndgameFX < SFX	chrcray	-140.0	280.0	-376.0	True
+36		OmniLightPoint < HackLight < Fnord < Object	waypt	-39.5	247.5	-390.5	True
+37		TerrPt < Marker < Fnord < Object	waypt	-132.0	211.5	-374.0	True
+38		OmniLightPoint < HackLight < Fnord < Object	waypt	-20.0	242.5	-396.5	True
+39	NoMoreRopesForYou	DestroyTrap < TrapTrig < Fnord < Object	waypt	29.3	250.3	-392.0	True
+40		BugBeastFetal < FetalCreatures < EndgameFX < SFX	bug3	-132.0	211.5	-374.0	True
+41		TrolPt < Marker < Fnord < Object	waypt	29.0	9.0	23.5	True
+42		TrolPt < Marker < Fnord < Object	waypt	14.0	23.0	24.0	True
+43		TrolPt < Marker < Fnord < Object	waypt	4.5	16.5	24.0	True
+44		TrolPt < Marker < Fnord < Object	waypt	1.0	1.0	24.0	True
+45		TrolPt < Marker < Fnord < Object	waypt	0.0	-19.0	24.0	True
+46		TrolPt < Marker < Fnord < Object	waypt	-4.0	-23.0	24.0	True
+47		TrolPt < Marker < Fnord < Object	waypt	-25.0	-23.0	24.0	True
+48		TrolPt < Marker < Fnord < Object	waypt	-29.0	-19.0	24.0	True
+49		TrolPt < Marker < Fnord < Object	waypt	-29.0	4.5	42.0	True
+50		TrolPt < Marker < Fnord < Object	waypt	-30.5	13.5	42.0	True
+51		TrolPt < Marker < Fnord < Object	waypt	-40.0	24.5	50.0	True
+52		TrolPt < Marker < Fnord < Object	waypt	-34.0	42.0	50.0	True
+53		TrolPt < Marker < Fnord < Object	waypt	-39.5	56.0	50.0	True
+54		TrolPt < Marker < Fnord < Object	waypt	-63.0	76.0	50.0	True
+55		TrolPt < Marker < Fnord < Object	waypt	-64.5	86.0	50.0	True
+56		TrolPt < Marker < Fnord < Object	waypt	-69.0	91.0	50.0	True
+57		TrolPt < Marker < Fnord < Object	waypt	-84.0	91.0	50.0	True
+58		TrolPt < Marker < Fnord < Object	waypt	-96.0	91.0	55.5	True
+59		TrolPt < Marker < Fnord < Object	waypt	-119.0	72.0	55.5	True
+60		TrolPt < Marker < Fnord < Object	waypt	-126.0	72.0	55.5	True
+61		TrolPt < Marker < Fnord < Object	waypt	-126.0	98.0	55.5	True
+62		TrolPt < Marker < Fnord < Object	waypt	-128.0	123.0	64.0	True
+63		TrolPt < Marker < Fnord < Object	waypt	-140.0	135.0	64.0	True
+64		TrolPt < Marker < Fnord < Object	waypt	-166.0	137.0	73.5	True
+65		TrolPt < Marker < Fnord < Object	waypt	-172.0	137.0	74.0	True
+66		TrolPt < Marker < Fnord < Object	waypt	-196.0	135.0	83.0	True
+67		TrolPt < Marker < Fnord < Object	waypt	-202.0	142.0	84.5	True
+68		TrolPt < Marker < Fnord < Object	waypt	-202.0	180.0	98.0	True
+69		OmniLightPoint < HackLight < Fnord < Object	waypt	-132.0	265.5	-384.0	True
+70		SpotLightPoint < HackLight < Fnord < Object	shovel	72.0	-158.3	-400.5	False
+71		Spider < Animal < FireDamaged < Vulnerabilities	spidey7	-6.1	-150.3	-389.7	True
+72		SpotLightPoint < HackLight < Fnord < Object	shovel	64.1	-142.1	-390.0	False
+73		Spider < Animal < FireDamaged < Vulnerabilities	spidey7	0.3	-173.2	-400.8	True
+74		SpotLightPoint < HackLight < Fnord < Object	shovel	10.0	-161.5	-353.0	False
+75		OmniLightPoint < HackLight < Fnord < Object	waypt	10.0	-153.5	-366.0	True
+76		TrolPt < Marker < Fnord < Object	waypt	-16.0	-231.0	-404.0	True
+77		AnimLightPoint < HackLight < Fnord < Object	waypt	-225.0	111.8	85.0	True
+78		OmniLightPoint < HackLight < Fnord < Object	waypt	-214.2	134.8	84.0	True
+79		OmniLightPoint < HackLight < Fnord < Object	waypt	-314.8	110.9	156.3	True
+80		OmniLightPoint < HackLight < Fnord < Object	waypt	-167.0	194.0	95.0	True
+81		OmniLightPoint < HackLight < Fnord < Object	waypt	-171.4	205.0	98.7	True
+82		OmniLightPoint < HackLight < Fnord < Object	waypt	-258.0	158.2	119.9	True
+83		ShotFrog < CritterShots < Projectile < Physical	frogbomb	0.0	0.0	0.0	True
+84		TrolPt < Marker < Fnord < Object	waypt	-208.0	181.0	99.0	True
+85		TrolPt < Marker < Fnord < Object	waypt	-226.0	185.0	104.5	True
+86		TrolPt < Marker < Fnord < Object	waypt	-230.0	182.0	104.5	True
+87		TrolPt < Marker < Fnord < Object	waypt	-229.0	167.0	109.0	True
+88		TrolPt < Marker < Fnord < Object	waypt	-229.0	142.0	119.0	True
+89		TrolPt < Marker < Fnord < Object	waypt	-230.0	129.0	119.0	True
+90		TrolPt < Marker < Fnord < Object	waypt	-253.5	105.5	129.0	True
+91		TrolPt < Marker < Fnord < Object	waypt	-278.0	100.0	138.0	True
+92		TrolPt < Marker < Fnord < Object	waypt	-282.5	106.0	138.0	True
+93		TrolPt < Marker < Fnord < Object	waypt	-280.0	144.0	153.0	True
+94		TrolPt < Marker < Fnord < Object	waypt	-300.0	163.1	161.5	True
+95		TrolPt < Marker < Fnord < Object	waypt	-322.0	161.0	169.0	True
+96		TrolPt < Marker < Fnord < Object	waypt	-338.0	153.0	169.0	True
+97		TrolPt < Marker < Fnord < Object	waypt	-359.0	154.0	169.0	True
+98		TrolPt < Marker < Fnord < Object	waypt	-380.0	154.0	172.0	True
+99		TrolPt < Marker < Fnord < Object	waypt	-405.0	154.0	172.0	True
+100	Flow Group 31	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+101		BugCocoon < Cocoons < EndgameFX < SFX	chrbug	-132.0	211.5	-374.0	True
+102		ApeBeastFetal < FetalCreatures < EndgameFX < SFX	expconms	-264.0	40.0	-361.0	False
+103		ApeCocoon < Cocoons < EndgameFX < SFX	chrmon	-264.0	40.0	-361.0	False
+104		CraymanFetal < FetalCreatures < EndgameFX < SFX	mawcray	-199.5	-32.0	-326.0	False
+105		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	73.5	244.0	-391.7	True
+106		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	86.4	281.1	-391.7	True
+107		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	127.8	294.4	-391.7	True
+108		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	156.8	267.2	-391.7	True
+109		BoltTrail < FireParticleFX < FireFX < SFX	FX_Particle	0.0	0.0	0.0	True
+110		OmniLightPoint < HackLight < Fnord < Object	waypt	-13.0	-47.0	26.5	True
+111		Torch < Lights < Physical < Object	newt05	-33.8	-5.0	40.4	True
+112		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	156.7	244.0	-391.7	True
+113		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	157.6	246.4	-391.7	True
+114		OmniLightPoint < HackLight < Fnord < Object	waypt	-229.8	24.3	-275.0	False
+115		Evil red smoke < MAWeminations < GasFX < SFX	FX_particle	-369.5	152.8	175.4	True
+116		TerrPt < Marker < Fnord < Object	waypt	30.5	-1.9	25.0	True
+117		TerrPt < Marker < Fnord < Object	waypt	28.0	8.0	24.0	True
+118		CraymanCocoon < Cocoons < EndgameFX < SFX	chrcray	-199.5	-32.0	-326.0	False
+119		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-367.5	150.0	178.5	False
+120		OmniLightPoint < HackLight < Fnord < Object	waypt	-318.4	160.3	165.8	True
+121		TerrPt < Marker < Fnord < Object	waypt	-122.1	257.5	-382.7	True
+122		BugBeast < Beast < Creature < Physical	bug3	-236.1	172.4	107.9	True
+123		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	122.5	222.5	-391.7	True
+124		Spider < Animal < FireDamaged < Vulnerabilities	spidey7	12.0	-150.0	-392.0	True
+125		TerrPt < Marker < Fnord < Object	waypt	0.0	0.0	-29.5	False
+126	Flow Group 32	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+127		BugBeastFetal < FetalCreatures < EndgameFX < SFX	bug3	32.0	-32.0	-308.0	False
+128		TerrPt < Marker < Fnord < Object	waypt	-32.0	-32.0	-332.0	False
+129		TerrPt < Marker < Fnord < Object	waypt	9.7	-45.7	-54.4	False
+130		TerrPt < Marker < Fnord < Object	waypt	10.0	-47.0	-25.0	False
+131		TerrPt < Marker < Fnord < Object	waypt	32.0	-8.0	-20.0	False
+132	Default Room	Base Room		0.0	0.0	0.0	True
+133		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-365.0	156.0	178.5	False
+134		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	104.5	214.5	-391.7	True
+135		BugCocoon < Cocoons < EndgameFX < SFX	chrbug	32.0	-32.0	-308.0	False
+136		ApeBeastFetal < FetalCreatures < EndgameFX < SFX	expconms	-32.0	32.0	-248.0	False
+137		SpotLightPoint < HackLight < Fnord < Object	shovel	107.5	200.0	-373.5	True
+138		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	115.5	201.0	-387.1	True
+139		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	109.5	191.5	-387.5	True
+140		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	102.0	206.5	-381.7	True
+141		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	107.0	193.5	-381.7	True
+142		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	159.8	223.4	-391.7	True
+143		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	125.5	305.9	-391.7	True
+144		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	141.8	297.9	-391.5	True
+145		ApeCocoon < Cocoons < EndgameFX < SFX	chrmon	-32.0	32.0	-248.0	False
+146		BugBeastFetal < FetalCreatures < EndgameFX < SFX	bug3	32.0	0.0	-164.0	False
+147		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	134.5	302.4	-391.6	True
+148		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	140.8	322.4	-390.3	True
+149		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	110.8	310.4	-389.7	True
+150		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	113.3	311.9	-389.7	True
+151	RealEye	TheEye < QuestItems < Treasure < Physical	eyetop	116.0	256.0	-388.5	True
+152		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	106.0	212.0	-374.3	True
+153		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	104.0	222.5	-372.6	True
+154		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	115.0	222.5	-369.8	True
+155		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	113.5	221.5	-370.0	True
+156		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	151.7	191.5	-389.8	True
+157		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	164.3	225.4	-391.7	True
+158		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	127.2	208.0	-391.0	True
+159		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	159.0	292.0	-389.7	True
+160		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	150.3	286.9	-391.2	True
+161		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	172.8	264.4	-381.2	True
+162		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	175.8	284.9	-387.7	True
+163		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	164.8	275.4	-382.1	True
+164		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	163.3	272.4	-380.8	True
+165		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	158.8	269.9	-373.4	True
+166		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	152.8	269.4	-371.2	True
+167		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	125.3	279.4	-371.1	True
+168		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	145.8	273.4	-370.8	True
+169		SpotLightPoint < HackLight < Fnord < Object	shovel	122.0	249.0	-384.5	False
+170		SpotLightPoint < HackLight < Fnord < Object	shovel	-200.5	68.0	-292.0	True
+171		OmniLightPoint < HackLight < Fnord < Object	waypt	-183.0	5.0	-370.0	False
+172		OmniLightPoint < HackLight < Fnord < Object	waypt	-183.0	30.0	-370.0	False
+173		OmniLightPoint < HackLight < Fnord < Object	waypt	-183.0	55.0	-370.0	False
+174		OmniLightPoint < HackLight < Fnord < Object	waypt	-183.0	80.0	-370.0	False
+175		OmniLightPoint < HackLight < Fnord < Object	waypt	-183.0	105.0	-370.0	False
+176		OmniLightPoint < HackLight < Fnord < Object	waypt	-183.0	130.0	-370.0	False
+177		OmniLightPoint < HackLight < Fnord < Object	waypt	-183.0	155.0	-370.0	False
+178		SpotLightPoint < HackLight < Fnord < Object	shovel	119.0	261.5	-386.5	True
+179		SpotLightPoint < HackLight < Fnord < Object	shovel	108.5	256.0	-387.0	True
+180		OmniLightPoint < HackLight < Fnord < Object	waypt	-269.0	5.0	-370.0	False
+181		OmniLightPoint < HackLight < Fnord < Object	waypt	-269.0	30.0	-370.0	False
+182		OmniLightPoint < HackLight < Fnord < Object	waypt	-269.0	55.0	-370.0	False
+183		OmniLightPoint < HackLight < Fnord < Object	waypt	-269.0	80.0	-370.0	False
+184		OmniLightPoint < HackLight < Fnord < Object	waypt	-269.0	105.0	-370.0	False
+185		OmniLightPoint < HackLight < Fnord < Object	waypt	-269.0	130.0	-370.0	False
+186		OmniLightPoint < HackLight < Fnord < Object	waypt	-269.0	155.0	-370.0	False
+187		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.0	-13.0	-370.0	False
+188		OmniLightPoint < HackLight < Fnord < Object	waypt	-234.0	-13.0	-370.0	False
+189		OmniLightPoint < HackLight < Fnord < Object	waypt	-209.0	-14.0	-370.0	False
+190		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.0	173.0	-370.0	False
+191		OmniLightPoint < HackLight < Fnord < Object	waypt	-226.0	173.0	-370.0	False
+192		OmniLightPoint < HackLight < Fnord < Object	waypt	-201.0	173.0	-370.0	False
+193	Flow Group 33	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+194	Flow Group 34	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+195	Flow Group 35	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+196		FireCrystal < Crystal < Tulz < Physical	firecry	-110.5	36.5	-150.9	True
+197		SpotLightPoint < HackLight < Fnord < Object	shovel	0.0	-0.0	-24.0	False
+198		Marker < Fnord < Object	waypt	110.0	283.0	-391.2	True
+199		Marker < Fnord < Object	waypt	132.0	277.0	-391.2	True
+200		FireCrystal < Crystal < Tulz < Physical	firecry	-110.5	31.5	-150.9	True
+201		FireCrystal < Crystal < Tulz < Physical	firecry	-110.5	34.0	-150.9	True
+202		SpotLightPoint < HackLight < Fnord < Object	shovel	-251.0	68.0	-293.0	False
+203		SpotLightPoint < HackLight < Fnord < Object	shovel	-245.0	18.5	-293.0	False
+204		FireCrystal < Crystal < Tulz < Physical	firecry	-110.5	37.0	-150.9	True
+205		FireCrystal < Crystal < Tulz < Physical	firecry	-110.5	30.5	-150.9	True
+206		Marker < Fnord < Object	waypt	142.0	256.0	-391.2	True
+207		Marker < Fnord < Object	waypt	133.0	235.0	-391.2	True
+208		FireCrystal < Crystal < Tulz < Physical	firecry	-133.7	-6.8	-139.6	True
+209		FireCrystal < Crystal < Tulz < Physical	firecry	-134.2	-6.9	-139.6	True
+210		FireCrystal < Crystal < Tulz < Physical	firecry	-134.8	-6.7	-139.6	True
+211		FireCrystal < Crystal < Tulz < Physical	firecry	-135.2	-5.7	-139.6	True
+212		FireCrystal < Crystal < Tulz < Physical	firecry	-134.8	-5.4	-139.6	True
+213		BugCocoon < Cocoons < EndgameFX < SFX	chrbug	32.0	0.0	-164.0	False
+214		CraymanFetal < FetalCreatures < EndgameFX < SFX	mawcray	9.7	-45.7	-54.4	False
+215		BugBeast < Beast < Creature < Physical	bug3	-117.2	257.6	-383.4	True
+216		HealingFruit < HealingPotion < Potions < Tulz	purpturd	111.4	67.8	-254.6	True
+217		FireCrystal < Crystal < Tulz < Physical	firecry	29.6	123.1	-238.8	True
+218		Marker < Fnord < Object	waypt	110.0	230.0	-391.2	True
+219		CraymanCocoon < Cocoons < EndgameFX < SFX	chrcray	9.7	-45.7	-54.4	False
+220		BugBeast < Beast < Creature < Physical	bug3	-18.7	-26.4	24.3	True
+221		Marker < Fnord < Object	waypt	92.0	244.0	-391.0	True
+222		HealingFruit < HealingPotion < Potions < Tulz	purpturd	110.1	69.5	-254.6	True
+223		Marker < Fnord < Object	waypt	92.0	268.0	-391.3	True
+224		BLbigspiral < NEWendGameFX < SFX < Object	FX_particle	109.2	285.8	-389.7	True
+225	StartRitual	RitualPit < The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+226		Plant02 < OutsidePlants < Vegetation < Physical	plant02	104.0	64.0	-253.1	True
+227		OmniLightPoint < HackLight < Fnord < Object	waypt	-180.2	-92.0	-309.3	True
+228		GRthinspiral < NEWendGameFX < SFX < Object	FX_particle	89.1	269.0	-389.9	True
+229		ORthinspiral < NEWendGameFX < SFX < Object	FX_particle	133.8	233.5	-389.8	True
+230		SpiderBeast < Beast < Creature < Physical	spidbea	-218.1	-151.7	-302.9	True
+231		ORbigspiral < NEWendGameFX < SFX < Object	FX_particle	133.9	233.4	-389.9	True
+232		SpiderBeast < Beast < Creature < Physical	spidbea	-201.8	-156.0	-303.0	True
+233		OmniLightPoint < HackLight < Fnord < Object	waypt	109.4	283.7	-392.8	True
+234		QuestVarTrap < TrapTrig < Fnord < Object	waypt	124.7	255.9	-391.3	True
+235		RequireAllTrap < TrapTrig < Fnord < Object	waypt	119.0	256.0	-391.3	True
+236		ApeBeast < Beast < Creature < Physical	expconms	-64.5	86.4	49.3	True
+237		AnimLightPoint < HackLight < Fnord < Object	waypt	-332.0	126.0	174.9	False
+238		BugBeast < Beast < Creature < Physical	bug3	-201.6	172.3	95.9	True
+239		GRbigspiral < NEWendGameFX < SFX < Object	FX_particle	89.5	268.7	-389.8	True
+240		BLthinspiral < NEWendGameFX < SFX < Object	FX_particle	109.1	285.6	-389.8	True
+241		REDbigspiral < NEWendGameFX < SFX < Object	FX_particle	89.2	242.8	-389.7	True
+242		Plant02 < OutsidePlants < Vegetation < Physical	plant02	110.5	68.5	-253.1	True
+243		CrayBeast < Beast < Creature < Physical	mawcray	-130.0	125.0	64.2	True
+244		HealingFruit < HealingPotion < Potions < Tulz	purpturd	103.4	64.7	-254.6	True
+245		HealingFruit < HealingPotion < Potions < Tulz	purpturd	105.0	65.7	-254.6	True
+246		AnimLightPoint < HackLight < Fnord < Object	waypt	-295.1	123.4	173.0	True
+247		AnimLightPoint < HackLight < Fnord < Object	waypt	-271.4	193.2	125.6	False
+248		AnimLightPoint < HackLight < Fnord < Object	waypt	-247.0	140.6	133.0	False
+249		AnimLightPoint < HackLight < Fnord < Object	waypt	-252.5	173.6	125.5	True
+250		AnimLightPoint < HackLight < Fnord < Object	waypt	-233.2	189.2	115.8	True
+251		OmniLightPoint < HackLight < Fnord < Object	waypt	-332.3	130.0	168.4	True
+252		AnimLightPoint < HackLight < Fnord < Object	waypt	-170.0	174.0	115.9	False
+253		AnimLightPoint < HackLight < Fnord < Object	waypt	-168.0	161.0	104.8	False
+254		OmniLightPoint < HackLight < Fnord < Object	waypt	-268.6	178.6	112.0	True
+255		OmniLightPoint < HackLight < Fnord < Object	waypt	-309.2	133.3	161.0	True
+256		OmniLightPoint < HackLight < Fnord < Object	waypt	-258.4	197.9	106.8	True
+257		OmniLightPoint < HackLight < Fnord < Object	waypt	-233.1	197.7	110.0	True
+258		OmniLightPoint < HackLight < Fnord < Object	waypt	-227.3	128.5	80.2	True
+259		OmniLightPoint < HackLight < Fnord < Object	waypt	-303.4	163.0	159.7	True
+260		OmniLightPoint < HackLight < Fnord < Object	waypt	-290.8	157.3	156.6	True
+261		OmniLightPoint < HackLight < Fnord < Object	waypt	-294.9	161.1	157.2	True
+262		OmniLightPoint < HackLight < Fnord < Object	waypt	-280.3	144.5	151.6	True
+263		OmniLightPoint < HackLight < Fnord < Object	waypt	-275.4	126.9	143.6	True
+264		AnimLightPoint < HackLight < Fnord < Object	waypt	-177.0	96.2	78.0	True
+265		OmniLightPoint < HackLight < Fnord < Object	waypt	-278.1	101.9	136.0	True
+266		EarthCrystal < Crystal < Tulz < Physical	earthcry	21.0	-144.5	-349.9	True
+267		EarthCrystal < Crystal < Tulz < Physical	earthcry	3.0	-141.5	-385.4	True
+268		AirCrystal < Crystal < Tulz < Physical	crystal	-327.6	138.1	165.1	True
+269		OmniLightPoint < HackLight < Fnord < Object	waypt	-255.9	101.9	127.6	True
+270		OmniLightPoint < HackLight < Fnord < Object	waypt	-247.3	106.2	126.2	True
+271		FrobInert < MetaProperty		-281.2	113.9	141.4	True
+272		BugBeast < Beast < Creature < Physical	bug3	-320.4	164.8	168.7	True
+273		OmniLightPoint < HackLight < Fnord < Object	waypt	-238.0	120.5	119.4	True
+274		OmniLightPoint < HackLight < Fnord < Object	waypt	-226.5	141.8	116.2	True
+275	PatrolTerminus	Object	FX_Particle	-415.5	154.2	173.4	True
+276		AirCrystal < Crystal < Tulz < Physical	crystal	-302.0	104.1	144.2	True
+277		AirCrystal < Crystal < Tulz < Physical	crystal	-252.4	152.8	114.2	True
+278		AirCrystal < Crystal < Tulz < Physical	crystal	-249.9	201.6	104.2	True
+279		AirCrystal < Crystal < Tulz < Physical	crystal	-164.7	161.4	78.1	True
+280		AirCrystal < Crystal < Tulz < Physical	crystal	-165.2	160.4	78.1	True
+281		AirCrystal < Crystal < Tulz < Physical	crystal	-209.0	128.7	80.2	True
+282		AirCrystal < Crystal < Tulz < Physical	crystal	-184.3	102.8	72.2	True
+283		WaterCrystal < Crystal < Tulz < Physical	watercry	10.7	-109.0	-39.7	True
+284		WaterCrystal < Crystal < Tulz < Physical	watercry	11.2	-115.5	-39.6	True
+285		WaterCrystal < Crystal < Tulz < Physical	watercry	31.7	-122.0	-38.5	True
+286		WaterCrystal < Crystal < Tulz < Physical	watercry	48.9	-118.0	-39.7	True
+287		WaterCrystal < Crystal < Tulz < Physical	watercry	34.2	-136.1	-39.7	True
+288		WaterCrystal < Crystal < Tulz < Physical	watercry	-22.3	-128.0	-49.6	True
+289		OmniLightPoint < HackLight < Fnord < Object	waypt	-228.5	154.9	111.4	True
+290		OmniLightPoint < HackLight < Fnord < Object	waypt	-230.4	174.1	104.5	True
+291		OmniLightPoint < HackLight < Fnord < Object	waypt	-224.4	180.0	102.4	True
+292		OmniLightPoint < HackLight < Fnord < Object	waypt	-216.7	180.2	102.2	True
+293		OmniLightPoint < HackLight < Fnord < Object	waypt	-204.2	180.9	96.2	True
+294		OmniLightPoint < HackLight < Fnord < Object	waypt	-201.8	168.7	91.8	True
+295		OmniLightPoint < HackLight < Fnord < Object	waypt	143.7	-40.0	-286.3	False
+296		OmniLightPoint < HackLight < Fnord < Object	waypt	115.0	-17.0	-337.0	False
+297		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-82.0	-352.0	False
+298		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-44.0	-339.0	True
+299		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-35.0	-346.0	True
+300		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	38.5	-291.5	False
+301		OmniLightPoint < HackLight < Fnord < Object	waypt	133.0	-44.0	-346.0	True
+302		OmniLightPoint < HackLight < Fnord < Object	waypt	136.0	-38.0	-346.0	True
+303		OmniLightPoint < HackLight < Fnord < Object	waypt	134.0	-44.0	-351.0	True
+304		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	38.5	-291.5	False
+305		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-53.0	-346.0	True
+306		OmniLightPoint < HackLight < Fnord < Object	waypt	151.0	-44.0	-346.0	True
+307		OmniLightPoint < HackLight < Fnord < Object	waypt	136.0	-50.0	-346.0	True
+308		OmniLightPoint < HackLight < Fnord < Object	waypt	148.0	-50.0	-346.0	True
+309		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	38.5	-294.0	False
+310		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	38.5	-292.5	False
+311		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	68.0	-291.5	False
+312		OmniLightPoint < HackLight < Fnord < Object	waypt	150.0	-44.0	-351.0	True
+313		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-251.3	38.5	-293.1	False
+314		OmniLightPoint < HackLight < Fnord < Object	waypt	148.0	-38.0	-346.0	True
+315		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-82.0	-334.0	False
+316		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-106.0	-336.5	False
+317		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-68.0	-298.0	False
+318		OmniLightPoint < HackLight < Fnord < Object	waypt	124.0	-60.0	-298.0	False
+319		OmniLightPoint < HackLight < Fnord < Object	waypt	118.0	-44.0	-298.0	False
+320		OmniLightPoint < HackLight < Fnord < Object	waypt	141.5	-20.0	-298.0	False
+321		OmniLightPoint < HackLight < Fnord < Object	waypt	124.0	-28.0	-298.0	False
+322		SpotLightPoint < HackLight < Fnord < Object	shovel	-220.0	360.0	-272.0	False
+323		OmniLightPoint < HackLight < Fnord < Object	waypt	159.0	-61.0	-298.0	False
+324		OmniLightPoint < HackLight < Fnord < Object	waypt	166.0	-43.5	-298.0	False
+325		OmniLightPoint < HackLight < Fnord < Object	waypt	77.0	-44.0	-414.0	True
+326		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	12.2	-194.4	-407.7	True
+327		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	18.7	-194.4	-407.7	True
+328		FireShowerShot < firebolt < CritterShots < Projectile	fireb1	0.0	0.0	0.0	True
+329		Marker < Fnord < Object	waypt	-196.1	-116.4	-264.2	False
+330		Marker < Fnord < Object	waypt	-231.1	-177.2	-311.8	True
+331		Marker < Fnord < Object	waypt	-174.2	-131.8	-309.6	True
+332		Marker < Fnord < Object	waypt	-204.0	-128.1	-303.8	True
+333		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-13.2	-194.0	-407.7	True
+334		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-13.3	-193.9	-407.7	True
+335		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-33.8	-172.9	-407.7	True
+336		Marker < Fnord < Object	waypt	-174.7	-132.4	-312.4	True
+337		Marker < Fnord < Object	waypt	-181.4	-166.2	-320.0	True
+338		Marker < Fnord < Object	waypt	-222.3	-193.4	-319.9	True
+339		Marker < Fnord < Object	waypt	-157.6	-124.6	-311.8	True
+340		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-48.8	-171.9	-407.7	True
+341		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-35.3	-148.9	-407.7	True
+342		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-30.8	-139.4	-407.7	True
+343		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-11.3	-123.4	-407.7	True
+344		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-0.3	-95.4	-407.7	True
+345		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	11.0	-123.0	-411.0	True
+346		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	14.2	-125.0	-412.0	True
+347		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	34.8	-179.0	-411.6	True
+348		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	33.7	-178.0	-411.9	True
+349		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	45.2	-192.4	-407.7	True
+350		SpotLightPoint < HackLight < Fnord < Object	shovel	23.5	-94.0	-352.0	False
+351		SpotLightPoint < HackLight < Fnord < Object	shovel	-58.5	-141.0	-352.0	False
+352		SpotLightPoint < HackLight < Fnord < Object	shovel	-9.0	-214.0	-342.0	False
+353		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-13.8	-151.9	-396.6	True
+354		Marker < Fnord < Object	waypt	-175.9	-131.1	-311.5	True
+355		Marker < Fnord < Object	waypt	-181.6	-164.8	-319.6	True
+356		REDthinspiral < NEWendGameFX < SFX < Object	FX_particle	89.1	242.8	-389.7	True
+357		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	5.5	-148.0	-394.8	True
+358		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-17.8	-156.4	-399.2	True
+359		OmniLightPoint < HackLight < Fnord < Object	waypt	18.0	-152.0	-386.0	True
+360		HugeSpider < Spider < Animal < FireDamaged	spidey7	-160.8	-158.4	-318.7	True
+361		FrobInert < MetaProperty		-224.8	211.8	-305.7	True
+362		OmniLightPoint < HackLight < Fnord < Object	waypt	-193.5	136.8	82.0	True
+363		OmniLightPoint < HackLight < Fnord < Object	waypt	-140.1	133.5	66.0	True
+364		OmniLightPoint < HackLight < Fnord < Object	waypt	-175.4	134.8	76.8	True
+365		FrobInert < MetaProperty		-213.8	327.7	-276.2	True
+366		TrolPt < Marker < Fnord < Object	waypt	-212.0	212.0	-305.0	True
+367		TrolPt < Marker < Fnord < Object	waypt	-215.0	184.0	-297.0	True
+368		OmniLightPoint < HackLight < Fnord < Object	waypt	-123.7	119.2	61.4	True
+369		AI_B_m14 < AI_Behaviors < MetaProperty		-180.8	-204.5	-326.8	True
+370		AI_B_m14 < AI_Behaviors < MetaProperty		-247.7	-208.0	-318.8	True
+371		AI_B_m14 < AI_Behaviors < MetaProperty		-262.5	-152.0	-310.9	True
+372		DKBthinspiral < NEWendGameFX < SFX < Object	FX_particle	134.0	279.0	-389.9	True
+373		DKBbigspiral < NEWendGameFX < SFX < Object	FX_particle	133.9	279.4	-389.8	True
+374		HugeSpider < Spider < Animal < FireDamaged	spidey7	-165.7	-92.0	-310.9	True
+375		TrolPt < Marker < Fnord < Object	waypt	-221.0	211.5	-305.0	True
+376		TrolPt < Marker < Fnord < Object	waypt	-242.5	211.5	-305.0	True
+377		TrolPt < Marker < Fnord < Object	waypt	-263.5	232.5	-305.0	True
+378		TrolPt < Marker < Fnord < Object	waypt	-263.5	261.5	-305.0	True
+379		TrolPt < Marker < Fnord < Object	waypt	-242.5	282.5	-305.0	True
+380		SpotLightPoint < HackLight < Fnord < Object	shovel	-220.0	360.0	-272.0	False
+381		SpotLightPoint < HackLight < Fnord < Object	shovel	-228.0	248.0	-300.0	False
+382		SpotLightPoint < HackLight < Fnord < Object	shovel	-220.0	360.0	-272.0	False
+383		SpotLightPoint < HackLight < Fnord < Object	shovel	-220.0	360.0	-272.0	False
+384		SpotLightPoint < HackLight < Fnord < Object	shovel	-220.0	360.0	-272.0	False
+385		SpotLightPoint < HackLight < Fnord < Object	shovel	-220.0	360.0	-272.0	False
+386		OmniLightPoint < HackLight < Fnord < Object	waypt	-220.0	360.0	-305.0	False
+387		SpotLightPoint < HackLight < Fnord < Object	shovel	-220.0	360.0	-272.0	False
+388		Marker < Fnord < Object	waypt	-224.0	-194.9	-319.9	True
+389		OmniLightPoint < HackLight < Fnord < Object	waypt	-144.8	-87.0	-133.5	True
+390		OmniLightPoint < HackLight < Fnord < Object	waypt	-146.0	-79.2	-134.0	True
+391		FireCrystal < Crystal < Tulz < Physical	firecry	-135.2	-6.3	-139.6	True
+392		BugBeast < Beast < Creature < Physical	bug3	-185.1	146.8	83.7	True
+393		BRbigspiral < NEWendGameFX < SFX < Object	FX_particle	109.5	227.3	-389.7	True
+394		TrolPt < Marker < Fnord < Object	waypt	20.5	-231.0	-404.0	True
+395		TerrPt < Marker < Fnord < Object	waypt	16.0	-32.0	-316.0	False
+396		TerrPt < Marker < Fnord < Object	waypt	32.0	-32.0	-308.0	False
+397		TerrPt < Marker < Fnord < Object	waypt	32.0	-16.0	-300.0	False
+398		TerrPt < Marker < Fnord < Object	waypt	32.0	0.0	-300.0	False
+399		TerrPt < Marker < Fnord < Object	waypt	32.0	16.0	-280.0	False
+400		TerrPt < Marker < Fnord < Object	waypt	32.0	32.0	-264.0	False
+401		TerrPt < Marker < Fnord < Object	waypt	16.0	32.0	-264.0	False
+402		TerrPt < Marker < Fnord < Object	waypt	0.0	32.0	-256.0	False
+403		TerrPt < Marker < Fnord < Object	waypt	-16.0	32.0	-256.0	True
+404		TerrPt < Marker < Fnord < Object	waypt	-32.0	32.0	-248.0	False
+405		TerrPt < Marker < Fnord < Object	waypt	-32.0	16.0	-232.0	False
+406		TerrPt < Marker < Fnord < Object	waypt	-32.0	0.0	-232.0	False
+407		TerrPt < Marker < Fnord < Object	waypt	-32.0	-16.0	-232.0	True
+408		TerrPt < Marker < Fnord < Object	waypt	-32.0	-32.0	-216.0	False
+409		TerrPt < Marker < Fnord < Object	waypt	-16.0	-32.0	-200.0	False
+410		TerrPt < Marker < Fnord < Object	waypt	0.0	-32.0	-200.0	False
+411		TerrPt < Marker < Fnord < Object	waypt	16.0	-32.0	-192.0	False
+412		TerrPt < Marker < Fnord < Object	waypt	32.0	-32.0	-192.0	False
+413		TerrPt < Marker < Fnord < Object	waypt	32.0	-16.0	-180.0	False
+414		TerrPt < Marker < Fnord < Object	waypt	32.0	0.0	-164.0	False
+415		TerrPt < Marker < Fnord < Object	waypt	32.0	16.0	-164.0	False
+416		TerrPt < Marker < Fnord < Object	waypt	32.0	32.0	-164.0	True
+417		TerrPt < Marker < Fnord < Object	waypt	16.0	32.0	-132.0	False
+418		TerrPt < Marker < Fnord < Object	waypt	0.0	32.0	-124.0	False
+419		TerrPt < Marker < Fnord < Object	waypt	-16.0	32.0	-124.0	True
+420		TerrPt < Marker < Fnord < Object	waypt	-32.0	32.0	-100.0	False
+421		TerrPt < Marker < Fnord < Object	waypt	-32.0	16.0	-100.0	False
+422		TerrPt < Marker < Fnord < Object	waypt	-32.0	0.0	-100.0	False
+423		TerrPt < Marker < Fnord < Object	waypt	-23.0	-21.0	-88.0	False
+424		TerrPt < Marker < Fnord < Object	waypt	-21.0	-29.0	-54.5	False
+425		OmniLightPoint < HackLight < Fnord < Object	waypt	42.0	-87.0	-28.0	True
+426		OmniLightPoint < HackLight < Fnord < Object	waypt	29.5	-126.5	-34.0	True
+427		OmniLightPoint < HackLight < Fnord < Object	waypt	-94.0	-83.0	-82.0	True
+428		OmniLightPoint < HackLight < Fnord < Object	waypt	-94.0	-79.0	-82.0	True
+429		OmniLightPoint < HackLight < Fnord < Object	waypt	31.5	-121.0	-34.0	True
+430		OmniLightPoint < HackLight < Fnord < Object	waypt	35.5	-126.5	-34.0	True
+431		OmniLightPoint < HackLight < Fnord < Object	waypt	23.0	-107.0	-35.0	True
+432		OmniLightPoint < HackLight < Fnord < Object	waypt	39.5	-82.0	-28.0	True
+433		OmniLightPoint < HackLight < Fnord < Object	waypt	45.0	-83.0	-28.0	True
+434		OmniLightPoint < HackLight < Fnord < Object	waypt	48.5	-98.0	-28.0	True
+435		OmniLightPoint < HackLight < Fnord < Object	waypt	27.0	-109.0	-35.0	True
+436		OmniLightPoint < HackLight < Fnord < Object	waypt	11.0	-108.0	-35.0	True
+437		OmniLightPoint < HackLight < Fnord < Object	waypt	14.0	-111.5	-35.0	True
+438		OmniLightPoint < HackLight < Fnord < Object	waypt	45.0	-101.0	-28.5	True
+439		OmniLightPoint < HackLight < Fnord < Object	waypt	12.0	-115.5	-35.0	True
+440		OmniLightPoint < HackLight < Fnord < Object	waypt	-144.8	-94.0	-133.5	True
+441		OmniLightPoint < HackLight < Fnord < Object	waypt	-149.2	-95.2	-131.5	True
+442		OmniLightPoint < HackLight < Fnord < Object	waypt	46.1	-106.8	-29.5	True
+443		OmniLightPoint < HackLight < Fnord < Object	waypt	47.5	-103.0	-21.5	True
+444		OmniLightPoint < HackLight < Fnord < Object	waypt	-3.5	-115.0	-45.5	True
+445		OmniLightPoint < HackLight < Fnord < Object	waypt	-2.5	-118.5	-45.5	True
+446		OmniLightPoint < HackLight < Fnord < Object	waypt	0.0	-117.0	-45.5	True
+447		OmniLightPoint < HackLight < Fnord < Object	waypt	-26.0	-122.0	-45.0	True
+448		OmniLightPoint < HackLight < Fnord < Object	waypt	46.0	-123.0	-35.0	True
+449		OmniLightPoint < HackLight < Fnord < Object	waypt	-20.5	-121.0	-45.0	True
+450		OmniLightPoint < HackLight < Fnord < Object	waypt	49.0	-118.0	-35.0	True
+451		OmniLightPoint < HackLight < Fnord < Object	waypt	45.5	-119.0	-34.0	True
+452		OmniLightPoint < HackLight < Fnord < Object	waypt	-21.0	-128.0	-45.0	True
+453		OmniLightPoint < HackLight < Fnord < Object	waypt	-140.0	-47.0	-135.0	True
+454		OmniLightPoint < HackLight < Fnord < Object	waypt	-136.0	-45.5	-135.0	True
+455		OmniLightPoint < HackLight < Fnord < Object	waypt	-132.0	-47.5	-135.0	True
+456		OmniLightPoint < HackLight < Fnord < Object	waypt	-124.5	-46.5	-130.0	True
+457		OmniLightPoint < HackLight < Fnord < Object	waypt	-124.0	-41.5	-132.0	True
+458		OmniLightPoint < HackLight < Fnord < Object	waypt	-84.0	-81.0	-77.5	True
+459		OmniLightPoint < HackLight < Fnord < Object	waypt	-79.0	-81.0	-75.5	True
+460		OmniLightPoint < HackLight < Fnord < Object	waypt	-119.5	-40.5	-130.5	True
+461		OmniLightPoint < HackLight < Fnord < Object	waypt	-117.0	-27.5	-132.0	True
+462		OmniLightPoint < HackLight < Fnord < Object	waypt	-110.5	-27.5	-132.0	False
+463		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.0	-28.5	-138.5	True
+464		OmniLightPoint < HackLight < Fnord < Object	waypt	24.0	-111.0	-35.0	True
+465		OmniLightPoint < HackLight < Fnord < Object	waypt	-91.0	-3.0	-134.5	True
+466		OmniLightPoint < HackLight < Fnord < Object	waypt	-96.0	-2.5	-134.5	True
+467		OmniLightPoint < HackLight < Fnord < Object	waypt	-98.5	1.0	-134.5	True
+468		OmniLightPoint < HackLight < Fnord < Object	waypt	-111.5	1.0	-134.5	True
+469		OmniLightPoint < HackLight < Fnord < Object	waypt	-116.5	1.5	-134.5	True
+470		OmniLightPoint < HackLight < Fnord < Object	waypt	-119.5	6.5	-134.5	True
+471		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.0	6.0	-128.5	True
+472		OmniLightPoint < HackLight < Fnord < Object	waypt	-134.0	21.0	-134.5	True
+473		OmniLightPoint < HackLight < Fnord < Object	waypt	-136.0	17.0	-134.5	True
+474		OmniLightPoint < HackLight < Fnord < Object	waypt	-141.5	17.0	-131.5	True
+475		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-127.5	-336.5	False
+476		OmniLightPoint < HackLight < Fnord < Object	waypt	170.0	-127.5	-342.0	False
+477		OmniLightPoint < HackLight < Fnord < Object	waypt	192.5	-103.5	-342.5	False
+478		OmniLightPoint < HackLight < Fnord < Object	waypt	193.5	-89.0	-336.5	False
+479		OmniLightPoint < HackLight < Fnord < Object	waypt	193.5	-80.5	-316.0	False
+480		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	-64.0	-304.5	False
+481		OmniLightPoint < HackLight < Fnord < Object	waypt	211.5	-62.5	-300.5	True
+482		OmniLightPoint < HackLight < Fnord < Object	waypt	215.0	-46.5	-292.0	False
+483		OmniLightPoint < HackLight < Fnord < Object	waypt	211.0	-56.5	-283.5	False
+484		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	-31.0	-304.5	False
+485		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	0.0	-305.0	False
+486		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	35.5	-309.5	False
+487		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	35.5	-274.0	False
+488		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	5.0	-276.0	False
+489		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	-36.5	-276.0	False
+490		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	-58.0	-284.5	False
+491		OmniLightPoint < HackLight < Fnord < Object	waypt	198.0	-80.5	-270.0	False
+492		OmniLightPoint < HackLight < Fnord < Object	waypt	223.5	-80.5	-270.0	False
+493		OmniLightPoint < HackLight < Fnord < Object	waypt	228.0	-51.0	-270.0	True
+494		OmniLightPoint < HackLight < Fnord < Object	waypt	228.0	-17.5	-270.0	False
+495		OmniLightPoint < HackLight < Fnord < Object	waypt	225.0	20.5	-281.0	False
+496		OmniLightPoint < HackLight < Fnord < Object	waypt	194.0	23.5	-292.0	False
+497		OmniLightPoint < HackLight < Fnord < Object	waypt	146.0	20.5	-289.5	False
+498		OmniLightPoint < HackLight < Fnord < Object	waypt	143.0	-4.0	-289.0	False
+499		OmniLightPoint < HackLight < Fnord < Object	waypt	27.0	-153.5	-376.0	True
+500		OmniLightPoint < HackLight < Fnord < Object	waypt	27.0	-153.5	-366.0	True
+501		OmniLightPoint < HackLight < Fnord < Object	waypt	27.0	-153.5	-356.0	False
+502		OmniLightPoint < HackLight < Fnord < Object	waypt	27.0	-153.5	-346.0	False
+503		OmniLightPoint < HackLight < Fnord < Object	waypt	15.0	-152.0	-336.0	True
+504		SpotLightPoint < HackLight < Fnord < Object	shovel	-13.5	-160.0	-382.0	False
+505		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	-7.8	-147.9	-391.7	True
+506		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.0	-152.0	-311.0	False
+507		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.5	-151.5	-301.0	False
+508		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.0	-152.0	-321.0	True
+509		OmniLightPoint < HackLight < Fnord < Object	waypt	-79.0	-152.0	-311.0	False
+510		OmniLightPoint < HackLight < Fnord < Object	waypt	-78.5	-151.5	-301.0	False
+511		OmniLightPoint < HackLight < Fnord < Object	waypt	-79.0	-152.0	-321.0	True
+512		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.0	-176.0	-311.0	False
+513		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.5	-175.5	-301.0	False
+514		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.0	-176.0	-321.0	True
+515		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.0	-168.0	-321.0	True
+516		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.0	-168.0	-311.0	False
+517		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.5	-168.5	-301.0	False
+518		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.0	-144.0	-321.0	True
+519		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.0	-144.0	-311.0	False
+520		OmniLightPoint < HackLight < Fnord < Object	waypt	-79.0	-168.0	-311.0	False
+521		OmniLightPoint < HackLight < Fnord < Object	waypt	-71.5	-144.5	-301.0	False
+522		OmniLightPoint < HackLight < Fnord < Object	waypt	-78.5	-169.0	-301.0	False
+523		OmniLightPoint < HackLight < Fnord < Object	waypt	-79.0	-168.0	-321.0	True
+524		SpotLightPoint < HackLight < Fnord < Object	shovel	60.0	-132.0	-405.0	False
+525		SpotLightPoint < HackLight < Fnord < Object	shovel	-6.5	-222.5	-351.5	True
+526		SpotLightPoint < HackLight < Fnord < Object	shovel	-54.3	-199.9	-386.5	False
+527		SpotLightPoint < HackLight < Fnord < Object	shovel	42.5	-202.0	-387.0	False
+528		SpotLightPoint < HackLight < Fnord < Object	shovel	48.0	-104.0	-358.0	False
+529		SpotLightPoint < HackLight < Fnord < Object	shovel	-30.6	-224.3	-386.5	False
+530		OmniLightPoint < HackLight < Fnord < Object	waypt	-7.5	-149.5	-330.0	True
+531		OmniLightPoint < HackLight < Fnord < Object	waypt	1.5	-149.5	-330.0	False
+532		OmniLightPoint < HackLight < Fnord < Object	waypt	-8.0	-172.0	-330.0	True
+533		OmniLightPoint < HackLight < Fnord < Object	waypt	-3.0	-163.0	-340.0	True
+534		OmniLightPoint < HackLight < Fnord < Object	waypt	-3.5	-160.0	-345.0	True
+535		OmniLightPoint < HackLight < Fnord < Object	waypt	3.0	-154.9	-347.5	True
+536		OmniLightPoint < HackLight < Fnord < Object	waypt	13.5	-161.5	-362.8	True
+537		OmniLightPoint < HackLight < Fnord < Object	waypt	9.0	-160.0	-330.0	True
+538		OmniLightPoint < HackLight < Fnord < Object	waypt	77.2	-79.5	-416.7	True
+539		OmniLightPoint < HackLight < Fnord < Object	waypt	70.0	-115.6	-416.7	False
+540		TerrPt < Marker < Fnord < Object	waypt	-288.0	-32.0	-336.0	False
+541		TerrPt < Marker < Fnord < Object	waypt	-232.0	-32.0	-338.0	True
+542		TerrPt < Marker < Fnord < Object	waypt	-199.5	-32.0	-326.0	False
+543		TerrPt < Marker < Fnord < Object	waypt	-166.0	-32.0	-323.0	True
+544		TerrPt < Marker < Fnord < Object	waypt	-132.0	211.5	-360.0	True
+545		TerrPt < Marker < Fnord < Object	waypt	-132.0	144.0	-360.0	True
+546		TerrPt < Marker < Fnord < Object	waypt	-140.0	132.0	-360.0	True
+547		TerrPt < Marker < Fnord < Object	waypt	-180.0	132.0	-360.0	False
+548		TerrPt < Marker < Fnord < Object	waypt	-264.0	40.0	-361.0	False
+549		TerrPt < Marker < Fnord < Object	waypt	-284.0	40.0	-357.0	False
+550		TerrPt < Marker < Fnord < Object	waypt	-310.0	40.0	-353.0	False
+551		TerrPt < Marker < Fnord < Object	waypt	-310.0	-31.0	-338.0	False
+552		BRthinspiral < NEWendGameFX < SFX < Object	FX_particle	109.4	227.3	-389.8	True
+553		LTBbigspiral < NEWendGameFX < SFX < Object	FX_particle	143.8	256.0	-389.7	True
+554		ParticleBridge < Bridge < TerrainLike < Physical	FX_particle	-224.0	-32.0	-298.0	False
+555		ParticlePole < climbable < TerrainLike < Physical	FX_particle	23.5	-153.5	-368.0	True
+556		Vine20 < Vine < Rope < climbable	ropevine	26.2	257.0	-361.9	False
+557	amb water upside down	AmbientSound < Fnord < Object	waypt	142.5	-43.0	-323.6	False
+558	amb ropes	AmbientSound < Fnord < Object	waypt	52.5	257.3	-389.3	True
+559		Vine20 < Vine < Rope < climbable	ropevine	24.7	261.2	-364.9	False
+560		AirCrystalCloud < CloudFX < GasFX < SFX	FX_particles	-252.4	152.8	114.2	True
+561		AirCrystalCloud < CloudFX < GasFX < SFX	FX_particles	-249.9	201.6	104.2	True
+562		AirCrystalCloud < CloudFX < GasFX < SFX	FX_particles	-164.7	161.4	78.1	True
+563		AirCrystalCloud < CloudFX < GasFX < SFX	FX_particles	-165.2	160.4	78.1	True
+564		AirCrystalCloud < CloudFX < GasFX < SFX	FX_particles	-209.0	128.7	80.2	True
+565		AirCrystalCloud < CloudFX < GasFX < SFX	FX_particles	-184.3	102.8	72.2	True
+566		ElemSparkz < FireElementalFX < FireParticleFX < FireFX	FX_Particle	-120.9	-9.8	-124.4	False
+567		FireElementalYellow < FireElementalFX < FireParticleFX < FireFX	FX_particle	-120.9	-9.8	-124.4	False
+568		Vantage Pt < Marker < Fnord < Object	waypt	-338.0	153.1	169.0	True
+569		LTBthinspiral < NEWendGameFX < SFX < Object	FX_particle	144.0	256.0	-389.7	True
+570		Vantage Pt < Marker < Fnord < Object	waypt	-269.7	135.0	155.9	True
+571		Vantage Pt < Marker < Fnord < Object	waypt	-236.3	172.6	107.9	True
+572		Vantage Pt < Marker < Fnord < Object	waypt	-187.0	187.1	101.3	True
+573		Vantage Pt < Marker < Fnord < Object	waypt	-185.0	146.9	83.7	True
+574	ByTheTree	TreeLand < The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+575		FireElement < Elemental < Creature < Physical	fire1	-120.9	-9.8	-124.4	False
+576		TORNADOballs < NEWendGameFX < SFX < Object	FX_particle	116.0	256.2	-387.7	True
+577		ElemSmoke < FireElementalFX < FireParticleFX < FireFX	FX_particle	-120.9	-9.8	-124.4	False
+578		ElemSparkz < FireElementalFX < FireParticleFX < FireFX	FX_Particle	-140.0	9.6	-124.4	False
+579		FireElementalYellow < FireElementalFX < FireParticleFX < FireFX	FX_particle	-140.0	9.6	-124.4	False
+580		TrolPt < Marker < Fnord < Object	waypt	-137.5	-34.7	-126.4	False
+581		AnimLightPoint < HackLight < Fnord < Object	waypt	-176.4	125.9	95.9	True
+582		TrolPt < Marker < Fnord < Object	waypt	-122.9	-32.6	-124.1	False
+583		TrolPt < Marker < Fnord < Object	waypt	-121.1	-10.1	-124.4	False
+584		OmniLightPoint < HackLight < Fnord < Object	waypt	-264.1	135.0	153.3	True
+585		BugBeast < Beast < Creature < Physical	bug3	-271.2	134.8	155.9	True
+586		TORNADOoutspiral < NEWendGameFX < SFX < Object	FX_particle	116.0	256.0	-388.6	True
+587		TORNADOinspiral < NEWendGameFX < SFX < Object	FX_particle	116.0	256.0	-389.4	True
+588		TORNADOwind < NEWendGameFX < SFX < Object	FX_particle	116.1	256.0	-388.5	True
+589		TrolPt < Marker < Fnord < Object	waypt	-96.2	-14.1	-127.8	True
+590		TrolPt < Marker < Fnord < Object	waypt	-119.5	-1.4	-128.6	True
+591		TrolPt < Marker < Fnord < Object	waypt	-141.1	10.0	-124.4	False
+592		FrogBeast < Beast < Creature < Physical	expfrog	-12.7	-106.2	-45.9	True
+593		FrogBeast < Beast < Creature < Physical	expfrog	-25.0	-89.8	-49.9	True
+594		HealingFruit < HealingPotion < Potions < Tulz	purpturd	-16.6	-154.4	-398.1	True
+595		FrogBeast < Beast < Creature < Physical	expfrog	-55.9	-86.9	-60.6	True
+596		Marker < Fnord < Object	waypt	-10.4	-118.2	-45.5	True
+597		HealingFruit < HealingPotion < Potions < Tulz	purpturd	21.0	-154.2	-391.6	True
+598		Marker < Fnord < Object	waypt	-12.2	-101.8	-44.4	True
+599		Marker < Fnord < Object	waypt	-24.6	-91.0	-44.4	True
+600		Marker < Fnord < Object	waypt	-40.3	-90.1	-51.1	True
+601		HealingFruit < HealingPotion < Potions < Tulz	purpturd	3.8	-150.4	-395.8	True
+602		ApeBeast < Beast < Creature < Physical	expconms	-62.3	-187.4	-404.7	True
+603		TrolPt < Marker < Fnord < Object	waypt	-125.4	14.9	-130.1	True
+604		TrolPt < Marker < Fnord < Object	waypt	-123.4	-7.8	-130.1	True
+605		TrolPt < Marker < Fnord < Object	waypt	-122.9	-32.7	-124.1	False
+606		Vine20 < Vine < Rope < climbable	ropevine	42.1	255.7	-359.1	False
+607		SpiderBeast < Beast < Creature < Physical	spidbea	2.4	-160.5	-360.2	True
+608		NewParticleBeam < NEWendGameFX < SFX < Object	FX_Particle	102.4	249.5	-392.0	True
+609		NewParticleBeam < NEWendGameFX < SFX < Object	FX_Particle	102.3	263.0	-392.0	True
+610		FireElement < Elemental < Creature < Physical	fire1	-140.0	9.6	-124.4	False
+611		NewParticleBeam < NEWendGameFX < SFX < Object	FX_Particle	112.4	270.8	-392.0	True
+612		ElemSmoke < FireElementalFX < FireParticleFX < FireFX	FX_particle	-140.0	9.6	-124.4	False
+613		ElemSparkz < FireElementalFX < FireParticleFX < FireFX	FX_Particle	-139.3	-34.9	-126.2	False
+614		FireElementalYellow < FireElementalFX < FireParticleFX < FireFX	FX_particle	-139.3	-34.9	-126.2	False
+615		Vine20 < Vine < Rope < climbable	ropevine	45.0	252.7	-363.5	False
+616		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	-63.0	-226.6	-353.0	False
+617	BottomOfSlope	IceSlides < The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+618		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	-146.1	-85.5	-120.8	False
+619	ByBridge	RitualPit < The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+620	GenPoint	Object	FX_Particle	-131.9	258.9	-382.3	True
+621		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	-224.0	-55.3	-291.0	True
+622	ByBadPortal	RitualPit < The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+623		VOTrap < SoundTrap < TrapTrig < Fnord	waypt	-59.8	267.2	-384.0	False
+624		Marker < Fnord < Object	waypt	-21.3	-92.7	-44.6	True
+625		NewParticleBeam < NEWendGameFX < SFX < Object	FX_Particle	125.1	268.0	-392.0	True
+626		SpiderBeast < Beast < Creature < Physical	spidbea	-110.6	-160.8	-323.1	True
+627		NewParticleBeam < NEWendGameFX < SFX < Object	FX_Particle	130.2	256.1	-392.0	True
+628		NewParticleBeam < NEWendGameFX < SFX < Object	FX_Particle	112.3	241.7	-392.0	True
+629		TrolPt < Marker < Fnord < Object	waypt	-110.3	-160.0	-323.1	True
+630		TrolPt < Marker < Fnord < Object	waypt	-84.0	-160.0	-323.0	True
+631		TrolPt < Marker < Fnord < Object	waypt	-175.8	-157.9	-319.0	True
+632		NewParticleBeam < NEWendGameFX < SFX < Object	FX_Particle	124.9	244.7	-392.0	True
+633		TrolPt < Marker < Fnord < Object	waypt	53.0	-199.0	-404.0	True
+634		TrolPt < Marker < Fnord < Object	waypt	48.0	-124.0	-417.0	True
+635		TrolPt < Marker < Fnord < Object	waypt	-0.5	-91.0	-404.0	True
+636		TrolPt < Marker < Fnord < Object	waypt	-67.0	-132.0	-404.0	True
+637		TrolPt < Marker < Fnord < Object	waypt	-68.5	-159.0	-402.5	True
+638		TrolPt < Marker < Fnord < Object	waypt	-62.0	-187.5	-404.0	True
+639		TrolPt < Marker < Fnord < Object	waypt	-70.0	-159.5	-403.0	True
+640		TrolPt < Marker < Fnord < Object	waypt	-45.0	-113.0	-404.0	True
+641		TrolPt < Marker < Fnord < Object	waypt	-17.0	-95.0	-404.0	True
+642		TrolPt < Marker < Fnord < Object	waypt	17.0	-95.0	-408.5	True
+643		TrolPt < Marker < Fnord < Object	waypt	59.0	-150.0	-415.5	True
+644		TrolPt < Marker < Fnord < Object	waypt	50.0	-200.0	-404.0	True
+645		TrolPt < Marker < Fnord < Object	waypt	20.0	-230.0	-404.0	True
+646		TrolPt < Marker < Fnord < Object	waypt	-15.0	-226.0	-404.0	True
+647		ApeBeast < Beast < Creature < Physical	expconms	-16.2	-221.5	-404.5	True
+648		OmniLightPoint < HackLight < Fnord < Object	waypt	-176.8	-128.8	-309.3	True
+649		FINALBOOMa < NEWendGameFX < SFX < Object	FX_particle	115.1	256.0	-388.2	True
+650		FINALBOOMb < NEWendGameFX < SFX < Object	FX_particle	115.4	256.0	-386.8	True
+651		FINALBOOMc < NEWendGameFX < SFX < Object	FX_particle	115.1	255.6	-387.2	True
+652		FINALBOOMd < NEWendGameFX < SFX < Object	FX_particle	115.3	255.9	-388.5	True
+653		EyeGlowSpiral < GasFX < SFX < Object	FX_particle	116.0	256.0	-388.5	True
+654		EyeGlowBlue < GasFX < SFX < Object	FX_particle	116.0	256.0	-388.5	True
+655		ElemSmoke < FireElementalFX < FireParticleFX < FireFX	FX_particle	-139.3	-34.9	-126.2	False
+656		MawPortalGasA < GasFX < SFX < Object	FX_particle	-415.5	154.0	173.4	True
+657		MawPortalGasB < GasFX < SFX < Object	FX_particle	-415.5	154.0	173.4	True
+658		MawPortalGasA < GasFX < SFX < Object	FX_particle	-132.0	259.0	-382.6	True
+659		EyeGlowSpiral < GasFX < SFX < Object	FX_particle	-400.0	110.0	172.5	False
+660		EyeGlowBlue < GasFX < SFX < Object	FX_particle	-400.0	110.0	172.5	False
+661		Vantage Pt < Marker < Fnord < Object	waypt	2.7	12.3	25.0	True
+662		Marker < Fnord < Object	waypt	-103.1	-31.4	-142.9	False
+663		OmniLightPoint < HackLight < Fnord < Object	waypt	91.2	268.0	-392.5	True
+664		FireElement < Elemental < Creature < Physical	fire1	-139.3	-34.9	-126.2	False
+665		Evil red smoke < MAWeminations < GasFX < SFX	FX_particle	-346.4	154.6	175.7	True
+666		MawPortalGasB < GasFX < SFX < Object	FX_particle	-132.0	259.0	-382.6	True
+667		FireArrowTrail < FireArrowFX < FireParticleFX < FireFX	FX_Particle	-388.9	96.9	172.5	False
+668		FireArrowOrangeGlow < FireArrowFX < FireParticleFX < FireFX	FX_Particle	-388.9	96.9	172.5	False
+669		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	36.5	253.0	-372.0	True
+670		Vantage Pt < Marker < Fnord < Object	waypt	-132.1	-7.7	-119.6	False
+671		Vantage Pt < Marker < Fnord < Object	waypt	-116.2	-10.8	-119.6	False
+672		Vantage Pt < Marker < Fnord < Object	waypt	-120.4	-17.5	-125.5	False
+673		Vantage Pt < Marker < Fnord < Object	waypt	3.6	-159.8	-360.2	True
+674		Vantage Pt < Marker < Fnord < Object	waypt	11.4	-150.0	-390.0	True
+675		Vantage Pt < Marker < Fnord < Object	waypt	-92.5	49.8	-134.8	False
+676		Vantage Pt < Marker < Fnord < Object	waypt	-36.2	93.1	-161.7	False
+677		Vantage Pt < Marker < Fnord < Object	waypt	-219.1	-157.9	-303.0	True
+678		Vantage Pt < Marker < Fnord < Object	waypt	-195.0	-157.7	-303.0	True
+679		Vantage Pt < Marker < Fnord < Object	waypt	-117.3	259.0	-383.4	True
+680		OmniLightPoint < HackLight < Fnord < Object	waypt	91.3	244.2	-392.5	True
+681		OmniLightPoint < HackLight < Fnord < Object	waypt	111.0	229.7	-392.5	True
+682		Marker < Fnord < Object	waypt	-234.8	-174.7	-311.8	True
+683		OmniLightPoint < HackLight < Fnord < Object	waypt	133.2	234.9	-392.5	True
+684		OmniLightPoint < HackLight < Fnord < Object	waypt	-302.1	113.8	149.0	True
+685		OmniLightPoint < HackLight < Fnord < Object	waypt	141.7	256.0	-392.5	True
+686		SpotLightPoint < HackLight < Fnord < Object	shovel	-252.5	60.0	-291.0	False
+687		SpotLightPoint < HackLight < Fnord < Object	shovel	-201.5	31.5	-293.0	True
+688		SpotLightPoint < HackLight < Fnord < Object	shovel	-201.0	72.0	-293.0	True
+689		SpotLightPoint < HackLight < Fnord < Object	shovel	-251.0	103.0	-292.0	False
+690		SpotLightPoint < HackLight < Fnord < Object	shovel	-200.5	104.0	-293.0	True
+691		SpotLightPoint < HackLight < Fnord < Object	shovel	-207.0	148.0	-290.0	True
+692		SpotLightPoint < HackLight < Fnord < Object	shovel	-205.0	113.0	-292.0	True
+693		SpotLightPoint < HackLight < Fnord < Object	shovel	-252.0	137.5	-295.0	False
+694		SpotLightPoint < HackLight < Fnord < Object	shovel	-250.5	95.0	-293.5	False
+695		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-228.0	148.0	-293.1	True
+696		ElementalSummon < firebolt < CritterShots < Projectile	fireb1	0.0	0.0	0.0	True
+697		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	130.5	-291.5	False
+698		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-220.0	128.0	-293.5	True
+699		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-233.5	118.5	-293.5	True
+700		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-216.1	104.0	-293.5	True
+701		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-216.4	82.5	-293.5	True
+702		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-216.5	68.0	-294.0	True
+703		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-217.6	47.7	-293.5	True
+704		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-236.1	103.0	-293.7	True
+705		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-235.9	85.0	-293.7	True
+706		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-235.5	68.0	-294.0	True
+707		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-231.6	38.5	-293.5	True
+708		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-220.5	18.5	-293.5	True
+709		SpotLightPoint < HackLight < Fnord < Object	shovel	-238.5	92.0	-284.0	False
+710		BoundsTrigger < TrapTrig < Fnord < Object	waypt	-226.5	92.0	-293.5	True
+711		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	130.5	-291.5	False
+712		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	130.5	-294.0	False
+713		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	130.5	-292.5	False
+714		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-196.7	130.5	-293.1	False
+715		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	130.5	-292.5	False
+716		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	38.5	-292.5	False
+717		OmniLightPoint < HackLight < Fnord < Object	waypt	-31.0	-37.0	-30.0	True
+718		OmniLightPoint < HackLight < Fnord < Object	waypt	-27.5	-8.0	-14.0	True
+719		OmniLightPoint < HackLight < Fnord < Object	waypt	-27.0	-13.0	2.0	False
+720		OmniLightPoint < HackLight < Fnord < Object	waypt	-12.0	-37.0	-30.0	True
+721		OmniLightPoint < HackLight < Fnord < Object	waypt	1.0	-49.0	-30.0	True
+722		OmniLightPoint < HackLight < Fnord < Object	waypt	-79.2	-12.1	-137.4	True
+723		OmniLightPoint < HackLight < Fnord < Object	waypt	-53.2	-12.6	-155.8	True
+724		OmniLightPoint < HackLight < Fnord < Object	waypt	-191.9	485.0	-326.0	False
+725		OmniLightPoint < HackLight < Fnord < Object	waypt	132.8	277.5	-392.5	True
+726		OmniLightPoint < HackLight < Fnord < Object	waypt	-208.9	468.0	-326.0	False
+727		OmniLightPoint < HackLight < Fnord < Object	waypt	-208.9	444.0	-326.0	False
+728		OmniLightPoint < HackLight < Fnord < Object	waypt	-191.9	427.0	-326.0	False
+729		OmniLightPoint < HackLight < Fnord < Object	waypt	-192.0	415.0	-326.0	False
+730		OmniLightPoint < HackLight < Fnord < Object	waypt	-162.0	415.0	-326.0	False
+731		OmniLightPoint < HackLight < Fnord < Object	waypt	-142.0	435.0	-326.0	False
+732		OmniLightPoint < HackLight < Fnord < Object	waypt	-139.5	467.5	-326.0	False
+733		OmniLightPoint < HackLight < Fnord < Object	waypt	-203.5	420.0	-308.0	True
+734		OmniLightPoint < HackLight < Fnord < Object	waypt	-169.0	481.0	-326.0	False
+735		OmniLightPoint < HackLight < Fnord < Object	waypt	-156.9	473.0	-324.0	False
+736		SpotLightPoint < HackLight < Fnord < Object	shovel	-192.3	415.2	-326.0	False
+737		SpotLightPoint < HackLight < Fnord < Object	shovel	-192.0	456.0	-326.0	False
+738		SpotLightPoint < HackLight < Fnord < Object	shovel	-177.0	465.0	-326.0	False
+739		SpotLightPoint < HackLight < Fnord < Object	shovel	-174.0	465.0	-326.0	False
+740		OmniLightPoint < HackLight < Fnord < Object	waypt	-108.0	494.0	-316.0	True
+741		OmniLightPoint < HackLight < Fnord < Object	waypt	-108.0	446.0	-330.0	True
+742		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.8	412.3	-337.5	True
+743		OmniLightPoint < HackLight < Fnord < Object	waypt	-116.0	460.0	-323.5	True
+744		OmniLightPoint < HackLight < Fnord < Object	waypt	-84.0	434.0	-346.5	True
+745		OmniLightPoint < HackLight < Fnord < Object	waypt	-85.0	386.0	-360.0	True
+746		OmniLightPoint < HackLight < Fnord < Object	waypt	-92.0	352.0	-367.5	True
+747		OmniLightPoint < HackLight < Fnord < Object	waypt	-92.0	400.0	-351.5	True
+748		OmniLightPoint < HackLight < Fnord < Object	waypt	-58.5	316.5	-387.5	True
+749		OmniLightPoint < HackLight < Fnord < Object	waypt	-59.5	340.5	-377.5	True
+750	Stairway	The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+751		TrolPt < Marker < Fnord < Object	waypt	-121.4	250.8	-384.0	True
+752		TrolPt < Marker < Fnord < Object	waypt	-119.2	243.8	-384.0	True
+753		TrolPt < Marker < Fnord < Object	waypt	-119.5	236.0	-389.0	True
+754		TrolPt < Marker < Fnord < Object	waypt	-124.0	232.0	-389.0	True
+755		TrolPt < Marker < Fnord < Object	waypt	-136.0	232.0	-394.0	True
+756		TrolPt < Marker < Fnord < Object	waypt	-140.0	236.0	-394.0	True
+757		TrolPt < Marker < Fnord < Object	waypt	-140.0	256.0	-398.0	True
+758	IceSlides	The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+759	TreeLand	The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+760		Evil red smoke < MAWeminations < GasFX < SFX	FX_particle	-373.7	150.8	168.8	True
+761		Evil red smoke < MAWeminations < GasFX < SFX	FX_particle	-375.7	157.4	168.7	True
+762		TerrPt < Marker < Fnord < Object	waypt	-116.3	282.6	-382.7	False
+763		TerrPt < Marker < Fnord < Object	waypt	-140.0	280.0	-376.0	True
+764		TerrPt < Marker < Fnord < Object	waypt	-173.5	280.0	-376.0	True
+765		TerrPt < Marker < Fnord < Object	waypt	-173.5	211.5	-376.0	True
+766		FrobInert < MetaProperty		-121.4	250.9	-384.7	True
+767		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-294.5	94.5	170.0	False
+768		OmniLightPoint < HackLight < Fnord < Object	waypt	-123.7	242.2	-381.0	True
+769		OmniLightPoint < HackLight < Fnord < Object	waypt	-123.7	244.2	-381.0	True
+770		OmniLightPoint < HackLight < Fnord < Object	waypt	-124.2	245.2	-378.5	True
+771		OmniLightPoint < HackLight < Fnord < Object	waypt	-123.7	240.7	-378.5	True
+772		OmniLightPoint < HackLight < Fnord < Object	waypt	-124.2	239.2	-381.0	True
+773		OmniLightPoint < HackLight < Fnord < Object	waypt	-126.7	239.7	-379.0	True
+774		OmniLightPoint < HackLight < Fnord < Object	waypt	-127.7	246.2	-379.0	True
+775		OmniLightPoint < HackLight < Fnord < Object	waypt	-125.7	248.2	-379.0	True
+776		OmniLightPoint < HackLight < Fnord < Object	waypt	-123.2	247.7	-377.5	True
+777		OmniLightPoint < HackLight < Fnord < Object	waypt	-126.2	246.2	-374.5	True
+778		OmniLightPoint < HackLight < Fnord < Object	waypt	-97.0	278.0	-404.0	False
+779		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-320.8	125.5	177.5	False
+780		OmniLightPoint < HackLight < Fnord < Object	waypt	-97.0	245.6	-404.0	False
+781		OmniLightPoint < HackLight < Fnord < Object	waypt	-80.0	231.0	-404.0	True
+782		OmniLightPoint < HackLight < Fnord < Object	waypt	-54.0	231.0	-404.0	True
+783		OmniLightPoint < HackLight < Fnord < Object	waypt	-76.0	299.0	-404.0	True
+784		OmniLightPoint < HackLight < Fnord < Object	waypt	-101.0	304.0	-404.0	False
+785		OmniLightPoint < HackLight < Fnord < Object	waypt	-122.5	304.0	-404.0	False
+786		OmniLightPoint < HackLight < Fnord < Object	waypt	-137.0	286.6	-405.0	False
+787		OmniLightPoint < HackLight < Fnord < Object	waypt	-140.0	268.1	-405.6	True
+788		OmniLightPoint < HackLight < Fnord < Object	waypt	-104.5	274.0	-404.0	True
+789		OmniLightPoint < HackLight < Fnord < Object	waypt	-108.0	235.0	-404.0	False
+790		SpotLightPoint < HackLight < Fnord < Object	shovel	-100.5	264.0	-401.0	True
+791		OmniLightPoint < HackLight < Fnord < Object	waypt	-128.0	284.0	-404.0	True
+792		SpotLightPoint < HackLight < Fnord < Object	shovel	-102.5	264.0	-404.0	True
+793		SpotLightPoint < HackLight < Fnord < Object	shovel	-94.0	292.0	-404.0	False
+794		SpotLightPoint < HackLight < Fnord < Object	shovel	-83.0	299.5	-404.0	False
+795		SpotLightPoint < HackLight < Fnord < Object	shovel	-97.5	236.0	-404.0	False
+796		SpotLightPoint < HackLight < Fnord < Object	shovel	-108.0	279.5	-404.0	True
+797		SpotLightPoint < HackLight < Fnord < Object	shovel	-108.0	279.5	-404.0	True
+798		SpotLightPoint < HackLight < Fnord < Object	shovel	-76.5	228.5	-402.5	False
+799		SpotLightPoint < HackLight < Fnord < Object	shovel	-122.5	280.0	-404.0	True
+800		OmniLightPoint < HackLight < Fnord < Object	waypt	-132.0	252.5	-384.0	True
+801		MawPortal < SFX < Object	porthole	-415.5	154.0	173.4	True
+802		PortalPost < MawFixture < Furniture < Physical	portal	-415.0	148.0	173.5	True
+803		PortalPost < MawFixture < Furniture < Physical	portal	-416.0	160.0	173.5	True
+804		OmniLightPoint < HackLight < Fnord < Object	waypt	-415.0	148.0	172.0	True
+805		OmniLightPoint < HackLight < Fnord < Object	waypt	-416.0	160.0	172.0	True
+806		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-302.0	159.4	179.5	True
+807		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-288.3	140.9	167.9	True
+808		Nebula part 1 < MAWeminations < GasFX < SFX	FX_particle	8.8	-150.8	-353.2	False
+809		PortalPost < MawFixture < Furniture < Physical	portal	-131.9	252.4	-382.5	True
+810		MawPortal < SFX < Object	porthole	-132.0	259.0	-382.6	True
+811		PortalPost < MawFixture < Furniture < Physical	portal	-132.0	265.5	-382.5	True
+812		Nebula part 2 < MAWeminations < GasFX < SFX	FX_particle	9.0	-150.6	-353.2	False
+813		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-287.1	120.0	158.4	True
+814		OmniLightPoint < HackLight < Fnord < Object	waypt	-183.5	102.0	76.5	True
+815		OmniLightPoint < HackLight < Fnord < Object	waypt	-168.5	121.0	76.5	True
+816		OmniLightPoint < HackLight < Fnord < Object	waypt	-163.0	98.5	71.5	True
+817		OmniLightPoint < HackLight < Fnord < Object	waypt	-155.0	83.0	61.5	True
+818		OmniLightPoint < HackLight < Fnord < Object	waypt	-159.0	69.0	71.0	False
+819	The Maw of Chaos	Default Room < Base Room		0.0	0.0	0.0	True
+820		OmniLightPoint < HackLight < Fnord < Object	waypt	-220.0	-21.0	-338.0	True
+821		OmniLightPoint < HackLight < Fnord < Object	waypt	-228.0	-41.0	-338.0	True
+822		OmniLightPoint < HackLight < Fnord < Object	waypt	-224.0	-32.0	-338.0	True
+823		OmniLightPoint < HackLight < Fnord < Object	waypt	-204.0	-26.0	-326.0	False
+824		OmniLightPoint < HackLight < Fnord < Object	waypt	-204.0	-38.0	-326.0	False
+825		OmniLightPoint < HackLight < Fnord < Object	waypt	-197.5	-48.0	-326.0	False
+826		OmniLightPoint < HackLight < Fnord < Object	waypt	-182.0	-46.5	-326.0	False
+827		OmniLightPoint < HackLight < Fnord < Object	waypt	-165.0	-32.0	-326.0	True
+828		OmniLightPoint < HackLight < Fnord < Object	waypt	-184.5	-15.0	-326.0	False
+829		OmniLightPoint < HackLight < Fnord < Object	waypt	-242.0	-32.0	-338.0	True
+830		OmniLightPoint < HackLight < Fnord < Object	waypt	-260.0	-32.0	-338.0	False
+831		TrolPt < Marker < Fnord < Object	waypt	-189.5	282.5	-300.0	True
+832		SpotLightPoint < HackLight < Fnord < Object	shovel	-177.0	-39.0	-313.0	False
+833		SpotLightPoint < HackLight < Fnord < Object	shovel	-179.0	-47.5	-313.0	False
+834		SpotLightPoint < HackLight < Fnord < Object	shovel	-191.5	-47.5	-310.0	False
+835		SpotLightPoint < HackLight < Fnord < Object	shovel	-191.5	-14.5	-310.0	False
+836		SpotLightPoint < HackLight < Fnord < Object	shovel	-180.0	-19.0	-312.5	False
+837		OmniLightPoint < HackLight < Fnord < Object	waypt	-224.0	-6.0	-293.5	True
+838		OmniLightPoint < HackLight < Fnord < Object	waypt	-224.0	-56.0	-291.0	True
+839		OmniLightPoint < HackLight < Fnord < Object	waypt	-224.0	-88.0	-295.8	True
+840		TrolPt < Marker < Fnord < Object	waypt	-173.5	298.5	-292.0	True
+841		TrolPt < Marker < Fnord < Object	waypt	-173.5	316.0	-284.0	True
+842		TrolPt < Marker < Fnord < Object	waypt	-189.0	331.5	-276.0	True
+843		TrolPt < Marker < Fnord < Object	waypt	-216.0	335.0	-276.0	True
+844		TrolPt < Marker < Fnord < Object	waypt	-216.0	323.0	-276.0	True
+845		TrolPt < Marker < Fnord < Object	waypt	-206.5	332.5	-276.0	True
+846		TrolPt < Marker < Fnord < Object	waypt	-189.0	332.5	-276.0	True
+847		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-271.6	105.0	147.5	True
+848		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-249.0	112.0	142.0	False
+849		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-236.9	125.9	140.0	False
+850		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-197.0	161.1	102.7	True
+851		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-229.1	138.3	137.2	False
+852		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-230.0	154.2	127.0	True
+853		OmniLightPoint < HackLight < Fnord < Object	waypt	-13.0	-23.0	26.5	True
+854		OmniLightPoint < HackLight < Fnord < Object	waypt	33.0	-136.0	-34.5	True
+855		OmniLightPoint < HackLight < Fnord < Object	waypt	-148.0	-15.5	-131.5	True
+856		OmniLightPoint < HackLight < Fnord < Object	waypt	35.5	-132.5	-34.0	True
+857		OmniLightPoint < HackLight < Fnord < Object	waypt	39.0	-131.5	-36.0	True
+858		OmniLightPoint < HackLight < Fnord < Object	waypt	-147.0	-11.5	-132.0	True
+859		OmniLightPoint < HackLight < Fnord < Object	waypt	-149.5	-9.5	-128.5	True
+860		OmniLightPoint < HackLight < Fnord < Object	waypt	-84.6	16.7	-152.5	True
+861		OmniLightPoint < HackLight < Fnord < Object	waypt	-94.0	-101.0	-82.0	True
+862		OmniLightPoint < HackLight < Fnord < Object	waypt	-94.0	-97.0	-82.0	True
+863		OmniLightPoint < HackLight < Fnord < Object	waypt	-84.0	-99.0	-77.5	True
+864		OmniLightPoint < HackLight < Fnord < Object	waypt	-79.0	-99.0	-75.5	True
+865		OmniLightPoint < HackLight < Fnord < Object	waypt	-104.0	-119.0	-91.0	True
+866		OmniLightPoint < HackLight < Fnord < Object	waypt	-104.0	-115.0	-91.0	True
+867		OmniLightPoint < HackLight < Fnord < Object	waypt	-94.0	-117.0	-86.5	True
+868		OmniLightPoint < HackLight < Fnord < Object	waypt	-89.0	-117.0	-84.5	True
+869		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.0	-110.0	-103.0	True
+870		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.0	-106.0	-103.0	True
+871		OmniLightPoint < HackLight < Fnord < Object	waypt	-105.0	-108.0	-98.5	True
+872		OmniLightPoint < HackLight < Fnord < Object	waypt	-100.0	-108.0	-96.5	True
+873		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.0	-92.0	-103.0	True
+874		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.0	-88.0	-103.0	True
+875		OmniLightPoint < HackLight < Fnord < Object	waypt	-105.0	-90.0	-98.5	True
+876		OmniLightPoint < HackLight < Fnord < Object	waypt	-100.0	-90.0	-96.5	True
+877		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.0	-74.0	-103.0	True
+878		OmniLightPoint < HackLight < Fnord < Object	waypt	-115.0	-70.0	-103.0	True
+879		OmniLightPoint < HackLight < Fnord < Object	waypt	-105.0	-72.0	-98.5	True
+880		OmniLightPoint < HackLight < Fnord < Object	waypt	-100.0	-72.0	-96.5	True
+881		OmniLightPoint < HackLight < Fnord < Object	waypt	-127.0	-81.0	-116.0	True
+882		OmniLightPoint < HackLight < Fnord < Object	waypt	-127.0	-77.0	-116.0	True
+883		OmniLightPoint < HackLight < Fnord < Object	waypt	-117.0	-79.0	-111.5	True
+884		OmniLightPoint < HackLight < Fnord < Object	waypt	-112.0	-79.0	-109.5	True
+885		OmniLightPoint < HackLight < Fnord < Object	waypt	-89.6	16.2	-151.5	True
+886		OmniLightPoint < HackLight < Fnord < Object	waypt	11.1	105.1	-235.5	True
+887		OmniLightPoint < HackLight < Fnord < Object	waypt	4.6	105.1	-234.0	True
+888		OmniLightPoint < HackLight < Fnord < Object	waypt	21.8	73.1	-254.5	True
+889		OmniLightPoint < HackLight < Fnord < Object	waypt	43.2	79.5	-264.0	True
+890		OmniLightPoint < HackLight < Fnord < Object	waypt	-2.0	-112.5	-45.5	True
+891		OmniLightPoint < HackLight < Fnord < Object	waypt	44.2	72.0	-268.0	True
+892		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-52.0	-351.0	True
+893		OmniLightPoint < HackLight < Fnord < Object	waypt	35.2	116.7	-246.0	True
+894		OmniLightPoint < HackLight < Fnord < Object	waypt	39.7	123.7	-243.0	True
+895		OmniLightPoint < HackLight < Fnord < Object	waypt	63.0	106.0	-264.5	True
+896		OmniLightPoint < HackLight < Fnord < Object	waypt	23.3	78.1	-251.5	True
+897		OmniLightPoint < HackLight < Fnord < Object	waypt	27.3	76.1	-254.5	True
+898		OmniLightPoint < HackLight < Fnord < Object	waypt	-53.5	-97.0	-56.0	True
+899		OmniLightPoint < HackLight < Fnord < Object	waypt	32.3	73.6	-254.5	True
+900		OmniLightPoint < HackLight < Fnord < Object	waypt	142.0	-36.0	-351.0	True
+901		OmniLightPoint < HackLight < Fnord < Object	waypt	-50.0	-95.0	-59.0	True
+902		OmniLightPoint < HackLight < Fnord < Object	waypt	-47.0	-97.0	-58.0	True
+903		OmniLightPoint < HackLight < Fnord < Object	waypt	147.0	-39.0	-351.0	True
+904		OmniLightPoint < HackLight < Fnord < Object	waypt	147.0	-49.0	-351.0	True
+905		OmniLightPoint < HackLight < Fnord < Object	waypt	64.5	53.6	-294.0	True
+906		OmniLightPoint < HackLight < Fnord < Object	waypt	137.0	-49.0	-351.0	True
+907		OmniLightPoint < HackLight < Fnord < Object	waypt	137.0	-39.0	-351.0	True
+908		OmniLightPoint < HackLight < Fnord < Object	waypt	-40.6	-85.7	-53.0	True
+909		OmniLightPoint < HackLight < Fnord < Object	waypt	-38.5	-83.1	-53.0	True
+910		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	68.0	-291.5	False
+911		OmniLightPoint < HackLight < Fnord < Object	waypt	-42.5	-83.6	-53.5	True
+912		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	68.0	-294.0	False
+913		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	68.0	-292.5	False
+914		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-251.3	68.0	-293.1	False
+915		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	68.0	-292.5	False
+916		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	85.0	-291.5	False
+917		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-198.5	140.6	102.6	True
+918		OmniLightPoint < HackLight < Fnord < Object	waypt	-142.3	-97.5	-131.5	True
+919		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-174.9	153.7	89.5	True
+920		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-186.8	175.1	111.8	True
+921		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-148.7	144.7	92.3	True
+922		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-139.9	133.6	84.0	True
+923		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-126.8	102.6	76.0	False
+924		OmniLightPoint < HackLight < Fnord < Object	waypt	-98.0	-50.0	-144.0	False
+925		OmniLightPoint < HackLight < Fnord < Object	waypt	-98.0	-35.5	-144.0	False
+926		OmniLightPoint < HackLight < Fnord < Object	waypt	-108.0	-24.5	-144.0	False
+927		OmniLightPoint < HackLight < Fnord < Object	waypt	-122.0	-22.0	-144.0	True
+928		OmniLightPoint < HackLight < Fnord < Object	waypt	-135.5	-13.0	-144.0	False
+929		OmniLightPoint < HackLight < Fnord < Object	waypt	-150.0	2.5	-144.0	False
+930		OmniLightPoint < HackLight < Fnord < Object	waypt	-167.5	6.0	-144.0	False
+931		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-121.7	72.0	74.6	False
+932		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-98.4	91.7	74.4	False
+933		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-71.2	92.1	69.3	False
+934		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-143.0	170.3	104.5	False
+935		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-218.0	108.6	101.8	False
+936		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-191.1	114.1	101.8	False
+937		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-172.1	92.2	90.8	False
+938		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-175.6	171.1	112.2	False
+939		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	85.0	-291.0	False
+940		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	85.0	-294.0	False
+941		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	85.0	-292.5	False
+942		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-251.3	85.0	-293.1	False
+943		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	85.0	-292.5	False
+944		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	103.0	-291.5	False
+945		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	103.0	-291.5	False
+946		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	103.0	-294.0	False
+947		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	103.0	-292.5	False
+948		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-251.3	103.0	-293.1	False
+949		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	103.0	-292.5	False
+950		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	118.5	-291.5	False
+951		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	118.5	-291.5	False
+952		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	118.5	-294.0	False
+953		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	118.5	-292.5	False
+954		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-251.3	118.5	-293.1	False
+955		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	118.5	-292.5	False
+956		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	148.0	-291.5	False
+957		OmniLightPoint < HackLight < Fnord < Object	waypt	-135.5	-51.0	-135.0	True
+958		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	148.0	-291.5	False
+959		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	148.0	-294.0	False
+960		OmniLightPoint < HackLight < Fnord < Object	waypt	-251.5	148.0	-292.5	False
+961		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-251.3	148.0	-293.1	False
+962		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-251.0	148.0	-292.5	False
+963		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	104.0	-291.5	False
+964		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	104.0	-291.5	False
+965		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	104.0	-294.0	False
+966		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	104.0	-292.5	False
+967		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-196.7	104.0	-293.1	False
+968		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	104.0	-292.5	False
+969		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	92.0	-291.5	False
+970		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	92.0	-291.5	False
+971		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	92.0	-294.0	False
+972		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	92.0	-292.5	False
+973		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-196.7	92.0	-293.1	False
+974		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	92.0	-292.5	False
+975		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	82.0	-291.5	False
+976		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	82.0	-291.5	False
+977		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	82.0	-294.0	False
+978		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	82.0	-292.5	False
+979		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-196.7	82.0	-293.1	False
+980		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	82.0	-292.5	False
+981		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	68.0	-291.5	False
+982		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	68.0	-291.5	False
+983		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	68.0	-294.0	False
+984		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	68.0	-292.5	False
+985		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-196.7	68.0	-293.1	False
+986		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	68.0	-292.5	False
+987		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	48.0	-291.5	False
+988		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	48.0	-291.0	False
+989		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	48.0	-294.0	False
+990		OmniLightPoint < HackLight < Fnord < Object	waypt	-122.0	26.0	-150.0	False
+991		OmniLightPoint < HackLight < Fnord < Object	waypt	-118.0	35.0	-150.0	False
+992		OmniLightPoint < HackLight < Fnord < Object	waypt	-96.1	66.5	-150.0	True
+993		OmniLightPoint < HackLight < Fnord < Object	waypt	-98.2	62.0	-150.5	True
+994		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	48.0	-292.5	False
+995		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-196.7	48.0	-293.1	False
+996		OmniLightPoint < HackLight < Fnord < Object	waypt	-100.0	68.7	-148.0	True
+997		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	48.0	-292.5	False
+998		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	17.5	-291.5	False
+999		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	17.5	-291.5	False
+1000		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	17.5	-294.0	False
+1001		OmniLightPoint < HackLight < Fnord < Object	waypt	-91.2	89.8	-159.0	True
+1002		OmniLightPoint < HackLight < Fnord < Object	waypt	-196.5	17.5	-292.5	False
+1003		EmitCrystal < EmitMouth < Physical < Object	cryemit2	-196.7	17.5	-293.1	False
+1004		OmniLightPoint < HackLight < Fnord < Object	waypt	-84.7	90.0	-160.5	True
+1005		EmitCrystal2ndStream < EmitCrystal < EmitMouth < Physical	arrow	-197.0	17.5	-292.5	False
+1006		TrolPt < Marker < Fnord < Object	waypt	13.5	-153.0	-392.5	True
+1007		TrolPt < Marker < Fnord < Object	waypt	3.5	-150.0	-394.0	True
+1008		TrolPt < Marker < Fnord < Object	waypt	-10.5	-152.0	-393.0	True
+1009		TrolPt < Marker < Fnord < Object	waypt	-12.5	-165.5	-401.0	True
+1010		OmniLightPoint < HackLight < Fnord < Object	waypt	-116.6	45.5	-144.0	False
+1011		OmniLightPoint < HackLight < Fnord < Object	waypt	-113.8	43.1	-142.5	True
+1012		TrolPt < Marker < Fnord < Object	waypt	-7.5	-173.5	-402.5	True
+1013		TrolPt < Marker < Fnord < Object	waypt	10.5	-170.5	-398.0	True
+1014		OmniLightPoint < HackLight < Fnord < Object	waypt	-81.6	11.7	-154.0	True
+1015	RitualPit	The Maw of Chaos < Default Room < Base Room		0.0	0.0	0.0	True
+1016		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-145.1	80.3	81.0	False
+1017		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-221.9	205.6	125.5	False
+1018		EarthCrystal < Crystal < Tulz < Physical	earthcry	-5.5	-158.5	-361.9	True
+1019		TrolPt < Marker < Fnord < Object	waypt	-172.5	316.0	-284.0	True
+1020		TrolPt < Marker < Fnord < Object	waypt	-172.5	298.5	-292.0	True
+1021		FireArrowYellowGlow < FireArrowFX < FireParticleFX < FireFX	FX_Particle	-388.9	96.9	172.5	False
+1022		TrolPt < Marker < Fnord < Object	waypt	-189.5	281.5	-300.0	True
+1023		OmniLightPoint < HackLight < Fnord < Object	waypt	-88.2	84.5	-157.0	True
+1024		TrolPt < Marker < Fnord < Object	waypt	-242.0	281.5	-305.0	True
+1025		OmniLightPoint < HackLight < Fnord < Object	waypt	-41.0	15.0	-155.0	True
+1026	Flow Group 3	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+1027	Flow Group 4	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+1028		OmniLightPoint < HackLight < Fnord < Object	waypt	-110.9	44.1	-145.5	True
+1029		TrolPt < Marker < Fnord < Object	waypt	-262.5	261.0	-305.0	True
+1030		TrolPt < Marker < Fnord < Object	waypt	-262.5	233.0	-305.0	True
+1031		OmniLightPoint < HackLight < Fnord < Object	waypt	8.1	111.1	-235.5	True
+1032		TrolPt < Marker < Fnord < Object	waypt	-242.0	212.5	-305.0	True
+1033		BoltTrail < FireParticleFX < FireFX < SFX	FX_Particle	0.0	0.0	0.0	True
+1034		Tiltowait < firebolt < CritterShots < Projectile	fireb1	0.0	0.0	0.0	True
+1035		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-240.8	208.6	129.7	False
+1036		BoltTrail < FireParticleFX < FireFX < SFX	FX_Particle	0.0	0.0	0.0	True
+1037		FrobInert < MetaProperty		48.0	-125.0	-416.5	True
+1038		QuickWebShot < WebShot < Webs < CritterShots	web2	0.0	0.0	0.0	True
+1039		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1040		TrolPt < Marker < Fnord < Object	waypt	-238.4	-223.2	-318.8	True
+1041	amb purple2	AmbientSound < Fnord < Object	waypt	-256.9	161.1	123.6	False
+1042	amb start	AmbientSound < Fnord < Object	waypt	-399.5	154.1	175.2	True
+1043		OmniLightPoint < HackLight < Fnord < Object	waypt	-199.9	-158.0	-297.0	True
+1044		Marker < Fnord < Object	waypt	-203.9	-125.1	-303.8	True
+1045		OmniLightPoint < HackLight < Fnord < Object	waypt	25.1	119.3	-237.0	True
+1046		OmniLightPoint < HackLight < Fnord < Object	waypt	-135.4	274.1	-402.1	True
+1047	Anti-AI Launch Blocker 2k	Marker < Fnord < Object	waypt	29.0	5.0	32.0	False
+1048		RequireAnyTrap < TrapTrig < Fnord < Object	waypt	-149.9	248.2	-387.1	False
+1049	amb purple drips	AmbientSound < Fnord < Object	waypt	-311.8	114.0	170.0	False
+1050	amb L1var	AmbientSound < Fnord < Object	waypt	-310.2	159.3	166.7	True
+1051		OmniLightPoint < HackLight < Fnord < Object	waypt	19.1	120.3	-237.0	True
+1052	amb L1var purple	AmbientSound < Fnord < Object	waypt	-330.0	135.5	169.9	True
+1053	amb purple2A	AmbientSound < Fnord < Object	waypt	-256.9	184.5	124.2	False
+1054		TrolPt < Marker < Fnord < Object	waypt	-177.7	-96.5	-310.8	True
+1055		TrolPt < Marker < Fnord < Object	waypt	-211.0	-116.0	-302.8	True
+1056		TrolPt < Marker < Fnord < Object	waypt	-241.0	-113.4	-302.8	True
+1057		TrolPt < Marker < Fnord < Object	waypt	-238.2	-156.7	-310.8	True
+1058		TrolPt < Marker < Fnord < Object	waypt	-273.7	-157.1	-310.8	True
+1059		OmniLightPoint < HackLight < Fnord < Object	waypt	18.3	78.1	-250.0	True
+1060		TrolPt < Marker < Fnord < Object	waypt	-234.7	-194.7	-318.8	True
+1061	amb purple2B	AmbientSound < Fnord < Object	waypt	-235.4	194.3	117.5	False
+1062		TrolPt < Marker < Fnord < Object	waypt	-198.9	-198.1	-326.8	True
+1063		OmniLightPoint < HackLight < Fnord < Object	waypt	23.0	124.6	-235.0	True
+1064		TrolPt < Marker < Fnord < Object	waypt	-178.7	-206.6	-326.8	True
+1065		TrolPt < Marker < Fnord < Object	waypt	-175.8	-159.9	-318.8	True
+1066		TrolPt < Marker < Fnord < Object	waypt	-146.9	-156.3	-318.8	True
+1067		OmniLightPoint < HackLight < Fnord < Object	waypt	121.4	62.8	-322.5	True
+1068		OmniLightPoint < HackLight < Fnord < Object	waypt	125.7	57.8	-324.0	True
+1069		TrolPt < Marker < Fnord < Object	waypt	-160.6	-106.0	-310.8	True
+1070		TrolPt < Marker < Fnord < Object	waypt	-211.5	-157.4	-302.8	True
+1071	amb purple3	AmbientSound < Fnord < Object	waypt	-162.1	175.4	99.9	True
+1072		Papyrus < Scroll < Household < Physical	scroll	-396.0	103.5	172.5	False
+1073		Broadhead < Projectile < Physical < Object	arrow	-404.0	97.0	172.5	False
+1074		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-265.6	204.5	132.5	False
+1075		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-254.2	171.7	140.6	False
+1076		Noise < Projectile < Physical < Object	noisearr	-404.0	98.0	172.5	False
+1077		RopeArrow < Projectile < Physical < Object	arrow	-404.0	99.0	172.5	False
+1078		HealingPotion < Potions < Tulz < Physical	vile1	-404.0	100.0	172.5	False
+1079		Flashbomb < Grenadz < MatMetal < Materials	flashbom	-404.0	101.0	172.5	False
+1080		Mine < Grenadz < MatMetal < Materials	expmine	-404.0	102.0	172.5	False
+1081		GasMine < Grenadz < MatMetal < Materials	gasmine	-404.0	103.0	172.5	False
+1082		OmniLightPoint < HackLight < Fnord < Object	waypt	-20.8	92.6	-217.0	False
+1083		Broadhead < Projectile < Physical < Object	arrow	-408.0	97.0	172.5	False
+1084		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	110.0	249.0	-359.3	False
+1085		OmniLightPoint < HackLight < Fnord < Object	waypt	38.7	119.7	-240.5	True
+1086		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-49.7	-95.9	-57.5	True
+1087		Noise < Projectile < Physical < Object	noisearr	-408.0	98.0	172.5	False
+1088		RopeArrow < Projectile < Physical < Object	arrow	-408.0	99.0	172.5	False
+1089		HealingPotion < Potions < Tulz < Physical	vile1	-408.0	100.0	172.5	False
+1090		OmniLightPoint < HackLight < Fnord < Object	waypt	37.7	75.5	-264.0	True
+1091		OmniLightPoint < HackLight < Fnord < Object	waypt	121.0	56.2	-324.0	True
+1092		OmniLightPoint < HackLight < Fnord < Object	waypt	0.0	88.0	-236.0	True
+1093		Flashbomb < Grenadz < MatMetal < Materials	flashbom	-408.0	101.0	172.5	False
+1094		OmniLightPoint < HackLight < Fnord < Object	waypt	60.0	111.0	-264.5	True
+1095		Mine < Grenadz < MatMetal < Materials	expmine	-408.0	102.0	172.5	False
+1096		GasMine < Grenadz < MatMetal < Materials	gasmine	-408.0	103.0	172.5	False
+1097		Broadhead < Projectile < Physical < Object	arrow	-412.0	97.0	172.5	False
+1098		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-84.5	14.2	-153.5	True
+1099		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-88.5	88.2	-158.2	True
+1100		Noise < Projectile < Physical < Object	noisearr	-412.0	98.0	172.5	False
+1101		RopeArrow < Projectile < Physical < Object	arrow	-412.0	99.0	172.5	False
+1102		OmniLightPoint < HackLight < Fnord < Object	waypt	79.3	101.4	-274.5	True
+1103		Blackjack < Weapon < Physical < Object	blacjack	-412.0	102.0	172.5	False
+1104		ConstantineSword < Sword < Swords < Weapon	swordcon	-412.0	103.0	172.5	False
+1105		OmniLightPoint < HackLight < Fnord < Object	waypt	73.1	105.6	-274.5	True
+1106		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	32.5	261.5	-371.7	True
+1107		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	27.5	253.0	-391.8	True
+1108		OmniLightPoint < HackLight < Fnord < Object	waypt	68.0	67.0	-251.0	True
+1109		OmniLightPoint < HackLight < Fnord < Object	waypt	112.0	67.0	-251.0	True
+1110		Plant01 < OutsidePlants < Vegetation < Physical	plant01	46.5	250.7	-390.5	True
+1111		OmniLightPoint < HackLight < Fnord < Object	waypt	67.5	60.1	-292.5	True
+1112		Plant01 < OutsidePlants < Vegetation < Physical	plant01	46.5	263.3	-390.5	True
+1113	RuinGarrettsDay	RelayTrap < TrapTrig < Fnord < Object	waypt	29.4	248.6	-392.0	True
+1114		OmniLightPoint < HackLight < Fnord < Object	waypt	64.5	63.6	-292.5	True
+1115		OmniLightPoint < HackLight < Fnord < Object	waypt	62.2	59.6	-287.3	True
+1116		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	58.5	255.2	-382.1	False
+1117		OmniLightPoint < HackLight < Fnord < Object	waypt	78.8	108.5	-271.0	True
+1118		OmniLightPoint < HackLight < Fnord < Object	waypt	58.2	105.9	-264.5	True
+1119		OmniLightPoint < HackLight < Fnord < Object	waypt	119.0	14.3	-330.0	True
+1120		OmniLightPoint < HackLight < Fnord < Object	waypt	39.5	103.0	-253.0	True
+1121		OmniLightPoint < HackLight < Fnord < Object	waypt	39.5	99.0	-253.0	True
+1122		OmniLightPoint < HackLight < Fnord < Object	waypt	29.5	101.0	-250.5	True
+1123		OmniLightPoint < HackLight < Fnord < Object	waypt	21.5	101.0	-248.5	True
+1124	MrCon	Trickster < Beast < Creature < Physical	expcon	126.7	245.2	-389.1	True
+1125		RitualMarker < MawFixture < Furniture < Physical	magped3	106.9	267.6	-392.4	True
+1126		RitualPoint < MawFixture < Furniture < Physical	magped1	145.0	256.0	-391.2	True
+1127	EyePedestal	RitualAltar < MawFixture < Furniture < Physical	magped2	116.0	256.0	-391.3	True
+1128		OmniLightPoint < HackLight < Fnord < Object	waypt	106.6	68.3	-302.0	True
+1129		OmniLightPoint < HackLight < Fnord < Object	waypt	103.7	65.5	-302.0	True
+1130		OmniLightPoint < HackLight < Fnord < Object	waypt	98.0	74.0	-299.5	True
+1131		OmniLightPoint < HackLight < Fnord < Object	waypt	92.3	79.7	-297.5	True
+1132		OmniLightPoint < HackLight < Fnord < Object	waypt	90.0	38.3	-309.5	False
+1133		OmniLightPoint < HackLight < Fnord < Object	waypt	87.2	35.5	-309.5	True
+1134		OmniLightPoint < HackLight < Fnord < Object	waypt	81.5	44.0	-307.0	True
+1135		OmniLightPoint < HackLight < Fnord < Object	waypt	75.8	49.7	-305.0	True
+1136		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	121.8	232.0	-370.4	True
+1137		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	41.5	257.2	-391.7	True
+1138		Inverter < TrapTrig < Fnord < Object	waypt	-133.3	260.0	-387.1	True
+1139		RequireAllTrap < TrapTrig < Fnord < Object	waypt	-133.1	259.1	-387.1	True
+1140		Vine20 < Vine < Rope < climbable	ropevine	24.7	252.4	-363.9	False
+1141		Marker < Fnord < Object	waypt	35.1	257.0	-370.7	True
+1142		Marker < Fnord < Object	waypt	35.1	257.5	-370.7	True
+1143		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	31.0	254.8	-387.5	True
+1144	FreezySnow	RelayTrap < TrapTrig < Fnord < Object	waypt	31.3	249.8	-370.7	True
+1145		LiteMush_Durabl < LiteMush < Lights < Physical	fungb2	2.2	252.8	-398.0	True
+1146		Marker < Fnord < Object	waypt	43.2	257.1	-383.2	False
+1147		TeleportTrap < TrapTrig < Fnord < Object	waypt	133.2	258.8	-389.0	True
+1148		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-111.0	33.8	-149.2	True
+1149		FireArrowSmoke < FireArrowFX < FireParticleFX < FireFX	FX_Particle	-388.9	96.9	172.5	False
+1150		TorchFlameYellow < TorchFX < FireParticleFX < FireFX	FX_particle	-33.5	-5.0	41.5	True
+1151	TurnOnTheLights	RelayTrap < TrapTrig < Fnord < Object	waypt	31.3	248.5	-392.0	True
+1152		TorchFlameSmoke < TorchFX < FireParticleFX < FireFX	FX_particle	-33.5	-5.0	41.5	True
+1153		AirCrystalCloud < CloudFX < GasFX < SFX	FX_particles	-327.6	138.1	165.1	True
+1154		Vantage Pt < Marker < Fnord < Object	waypt	79.7	256.1	-389.0	True
+1155		Vantage Pt < Marker < Fnord < Object	waypt	94.5	226.9	-389.0	True
+1156		Vantage Pt < Marker < Fnord < Object	waypt	133.0	291.0	-389.0	True
+1157		Vantage Pt < Marker < Fnord < Object	waypt	153.9	255.5	-389.0	True
+1158		Vantage Pt < Marker < Fnord < Object	waypt	98.3	286.4	-389.0	True
+1159		Vantage Pt < Marker < Fnord < Object	waypt	109.7	269.4	-389.0	True
+1160		Vantage Pt < Marker < Fnord < Object	waypt	107.7	247.4	-389.0	True
+1161		Vantage Pt < Marker < Fnord < Object	waypt	127.3	245.4	-389.0	True
+1162		AirCrystalCloud < CloudFX < GasFX < SFX	FX_particles	-302.0	104.1	144.2	True
+1163		DestroyTrap < TrapTrig < Fnord < Object	waypt	-133.4	260.6	-387.1	True
+1164		OmniLightPoint < HackLight < Fnord < Object	waypt	-134.1	-6.2	-138.6	True
+1165		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-134.2	-6.2	-138.2	True
+1166		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-29.0	-36.0	39.0	True
+1167		OmniLightPoint < HackLight < Fnord < Object	waypt	-126.7	276.0	-398.0	True
+1168		OmniLightPoint < HackLight < Fnord < Object	waypt	0.0	-46.0	35.0	True
+1169		EarthCrystal < Crystal < Tulz < Physical	earthcry	15.6	-165.3	-370.8	True
+1170		EarthCrystal < Crystal < Tulz < Physical	earthcry	-5.5	-145.1	-349.8	True
+1171		MawFountainWater < MawFountains < GasFX < SFX	FX_particle	-128.8	251.3	-386.6	True
+1172		MawFountainEarth < MawFountains < GasFX < SFX	FX_particle	-128.9	266.5	-386.6	True
+1173		OmniLightPoint < HackLight < Fnord < Object	waypt	0.0	-23.0	35.0	True
+1174		MawFountainAir < MawFountains < GasFX < SFX	FX_particle	-130.1	251.8	-376.1	False
+1175		MawFountainFire < MawFountains < GasFX < SFX	FX_particle	-130.9	266.4	-376.7	False
+1176		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	35.9	120.9	-243.3	True
+1177		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	123.9	60.3	-322.4	True
+1178		OmniLightPoint < HackLight < Fnord < Object	waypt	-1.0	-22.0	33.0	True
+1179		OmniLightPoint < HackLight < Fnord < Object	waypt	-29.0	-32.8	42.3	True
+1180	Flow Group 27	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+1181	amb blue gate R	AmbientSound < Fnord < Object	waypt	-66.8	-145.0	-311.8	False
+1182		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-300.9	123.9	177.5	False
+1183		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-304.2	96.5	177.5	False
+1184		Purple Drip part 1 < MAWeminations < GasFX < SFX	FX_particle	-29.0	-34.9	40.3	True
+1185		redsmoke part 1 < MAWeminations < GasFX < SFX	FX_particle	-26.2	70.9	37.3	False
+1186		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	-26.2	70.9	37.3	False
+1187		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-29.0	37.6	-0.0	False
+1188		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-21.9	48.5	6.2	False
+1189		Purple Drip part 2 < MAWeminations < GasFX < SFX	FX_particle	-29.0	-34.0	39.0	True
+1190		redsmoke part 2 (sparks) < MAWeminations < GasFX < SFX	FX_particle	44.9	39.7	16.1	True
+1191		redsmoke part 1 < MAWeminations < GasFX < SFX	FX_particle	44.9	39.6	16.1	True
+1192		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	1.0	31.7	-8.7	False
+1193		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	17.6	25.5	-18.8	False
+1194		RitualPoint < MawFixture < Furniture < Physical	magped1	134.5	232.5	-391.3	True
+1195		RitualPoint < MawFixture < Furniture < Physical	magped1	109.0	226.5	-391.3	True
+1196		RitualPoint < MawFixture < Furniture < Physical	magped1	88.5	242.5	-391.3	True
+1197		RitualPoint < MawFixture < Furniture < Physical	magped1	88.6	269.4	-391.3	True
+1198		RitualPoint < MawFixture < Furniture < Physical	magped1	109.0	286.0	-391.3	True
+1199		RitualPoint < MawFixture < Furniture < Physical	magped1	134.5	279.5	-391.5	True
+1200		RitualMarker < MawFixture < Furniture < Physical	magped3	106.3	244.3	-392.4	True
+1201		RitualMarker < MawFixture < Furniture < Physical	magped3	100.9	255.9	-392.4	True
+1202		RitualMarker < MawFixture < Furniture < Physical	magped3	119.5	270.0	-392.4	True
+1203		RitualMarker < MawFixture < Furniture < Physical	magped3	118.8	241.5	-392.4	True
+1204		RitualMarker < MawFixture < Furniture < Physical	magped3	128.7	249.5	-392.4	True
+1205		RitualMarker < MawFixture < Furniture < Physical	magped3	129.1	261.9	-392.4	True
+1206	FakeEye	TheEye < QuestItems < Treasure < Physical	eyetop	-400.0	110.0	172.5	False
+1207		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	36.8	-86.6	-26.8	True
+1208		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	32.0	-4.1	-23.6	False
+1209		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	24.5	-31.2	-55.8	False
+1210		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	12.6	-112.2	-35.9	True
+1211		Ice crystal (single) part 2 < MAWeminations < GasFX < SFX	FX_particle	-22.6	-124.0	-46.2	True
+1212		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	46.2	-99.7	-26.2	True
+1213		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-42.0	-84.0	-53.3	True
+1214		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-139.1	-112.0	-126.2	True
+1215		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-80.8	-98.8	-77.6	True
+1216		Green Star part 3 < MAWeminations < GasFX < SFX	FX_particle	23.9	-131.3	-332.4	False
+1217		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-141.0	-120.5	-126.2	True
+1218		Green Star part 2 < MAWeminations < GasFX < SFX	FX_particle	23.1	-132.1	-332.4	False
+1219		Green star part 1 < MAWeminations < GasFX < SFX	FX_particle	22.7	-132.0	-332.4	False
+1220		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-147.7	-70.0	-133.8	True
+1221		Green star part 1 < MAWeminations < GasFX < SFX	FX_particle	-5.3	-194.4	-366.4	True
+1222		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-112.5	-22.0	-144.1	False
+1223		Green Star part 2 < MAWeminations < GasFX < SFX	FX_particle	-4.9	-194.6	-366.7	True
+1224		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-117.0	-79.1	-112.7	True
+1225		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-117.8	-102.5	-113.8	True
+1226		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-147.5	-88.9	-132.0	True
+1227		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-149.0	-104.2	-129.0	True
+1228		Green Star part 3 < MAWeminations < GasFX < SFX	FX_particle	-6.3	-194.6	-366.9	True
+1229		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-99.5	66.3	-149.6	True
+1230	amb blue gate L	AmbientSound < Fnord < Object	waypt	-66.6	-173.3	-311.8	False
+1231	amb spider room	AmbientSound < Fnord < Object	waypt	-117.9	-160.8	-322.0	True
+1232		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	23.7	74.6	-251.2	True
+1233		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	59.3	106.7	-263.6	True
+1234		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	77.6	48.1	-307.3	True
+1235	Flow Group 1	Water Blue Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+1236	Flow Group 2	Water Green Flow Group < Water Flow Group < Flow Group		0.0	0.0	0.0	True
+1237		OmniLightPoint < HackLight < Fnord < Object	waypt	-28.0	-37.3	42.3	True
+1238		OmniLightPoint < HackLight < Fnord < Object	waypt	-1.0	-45.5	33.0	True
+1239		OmniLightPoint < HackLight < Fnord < Object	waypt	8.0	-46.0	-69.0	False
+1240		OmniLightPoint < HackLight < Fnord < Object	waypt	24.0	-44.0	-69.0	False
+1241	HardStart	RelayTrap < TrapTrig < Fnord < Object	waypt	129.1	230.0	-389.1	True
+1242		OmniLightPoint < HackLight < Fnord < Object	waypt	32.0	-18.0	-37.0	False
+1243		Ice crystal (field) part 1 < MAWeminations < GasFX < SFX	FX_particle	-71.7	-172.1	-312.6	False
+1244		Nebula part 1 < MAWeminations < GasFX < SFX	FX_particle	-206.2	-158.8	-281.4	False
+1245		Nebula part 2 < MAWeminations < GasFX < SFX	FX_particle	-206.5	-158.5	-281.5	False
+1246		Ice crystal (field) part 1 < MAWeminations < GasFX < SFX	FX_particle	-71.7	-148.1	-312.6	False
+1247		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-226.9	240.2	-328.3	False
+1248		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-246.2	248.8	-328.3	False
+1249		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-227.0	300.8	-328.3	False
+1250		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-227.0	335.3	-307.7	False
+1251		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-204.9	369.0	-307.7	False
+1252		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-145.3	461.3	-321.8	False
+1253		LavaSmokeColumn < FireFX < SFX < Object	FX_particle	-177.3	437.1	-321.8	False
+1254		OmniLightPoint < HackLight < Fnord < Object	waypt	0.0	0.0	-27.0	False
+1255		OmniLightPoint < HackLight < Fnord < Object	waypt	0.0	28.0	-27.0	False
+1256		FireArr < Projectile < Physical < Object	arrowfir	-390.2	97.0	172.5	False
+1257		OmniLightPoint < HackLight < Fnord < Object	waypt	32.0	26.0	-27.0	False
+1258		OmniLightPoint < HackLight < Fnord < Object	waypt	-29.0	28.3	-12.0	False
+1259		OmniLightPoint < HackLight < Fnord < Object	waypt	-29.0	35.3	-6.0	False
+1260		OmniLightPoint < HackLight < Fnord < Object	waypt	-29.0	38.8	2.0	False
+1261		Water < Projectile < Physical < Object	arrowwat	-390.3	98.7	172.5	False
+1262		EarthArrow < Projectile < Physical < Object	ertharo	-390.4	100.3	172.5	False
+1263		GasArrow < Projectile < Physical < Object	arrowgas	-390.4	101.4	172.5	False
+1264		Compass2 < Compass < Tulz < Physical	compass2	-391.6	103.6	172.5	False
+1265	ExpertPapyrus	Papyrus < Scroll < Household < Physical	scroll	-396.2	104.9	172.5	False
+1266		Marker < Fnord < Object	waypt	-397.0	99.9	172.5	False
+1267	amb purple4	AmbientSound < Fnord < Object	waypt	-157.2	89.1	81.2	False
+1268	amb purple4A	AmbientSound < Fnord < Object	waypt	-214.9	116.4	88.9	True
+1269	amb L1	AmbientSound < Fnord < Object	waypt	-384.9	154.7	172.0	True
+1270	amb ledge1	AmbientSound < Fnord < Object	waypt	-44.9	61.6	51.6	True
+1271	amb Lava1	AmbientSound < Fnord < Object	waypt	-29.0	56.5	7.4	False
+1272	amb lava2	AmbientSound < Fnord < Object	waypt	0.1	22.7	-22.4	False
+1273	amb lavafalls1	AmbientSound < Fnord < Object	waypt	-29.6	32.0	-4.0	False
+1274	amb lava3D	AmbientSound < Fnord < Object	waypt	26.8	24.2	-22.4	False
+1275	amb lavafallsA	AmbientSound < Fnord < Object	waypt	32.5	-10.9	-33.0	False
+1276	amb lavafallsB	AmbientSound < Fnord < Object	waypt	25.1	-36.5	-56.7	False
+1277	amb lava1A	AmbientSound < Fnord < Object	waypt	-104.9	-34.2	-144.1	False
+1278	amb lava2 bridge	AmbientSound < Fnord < Object	waypt	-129.7	-17.4	-143.0	True
+1279	amb lava3	AmbientSound < Fnord < Object	waypt	-144.0	-4.1	-143.0	False
+1280	amb lava4	AmbientSound < Fnord < Object	waypt	-118.7	33.0	-151.4	False
+1281	amb lava1E	AmbientSound < Fnord < Object	waypt	-152.8	459.3	-314.5	False
+1282	amb lava3A	AmbientSound < Fnord < Object	waypt	-219.1	368.8	-308.4	False
+1283	amb lavafallsC	AmbientSound < Fnord < Object	waypt	-225.5	312.0	-322.4	False
+1284	amb lava1C	AmbientSound < Fnord < Object	waypt	-228.0	248.0	-328.6	False
+1285	amb lava3B	AmbientSound < Fnord < Object	waypt	-101.7	277.4	-404.0	True
+1286	amb lava2C	AmbientSound < Fnord < Object	waypt	-126.9	288.1	-404.0	False
+1287	amb lava1D	AmbientSound < Fnord < Object	waypt	-89.1	236.7	-404.0	False
+1288	amb purple ctr	AmbientSound < Fnord < Object	waypt	-28.6	-35.2	31.4	False
+1289	amb lava1F	AmbientSound < Fnord < Object	waypt	7.5	-3.4	-22.4	False
+1290	amb cavetr	AmbientSound < Fnord < Object	waypt	-0.0	-20.9	25.6	True
+1291	amb cave	AmbientSound < Fnord < Object	waypt	-0.0	-14.8	25.6	True
+1292	amb L1 cave	AmbientSound < Fnord < Object	waypt	-29.0	-20.3	25.6	True
+1293	amb cavetr2	AmbientSound < Fnord < Object	waypt	13.7	-46.2	25.6	True
+1294	amb cave2	AmbientSound < Fnord < Object	waypt	16.7	-46.1	25.6	True
+1295	amb bluecry1	AmbientSound < Fnord < Object	waypt	37.2	-85.8	-25.7	True
+1296	amb cavetr ice	AmbientSound < Fnord < Object	waypt	18.7	-61.2	-28.0	True
+1297	amb cave ice	AmbientSound < Fnord < Object	waypt	15.3	-58.3	-28.0	True
+1298	amb off ice	AmbientSound < Fnord < Object	waypt	20.1	-62.7	-28.0	True
+1299	amb bluecry2	AmbientSound < Fnord < Object	waypt	45.1	-95.6	-25.7	True
+1300	amb ice2	AmbientSound < Fnord < Object	waypt	35.9	-104.4	-22.6	False
+1301	amb bluecry3	AmbientSound < Fnord < Object	waypt	37.2	-120.1	-34.4	True
+1302	amb bluecry4	AmbientSound < Fnord < Object	waypt	-11.1	-126.6	-42.4	True
+1303		AmbientSound < Fnord < Object	waypt	22.8	-115.4	-32.2	True
+1304	amb ice2A	AmbientSound < Fnord < Object	waypt	23.1	-121.8	-26.2	True
+1305	amb bluecry5	AmbientSound < Fnord < Object	waypt	-3.8	-116.7	-42.4	True
+1306	amb ice1	AmbientSound < Fnord < Object	waypt	-5.5	-126.7	-33.0	True
+1307	amb bluecry7	AmbientSound < Fnord < Object	waypt	-33.5	-88.7	-48.8	True
+1308	amb bluecry8	AmbientSound < Fnord < Object	waypt	-42.0	-92.0	-50.5	True
+1309	amb ice2C	AmbientSound < Fnord < Object	waypt	-70.0	-90.6	-56.9	False
+1310	amb bluecry9	AmbientSound < Fnord < Object	waypt	-89.2	-90.7	-73.3	False
+1311	amb ice1B	AmbientSound < Fnord < Object	waypt	-106.2	-90.7	-87.4	False
+1312	amb bluecry10	AmbientSound < Fnord < Object	waypt	-137.6	-96.9	-123.3	True
+1313	amb bluecry11	AmbientSound < Fnord < Object	waypt	-140.4	-77.9	-123.6	True
+1314	amb bluecry13	AmbientSound < Fnord < Object	waypt	-139.2	-29.9	-126.2	False
+1315	amb trans ice exit	AmbientSound < Fnord < Object	waypt	-139.2	-50.1	-126.2	True
+1316	amb cave_p	AmbientSound < Fnord < Object	waypt	-138.3	-46.7	-126.2	True
+1317	amb bluecry14	AmbientSound < Fnord < Object	waypt	-100.6	-9.0	-130.7	True
+1318	amb bluecry15	AmbientSound < Fnord < Object	waypt	-96.3	66.4	-146.8	True
+1319	amb bluecry16	AmbientSound < Fnord < Object	waypt	-86.5	19.1	-146.3	True
+1320	amb rumble	AmbientSound < Fnord < Object	waypt	-23.3	-9.3	-151.9	False
+1321	amb ice2 exit	AmbientSound < Fnord < Object	waypt	-135.6	-77.3	-118.4	False
+1322	amb ice1 slide	AmbientSound < Fnord < Object	waypt	-17.1	91.1	-220.6	True
+1323	amb bluecry17	AmbientSound < Fnord < Object	waypt	-87.7	89.6	-156.1	True
+1324	amb ice2 bridge	AmbientSound < Fnord < Object	waypt	39.7	95.2	-239.0	True
+1325	amb ice1 bridge	AmbientSound < Fnord < Object	waypt	21.5	96.6	-232.5	False
+1326	amb bluecry18 bridge	AmbientSound < Fnord < Object	waypt	47.8	108.2	-253.8	True
+1327	amb bluecry19	AmbientSound < Fnord < Object	waypt	60.7	99.8	-264.6	True
+1328	amb ice2 slide	AmbientSound < Fnord < Object	waypt	65.1	87.5	-265.1	True
+1329	amb ice1 slide bottom	AmbientSound < Fnord < Object	waypt	107.7	36.6	-316.0	True
+1330	amb bluecry20	AmbientSound < Fnord < Object	waypt	106.7	26.4	-320.5	False
+1331	WorldEnd	Object		116.0	256.0	-380.0	False
+1332	amb well	AmbientSound < Fnord < Object	waypt	142.0	-44.0	-333.4	False
+1333	amb well cue	AmbientSound < Fnord < Object	waypt	121.0	-10.9	-336.4	True
+1334	amb waterfall	AmbientSound < Fnord < Object	waypt	142.6	-77.9	-342.2	False
+1335	amb water1	AmbientSound < Fnord < Object	waypt	142.0	-102.8	-335.6	False
+1336	amb water2	AmbientSound < Fnord < Object	waypt	143.0	-127.4	-335.6	False
+1337	amb water3	AmbientSound < Fnord < Object	waypt	194.8	-70.1	-305.1	False
+1338	amb water4	AmbientSound < Fnord < Object	waypt	194.1	-22.8	-305.1	False
+1339	amb water5	AmbientSound < Fnord < Object	waypt	193.6	-1.4	-278.2	False
+1340	amb water6	AmbientSound < Fnord < Object	waypt	193.7	-42.4	-278.2	False
+1341	amb watercalm	AmbientSound < Fnord < Object	waypt	215.3	-51.2	-270.1	True
+1342	amb drips	AmbientSound < Fnord < Object	waypt	207.5	-60.2	-272.5	False
+1343	amb watercalm end	AmbientSound < Fnord < Object	waypt	92.4	-44.7	-416.0	True
+1344	amb L2	AmbientSound < Fnord < Object	waypt	88.4	-44.5	-416.0	True
+1345	amb tree room	AmbientSound < Fnord < Object	waypt	75.0	-101.8	-422.0	True
+1346	amb in tree	AmbientSound < Fnord < Object	waypt	-24.0	-182.5	-402.0	True
+1347	Laser Zap Ambient	AmbientSound < Fnord < Object	waypt	116.0	256.0	-384.7	False
+1348	Laser Loop Ambient	AmbientSound < Fnord < Object	waypt	116.0	255.9	-384.7	False
+1349	Flow Group 28	Lava Flow Group < Flow Group		0.0	0.0	0.0	True
+1350	amb lava pbridge	AmbientSound < Fnord < Object	waypt	-196.0	-32.0	-312.6	False
+1351	amb rumbles pbridge	AmbientSound < Fnord < Object	waypt	-219.0	-35.0	-302.0	False
+1352	amb lava underfloor	AmbientSound < Fnord < Object	waypt	-226.1	44.4	-348.4	False
+1353	amb lava underfloor2	AmbientSound < Fnord < Object	waypt	-227.2	81.6	-348.4	False
+1354	amb L2a	AmbientSound < Fnord < Object	waypt	-224.0	-28.0	-285.4	False
+1355		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1356		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1357		BugSummon < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1358		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1359		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1360		BugSummon < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1361		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1362		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1363		BugSummon < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1364		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1365		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1366		BugSummon < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1367		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1368		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1369		BugSummon < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1370		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1371		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1372		BugSummon < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1373		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1374		BugShot < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1375		BugSummon < BugBeastyShots < CritterShots < Projectile	FX_Particle	0.0	0.0	0.0	True
+1376		WebShot < Webs < CritterShots < Projectile	web2	0.0	0.0	0.0	True
+1377		MagicMissile < FrobInert < MetaProperty	magmis1	0.0	0.0	0.0	True
+1378		MagicMissileTrailA < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1379		MagicMissileTrailB < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1380		WebShot < Webs < CritterShots < Projectile	web2	0.0	0.0	0.0	True
+1381		MagicMissile < FrobInert < MetaProperty	magmis1	0.0	0.0	0.0	True
+1382		MagicMissileTrailA < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1383		MagicMissileTrailB < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1384		WebShot < Webs < CritterShots < Projectile	web2	0.0	0.0	0.0	True
+1385		MagicMissile < FrobInert < MetaProperty	magmis1	0.0	0.0	0.0	True
+1386		MagicMissileTrailA < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1387		MagicMissileTrailB < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1388		WebShot < Webs < CritterShots < Projectile	web2	0.0	0.0	0.0	True
+1389	amb mm pdrips	AmbientSound < Fnord < Object	waypt	-214.1	31.7	-287.6	False
+1390	amb mm pdrips2	AmbientSound < Fnord < Object	waypt	-237.1	38.7	-289.6	True
+1391	amb mm pdrips3	AmbientSound < Fnord < Object	waypt	-214.1	60.1	-287.6	False
+1392	amb mm pdrips4	AmbientSound < Fnord < Object	waypt	-238.6	74.3	-289.6	True
+1393	amb pdrips5	AmbientSound < Fnord < Object	waypt	-213.1	100.0	-287.6	False
+1394	amb mm pdrips6	AmbientSound < Fnord < Object	waypt	-239.4	122.1	-289.6	True
+1395	amb vikgig	AmbientSound < Fnord < Object	waypt	-225.0	154.6	-292.0	True
+1396	amb lava cave trans	AmbientSound < Fnord < Object	waypt	-216.6	195.6	-298.5	True
+1397	amb lava rm	AmbientSound < Fnord < Object	waypt	-216.5	200.2	-298.5	True
+1398		EarthCrystal < Crystal < Tulz < Physical	earthcry	3.3	-142.1	-385.4	True
+1399		EarthCrystal < Crystal < Tulz < Physical	earthcry	15.0	-164.5	-370.8	True
+1400	amb lava pool	AmbientSound < Fnord < Object	waypt	-186.3	460.5	-311.2	False
+1401	amb end cicadas	AmbientSound < Fnord < Object	waypt	83.4	256.5	-382.3	False
+1402		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	-147.1	-76.4	-130.9	True
+1403		OmniLightPoint < HackLight < Fnord < Object	waypt	-29.5	43.8	5.0	False
+1404		OmniLightPoint < HackLight < Fnord < Object	waypt	-18.5	50.3	5.0	False
+1405		OmniLightPoint < HackLight < Fnord < Object	waypt	-39.5	50.3	5.0	False
+1406		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	22.0	121.7	-235.8	True
+1407		Ice crystal (single) part 1 < MAWeminations < GasFX < SFX	FX_particle	90.4	77.9	-299.4	True
+1408		Green star part 1 < MAWeminations < GasFX < SFX	FX_particle	-50.2	-158.9	-359.3	False
+1409		Green Star part 2 < MAWeminations < GasFX < SFX	FX_particle	-48.5	-159.3	-359.5	False
+1410		Green Star part 3 < MAWeminations < GasFX < SFX	FX_particle	-48.7	-160.1	-359.7	False
+1411		OmniLightPoint < HackLight < Fnord < Object	waypt	-39.5	61.8	5.0	False
+1412		OmniLightPoint < HackLight < Fnord < Object	waypt	-19.0	62.8	4.8	False
+1413		OmniLightPoint < HackLight < Fnord < Object	waypt	-29.0	67.8	4.8	False
+1414		OmniLightPoint < HackLight < Fnord < Object	waypt	-26.8	82.1	38.0	True
+1415		OmniLightPoint < HackLight < Fnord < Object	waypt	-26.4	83.0	38.2	True
+1416		OmniLightPoint < HackLight < Fnord < Object	waypt	-27.5	57.0	96.0	True
+1417		OmniLightPoint < HackLight < Fnord < Object	waypt	-31.0	28.0	96.0	True
+1418	ExpertStart	RelayTrap < TrapTrig < Fnord < Object	waypt	129.1	229.3	-389.1	True
+1419	NormalPatrolStart	TrolPt < Marker < Fnord < Object	waypt	126.7	245.4	-389.1	True
+1420	HardPatrolStart	TrolPt < Marker < Fnord < Object	waypt	126.8	245.2	-389.1	True
+1421	ExpertPatrolStart	TrolPt < Marker < Fnord < Object	waypt	133.1	258.9	-389.1	True
+1422		DestroyTrap < TrapTrig < Fnord < Object	waypt	130.1	230.0	-389.1	True
+1423	FPMISS14	Fnord < Object		-773.0	599.0	-334.0	False
+1426		Plant02 < OutsidePlants < Vegetation < Physical	plant02	119.5	65.0	-253.1	True
+1430		MagicMissile < FrobInert < MetaProperty	magmis1	0.0	0.0	0.0	True
+1431		MagicMissileTrailA < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1432		MagicMissileTrailB < MagicParticleFX < SFX < Object	FX_particle	0.0	0.0	0.0	True
+1433		firebolt < CritterShots < Projectile < Physical	fireb1	0.0	0.0	0.0	True
+1434		BoltTrail < FireParticleFX < FireFX < SFX	FX_Particle	0.0	0.0	0.0	True
+1435		firebolt < CritterShots < Projectile < Physical	fireb1	0.0	0.0	0.0	True
+1436		BoltTrail < FireParticleFX < FireFX < SFX	FX_Particle	0.0	0.0	0.0	True
+1437		firebolt < CritterShots < Projectile < Physical	fireb1	0.0	0.0	0.0	True
+1438		BoltTrail < FireParticleFX < FireFX < SFX	FX_Particle	0.0	0.0	0.0	True
+1611	WorldSave	Object	FX_Particle	109.5	246.7	-389.5	True
+1614		SpotLightPoint < HackLight < Fnord < Object	shovel	-228.0	248.0	-300.0	False
+1615		SpotLightPoint < HackLight < Fnord < Object	shovel	-228.0	248.0	-300.0	False
+1616		SpotLightPoint < HackLight < Fnord < Object	shovel	-228.0	248.0	-300.0	False
+1617		SpotLightPoint < HackLight < Fnord < Object	shovel	-228.0	248.0	-300.0	False
+1618		SpotLightPoint < HackLight < Fnord < Object	shovel	-228.0	248.0	-300.0	False
+1619		OmniLightPoint < HackLight < Fnord < Object	waypt	-226.0	320.5	-323.0	False
+1620		OmniLightPoint < HackLight < Fnord < Object	waypt	-228.0	242.0	-334.0	False
