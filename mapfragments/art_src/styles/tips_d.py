@@ -273,3 +273,25 @@ def survey_chain(pen, a, b, col, seed=0, w=1.4, sag=0.12, link=11):
         _line(pen, _ell(px, py - 13, 4.2, 4.2, n=14)[:-1], w, col, closed=True)
         pts += [(px - 10, py - 19), (px + 10, foot[1] + 2)]
     return _box(pts)
+
+
+def bootprints(pen, c, s, col, seed=0, w=2.0, gap=0.42, angle=-90):
+    """A left and a right boot print side by side, each one joined outline (broad toe, narrow waist, heel),
+    lightly rubbed in: a novice copying how to set his feet. s = the length of one print."""
+    r = random.Random(seed)
+    a = math.radians(angle); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
+    allp = []
+    for side, lead in ((-1, 0.0), (1, 0.38)):                    # the right foot a half step ahead
+        cx_, cy_ = c[0] + vx * side * s * gap / 2 + ux * lead * s, c[1] + vy * side * s * gap / 2 + uy * lead * s
+        def P(px, py):
+            px += r.uniform(-0.015, 0.015); py = (py + r.uniform(-0.015, 0.015)) * side
+            return (cx_ + (ux * px + vx * py) * s, cy_ + (uy * px + vy * py) * s)
+        # outline from the heel round the outer side to the toe and back down the inner side
+        pts = [P(-0.5, 0.0), P(-0.48, 0.1), P(-0.36, 0.13), P(-0.18, 0.1), P(0.0, 0.12), P(0.2, 0.17), P(0.38, 0.17),
+               P(0.5, 0.08), P(0.52, -0.02), P(0.46, -0.11), P(0.3, -0.14), P(0.1, -0.1), P(-0.05, -0.06), P(-0.2, -0.09),
+               P(-0.38, -0.12), P(-0.48, -0.08)]
+        _fill(pen, pts, col, 45)
+        _line(pen, pts, w, col, closed=True, smooth=2)
+        _line(pen, [P(-0.22, -0.09), P(-0.2, 0.1)], w * 0.7, col)        # the heel's edge
+        allp += pts
+    return _box(allp)

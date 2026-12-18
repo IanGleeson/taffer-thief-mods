@@ -159,7 +159,7 @@ B.place_clear(lay, st, 'the still room', FT, (28, 24, 20), INK, search=60)
 BE.entry(pen, lay, (400, 960), 'haunt', 'OUR FALLEN BRETHREN',
          ['They rise with sword in hand and', 'are swifter than any living man.', 'Flee not, for thou canst not', 'outrun them.',
           'Smite one from behind ere it', 'turneth and one blow sufficeth.', 'Else fire, or the blessed water', 'in plenty.'],
-         FT, 25, INK, title_size=31, pic_h=210, pic_w=240, side='top', search=80, seed=111, title_col=RUB)
+         FT, 25, INK, title_size=31, pic_h=210, pic_w=200, side='top', search=80, seed=111, title_col=RUB)
 # the burning shade on the lowest passage, under St. Vale's
 FS = ['A burning shade walketh', 'the lowest passage. Water', 'driveth it off, and it', 'leaveth a coal of fire', 'where it fled. It', 'returneth ere long.']
 fx, fy, fw, fh = lay.place_lines((1595, 566), FS, FT, 25, INK, search=0)
@@ -170,15 +170,13 @@ B.place_clear(lay, (1590, 1088), 'The risen dead climb no ladder.', FT, (28, 26)
 # St. Tennor's casting floor, inside its footprint
 mx, my = P.T((-81, -37.6)); mx, my = mx - 30, my - 90
 lay.block(T.molds(pen, (mx, my), 32, INK, seed=115, w=2.8))
-for k, t in enumerate(('the casting', 'floor')):                  # (beside it, outside the dashes: the footprint is narrow)
-    pen.n.text((mx - 142, my - 12 + k * 30), t, FT, 24, INK)
-lay.block((mx - 210, my - 32, mx - 74, my + 36))
+# the label carries the saint's story too (user 2026-12-18: inside the dashes it read as the still room's label)
+for k, t in enumerate(('the casting', 'floor, where', 'Saint Tennor', 'cast the first', 'hammer in', 'a mould.')):
+    pen.n.text((mx - 140, my - 40 + k * 24), t, FT, 21, INK)
+lay.block((mx - 205, my - 54, mx - 75, my + 100))
 # lore/doodle pass (2026-12-18): the first hammer marked under the moulds (black, with its light: the red hammers
 # are the ways up), the saint's story in red where the footprint runs over the still room (x 792-966, y 709-864)
 lay.block(TD.first_hammer(pen, (mx, my + 62), 11, INK, seed=116, w=1.7))
-for k, t in enumerate(('Here Saint', 'Tennor cast the', 'first hammer', 'in a mould.')):
-    pen.n.text((879, 744 + k * 25), t, FT, 19, RUB)
-lay.block((798, 730, 960, 830))
 
 paper = S.parchment(seed=26)
 S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm11_frag.png')); print('ok')

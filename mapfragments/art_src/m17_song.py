@@ -208,7 +208,9 @@ lay.block(b2)
 # (no mark on the plan for this one: he drew it inside the part he never surveyed, which the plan leaves out)
 D.ring(pen, (720, 1030), 60, seed=4, alpha=0.22)                # the same cup, set down again on the sheet
 
-nsx, nsy, nsw, nsh = lay.place((P.T((-186, -170))[0] + 40, P.T((-186, -170))[1] + 66), 'not surveyed', 'footlight', 26, INK, search=60)
+_uy, _ux = np.nonzero(unk)                                     # in the middle of the part he never surveyed
+nsx, nsy = 1590, 965; nsw, nsh = S.text_size('not surveyed', 'footlight', 26)   # set by hand: the layout still counts the walls the page leaves out
+pen.n.text((nsx, nsy), 'not surveyed', 'footlight', 26, INK); lay.block((nsx - nsw / 2 - 4, nsy - nsh / 2 - 4, nsx + nsw / 2 + 4, nsy + nsh / 2 + 4))
 
 # ---- tips pass (2026-12-18): what the others told him, in the margin by each place
 def remark(at, lines, size=24, search=60, spacing=1.2):

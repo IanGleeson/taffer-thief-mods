@@ -90,7 +90,7 @@ pen.n.arrow((bx - 64, by - 10), (uc[0] + 50, uc[1]), GR, 2.2, seed=19, bend=-0.2
 
 # lore/doodle pass (2026-12-18): the heel-and-toe drill drawn beside the yard; what Brother said, under REMARKS
 fx_, fy_ = lay.spot((890, 730), 44, 4 * 38 * 1.08 + 12, search=80)
-lay.block(TD.footprints(pen, (fx_, fy_), 38, GR, n=4, angle=-90, seed=61, w=2.0))
+lay.block(TD.bootprints(pen, (fx_, fy_), 70, GR, seed=61, w=2.2))   # two clear boot prints (four small separate soles and heels read as pebbles)
 lay.place_lines((1850, 275), ['Artemus watched the drill', 'today. He said nothing,', 'which Brother says', 'is praise.'], 'hand', 28, GR, spacing=1.33,
                 jitter=J, seed=62, search=80, align='l')
 
