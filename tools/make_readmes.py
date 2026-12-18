@@ -97,8 +97,8 @@ BUNDLE_INTRO = {
     'tpmapsnotes': """  Two kinds of help for the original missions, found in the levels or
   bought from your fence before a job. Each part can be switched off on its
   own (see SETTINGS).
-    Map Fragments    - a hand-drawn map page for an area the mission's own
-                       map leaves out
+    Map Fragments    - two hand-drawn map pages per mission for areas the
+                       mission's own map leaves out
     Treasure Notes   - notes that point at hidden loot and secret ways""",
     'tpeconomy': """  Four changes to the shop between missions:
     Persistent Purse     - unspent gold carries over to the next mission
@@ -132,7 +132,7 @@ CONFIG = {
     'votive':       ('tp_votive.json', "price, stock, when it's sold, how long it burns, the ward's size, how\n  fast the undead burn, whether they turn back, and the light", '"light": 0'),
     'bait':         ('tp_bait.json', "price, stock, when it's sold, how far the smell reaches, how long\n  they eat, which creatures come, whether they look up while eating,\n  how long an untouched bait keeps calling, whether they walk back\n  afterwards, and how long they stay heads-down after it's gone", '"smellRadius": 60'),
     'treasurenotes': ('tp_treasurenotes.json', "whether notes are sold in the shop and put in the levels, and the\n  shop prices", '"priceScale": 50'),
-    'mapfragments': ('tp_mapfragments.json', "the price, whether the fragment is sold in the shop and whether the\n  scrap is put in the level", '"price": 40'),
+    'mapfragments': ('tp_mapfragments.json', "for each of a mission's two pages: the price, whether it is sold in\n  the shop and whether its scrap is put in the level", '"shopPagePrice": 150'),
     'routes':       ('tp_routes.json', "whether the floor-level crawlspaces can be opened and whether the\n  caches get the extra gold and tools", '"floorShortcuts": false'),
     'nightsky':     ('tp_nightsky.json', "which sky each mission gets, the skies themselves (colours,\n  moon, clouds, stars, how they change, lightning), and each of those\n  on or off", '"clouds": false'),
     'ambientfx':    ('tp_ambientfx.json', "the smoke, the sparks and the mist each on or off, how thick the\n  smoke and the mist are, and which missions get mist", '"sparks": false'),
@@ -566,14 +566,19 @@ KNOWN LIMITATIONS
     Strange Bedfellows          the west way into the temple
     Into the Maw of Chaos       the way down, in a scholar's journal
 
-  Two ways to get one:
-  - Buy it from your fence: each mission's shop sells "Map Fragment: ..."
-    before you go in.
-  - Find it: a scrap of map lies somewhere in the level (on a table, a
-    sarcophagus, near where you start...). Pick it up.
+  Each mission has two pages:
+  - The first shows the early part, as an outsider knows it. Your fence
+    sells it before the mission ("Map: ...", 200 gold).
+  - The second shows a later part, drawn by someone from inside. Its scrap
+    lies somewhere in the early part of the level (on a table, a sarcophagus,
+    near where you start...). Pick it up.
   Either way the page is added to your map at once (a message says so),
   and the scrap stays in your inventory; use it to read the note on it.
-  Missions without a shop (Training, Escape!) only have the scrap.
+  Where no one sells the first page (Training and Escape! have no shop, and
+  in Assassins you don't know where the job leads), it lies in the level too.
+  With Taffer's Engine 1.8.0 each page goes in at its place among the
+  mission's own map pages; without it the first page comes before them and
+  the second after.
 
   The pages are traced from the missions' own floor plans, so they're
   accurate. They don't mark where the loot is, though some of their makers
@@ -1068,18 +1073,18 @@ WAYS = {
     ],
     'tpmapsnotes': [
         ("Bought or found (the default: nothing to change)",
-         "Each mission's map fragment can be bought or found. Of the 37 notes, 11 "
-         "are sold in the shop and 26 lie in the levels.",
+         "Each mission's first map page is sold in the shop and its second lies in the "
+         "level. Of the 37 notes, 11 are sold in the shop and 26 lie in the levels.",
          {}),
         ("Find them yourself",
-         "Nothing is sold. The map fragments are all in the levels, along with 26 "
-         "of the notes; the 11 the shop would sell aren't anywhere.",
-         {'tp_mapfragments.json': {"sellInShop": False},
+         "Nothing is sold. Both map pages of each mission are in the level, along with "
+         "26 of the notes; the 11 the shop would sell aren't anywhere.",
+         {'tp_mapfragments.json': {"shopPageInShop": False, "shopPageInLevel": True},
           'tp_treasurenotes.json': {"sellInShop": False}}),
         ("Shop only",
-         "Nothing is left in the levels. Every map fragment can be bought, along "
-         "with 11 of the notes; the 26 that lie in the levels aren't anywhere.",
-         {'tp_mapfragments.json': {"placeInLevel": False},
+         "Nothing is left in the levels. Both map pages of each mission can be bought, "
+         "along with 11 of the notes; the 26 that lie in the levels aren't anywhere.",
+         {'tp_mapfragments.json': {"foundPageInLevel": False, "foundPageInShop": True},
           'tp_treasurenotes.json': {"placeInLevel": False}}),
     ],
 }
