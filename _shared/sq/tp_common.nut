@@ -923,10 +923,11 @@ if (!("TPItemScriptVersion" in getroottable()) || ::TPItemScriptVersion < __SHAR
 }
 
 // Overlay layers outlive the scripts: loading a saved game or starting a mission starts the scripts
-// again but keeps the last run's layers, which nothing can reach any more (the engine allows only 64).
-// The first of our scripts to load in a run frees them, before any mod makes new ones (no mod makes
-// a layer while the scripts are still loading).
+// again but keeps the last run's layers, which nothing can reach any more (the game allows 64, Taffer's
+// Engine 256). The first of our scripts to load in a run frees them, before any mod makes new ones (no
+// mod makes a layer while the scripts are still loading). Without the engine, handles 64-255 are past
+// the item count, and the game's destroy turns them away.
 if (!("TPOverlaysSwept" in getroottable())) {
     ::TPOverlaysSwept <- true;
-    for (local h = 0; h < 64; h++) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
+    for (local h = 0; h < 256; h++) try { DarkOverlay.DestroyTOverlayItem(h); } catch (e) { ::TPCommon.Quiet(e, __WHERE__); }
 }
