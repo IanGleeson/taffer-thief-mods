@@ -39,3 +39,22 @@ Everything else keeps one page as now (bought or found per the settings).
 - A second page index per mission past the vanilla pages (script raises map_max_page); herezones/HERE table/region
   files for two pages; the scrap/shop logic split into one sold page and one placed page; ways-to-play texts.
 - New art for 5-7 pages; found-scrap spots for each found page (in-game check).
+
+## Decision 2026-12-18 (user): two pages on EVERY mission
+Split our own page where it shows too much; new area where it doesn't; thinner second pages for Training,
+Undercover, Return, Bedfellows (review those after). Training and Escape: both pages found (no shop before them).
+
+## Plan
+Phase 0, code + pilot (me, sequential): FRAGMENTS -> two entries per mission (A = shop/early, B = found/later), own
+title/desc/book/spot/quest var; a second scrap archetype in the DML; page A = page 0, page B = the page after the
+vanilla ones (map_max_page); herezones + HERE table + region files per page; HereTick picks the page from the box;
+package_pages table; write_page for any page index; settings and ways-to-play texts; check tfengine shop.json and
+co-op (TPNet pickups). CATCH: vanilla MapSupplement raises map_max_page for pages found in play (miss13 scroll,
+miss17 Hermit's map; check every QUEST_DB's min/max): putting page B after them would show them early -> choose
+B's index per mission (or ship renumbered copies). Pilot = Assassins (split) + Cragscleft (new area), in game.
+Phase 1, split specs (me): per mission, which floors/areas go on A and B, the maker of each, a found-spot area for B.
+Phase 2, art (4 workers in parallel, same rules as the tips pass): A = 2,3,4,5; B = 6,7,9,12; C = 14,15,16,17;
+D = the thin four 1,10,11,13. Move each tip/landmark/bestiary/lore item to the page that draws its place.
+Phase 3, integrate (me): zones for both pages, write pages, tables, texts, README, before/after sheets.
+Phase 4, in game (ask first): both pages show in order, both light, shop sells A, B's scrap lies where planned.
+Phase 5: review the thin four.
