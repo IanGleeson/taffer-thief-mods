@@ -13,7 +13,8 @@ import os, sys, math
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFilter
 
-STY = r'D:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/mapfragments/art_src/styles'
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+STY = MODS + r'mapfragments/art_src/styles'
 if STY not in sys.path: sys.path.insert(0, STY)
 import kit as S
 

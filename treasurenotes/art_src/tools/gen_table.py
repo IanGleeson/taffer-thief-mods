@@ -2,7 +2,8 @@
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import design as D
-NUT = r'D:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/treasurenotes/sq_scripts/tp_treasurenotes.nut'
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+NUT = MODS + r'treasurenotes/sq_scripts/tp_treasurenotes.nut'
 
 
 def q(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'

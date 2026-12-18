@@ -5,7 +5,8 @@ pics/<id>_cut.png. compose's 'pic' piece with fade='cut' then lays only the stro
 import os, sys
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, r'D:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/mapfragments/art_src')
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+sys.path.insert(0, MODS + r'mapfragments/art_src')
 SHOTS = os.path.join(HERE, '..', 'shots')
 PICS = os.path.join(HERE, '..', 'pics')
 

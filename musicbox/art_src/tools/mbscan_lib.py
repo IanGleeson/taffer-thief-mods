@@ -1,5 +1,6 @@
 import struct, zipfile, sys
-sys.path.insert(0, r'd:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/tools')
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+sys.path.insert(0, MODS + r'tools')
 import darkbin
 GAME = r'd:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/'
 def chunks(data):

@@ -4,7 +4,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapfiles as MF
 from PIL import Image
 
-PKG = r'D:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/mapfragments/'
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+PKG = MODS + r'mapfragments/'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
 
 F = {  # n: (page png, title, shop description, scrap note, spot[, False = not sold in the shop])
