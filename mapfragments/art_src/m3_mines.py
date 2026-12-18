@@ -147,6 +147,15 @@ pen.line([(nx + 40, ny), (nx + 22, ny + 12)], seed=82, closed=False, width=3.0, 
 lay.block((nx - 56, ny - 20, nx + 46, ny + 20))
 lay.place((nx + 72, ny + 2), 'N', 'jah', 40, GR, jitter=J, seed=83, search=10)
 
+# the old chapel down the mine, drawn where it is (user 2026-12-18: pictures go on the page that shows their
+# place; it was a scrap stuck on Dikket's barracks page): the font and the hammer banner, in his pencil
+import shotart as SA
+art = SA.cut_image(os.path.join(SA.STYLED, '48_font_prisoner.png'), GR, height=190, sides={'b': 0.2}, seed=48, shake=1.0)
+ch = P.T((302, 112))
+acx, acy = lay.spot((ch[0] - 40, ch[1] + 250), art.width + 20, art.height + 70, search=260, outside=True)
+A.put(pen, art, (acx, acy - 25)); lay.block((acx - art.width / 2 - 10, acy - 25 - art.height / 2 - 10, acx + art.width / 2 + 10, acy - 25 + art.height / 2 + 10))
+lines((acx, acy - 25 + art.height / 2 + 30), ["The Hammers' old chapel."], 30, seed=95, search=30)
+
 paper = TF.docket(seed=41)
 img = pen.compose(paper)
 img = A.thumb(img, (1975, 1215), col=(0.16, 0.15, 0.15), alpha=0.35, seed=5, size=38, angle=-25)

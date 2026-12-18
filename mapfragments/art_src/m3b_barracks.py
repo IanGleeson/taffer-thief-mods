@@ -54,10 +54,7 @@ for i, w in enumerate([(57, 95), (81, 95)]):
     t = PQ.T(w); t = (t[0], t[1] + (34 if i == 0 else -40)); A.draw(pen, 'banner', t, 34, C, seed=20 + i, width=5)
     lay.block((t[0] - 34, t[1] - 34, t[0] + 34, t[1] + 34))
 
-# the old chapel down the mine, drawn on another scrap and stuck on
-SW, SH = 360, 240
-SX, SY = 1465, 600
-lay.block((SX - SW / 2 - 30, SY - SH / 2 - 20, SX + SW / 2 + 30, SY + SH / 2 + 110))
+# (the old chapel's scrap moved to the mines page, page A: it shows a place in the mine)
 
 # his words
 def lab(t, s, size=30, seed=0, **kw):
@@ -100,16 +97,4 @@ if unk is not None:                                     # he knows a room is up 
     ys_, xs_ = np.nonzero(unk); S.rough_text(pen, (xs_.mean(), ys_.mean() + 10), '?', size=84, col=C, seed=33, font='rocksalt')
 img = S.finish(pen, paper, [(unk, 'unknown_smudge', 5)] if unk is not None else [])
 
-# the scrap: paler paper, the chapel in charcoal, his caption under it
-sheet, m0 = A.scrap_sheet((SW, SH + 96), (196, 186, 164), seed=31)
-art = SA.cut_image(SA.cut_drawing(48, 'font_prisoner', 'stone basin and the hammer banner', HAND), C, height=SH - 24, sides={'b': 0.18}, seed=48, shake=2.4)
-sheet.alpha_composite(art, (int(m0 + SW / 2 - art.width / 2), m0 + 10))
-tmp = S.Pen('charcoal'); tmp.n = __import__('inkmap').Canvas(sheet.width, sheet.height)
-S.hand_text(tmp, (sheet.width / 2, m0 + SH + 22), 'OLD CHAPEL', 'rocksalt', 20, C, J, 41)
-S.hand_text(tmp, (sheet.width / 2, m0 + SH + 64), 'IN THE MINE', 'rocksalt', 20, C, J, 42)
-sheet.alpha_composite(tmp.n.layer.resize(sheet.size, __import__('PIL').Image.LANCZOS))
-img = A.glue(img, sheet, (SX, SY + 30), angle=-4, shadow=(6, 8), dark=0.35, blur=5)
-img = A.stain(img, (SX - SW / 2 + 26, SY - SH / 2 + 30), 34, seed=9, alpha=0.4)    # the tallow that holds it
-img = A.stain(img, (SX + SW / 2 - 20, SY - SH / 2 + 40), 26, seed=4, alpha=0.35)
-img = A.thumb(img, (SX + SW / 2 - 50, SY + SH / 2 + 30), col=(0.12, 0.11, 0.1), alpha=0.45, seed=7, size=32, angle=40)
 img.save(os.path.join(S.ART, 'out', 'm3b_frag.png')); print('ok')
