@@ -184,17 +184,16 @@ def note(lines, at, size=36, col=BR, angle=-2, font='hand'):
     return w, lh
 # a glint in the leaves, out past the arch (far west end)
 tx, ty = P.T((165, -596))
-pen.n.circle((tx + 10, ty), 34, RED, 4, seed=31); pen.n.text((tx + 10, ty), '?', 'brush', 44, RED)
-lay.block((tx - 30, ty - 34, tx + 50, ty + 34))
+# (user 2026-12-18: too blatant with a red circled '?' as well; the line and a thin leader are enough)
 note(['a glint in the leaves, out past the arch'], (440, 800), size=34)
-pen.n.arrow((700, 776), (tx - 24, ty + 22), BR, 4, seed=33, bend=0.2)
+pen.n.stroke([(700, 776), (tx - 6, ty + 10)], 1.8, BR, amp=0.4, seed=33, closed=False)
 # the thief's house: a mine behind the door (tips pass: TRAPPED! moved under the plan, right of the
 # house, so the left margin can take the page about the dead)
 dx, dy = P.T((226, -558))
 pen.n.circle((dx + 6, dy + 34), 40, RED, 5, seed=13)
 mx, my = 1290, 1165
 pen.n.text((mx, my), 'TRAPPED!', 'brush', 72, RED, angle=-3); lay.block((mx - 190, my - 50, mx + 190, my + 50))
-note(['a mine just inside the door.'], (mx, my + 84), size=36, angle=-2)
+# (user 2026-12-18: 'TRAPPED!' alone is enough; the line under it is gone)
 pen.n.arrow((mx - 196, my - 6), (dx + 46, dy + 56), INK, 5, seed=21, bend=0.2)
 D.mine(pen, (dx + 6, dy + 34), 15, INK, seed=5)
 # the dead on Rubin St.: his skull mark where one lies

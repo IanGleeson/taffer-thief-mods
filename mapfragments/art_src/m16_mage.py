@@ -3,11 +3,13 @@ Fine ink on heavy cream paper, the grounds washed green, each tower in its eleme
 hedges filled dark, every tree and shrub where it stands (from the level), the statue rows, a lettered key.
 The keep is only its outline to him: he works outside it. Beside the plan: the four towers drawn in
 elevation from the level, each in its colour, a hand-coloured print of the grounds pinned into photo
-corners (sun-faded on one side), and the Water Tower in section, numbered by floor (HERE_EXTRA follows it)."""
+corners (sun-faded on one side), and the Water Tower in section, numbered by floor (HERE_EXTRA follows it).
+Lore/doodle pass (2026-12-18): a watering can and a sprig, with what came in at the north gate, in the bare top
+margin over the view of the grounds (the bottom right has no room)."""
 import sys, os, math, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, icons as I, vignette as V, shotart as SA, floors as F
-import helpers_d as D, tips_c as TC
+import helpers_d as D, tips_c as TC, tips_d as TD
 import cv2, numpy as np
 from PIL import Image
 
@@ -268,5 +270,10 @@ lay.place(((x0 + x1) / 2, ybot + 46), 'WATER TOWER', 'marcellus', 26, INK, searc
 lay.place(((x0 + x1) / 2, ytop - 92), 'in section', 'marcellus', 24, INK, search=30)
 HERE_EXTRA = [dict(rect=(x0, int(Y(levels[i + 1])), x1, int(Y(levels[i]))), rooms=r'Water Tower', z=(levels[i] - 1, levels[i + 1] - 1))
               for i in range(len(levels) - 1)]
+# lore/doodle pass (2026-12-18): what came in at the north gate, with a watering can and a sprig, top margin
+gx_, gy_, gw_, gh_ = lay.place_lines((1610, 200), ['A camel and a burrick came in at the north gate', 'for the mages. I was not told why.'],
+                                     'marcellus', 20, INK, spacing=1.25, search=30, align='l')
+wc = lay.spot((gx_ - gw_ / 2 - 64, gy_ - 4), 96, 64, search=30)
+lay.block(TD.watering_can(pen, wc, 42, INK, seed=161, w=1.9))
 paper = S.gardenplan(seed=28)
 S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm16_frag.png')); print('ok')

@@ -6,10 +6,12 @@ pictures she made in the margin, the steward's room and the misty passage, each 
 drawn from marked; a teacup ring dried across one of them and the book's fold running through the other.
 The counting room she never got into stays faded.
 Tips pass (2026-12-18): Remark 5 (the house guards below stairs, its number where they stand) and the groom's
-word on the spider added to Remark 3, the Remarks set closer; the casks with the skull drawn in their room."""
+word on the spider added to Remark 3, the Remarks set closer; the casks with the skull drawn in their room.
+Lore/doodle pass (2026-12-18): a small loaf and a ladle, with Cook's word on the price of flour, in the bare
+paper below the well (the top left and under the Remarks have no room)."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, icons as I, shotart as SA, helpers_a as A, tips_a as T
+import kit as S, frag as G, icons as I, shotart as SA, helpers_a as A, tips_a as T, tips_d as TD
 import cv2, numpy as np
 M = G.Mission(2)
 cel = M.select(rooms=r'^Basement|ActuallyBasement|ConversationTrigger|EnterBasement')
@@ -108,6 +110,11 @@ for k, ls in lines:
     y += len(ls) * LH + 22
 
 lay.place((1990, 1285), 'H.', 'delphin', 44, INK, search=40)          # Hettie's mark, in the corner
+
+# lore/doodle pass (2026-12-18): a loaf and a ladle, and what Cook says, in the bare paper below the well
+lx_, ly_, lw_, lh_ = lay.place_lines((1150, 1240), ['Cook says flour is dear again', 'since the river went low.'], 'delphin', 26, INK, search=80, align='l')
+dc = lay.spot((lx_ - lw_ / 2 - 76, ly_ + 2), 118, 84, search=40)
+lay.block(TD.loaf_ladle(pen, dc, 56, INK, seed=71, w=2.4))
 
 paper = S.ledger(seed=5)
 img = S.finish(pen, paper, [(unk, 'unknown:40', 4)])

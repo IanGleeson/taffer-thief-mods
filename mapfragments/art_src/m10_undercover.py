@@ -5,10 +5,12 @@ Hand, drawn fast and from memory. He knows the crypt well: every coffin drawn
 from its own model in its niche, the two brothers who keep watch, the stairs up and the long passage to
 the Inquisitor. His advice down the left; two things you pass on the way down, drawn from life: the
 temple gate in ink straight on the sheet across the fold (shot 15), and the foyer window as a
-watercolour on a cut piece pasted in (shot 17), and the brothers' banner cut down from shot 18."""
+watercolour on a cut piece pasted in (shot 17), and the brothers' banner cut down from shot 18.
+Lore/doodle pass (2026-12-18): the brothers' greeting and its answer, with a little hooded novice beside it, in
+the bare top right (under the advice there is no room beside the window)."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, inkmap as K, icons as I, vignette as V, shotart as SA, helpers_b as B
+import kit as S, frag as G, inkmap as K, icons as I, vignette as V, shotart as SA, helpers_b as B, tips_d as TD
 import cv2, numpy as np
 from PIL import Image
 
@@ -121,5 +123,10 @@ BX, BY = 1820, 1125
 pen.n.layer.alpha_composite(ban.resize((ban.width * 2, ban.height * 2), Image.LANCZOS), (int((BX - ban.width / 2) * 2), int((BY - ban.height / 2) * 2)))
 lay.block((BX - ban.width / 2 - 10, BY - ban.height / 2 - 10, BX + ban.width / 2 + 10, BY + ban.height / 2 + 10))
 lay.place_lines((BX - 300, BY - 10), ['their banner. it hangs', 'in the barracks'], F, 28, INK, jitter=J, seed=50, search=60)
+# lore/doodle pass (2026-12-18): the greeting, with a little hooded novice beside it, in the bare top right
+nx_, ny_, nw_, nh_ = lay.place_lines((1840, 300), ['If a brother says', "'Builder walk with thee',", "answer 'And thee.'"], F, 28, INK,
+                                     jitter=J, seed=60, search=80, align='l')
+nv = lay.spot((nx_ - nw_ / 2 - 62, ny_ + 4), 70, 116, search=40)
+lay.block(TD.novice(pen, nv, 54, INK, seed=61, w=3.2))
 paper = S.laid(seed=13)
 S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm10_frag.png')); print('ok')

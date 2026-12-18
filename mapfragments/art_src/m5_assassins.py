@@ -9,10 +9,12 @@ names kept on their own floors (none over walls), no screenshot (the only miss 5
 view over the market, nowhere near this house).
 Fourth pass (2026-12-16): the elevation redrawn by the AI from the level's render as the builder's finished, ruled drawing.
 Tips pass (2026-12-18): red pencil along the gravel strip in the gateway (the bowmen's wall) and red crosses on the
-three ground-floor alarm pulls, keyed by a note under the section."""
+three ground-floor alarm pulls, keyed by a note under the section.
+Lore/doodle pass (2026-12-18): a small dagger and the buyer's word on the watch (and Mosley) in red pencil, in
+the bare linen below the cellars, left of the title block (the bottom left is full)."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, inkmap as K, vignette as V, helpers_b as B
+import kit as S, frag as G, inkmap as K, vignette as V, helpers_b as B, tips_d as TD
 import cv2, numpy as np
 from PIL import Image
 
@@ -202,5 +204,10 @@ cx, cy, w, h = red_lines((575, 1203), ['alarm pulls. one guard at one of these a
 S.small_cross(pen, (cx - w / 2 - 24, cy - h / 4), RB, size=10, seed=35); lay.block((cx - w / 2 - 40, cy - h / 2, cx - w / 2, cy))
 for k, (w_, dy) in enumerate([((0.1, -377.2), -6), ((14, -215), 0), ((64, -289.6), 0)]):   # the first nudged clear of 'guards!'
     q = P1.T(w_); S.small_cross(pen, (q[0], q[1] + dy), RB, size=10, seed=31 + k)
+# lore/doodle pass (2026-12-18): the watch here, in red pencil with a small dagger beside it
+wx_, wy_, ww_, wh_ = lay.place_lines((1305, 1228), ['the watch round here takes coin.', 'all but the woman, Mosley'], 'hand', 28, RB,
+                                     spacing=1.3, jitter=0.8, seed=40, search=30, align='l')
+dg = lay.spot((wx_ - ww_ / 2 - 46, wy_), 70, 94, search=40)
+lay.block(TD.dagger(pen, dg, 44, RB, seed=41, w=2.2))
 paper = S.linen(seed=23)
 S.finish(pen, paper, [(unk, 'redact', 7)]).save(os.path.join(S.ART, 'out', 'm5_frag.png')); print('ok')

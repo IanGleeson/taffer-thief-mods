@@ -7,7 +7,9 @@ a cup ring over its corner, and the carved faces cut down from shot 61 on a torn
 Fourth pass (2026-12-16): the checked tunnel and the carved panel redrawn alone in pencil on the cards; the indoor
 tree drawn in his brown pen from shot 62 in place of the model icon.
 Tips pass (2026-12-18): the glyph upstairs that sets off the stone faces, drawn small with his warning beside it;
-the quiet grass on the top floor."""
+the quiet grass on the top floor.
+Lore/doodle pass (2026-12-18): what he heard about the builders' pay, one line in the small gap at the bottom
+middle (no drawing)."""
 import sys, os, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, inkmap as K, vignette as V, shotart as SA, helpers_b as B, tips_a as T
@@ -166,5 +168,7 @@ for t in np.linspace(0, 1, 160):
 for j in range(0, len(pts) - 2, 3):
     pen.n.stroke(pts[j:j + 2], 3.0, INK, amp=0.2, seed=j, closed=False, taper=False)
 pen.n.arrow(pts[-5], pts[-1], INK, 3, seed=5, bend=0)
+# lore/doodle pass (2026-12-18): one line in the free spot at the bottom middle, no drawing
+lay.place_lines((1470, 1190), ['his builders were paid', "in raw gold, I'm told"], 'zeyada', 30, INK, jitter=J, seed=60, search=80, align='l')
 paper = S.sugar(seed=24)
 S.finish(pen, paper, [(unk, 'scribble', 8)]).save(os.path.join(S.ART, 'out', 'm6_frag.png')); print('ok')

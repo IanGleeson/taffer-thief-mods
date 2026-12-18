@@ -87,9 +87,8 @@ def say(at, lines, size, target, col=LEAD, seed=0):
 say((480, 320), ['up to the octagons'], 30, P.T((-15, 38)), seed=1)
 say((250, 520), ['to the lower', 'octagons'], 28, P.T((-38, -120)), seed=2)
 say((700, 790), ['up to the vaults'], 30, P.T((51, 86)), seed=3)
-# tips pass: the draughtboard floor of the shelf room added under his fire-arrow note (one note, a size smaller)
-A.write(lay, pen, (SKX + 10, SKY - 178), ['fire arrows on the shelf. I left two.', 'the floor in there is laid like',
-                                         'a draughtboard. the low stones', 'loose arrows'], 'apple', 22, INK, spacing=1.0)
+# the shelf room's floor (tips pass); his fire-arrow line is gone (user 2026-12-18: the shelf drawing says it)
+A.write(lay, pen, (SKX + 10, SKY - 150), ['the floor in there is laid like', 'a draughtboard. the low stones', 'loose arrows'], 'apple', 22, INK, spacing=1.0)
 x, y, w, h = lay.place_lines((1190, 330), ['three lie dead', 'in here'], 'apple', 26, RED, search=30, spacing=1.0)   # (tips pass: moved left for the statue note)
 pen.n.arrow((x + w / 2 + 6, y + h / 2 - 10), (dead[0] - 8, dead[1] - 30), RED, 2, seed=5, bend=0.1)
 A.write(lay, pen, (SKX, SKY + 145), ['- - -  deeper, under the rest'], 'apple', 24, INK)

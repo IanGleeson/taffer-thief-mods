@@ -5,11 +5,13 @@ through the passages (shortest way along the floor, from the level), straight le
 the length of each in feet; the numbered stations at the places named, explained in a station book table.
 Craymen and spiders drawn small where he met them (from their own models). The shrine he did not go
 into: it fades out, 'not surveyed', with his pencil sketch from its door. Two leaves torn from his field
-book, pencil sketches, are taped onto the sheet; one has a cup ring and a damp corner."""
+book, pencil sketches, are taped onto the sheet; one has a cup ring and a damp corner.
+Lore/doodle pass (2026-12-18): his chain sagging between two pins, and the singers above, at the top between
+the station book and the plan."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, vignette as V, shotart as SA
-import helpers_d as D, bestiary as B
+import helpers_d as D, bestiary as B, tips_d as TD
 import cv2, numpy as np
 from PIL import Image
 from skimage.graph import route_through_array
@@ -231,5 +233,9 @@ B.entry(pen, lay, (826, 860), 'crayman', 'CRAYMAN.',
         ['Breathes the water, so the', 'pools are his. Turns slow;', 'get round behind him. Face', 'on he parries a sword like',
          "a fencing master, and dead", "he's too heavy to shift.", "The spiders won't follow", 'you into the water.'],
         'footlight', 22, INK, title_font='carleton', title_size=28, pic_w=220, pic_h=200, side='left', seed=171, search=60)
+# lore/doodle pass (2026-12-18): the singers above, and his chain between two pins, top middle
+sx_, sy_, sw_, sh_ = remark((960, 195), ['The singers above drowned out', 'my chain all evening.'], size=24, search=60)
+cx_, cy_ = lay.spot((sx_ - 50, sy_ + sh_ / 2 + 34), 150, 52, search=40)
+lay.block(TD.survey_chain(pen, (cx_ - 62, cy_ - 6), (cx_ + 62, cy_ - 6), INK, seed=181, w=1.4, sag=0.1))
 paper = S.survey(seed=29)
 S.finish(pen, paper, [(unk, 'unknown:70', 13)]).save(os.path.join(S.ART, 'out', 'm17_frag.png')); print('ok')

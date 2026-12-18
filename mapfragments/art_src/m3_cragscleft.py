@@ -7,10 +7,12 @@ officers' room he never saw stays a smudge.
 Fourth pass (2026-12-16): the scrap's chapel cut down to the basin and the hammer banner in his burnt-stick hand;
 the lightning posts down the mine scratched onto the paper (shot 49).
 Tips pass (2026-12-18): the periscope eyes at the guard posts below, under the bunks end; why they called him a
-heretic, under his tally (the tally moved up for it)."""
+heretic, under his tally (the tally moved up for it).
+Lore/doodle pass (2026-12-18): the empty guard posts, between the title and OFISERS (kept off the officers'
+smear); a crude hammer scratched in the bottom left corner."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, helpers_a as A, shotart as SA
+import kit as S, frag as G, helpers_a as A, shotart as SA, tips_d as TD
 import cv2, numpy as np
 # his hand, for the AI redraws of the shots (fourth pass: things cut out by their own outline)
 HAND = ("a crude drawing done with a burnt stick by a prisoner who cannot draw: thick smudgy black charcoal lines, "
@@ -68,7 +70,7 @@ def say(at, s, size, target=None, seed=0, angle=0):
 say((245, 760), 'BUNKS', 26, (362, 760), 4)
 say((800, 830), 'MESS', 30, (650, 835), 5)
 say((890, 640), 'CHAPEL', 26, (836, 578), 6)
-lab((alt[0], alt[1] - 26), 'GOLD HAMER', 24, seed=7)
+lay.place((alt[0] + 10, alt[1] - 95), 'GOLD HAMER', 'rocksalt', 16, C, jitter=J, seed=7, search=140)   # small, no line to it (user 2026-12-18: was too blatant)
 say((300, 470), 'FROM THE CELLS', 22, None, 10, angle=90)
 # tips pass (2026-12-18): the periscope eyes at the guard posts a floor down, under the bunks end
 lay.place_lines((400, 1080), ['EYES ON POLES AT THE', 'GARD POSTS BELOW.', 'KEEP OUT OF THERE LITE'], 'rocksalt', 21, C, jitter=J, seed=30, search=60)
@@ -84,6 +86,14 @@ S.tally(pen, (1640, 990), 23, seed=17)
 lay.block((1620, 960, 2120, 1050))
 lay.place_lines((1850, 1160), ['HERETIC THEY SED.', 'I ONLY SED', 'THE BUILDER DONT', 'NEED OUR GOLD'], 'rocksalt', 22, C, jitter=J, seed=23, search=40)
 lay.place((990, 892), 'GARDS EAT AT NITE  GO THEN', 'rocksalt', 26, C, jitter=J, seed=18, search=30)
+
+# lore/doodle pass (2026-12-18): the empty posts, in the gap between the title and OFISERS; a hammer
+# scratched in the corner
+if unk is not None:                                     # keep clear of the officers' smear and its '?'
+    ys_, xs_ = np.nonzero(unk); lay.block((xs_.min() - 50, ys_.min() - 50, xs_.max() + 50, ys_.max() + 50))
+lay.place_lines((1460, 300), ['HAFE THE POSTS', 'STAND EMTY NOW.', 'FEWER BRUTHERS', 'EVRY MUNTH'], 'rocksalt', 22, C, jitter=J, seed=60, search=80)
+hx_, hy_ = lay.spot((250, 1236), 104, 108, search=60)
+lay.block(TD.crude_hammer(pen, (hx_, hy_), 50, C, seed=61, w=6.5, rot=-0.6))
 
 paper = S.wrapping(seed=6)
 if unk is not None:                                     # he knows a room is up there, nothing more

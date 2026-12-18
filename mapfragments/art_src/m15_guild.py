@@ -7,10 +7,12 @@ the banner at the end of his upstairs hall (now drawn: that end of the floor was
 things he could see through the glass drawn small from the level itself (Reuben's two dining tables
 with their gold chairs, the statue in Donal's hall, Donal's Hammer banners). One drawing from the
 shots: the painting in Donal's upstairs hall, done on a scrap of better paper and taped on. It rained
-while he watched: drops dried on the sheet and blurred the pencil under them."""
+while he watched: drops dried on the sheet and blurred the pencil under them.
+Lore/doodle pass (2026-12-18): the Downwinders' sign (a hand drawn over a foot) and their door word, bottom
+right, kept off Donal's cellar."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, shotart as SA, vignette as V, helpers_c as C, tips_c as TC
+import kit as S, frag as G, shotart as SA, vignette as V, helpers_c as C, tips_c as TC, tips_d as TD
 import cv2, numpy as np
 from PIL import Image
 M = G.Mission(15)
@@ -106,6 +108,12 @@ b_ = tnote((270, 985), ['a gaming wheel', 'up there. card', 'room, I reckon'], 1
 lead(b_, (wh[0] - 6, wh[1] - 6), 153, stop=14)
 # the loud tile (no line to it: he only heard it)
 tnote((815, 370), ['tile in the hall past', 'his kitchen. you can', 'hear boots on it', 'from the street'], 154)
+
+# lore/doodle pass (2026-12-18): the Downwinders' sign and their door word, bottom right (off Donal's cellar)
+uy_, ux_ = np.nonzero(unk); lay.block((ux_.min(), uy_.min(), ux_.max(), uy_.max()))       # (unk is already grown 15 px)
+dx_, dy_, dw_, dh_ = tnote((1850, 1246), ['the door word is', "'hand of shadow, foot of air'"], 160, size=24, search=40)
+hf = lay.spot((dx_ - dw_ / 2 - 50, dy_ - 2), 66, 98, search=40)
+lay.block(TD.hand_over_foot(pen, hf, 46, GR, seed=161, w=2.0))
 
 paper = S.thin(seed=8)
 img = S.finish(pen, paper, [(unk, 'unknown', 12)])

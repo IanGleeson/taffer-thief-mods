@@ -3,10 +3,12 @@ No circles: what matters is underlined. Stairs: only a rough zigzag where he not
 Third pass (2026-12-16): the plan drawn bigger; the yard's things drawn where they stand (the straw man and
 the table from their own models, the targets, the trees, the gate); the partner's rooms faded with a '?'
 and what he glimpsed through the bars drawn small beside them; the lock lesson's door copied into the
-book as an exercise in a ruled box, a corner of it rubbed out with bread and drawn again."""
+book as an exercise in a ruled box, a corner of it rubbed out with bread and drawn again.
+Lore/doodle pass (2026-12-18): a row of heel-and-toe footprints (the drill) beside the yard; under REMARKS,
+what Artemus made of the drill."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, icons as I, helpers_a as A, shotart as SA
+import kit as S, frag as G, icons as I, helpers_a as A, shotart as SA, tips_d as TD
 import cv2, numpy as np
 M = G.Mission(1)
 cb = M.select(rooms=r'^(Combat|PartnerRooms|SparringArea|Porch|TableArea|ShootingArea|PorchDoorTrigger|PortArea)\b')
@@ -73,7 +75,7 @@ lay.place((cx, cy + 40), 'it drops fast', 'hand', 32, GR, jitter=J, seed=11)
 S.underline(pen, (cx, cy + 62), 180, GR, n=2, seed=12)
 px, py, pw, ph = lay.place_lines((partner[0] + 270, partner[1] - 30), ['my partner waits here.', 'he keeps a key on his belt'], 'hand', 32, GR, jitter=J, seed=13, search=140)
 pen.n.arrow((px - pw / 2 - 8, py), (partner[0] + 26, partner[1]), GR, 2.4, seed=14, bend=0.15)
-S.underline(pen, (px + pw * 0.18, py + ph / 2 + 2), pw * 0.55, GR, seed=16)
+# (no underline under the key line: user 2026-12-18, too blatant)
 b = T((-82, 228)); lay.place((b[0] + 170, b[1] - 20), 'from the first halls', 'hand', 32, GR, jitter=J, seed=17, search=60)
 
 # what he saw through the bars: a hoop on its pole and a ball, each drawn alone as he remembered them
@@ -85,6 +87,12 @@ A.put(pen, hoop, (hx, hy), angle=4); lay.block((hx - hoop.width / 2, hy - hoop.h
 A.put(pen, ball, (bx, by), angle=-10); lay.block((bx - 56, by - 56, bx + 56, by + 56))
 lay.place_lines((bx + 90, by + 120), ['through the bars: a hoop', 'on a pole, and a ball'], 'hand', 30, GR, jitter=J, seed=18, search=60)
 pen.n.arrow((bx - 64, by - 10), (uc[0] + 50, uc[1]), GR, 2.2, seed=19, bend=-0.2)
+
+# lore/doodle pass (2026-12-18): the heel-and-toe drill drawn beside the yard; what Brother said, under REMARKS
+fx_, fy_ = lay.spot((890, 730), 44, 4 * 38 * 1.08 + 12, search=80)
+lay.block(TD.footprints(pen, (fx_, fy_), 38, GR, n=4, angle=-90, seed=61, w=2.0))
+lay.place_lines((1850, 275), ['Artemus watched the drill', 'today. He said nothing,', 'which Brother says', 'is praise.'], 'hand', 28, GR, spacing=1.33,
+                jitter=J, seed=62, search=80, align='l')
 
 paper = S.drillbook(seed=21)
 rooms_only = unk.copy(); rooms_only[790:] = 0          # the hall below them, where the partner waits, stays drawn

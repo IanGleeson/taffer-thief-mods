@@ -6,10 +6,13 @@ their names, so each way up shows where it comes out; the still room and the shr
 into a red wax seal, from the statue's own model) marked. (2026-12-16: the painted-wall line and its scrape removed - Renault gives that secret away on Expert.) Two
 pictures: a printed engraving of the cathedral front (shot 19) pasted in, its edge scorched and holed
 (the book was near a fire), and the cloister yard (shot 22) as a small painting in a ruled red frame,
-done on the page by the brother himself."""
+done on the page by the brother himself.
+Lore/doodle pass (2026-12-18): the Hammer with its light, small, under the moulds on St. Tennor's casting floor,
+and the saint's story in red inside St. Tennor's footprint beside it (the part over the still room: the only
+bare paper inside the footprint)."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, inkmap as K, vignette as V, shotart as SA, helpers_b as B, bestiary as BE, tips_b as T
+import kit as S, frag as G, inkmap as K, vignette as V, shotart as SA, helpers_b as B, bestiary as BE, tips_b as T, tips_d as TD
 import cv2, numpy as np
 from PIL import Image, ImageDraw
 
@@ -170,6 +173,12 @@ lay.block(T.molds(pen, (mx, my), 32, INK, seed=115, w=2.8))
 for k, t in enumerate(('the casting', 'floor')):                  # (beside it, outside the dashes: the footprint is narrow)
     pen.n.text((mx - 142, my - 12 + k * 30), t, FT, 24, INK)
 lay.block((mx - 210, my - 32, mx - 74, my + 36))
+# lore/doodle pass (2026-12-18): the first hammer marked under the moulds (black, with its light: the red hammers
+# are the ways up), the saint's story in red where the footprint runs over the still room (x 792-966, y 709-864)
+lay.block(TD.first_hammer(pen, (mx, my + 62), 11, INK, seed=116, w=1.7))
+for k, t in enumerate(('Here Saint', 'Tennor cast the', 'first hammer', 'in a mould.')):
+    pen.n.text((879, 744 + k * 25), t, FT, 19, RUB)
+lay.block((798, 730, 960, 830))
 
 paper = S.parchment(seed=26)
 S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm11_frag.png')); print('ok')
