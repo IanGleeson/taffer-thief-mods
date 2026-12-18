@@ -125,7 +125,9 @@ lay.block((BX - ban.width / 2 - 10, BY - ban.height / 2 - 10, BX + ban.width / 2
 lay.place_lines((BX - 300, BY - 10), ['their banner. it hangs', 'in the barracks'], F, 28, INK, jitter=J, seed=50, search=60)
 # lore/doodle pass (2026-12-18): the greeting, with a little hooded novice beside it, in the bare top right
 nx_, ny_, nw_, nh_ = lay.place_lines((1840, 300), ['If a brother says', "'Builder walk with thee',", "answer 'And thee.'"], F, 28, INK,
-                                     jitter=J, seed=60, search=80, align='l')
+                                     jitter=J, seed=60, search=80, align='l')
+# Karras lore (user 2026-12-18): the maker is the apprentice Dolan's steam gyr scalded (canon conversation HM2C1501/1503)
+lay.place_lines((1830, 475), ['The burn on my hand is from', "Dolan's steam gyr. Brother Karras", 'offered me a place at his bench', 'after, and I left the Order instead.'], F, 23, INK, jitter=J, seed=71, search=30, align='l')
 nv = lay.spot((nx_ - nw_ / 2 - 62, ny_ + 4), 70, 116, search=40)
 lay.block(TD.novice(pen, nv, 54, INK, seed=61, w=3.2))
 paper = S.laid(seed=13)

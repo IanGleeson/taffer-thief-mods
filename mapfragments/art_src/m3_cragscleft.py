@@ -73,7 +73,7 @@ say((890, 640), 'CHAPEL', 26, (836, 578), 6)
 lay.place((alt[0] + 10, alt[1] - 95), 'GOLD HAMER', 'rocksalt', 16, C, jitter=J, seed=7, search=140)   # small, no line to it (user 2026-12-18: was too blatant)
 say((300, 470), 'FROM THE CELLS', 22, None, 10, angle=90)
 # tips pass (2026-12-18): the periscope eyes at the guard posts a floor down, under the bunks end
-lay.place_lines((400, 1080), ['EYES ON POLES AT THE', 'GARD POSTS BELOW.', 'KEEP OUT OF THERE LITE'], 'rocksalt', 21, C, jitter=J, seed=30, search=60)
+lay.place_lines((370, 1075), ['EYES ON POLES AT THE', 'GARD POSTS BELOW.', 'BRUTHER KARRAS', 'MADE THEM.', 'KEEP OUT OF THERE LITE'], 'rocksalt', 20, C, jitter=J, seed=30, search=60)
 lab((726, 1236), 'DEAD END', 26, seed=12)
 lay.block((1600, 960, 2140, 1050))      # the tally, drawn below
 # the lightning posts down the mine, scratched straight onto the paper
