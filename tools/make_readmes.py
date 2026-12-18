@@ -512,9 +512,11 @@ FOR MOD AUTHORS
   Other mods can add their own entries. The registry notes at the end of
   sq_scripts/tp_weaponwheel.nut explain how."""),
 'treasurenotes': ("TreasureNotes", """WHAT IT DOES
-  Adds 34 notes that point at hidden loot and secret ways in the campaign:
+  Adds 37 notes to the campaign. Most point at hidden loot and secret ways:
   guards' complaints, servants' letters, a grave robber's notebook, fences'
-  tips. Each is written on its writer's own paper, in pencil, charcoal or
+  tips. Three point at no loot and give advice instead: a letter the
+  Hammerites kept back from a prisoner, a novice's letter home with the
+  temple's rules, and a note from Giry. Each is written on its writer's own paper, in pencil, charcoal or
   ink: wrapping paper, a ledger page, the back of a handbill, a scrap from
   a cell. Most also carry a small drawing of the spot or a hand-drawn plan
   of the room, made from the levels themselves, so they show the real
@@ -528,7 +530,7 @@ FOR MOD AUTHORS
   - The rest are sold in the shop before the mission ("Tip: ...", 30 to 60
     gold).
   - None of them hints at a secret that Map Fragments already covers.
-  - A Keeper's Training, Undercover and Into the Maw of Chaos have no notes.
+  - A Keeper's Training and Into the Maw of Chaos have no notes.
 
 KNOWN LIMITATIONS
   - The notes are put in place when a mission starts; a saved game from
@@ -1066,17 +1068,17 @@ WAYS = {
     ],
     'tpmapsnotes': [
         ("Bought or found (the default: nothing to change)",
-         "Each mission's map fragment can be bought or found. Of the 34 notes, 11 "
-         "are sold in the shop and 23 lie in the levels.",
+         "Each mission's map fragment can be bought or found. Of the 37 notes, 11 "
+         "are sold in the shop and 26 lie in the levels.",
          {}),
         ("Find them yourself",
-         "Nothing is sold. The map fragments are all in the levels, along with 23 "
+         "Nothing is sold. The map fragments are all in the levels, along with 26 "
          "of the notes; the 11 the shop would sell aren't anywhere.",
          {'tp_mapfragments.json': {"sellInShop": False},
           'tp_treasurenotes.json': {"sellInShop": False}}),
         ("Shop only",
          "Nothing is left in the levels. Every map fragment can be bought, along "
-         "with 11 of the notes; the 23 that lie in the levels aren't anywhere.",
+         "with 11 of the notes; the 26 that lie in the levels aren't anywhere.",
          {'tp_mapfragments.json': {"placeInLevel": False},
           'tp_treasurenotes.json': {"placeInLevel": False}}),
     ],

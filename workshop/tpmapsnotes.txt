@@ -11,7 +11,7 @@ The maps you get before a job often leave whole areas out: "INSIDE ?", "LOCATION
 [*]The pages are traced from the levels' own floor plans, so they're accurate. They don't mark loot.
 [/list]
 [b]Treasure Notes[/b]
-Guards' complaints, servants' letters, a grave robber's notebook, fences' tips: 34 notes, each pointing at a hidden treasure or a secret way in one of the missions. Each is written on its writer's own paper, and most carry a small picture of the spot or a hand-drawn plan of the room, made from the levels themselves. Some say plainly where to look; others only hint.
+Guards' complaints, servants' letters, a grave robber's notebook, fences' tips: 37 notes. Most point at a hidden treasure or a secret way in one of the missions, and a few give advice instead. Each is written on its writer's own paper, and most carry a small picture of the spot or a hand-drawn plan of the room, made from the levels themselves. Some say plainly where to look; others only hint.
 [list]
 [*]About two thirds lie in the missions, on tables, at dead men's camps or pinned to walls, usually before you reach the place they describe.
 [*]The rest are sold in the shop before the mission, for 25 to 60 gold.
