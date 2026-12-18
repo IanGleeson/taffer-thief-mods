@@ -1,0 +1,25 @@
+{
+  "_about": "Where Maps and Notes' items go in the shop's lists (Taffer's Engine reads this file).",
+  "items": [
+    {
+      "archetype": "TP_MapScrap",
+      "after": "Papyrus"
+    },
+    {
+      "archetype": "TP_TNote1",
+      "after": "TP_MapScrap"
+    },
+    {
+      "archetype": "TP_TNote2",
+      "after": "TP_TNote1"
+    },
+    {
+      "archetype": "TP_TNote3",
+      "after": "TP_TNote2"
+    },
+    {
+      "archetype": "TP_TNote4",
+      "after": "TP_TNote3"
+    }
+  ]
+}

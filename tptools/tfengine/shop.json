@@ -1,0 +1,69 @@
+{
+  "_about": "Where Taffer's Tools' items go in the shop's lists (Taffer's Engine reads this file: docs/shop.md in its repository). Each comes in the order where the campaign first offers it.",
+  "items": [
+    {
+      "archetype": "TP_MarkDart",
+      "after": "Water"
+    },
+    {
+      "archetype": "TP_SleepDart",
+      "after": "EarthArrow"
+    },
+    {
+      "archetype": "TP_FlareArrow",
+      "after": "Noise"
+    },
+    {
+      "archetype": "TP_VineArrow",
+      "after": "GasArrow"
+    },
+    {
+      "archetype": "TP_DecoyBell",
+      "before": "Flashbomb"
+    },
+    {
+      "archetype": "TP_Bait",
+      "after": "TP_DecoyBell"
+    },
+    {
+      "archetype": "TP_GlassEye",
+      "after": "TP_Bait"
+    },
+    {
+      "archetype": "TP_SmokeBomb",
+      "after": "TP_GlassEye"
+    },
+    {
+      "archetype": "TP_FlashMine",
+      "after": "Mine"
+    },
+    {
+      "archetype": "TP_InvisPotion",
+      "after": "HealingPotion"
+    },
+    {
+      "archetype": "TP_SlowFall",
+      "after": "TP_InvisPotion"
+    },
+    {
+      "archetype": "TP_BlessedOil",
+      "after": "SpeedPotion"
+    },
+    {
+      "archetype": "TP_GraveDust",
+      "after": "TP_BlessedOil"
+    },
+    {
+      "archetype": "TP_Votive",
+      "after": "TP_GraveDust"
+    },
+    {
+      "archetype": "TP_Flare",
+      "before": "LockPick"
+    },
+    {
+      "archetype": "TP_ScoutOrb",
+      "after": "TP_Flare"
+    }
+  ]
+}

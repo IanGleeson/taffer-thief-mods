@@ -1,0 +1,62 @@
+{
+  "_about": "Taffer's Economy in Taffer's Engine's shop: the Black Market's stand-ins (each sold in place of the item its quest value names) and its marker, and the info boxes beside Cash.",
+  "standins": [
+    {
+      "archetype": "TP_BMSlot1",
+      "quest": "tp_bm_s1"
+    },
+    {
+      "archetype": "TP_BMSlot2",
+      "quest": "tp_bm_s2"
+    },
+    {
+      "archetype": "TP_BMSlot3",
+      "quest": "tp_bm_s3"
+    },
+    {
+      "archetype": "TP_BMSlot4",
+      "quest": "tp_bm_s4"
+    },
+    {
+      "archetype": "TP_BMSlot5",
+      "quest": "tp_bm_s5"
+    },
+    {
+      "archetype": "TP_BMSlot6",
+      "quest": "tp_bm_s6"
+    },
+    {
+      "archetype": "TP_BMSlot7",
+      "quest": "tp_bm_s7"
+    },
+    {
+      "archetype": "TP_BMSlot8",
+      "quest": "tp_bm_s8"
+    },
+    {
+      "archetype": "TP_BMSlot9",
+      "quest": "tp_bm_s9"
+    },
+    {
+      "archetype": "TP_BMSlot10",
+      "quest": "tp_bm_s10"
+    }
+  ],
+  "markers": [
+    " (Black Market"
+  ],
+  "boxes": [
+    {
+      "archetype": "TP_PurseLabel",
+      "caption": "Saved gold"
+    },
+    {
+      "archetype": "TP_FenceLabel",
+      "caption": "Fence's cut"
+    },
+    {
+      "archetype": "TP_EquipLabel",
+      "caption": "Fence's cut of gear"
+    }
+  ]
+}

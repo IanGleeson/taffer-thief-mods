@@ -194,6 +194,11 @@ def payload(pkg):
     if os.path.exists(os.path.join(SRC, pkg, 'bundle.json')) and os.path.isdir(pc):
         for f in sorted(os.listdir(pc)):
             yield 'config/' + f, os.path.join(pc, f)
+    te = os.path.join(SRC, pkg, 'tfengine')          # what Taffer's Engine reads from the package (tfengine/shop.json: the shop's order and boxes)
+    if os.path.isdir(te):
+        for f in sorted(os.listdir(te)):
+            if os.path.isfile(os.path.join(te, f)):
+                yield 'tfengine/' + f, os.path.join(te, f)
 
 
 def dev(names=None):
