@@ -5,10 +5,13 @@ crossed out where three lay dead; the fire arrows he found on a shelf drawn wher
 pen sketch of the shelf from where he stood; the dates he came down kept in the margin; a plate of the
 octagon halls cut from some old book pinned to the sheet, one corner torn off. His blood over the worst
 nest, where the drawing gives out.
-Fourth pass (2026-12-16): the shelf and the horn redrawn alone in his scratchy quill hand (cut out by their outline)."""
+Fourth pass (2026-12-16): the shelf and the horn redrawn alone in his scratchy quill hand (cut out by their outline).
+Tips pass (2026-12-18): a burrick entry (bestiary.py) in the right margin in place of his red note on the skulls; the
+plate made smaller and moved to the left margin, his dates to the foot; the draughtboard floor of the shelf room added
+to his fire-arrow note; the nine Hammer saints drawn in their little room with a note."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, helpers_a as A, shotart as SA
+import kit as S, frag as G, helpers_a as A, shotart as SA, tips_a as T, bestiary as BE
 import cv2, numpy as np
 from PIL import Image
 # his hand, for the AI redraws of the shots (fourth pass: things cut out by their own outline)
@@ -57,10 +60,11 @@ SKX, SKY = fa[0] - 380, fa[1] - 80
 A.put(pen, sk, (SKX, SKY), angle=-3); lay.block((SKX - sk.width / 2, SKY - sk.height / 2, SKX + sk.width / 2, SKY + sk.height / 2))
 pen.n.arrow((SKX + 175, SKY + 20), (fa[0] - 34, fa[1] - 4), INK, 2, seed=9, bend=-0.15)
 
-# the plate cut from a book: room kept for it
-PW, PH = 420, 300
-PX, PY = 1830, 860
-lay.block((PX - PW / 2 - 30, PY - PH / 2 - 40, PX + PW / 2 + 30, PY + PH / 2 + 40))
+# the plate cut from a book: room kept for it (tips pass: smaller, moved to the left margin so the
+# burrick entry can have the right-hand margin)
+PW, PH = 330, 236
+PX, PY = 340, 706
+lay.block((PX - PW / 2 - 14, PY - PH / 2 - 18, PX + PW / 2 + 14, PY + PH / 2 + 16))
 
 # the horn on its stone, drawn close up (the shot cut down to it; taken beyond these tunnels, so no mark)
 e52 = A.entry(52)
@@ -83,14 +87,25 @@ def say(at, lines, size, target, col=LEAD, seed=0):
 say((480, 320), ['up to the octagons'], 30, P.T((-15, 38)), seed=1)
 say((250, 520), ['to the lower', 'octagons'], 28, P.T((-38, -120)), seed=2)
 say((700, 790), ['up to the vaults'], 30, P.T((51, 86)), seed=3)
-A.write(lay, pen, (SKX, SKY - 170), ['fire arrows on the shelf.', 'I left two'], 'apple', 26, INK)
-x, y, w, h = lay.place_lines((dead[0] + 10, dead[1] - 120), ['three lie dead in here'], 'apple', 26, RED, search=120)
-pen.n.arrow((x, y + h / 2 + 4), (dead[0], dead[1] - 30), RED, 2, seed=5, bend=0.1)
+# tips pass: the draughtboard floor of the shelf room added under his fire-arrow note (one note, a size smaller)
+A.write(lay, pen, (SKX + 10, SKY - 178), ['fire arrows on the shelf. I left two.', 'the floor in there is laid like',
+                                         'a draughtboard. the low stones', 'loose arrows'], 'apple', 22, INK, spacing=1.0)
+x, y, w, h = lay.place_lines((1190, 330), ['three lie dead', 'in here'], 'apple', 26, RED, search=30, spacing=1.0)   # (tips pass: moved left for the statue note)
+pen.n.arrow((x + w / 2 + 6, y + h / 2 - 10), (dead[0] - 8, dead[1] - 30), RED, 2, seed=5, bend=0.1)
 A.write(lay, pen, (SKX, SKY + 145), ['- - -  deeper, under the rest'], 'apple', 24, INK)
-A.write(lay, pen, (1800, 1120), ['burricks nest where', 'I drew the skulls and', 'they hear every step'], 'apple', 27, RED)
-A.write(lay, pen, (1900, 1268), ['Adolpho'], 'apple', 40, INK)
-# the days he came down, kept in the corner
-A.write(lay, pen, (300, 770), ['down on', 'the 3rd, the 9th,', 'the 14th, the 22nd'], 'apple', 24, LEAD)
+# the days he came down, kept at the foot of the sheet (tips pass: moved here from the left margin)
+A.write(lay, pen, (1356, 1262), ['down on the 3rd, the 9th,', 'the 14th, the 22nd'], 'apple', 19, LEAD)
+# tips pass (2026-12-18): the nine Hammer saints in their ring at the north end, up the rope
+rg = P.T((-13, 440)); rg = (rg[0] - 1, rg[1] - 31)              # in the body of the little cross-shaped room, off its neck
+lay.block(T.draw(pen, 'statue_ring', rg, 20, INK, mode='sketch', seed=60, width=2.0))
+sx, sy, sw, sh = A.write(lay, pen, (1676, 352), ['nine Hammer saints in a ring,', 'up a rope. The Hammers', 'built these tombs.'],
+                         'apple', 20, INK, spacing=1.0)
+pen.n.stroke([(sx + sw / 2 - 20, sy + 6), (rg[0] - 26, rg[1] - 8)], 2, INK, amp=0.4, seed=61, closed=False)
+# the burrick, as he knew it (bestiary entry; replaces his old red note on the skulls, which said they hear every step)
+BE.entry(pen, lay, (1795, 962), 'burrick', 'The burrick.',
+         ['Slow on its feet but keen of eye,', 'and hard to come at from behind.', 'Its belch is a cloud of poison.',
+          'Keep to its flank and never', 'stand before the mouth.'], 'apple', 22, INK, pic_w=250, pic_h=170, side='top', seed=62, search=60)
+A.write(lay, pen, (1935, 1276), ['Adolpho'], 'apple', 40, INK)
 
 cl = max(seen, key=lambda q: sum(np.hypot(q[0] - o[0], q[1] - o[1]) < 220 for o in seen)) if seen else (1100, 700)
 unk = np.zeros((G.H, G.W), np.uint8); cv2.circle(unk, (int(cl[0]), int(cl[1])), 95, 255, -1)
@@ -104,9 +119,9 @@ art = SA.shot_image(SA.path_of(A.entry(51)), 'engraving', (PW - 60, PH - 80), in
 d = __import__('PIL.ImageDraw', fromlist=['x']).Draw(sheet)
 d.rectangle([m0 + 26, m0 + 22, m0 + PW - 26, m0 + PH - 54], outline=(40, 34, 28, 255), width=2)
 sheet.alpha_composite(art, (m0 + 30, m0 + 26))
-A.print_text(sheet, (m0 + PW / 2, m0 + PH - 30), 'The Octagon Halls, looking down.', 'fell', 24, (40, 34, 28))
-A.print_text(sheet, (m0 + PW - 30, m0 + 12), '47', 'fell', 18, (60, 52, 44))
-sheet = A.tear_corner(sheet, 'br', 90, seed=4)
+A.print_text(sheet, (m0 + PW / 2, m0 + PH - 30), 'The Octagon Halls, looking down.', 'fell', 19, (40, 34, 28))
+A.print_text(sheet, (m0 + PW - 30, m0 + 12), '47', 'fell', 16, (60, 52, 44))
+sheet = A.tear_corner(sheet, 'br', 70, seed=4)
 img = A.glue(img, sheet, (PX, PY), angle=3, shadow=(8, 10), dark=0.4, blur=6)
 img = A.pin(img, (PX - 10, PY - PH / 2 + 4), col=(60, 60, 64))
 img.save(os.path.join(S.ART, 'out', 'm4_frag.png')); print('ok')

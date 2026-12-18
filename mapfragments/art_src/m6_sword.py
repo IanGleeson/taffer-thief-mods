@@ -5,10 +5,12 @@ trap room, the guards inside the door), his wandering track looping round upstai
 from its own model, and a pencil sketch of the checked hall on a scrap of other paper taped in (shot 65),
 a cup ring over its corner, and the carved faces cut down from shot 61 on a torn card pinned between the plans.
 Fourth pass (2026-12-16): the checked tunnel and the carved panel redrawn alone in pencil on the cards; the indoor
-tree drawn in his brown pen from shot 62 in place of the model icon."""
+tree drawn in his brown pen from shot 62 in place of the model icon.
+Tips pass (2026-12-18): the glyph upstairs that sets off the stone faces, drawn small with his warning beside it;
+the quiet grass on the top floor."""
 import sys, os, random
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, inkmap as K, vignette as V, shotart as SA, helpers_b as B
+import kit as S, frag as G, inkmap as K, vignette as V, shotart as SA, helpers_b as B, tips_a as T
 from PIL import Image, ImageDraw
 import math
 import cv2, numpy as np
@@ -83,6 +85,18 @@ c2 = lay.place((c1[0], c1[1] + 46), 'in here?', 'zeyada', 40, INK, jitter=J, see
 pen.n.arrow((c1[0] - c1[2] / 2 - 12, c1[1] + 20), (s[0] + 30, s[1] + 20), INK, 3, seed=8, bend=0.2)
 lay.place((1450, 1275), "I couldn't make the stairs line up with the floors.", 'zeyada', 40, INK, jitter=J, seed=9, search=60)
 lay.place((1700, 775), 'I got lost in here twice', 'zeyada', 40, INK, jitter=J, seed=10)
+# tips pass (2026-12-18): the glyph upstairs that sets off the stone faces, the sign drawn small where it is,
+# his warning in the gap left of the plan; the quiet grass on the top floor
+gl = P2.T((191.0, -82.9)); gl = (gl[0] + 9, gl[1] - 10)            # in the passage, off its wall line
+lay.block(T.draw(pen, 'lit_glyph', gl, 14, INK, mode='sketch', seed=41, width=2.0))
+for i_, ln in enumerate(['if a carved sign', 'lights up as you', 'pass, move. the', 'faces behind', 'you spit']):
+    w_ = S.text_size(ln, 'zeyada', 28)[0]
+    S.hand_text(pen, (1048 + w_ / 2, 264 + i_ * 33), ln, 'zeyada', 28, INK, J, 42 + i_)
+lay.block((1040, 244, 1262, 414))
+pen.n.stroke([(1258, 270), (gl[0] - 16, gl[1] - 2)], 2.0, INK, amp=0.4, seed=47, closed=False)
+for i_, ln in enumerate(['walk the grass up here.', 'on the tiles they hear', 'you a floor down']):   # under 'top floor'
+    S.hand_text(pen, (1272, 861 + i_ * 33), ln, 'zeyada', 28, INK, J, 48 + i_)
+lay.block((1125, 846, 1420, 950))
 
 # the checked hall, sketched in pencil on a scrap of other paper and taped in (shot 65, taken on the top floor);
 # his words written on the scrap under the sketch

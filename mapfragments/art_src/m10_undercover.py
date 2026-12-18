@@ -1,7 +1,7 @@
 """the crypt under the Hammerite temple (Undercover), new in pass 3 (2026-12-16). A crib written
 for whoever goes in wearing a novice's robe, by a novice who left the order: good laid writing paper (he
 took it from the scriptorium) folded in four to carry in a sleeve, iron-gall ink gone brown-black, Gochi
-Hand, drawn fast and from memory. He knows the crypt well, because novices sweep it: every coffin drawn
+Hand, drawn fast and from memory. He knows the crypt well: every coffin drawn
 from its own model in its niche, the two brothers who keep watch, the stairs up and the long passage to
 the Inquisitor. His advice down the left; two things you pass on the way down, drawn from life: the
 temple gate in ink straight on the sheet across the fold (shot 15), and the foyer window as a
@@ -47,15 +47,18 @@ for (x, y, z, yaw, nm) in M.objects(r'Ham Guard'):
 # title and his advice
 lay.place((420, 200), 'Under the temple', F, 64, INK, jitter=J, seed=1, search=0)
 lay.place((420, 262), 'burn this when you know it by heart', F, 30, INK, jitter=J, seed=2, search=0)
-ADV = ['Novices sweep down here, so', 'a novice with a broom is never', 'asked why he came.', '',
-       'Two brothers keep the crypt.', 'One stands by the first coffins,', 'the other walks the rows. They', 'know every face. Keep your', 'hood up.', '',
+# (tips pass 2026-12-18: the broom and "every face" lines were invented and are gone; the two rules that
+# really give a false novice away put in their place)
+ADV = ['Two brothers keep the crypt.', 'One stands by the first coffins,', 'the other walks the rows.', '',
+       'Lift nothing while either of them', 'is looking. They know what lies', 'on every coffin, and they notice', "when it's gone.", '',
+       'Carry a blade if you must. Raise', 'it, or put an arrow to the string,', 'where a brother can see, and', 'the robe is no use to you.', '',
        'The coffins of the old priests', 'are in the niches.']
-y = 360
+y = 352
 for k, ln in enumerate(ADV):
     if ln:
         w_ = S.text_size(ln, F, 30)[0]
         S.hand_text(pen, (150 + w_ / 2, y), ln, F, 30, INK, J, 10 + k); lay.block((146, y - 24, 154 + w_, y + 22))
-    y += 40 if ln else 34
+    y += 39 if ln else 26
 
 # the temple gate, drawn from the street in ink on the sheet itself (the fold goes through it): fourth
 # pass, cut out: the arch and the two stone brothers alone, the street under them left out
@@ -67,7 +70,7 @@ gate = SA.cut_image(SA.cut_drawing(15, 'gate_exnovice', 'temple gate and the two
 GX, GY = 1790, 770
 pen.n.layer.alpha_composite(gate.resize((gate.width * 2, gate.height * 2), Image.LANCZOS), (int((GX - gate.width / 2) * 2), int((GY - gate.height / 2) * 2)))
 lay.block((GX - gate.width / 2 - 10, GY - gate.height / 2 - 10, GX + gate.width / 2 + 10, GY + gate.height / 2 + 10))
-lay.place((GX, GY - gate.height / 2 - 34), 'the gate. bow to the stone brothers', F, 30, INK, jitter=J, seed=40, search=40)
+lay.place((GX, GY - gate.height / 2 - 34), 'the gate, a stone brother either side', F, 30, INK, jitter=J, seed=40, search=40)
 
 # where it joins the rest of the temple
 def way(world, txt, near, seed):
@@ -95,7 +98,7 @@ def cut_round(art, margin=12, paper_col=(236, 230, 214), seed=0):
     card.alpha_composite(art, (M_, M_))
     o = np.asarray(card).copy(); o[..., 3] = sh
     return Image.fromarray(o)
-win = SA.cut_image(SA.cut_drawing(17, 'window_exnovice', 'stained-glass window', HAND), INK, height=300, seed=17, keep_tone=True)
+win = SA.cut_image(SA.cut_drawing(17, 'window_exnovice', 'stained-glass window', HAND), INK, height=250, seed=17, keep_tone=True)
 def faded(art, sat=0.38, warm=(1.0, 0.95, 0.84), alpha=0.82):
     """Cheap watercolours, faded: most of the colour gone out of them, warmed by the paper."""
     o = np.asarray(art).astype(np.float32).copy()
@@ -105,8 +108,8 @@ def faded(art, sat=0.38, warm=(1.0, 0.95, 0.84), alpha=0.82):
     return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
 win = faded(win)
 card = cut_round(win, seed=17)
-WX, WY = 390, 1030
-B.glue_marks(pen, (WX - 90, WY - 160, WX + 90, WY + 160), seed=3)
+WX, WY = 390, 1076
+B.glue_marks(pen, (WX - 80, WY - 136, WX + 80, WY + 136), seed=3)
 cw, ch = B.place_card(pen, card, (WX, WY), angle=3, shadow=True)
 lay.block((WX - cw / 2 - 10, WY - ch / 2 - 10, WX + cw / 2 + 10, WY + ch / 2 + 10))
 S.hand_text(pen, (WX + 50, WY + ch / 2 + 34), 'the foyer window, inside the gate', F, 29, INK, J, 41)

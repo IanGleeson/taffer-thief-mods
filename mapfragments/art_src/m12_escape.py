@@ -7,7 +7,7 @@ the fire shrine by the way down (a sooty thumbprint on it) and the trees with a 
 the corner that was torn off the page later."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, shotart as SA, helpers_c as C
+import kit as S, frag as G, shotart as SA, helpers_c as C, bestiary as BE, tips_b as T
 import cv2, numpy as np
 from PIL import Image
 
@@ -85,22 +85,40 @@ huts = [P.T((-48.9, 369.6)), P.T((278.2, 332.9))]
 for k, t in enumerate(huts):
     C.draw_hut(pen, (t[0], t[1] - 14), 34, INK, seed=100 + k, w=3.4); lay.block((t[0] - 44, t[1] - 50, t[0] + 44, t[1] + 34))
 
+# tips pass (2026-12-18): what he passed and would know again, drawn small where it is; then the frog things
+# (picture to come) in the clear corner bottom right, before the labels find their places
+for k, bx in enumerate((667, 689)):                       # two skull barrels by the way up to the house (under the label's line)
+    lay.block(T.skull_barrel(pen, (bx, 1027 + k * 2), 13, INK, seed=120 + k, w=3.8))
+x, y = lay.spot((1360, 650), 30, 50, search=20)            # the skeleton in the tunnel, lying along it
+lay.block(T.skeleton(pen, (x, y), 23, INK, seed=123, w=4.2, angle=-84))
+x, y = lay.spot((1206, 504), 40, 30, search=20)            # the heap of bones and skulls
+lay.block(T.bone_pile(pen, (x, y), 20, INK, seed=124, w=3.4))
+x, y = lay.spot((1206, 752), 48, 50, search=16)            # the third tree, a table at its foot
+lay.block(T.tree_table(pen, (x, y), 25, INK, seed=125, w=4.0))
+BE.entry(pen, lay, (1752, 1064), 'frogbeast', 'FROG THINGS',
+         ['THEY RUN AT YOU AND', 'BURST. SHOOT ONE', 'BEFORE IT SEES YOU.', 'A CLUB WORKS IF YOU', 'NEVER MISS. TWO MORE',
+          'AT THE FRONT GATE,', 'SIDE BY SIDE. ONE', 'ARROW CAN TAKE BOTH.'], 'reenie', 36, INK, title_size=48,
+         pic_h=230, pic_w=170, search=40, jitter=J, seed=130)
+
 # his warnings, each beside its place
 def at(world, lines, col=INK, size=46, prefer=None, seed=0, stop=0):
     return C.label_near(lay, pen, P.T(world), lines, 'reenie', size, col, reach=260, jitter=J, seed=seed, prefer=prefer, width=3, stop=stop)
 at((233, 76), 'UP TO THE HOUSE', prefer=(150, -40), seed=11)
 at((66, 140), 'UP TO THE HOUSE', prefer=(-170, -50), seed=12)
 at((272.3, 141.8), ['THE APE THINGS', 'WALK THIS TUNNEL'], prefer=(190, 0), seed=13)
-at((182.9, 330.0), ['A FIRE THAT MOVES.', 'GO ROUND IT'], prefer=(170, 30), seed=14, stop=50)
-at((-48.9, 369.6), ['SOMEBODY WRITES', 'THINGS UP THERE'], prefer=(170, -60), seed=16, stop=44)
-at((278.2, 332.9), 'ANOTHER HUT', prefer=(150, 50), seed=17, stop=44)
+at((182.9, 330.0), ['A FIRE THAT MOVES.', 'GO ROUND IT'], prefer=(324, -143), seed=14, stop=50)   # (tips pass: up a little, the frogs below)
+C.label_near(lay, pen, P.T((-48.9, 369.6)), ['SOMEBODY WRITES', 'THINGS UP THERE.', 'PUT THE TORCHES OUT', 'AND THEY NEVER SEE', 'YOU GO UP'],
+             'reenie', 38, INK, reach=30, strict=False, jitter=J, seed=16, prefer=(-414, 20), width=3, stop=44)   # (tips pass: the torches)
+C.label_near(lay, pen, P.T((278.2, 332.9)), ['ANOTHER', 'HUT'], 'reenie', 46, INK, reach=40, strict=False, jitter=J, seed=17,
+             prefer=(-30, 100), width=3, stop=44)      # (tips pass: under its hut, the frogs have the paper to the right)
 # the Upper Tunnel (#31): the hole in the cave roof where it begins, scratched as a ragged ring; he only names it
 hx, hy = P.T((34.0, 208.0))         # where the raised tunnel meets the cave below it (checked against the level's floors)
 ring = [(hx + 13 * np.cos(t) * (1 + 0.18 * np.sin(5 * t)), hy + 11 * np.sin(t) * (1 + 0.18 * np.sin(5 * t))) for t in np.linspace(0, 2 * np.pi, 18)]
 pen.n.stroke(ring, 3.4, INK, amp=1.2, seed=31)
 lay.block((hx - 18, hy - 16, hx + 18, hy + 16))
-C.label_near(lay, pen, (hx, hy), 'A HOLE IN THE ROOF', 'reenie', 40, INK, reach=260, jitter=J, seed=18, prefer=(-190, 40), width=3, stop=20)
-lay.place_lines((1800, 1230), ['SPIDERS EVERYWHERE.', 'KEEP TO THE DARK'], 'reenie', 54, RED, jitter=J, seed=5, outside=True, search=200)
+C.label_near(lay, pen, (hx, hy), 'A HOLE IN THE ROOF', 'reenie', 40, INK, reach=30, strict=False, jitter=J, seed=18, prefer=(-406, -92),
+             width=3, stop=20)      # (tips pass: a little further left, the hut's note now takes more room)
+lay.place_lines((300, 1172), ['SPIDERS', 'EVERYWHERE.', 'KEEP TO', 'THE DARK'], 'reenie', 42, RED, jitter=J, seed=5, outside=True, search=40)   # (tips pass: bottom left, the frogs have its corner)
 
 paper = S.bookpage(seed=27)
 img = S.finish(pen, paper, [(unk, 'torn', 11)])

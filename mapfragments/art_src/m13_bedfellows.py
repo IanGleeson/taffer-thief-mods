@@ -7,7 +7,7 @@ them. Two drawings: the graveyard wall, framed as a scribe frames a picture, and
 kitchen, done fast. The sheet was folded in four to carry; his cut hand left blood on one corner."""
 import sys, os, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, shotart as SA, helpers_c as C, vignette as V
+import kit as S, frag as G, shotart as SA, helpers_c as C, vignette as V, tips_c as TC, bestiary as B
 import cv2, numpy as np
 from PIL import Image
 
@@ -23,7 +23,7 @@ ms = P.mask(st, close=7); mg = P.mask(gy, close=7)
 n_, lab, stt, _ = cv2.connectedComponentsWithStats(ms)          # (a stray scrap of street off by itself: not drawn)
 ms = (np.isin(lab, [j for j in range(1, n_) if stt[j, cv2.CC_STAT_AREA] > 0.05 * stt[1:, cv2.CC_STAT_AREA].max()]) * 255).astype(np.uint8)
 mt = cv2.morphologyEx(P.mask(tp, close=9, clip=False), cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8))
-TOPC = 330                                       # he drew the temple only as far up the sheet as this
+TOPC = 385                                       # he drew the temple only as far up the sheet as this (tips pass: 330 -> 385, room for two notes above it)
 edge = np.zeros_like(mt); cv2.rectangle(edge, (175, TOPC), (1700, G.H - 165), 255, -1)
 mt = cv2.bitwise_and(mt, edge)
 mt = cv2.bitwise_and(mt, cv2.bitwise_not(cv2.dilate(mg | ms, np.ones((5, 5), np.uint8))))
@@ -41,7 +41,7 @@ far = np.zeros_like(mt); far[TOPC - 40:TOPC + 70, 175:1700] = 255      # where h
 
 # ---- heading, in the strip above the temple
 lay.place((640, 200), 'THE WEST WAY INTO THE TEMPLE', HT, 52, INK, search=20, outside=True)
-lay.place_lines((1650, 215), ['the beasts have our house. they came up out of the', 'ground and carried the brothers down below'], HF, 30, RED, jitter=J, seed=2, search=30, outside=True)
+lay.place_lines((1660, 207), ['the beasts have our house. they came up out of the', 'ground and carried the brothers down below'], HF, 28, RED, jitter=J, seed=2, search=30, outside=True)
 
 # ---- the graveyard: its name under it, the drawing of its wall, the lever
 gx = [P.T((-180, -66))[0], P.T((-113, -66))[0]]; gyb = mg.nonzero()[0].max()
@@ -71,8 +71,8 @@ for t in (0.25 * np.pi, 0.75 * np.pi, 1.25 * np.pi, 1.75 * np.pi):  # small flou
     q = (A1[0] + (R1 + 18) * np.cos(t), A1[1] + (R1 + 18) * np.sin(t))
     pen.n.stroke([(q[0] - 8 * np.sin(t), q[1] + 8 * np.cos(t)), q, (q[0] + 8 * np.sin(t), q[1] - 8 * np.cos(t))], 1.8, INK, amp=0.6, seed=int(t * 10), closed=False)
 lay.block((A1[0] - R1 - 26, A1[1] - R1 - 26, A1[0] + R1 + 26, A1[1] + R1 + 26))
-bones = SA.cut_image(SA.cut_drawing(28, 'bones_novice', 'bones on the hearth', HAND), INK, width=450, sides={'l': 0.2}, seed=28, shake=1.4)
-A2 = (1850, 600)
+bones = SA.cut_image(SA.cut_drawing(28, 'bones_novice', 'bones on the hearth', HAND), INK, width=410, sides={'l': 0.2}, seed=28, shake=1.4)
+A2 = (1855, 612)
 put(bones, A2); lay.block((A2[0] - bones.width / 2 - 10, A2[1] - bones.height / 2 - 10, A2[0] + bones.width / 2 + 10, A2[1] + bones.height / 2 + 10))
 for e, num in ((e26, 'i.'), (e28, 'ii.')):
     x, y = SA.sight_mark(pen, P, e, INK, length=40, spread=24, seed=e['n'])
@@ -114,7 +114,7 @@ def beasts(pat, draw, gap=40):
     return keep
 beasts(r'ApeBeast', lambda p, c, s, col, seed: C.draw_ape(p, c, s, col, seed=seed, w=2.4))
 beasts(r'FrogBeast', lambda p, c, s, col, seed: C.draw_frog(p, c, s, col, seed=seed, w=2.4))
-beasts(r'BugBeast', lambda p, c, s, col, seed: C.draw_spider(p, c, s * 0.9, col, seed=seed, w=2.2))
+beasts(r'BugBeast', lambda p, c, s, col, seed: TC.draw_bugbeast(p, c, s, col, seed=seed, w=2.4))
 
 # ---- the street, as far as he ran
 for i, (x, y) in enumerate(((-46.4, -68.0), (-91.8, -52.7), (13.5, -106.5), (-156.2, -52.5))):
@@ -126,10 +126,25 @@ def note(xy, lines, target=None, col=INK, seed=0, stop=10, size=30):
 gx_, gy_ = P.T((-113, -67))                     # his mark: written on the passage floor beside the graveyard
 S.hand_text(pen, (915, 803), 'I got out here', HF, 26, RED, J, 63); lay.block((815, 780, 1015, 826))
 pen.n.stroke([(812, 806), (gx_ + 22, gy_ + 4)], 2.0, RED, amp=0.4, seed=63, closed=False)
-note((1480, 430), ['the great gate.', 'a bowman lies', 'dead in it'], (-41, 0), INK, 72, 22)
+gx_g, gy_g, gw_g, gh_g = lay.place_lines((1185, 625), ['the great gate.', 'a bowman lies', 'dead in it'], HF, 24, INK, spacing=1.15, jitter=J, seed=72, search=60, outside=True)
+gt = P.T((-41, 0))                                # the gate, in the temple's east wall: the line comes to it from outside
+pen.n.stroke([(gx_g + gw_g / 2 - 30, gy_g - gh_g / 2 - 4), (gt[0] + 70, gt[1] + 40), (gt[0] + 54, gt[1] + 6)], 2.0, INK, amp=0.4, seed=72, closed=False)
 note((1760, 880), ['one of the Watch,', 'dead by the wall'], (32.0, -34.0), INK, 74, 10)
 note((1800, 1060), ['the red marks are', 'beasts. keep out', 'of the lamplight'], None, INK, 76)
 note((1690, 1230), ['I do not know the', 'streets past here'], (40, -140), INK, 75, 10)
+
+
+# ---- tips pass (2026-12-18): the bug-woman, and three things a brother would tell a friend of the house
+def tip(xy, lines, seed, size=24, search=80):
+    return lay.place_lines(xy, lines, HF, size, INK, spacing=1.15, jitter=J, seed=seed, search=search, outside=True)
+B.entry(pen, lay, (1612, 380), 'bugbeast', 'THE BUG-WOMAN.',
+        ['Slow afoot, yet she sendeth her swarm from', 'afar. The sleeping fumes lay her down, but',
+         'only the blade endeth her. Meddle not with', 'one, lest thou have to do with all of them.'],
+        HF, 24, INK, title_font=HT, title_size=30, pic_w=210, pic_h=200, side='left', seed=131, jitter=J, search=60)
+cx_, cy_, cw_, ch_ = tip((500, 308), ['That way lieth the great chapel. Its altar', 'standeth open, and that is the road', 'they took the brothers by.'], 132, search=40)
+pen.n.arrow((cx_ - cw_ / 2 - 12, cy_ - 8), (156, cy_ + 34), INK, 2.4, seed=132, bend=0.2)          # off the sheet, to the west
+tip((985, 308), ['The tiles of the hall ring', 'under a boot. Tread upon', 'the banner that is fallen.'], 133, search=40)
+tip((1345, 1200), ['If thou art come to help', 'us, the brothers that live', 'will not raise a hammer', 'against thee.'], 134, search=40)
 
 paper = C.scriptorium(seed=16)
 img = S.finish(pen, paper, [(far, 'fade', 9)])

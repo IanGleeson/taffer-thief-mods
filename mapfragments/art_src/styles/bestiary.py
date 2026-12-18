@@ -28,10 +28,12 @@ def picture(creature, ink, height, hand='pencil sketch', seed=0):
 
 
 def entry(pen, lay, at, creature, title, lines, font, size, col, title_font=None, title_size=None,
-          pic_h=190, pic_w=230, side='left', hand='pencil sketch', seed=0, jitter=0.0, search=200, rule=True):
+          pic_h=190, pic_w=230, side='left', hand='pencil sketch', seed=0, jitter=0.0, search=200, rule=True, title_col=None):
     """Lay the entry out as one block near `at` (page px): the picture on `side` ('left' or 'top'),
-    the title, then the lines. Lines are written as given (break them yourself; keep each short)."""
+    the title, then the lines. Lines are written as given (break them yourself; keep each short).
+    title_col: the title's own colour (a rubric), else the lines' colour."""
     tf, ts = title_font or font, title_size or int(size * 1.25)
+    tc = title_col or col
     tw, th = S.text_size(title, tf, ts)
     dims = [S.text_size(l, font, size) for l in lines]
     lh = max(d[1] for d in dims) * 1.22 + 4
@@ -59,10 +61,10 @@ def entry(pen, lay, at, creature, title, lines, font, size, col, title_font=None
         pen.n.stroke([(bx[0], bx[1]), (bx[2], bx[1]), (bx[2], bx[3]), (bx[0], bx[3])], 1.6, grey, amp=0.3, seed=seed + 7)
         pen.n.text(pc, '%s picture' % creature, 'hand', 22, grey)
     # title, then the lines, left-aligned under it
-    if jitter: S.hand_text(pen, (tx0 + tw / 2, ty0 + th / 2), title, tf, ts, col, jitter, seed)
-    else: pen.n.text((tx0 + tw / 2, ty0 + th / 2), title, tf, ts, col)
+    if jitter: S.hand_text(pen, (tx0 + tw / 2, ty0 + th / 2), title, tf, ts, tc, jitter, seed)
+    else: pen.n.text((tx0 + tw / 2, ty0 + th / 2), title, tf, ts, tc)
     if rule:
-        pen.n.stroke([(tx0, ty0 + th + 6), (tx0 + tw, ty0 + th + 5)], 2.0, col, amp=0.3, seed=seed + 3, closed=False)
+        pen.n.stroke([(tx0, ty0 + th + 6), (tx0 + tw, ty0 + th + 5)], 2.0, tc, amp=0.3, seed=seed + 3, closed=False)
     y = ty0 + th * 1.3 + lh / 2
     for i, (ln, d) in enumerate(zip(lines, dims)):
         x = tx0 + d[0] / 2

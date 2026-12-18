@@ -5,7 +5,9 @@ the mess table, the hammer on the shrine, the officers' banners); the old chapel
 on a second, paler scrap and stuck on with a smear of tallow, his black thumb on its corner. The upper
 officers' room he never saw stays a smudge.
 Fourth pass (2026-12-16): the scrap's chapel cut down to the basin and the hammer banner in his burnt-stick hand;
-the lightning posts down the mine scratched onto the paper (shot 49)."""
+the lightning posts down the mine scratched onto the paper (shot 49).
+Tips pass (2026-12-18): the periscope eyes at the guard posts below, under the bunks end; why they called him a
+heretic, under his tally (the tally moved up for it)."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, helpers_a as A, shotart as SA
@@ -68,16 +70,19 @@ say((800, 830), 'MESS', 30, (650, 835), 5)
 say((890, 640), 'CHAPEL', 26, (836, 578), 6)
 lab((alt[0], alt[1] - 26), 'GOLD HAMER', 24, seed=7)
 say((300, 470), 'FROM THE CELLS', 22, None, 10, angle=90)
+# tips pass (2026-12-18): the periscope eyes at the guard posts a floor down, under the bunks end
+lay.place_lines((400, 1080), ['EYES ON POLES AT THE', 'GARD POSTS BELOW.', 'KEEP OUT OF THERE LITE'], 'rocksalt', 21, C, jitter=J, seed=30, search=60)
 lab((726, 1236), 'DEAD END', 26, seed=12)
-lay.block((1600, 1140, 2140, 1230))     # the tally, drawn below
+lay.block((1600, 960, 2140, 1050))      # the tally, drawn below
 # the lightning posts down the mine, scratched straight onto the paper
 coils = SA.cut_image(SA.cut_drawing(49, 'coils_prisoner', 'two ringed posts with a spark between', HAND), C, width=300, sides={'b': 0.25}, seed=49, shake=3.2)
 CX, CY = 1370, 1035
 A.put(pen, coils, (CX, CY), angle=-2)
 lay.block((CX - coils.width / 2, CY - coils.height / 2, CX + coils.width / 2, CY + coils.height / 2))
 lay.place_lines((CX, CY + coils.height / 2 + 50), ['LITENING POSTS IN THE MINE', 'DONT GO BETWEN'], 'rocksalt', 22, C, jitter=J, seed=19, search=40)
-S.tally(pen, (1640, 1180), 23, seed=17)
-lay.block((1620, 1150, 2120, 1220))
+S.tally(pen, (1640, 990), 23, seed=17)
+lay.block((1620, 960, 2120, 1050))
+lay.place_lines((1850, 1160), ['HERETIC THEY SED.', 'I ONLY SED', 'THE BUILDER DONT', 'NEED OUR GOLD'], 'rocksalt', 22, C, jitter=J, seed=23, search=40)
 lay.place((990, 892), 'GARDS EAT AT NITE  GO THEN', 'rocksalt', 26, C, jitter=J, seed=18, search=30)
 
 paper = S.wrapping(seed=6)

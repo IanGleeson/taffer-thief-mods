@@ -9,7 +9,7 @@ pictures: a printed engraving of the cathedral front (shot 19) pasted in, its ed
 done on the page by the brother himself."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, inkmap as K, vignette as V, shotart as SA, helpers_b as B
+import kit as S, frag as G, inkmap as K, vignette as V, shotart as SA, helpers_b as B, bestiary as BE, tips_b as T
 import cv2, numpy as np
 from PIL import Image, ImageDraw
 
@@ -81,7 +81,7 @@ for (hx, hy, hr) in ((0.86, 0.36, 14), (0.93, 0.66, 9), (0.8, 0.86, 7)):     # h
     a[..., :3] = (a[..., :3] * (1 - ring[..., None] * 0.85) + np.array([40, 24, 12]) * ring[..., None] * 0.85).astype(np.uint8)
     a[..., 3] = np.where(d <= 0, 0, a[..., 3])
 card = Image.fromarray(a)
-EX, EY = 370, 820
+EX, EY = 385, 312                   # (tips pass: up into the top corner, the margin below is the haunts')
 cw, ch = B.place_card(pen, card, (EX, EY), angle=-2)
 lay.block((EX - cw / 2 - 10, EY - ch / 2 - 10, EX + cw / 2 + 10, EY + ch / 2 + 10))
 lay.place((EX, EY + ch / 2 + 34), 'The Cathedral, before it was shut', FT, 30, INK, search=30)
@@ -125,7 +125,7 @@ def rubbing(path, height, seed=0, col=(22, 18, 16)):
     o = np.zeros((Hc, Wc, 4), np.uint8); o[..., :3] = col; o[..., 3] = (a * 235).astype(np.uint8)
     return Image.fromarray(o)
 rub = rubbing(SA.cut_drawing(20, 'brass_brother', 'brass memorial plate', 'outline'), 350, seed=20)
-YX, YY = 1830, 680
+YX, YY = 1890, 680                  # (tips pass: a little right, for the note on the burning shade)
 pen.n.layer.alpha_composite(rub.resize((rub.width * 2, rub.height * 2), Image.LANCZOS), (int((YX - rub.width / 2) * 2), int((YY - rub.height / 2) * 2)))
 pen.n.d = ImageDraw.Draw(pen.n.layer)
 lay.block((YX - rub.width / 2 - 10, YY - rub.height / 2 - 10, YX + rub.width / 2 + 10, YY + rub.height / 2 + 10))
@@ -151,6 +151,25 @@ lay.block((sp[0] - 34, sp[1] - 34, sp[0] + 34, sp[1] + 34))
 B.note(lay, (sp[0] + 30, sp[1]), 'the Shrine of the Hammer', (sp[0] + 230, sp[1] + 40), FT, (30, 26), INK, search=140, seed=5, width=2.2, outside=True)
 st = P.T((-80, -18))
 B.place_clear(lay, st, 'the still room', FT, (28, 24, 20), INK, search=60)
+
+# ---- tips pass (2026-12-18): the fallen brethren (picture to come) in the margin by the still room
+BE.entry(pen, lay, (400, 960), 'haunt', 'OUR FALLEN BRETHREN',
+         ['They rise with sword in hand and', 'are swifter than any living man.', 'Flee not, for thou canst not', 'outrun them.',
+          'Smite one from behind ere it', 'turneth and one blow sufficeth.', 'Else fire, or the blessed water', 'in plenty.'],
+         FT, 25, INK, title_size=31, pic_h=210, pic_w=240, side='top', search=80, seed=111, title_col=RUB)
+# the burning shade on the lowest passage, under St. Vale's
+FS = ['A burning shade walketh', 'the lowest passage. Water', 'driveth it off, and it', 'leaveth a coal of fire', 'where it fled. It', 'returneth ere long.']
+fx, fy, fw, fh = lay.place_lines((1595, 566), FS, FT, 25, INK, search=0)
+sx_, sy_ = P.T((-140.4, 27.7))                                    # (the shade's own spot is under the room's name: point below it)
+pen.n.arrow((fx - fw / 2 - 12, fy - fh / 2 + 24), (sx_ + 38, sy_ + 46), INK, 2.4, seed=13, bend=-0.12)
+# the dead and the ladder, under its own words
+B.place_clear(lay, (1590, 1088), 'The risen dead climb no ladder.', FT, (28, 26), INK, search=80)
+# St. Tennor's casting floor, inside its footprint
+mx, my = P.T((-81, -37.6)); mx, my = mx - 30, my - 90
+lay.block(T.molds(pen, (mx, my), 32, INK, seed=115, w=2.8))
+for k, t in enumerate(('the casting', 'floor')):                  # (beside it, outside the dashes: the footprint is narrow)
+    pen.n.text((mx - 142, my - 12 + k * 30), t, FT, 24, INK)
+lay.block((mx - 210, my - 32, mx - 74, my + 36))
 
 paper = S.parchment(seed=26)
 S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm11_frag.png')); print('ok')

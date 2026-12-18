@@ -9,7 +9,7 @@ book, pencil sketches, are taped onto the sheet; one has a cup ring and a damp c
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, vignette as V, shotart as SA
-import helpers_d as D
+import helpers_d as D, bestiary as B
 import cv2, numpy as np
 from PIL import Image
 from skimage.graph import route_through_array
@@ -194,6 +194,30 @@ lay.block(b2)
 bx, by = SA.sight_mark(pen, P, e8, INK, length=34, spread=22, seed=8); lay.block((bx - 8, by - 8, bx + 8, by + 8))
 D.ring(pen, (720, 1030), 60, seed=4, alpha=0.22)                # the same cup, set down again on the sheet
 
-lay.place((P.T((-186, -170))[0] + 40, P.T((-186, -170))[1] + 66), 'not surveyed', 'footlight', 26, INK, search=60)
+nsx, nsy, nsw, nsh = lay.place((P.T((-186, -170))[0] + 40, P.T((-186, -170))[1] + 66), 'not surveyed', 'footlight', 26, INK, search=60)
+
+# ---- tips pass (2026-12-18): what the others told him, in the margin by each place
+def remark(at, lines, size=24, search=60, spacing=1.2):
+    return lay.place_lines(at, lines, 'footlight', size, INK, spacing=spacing, search=search, outside=True)
+def lead(box, t, stop=10):
+    x, y, w, h = box
+    ex = min(max(t[0], x - w / 2 + 4), x + w / 2 - 4); ey = min(max(t[1], y - h / 2 + 4), y + h / 2 - 4)
+    L = math.hypot(ex - t[0], ey - t[1]); k = stop / L
+    pen.n.stroke([(ex, ey), (t[0] + (ex - t[0]) * k, t[1] + (ey - t[1]) * k)], 1.8, INK, amp=0.15, seed=int(ex), closed=False, taper=False)
+remark((nsx - 130, nsy + 62), ['Hollis walked in on his feet and the', 'walls shot him. Arrows, chest high.'], size=22, search=40)
+# the swim from 5 to 6
+b6 = remark((1065, 628), ['air in the roof here and there.', 'after each breath look which', 'way you face'], size=24, search=40)
+lead(b6, (pts[5][0] - 4, pts[5][1] + 60), stop=8)
+# the bones at the deep pool, a sign like his others
+bp = P.T((-215.3, -277.8))
+bx_, by_ = lay.spot(bp, 30, 30, search=30)
+I.icon(pen, 'skull', (bx_, by_), 11, INK, 'symbol', seed=994); lay.block((bx_ - 16, by_ - 16, bx_ + 16, by_ + 16))
+bb = remark((1040, 1065), ['bones at the deep pool. long swim,', 'and no climbing back out'], size=22, search=40)
+lead(bb, (bx_ - 12, by_ + 10), stop=6)
+# the crayman, as the bestiary has it
+B.entry(pen, lay, (826, 860), 'crayman', 'CRAYMAN.',
+        ['Breathes the water, so the', 'pools are his. Turns slow;', 'get round behind him. Face', 'on he parries a sword like',
+         "a fencing master, and dead", "he's too heavy to shift.", "The spiders won't follow", 'you into the water.'],
+        'footlight', 22, INK, title_font='carleton', title_size=28, pic_w=220, pic_h=200, side='left', seed=171, search=60)
 paper = S.survey(seed=29)
 S.finish(pen, paper, [(unk, 'fade', 13)]).save(os.path.join(S.ART, 'out', 'm17_frag.png')); print('ok')

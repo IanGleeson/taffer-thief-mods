@@ -7,7 +7,7 @@ corners (sun-faded on one side), and the Water Tower in section, numbered by flo
 import sys, os, math, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, icons as I, vignette as V, shotart as SA, floors as F
-import helpers_d as D
+import helpers_d as D, tips_c as TC
 import cv2, numpy as np
 from PIL import Image
 
@@ -200,9 +200,15 @@ for i, (nm, (tx, ty)) in enumerate(TPOS.items()):
     pen.n.text((ex, EY + 124), nm.upper(), 'marcellus', 20, INK); lay.block((ex - 50, EY + 108, ex + 50, EY + 140))
 
 # ---- the key
-KX, KY = 1335, 1000
-rows = [('tree', 'trees'), ('shrub', 'shrubs'), ('hedge', 'clipped hedge'), ('statue', 'statues'),
-        ('B', 'where the view was drawn from')]
+KX, KY = 1335, 985
+# tips pass (2026-12-18): the hedge row says what the clipped hedges will bear; a row for the box beside
+# each tower door (drawn on the plan at each door). Rows of more than one line take more room.
+rows = [('tree', ['trees']), ('shrub', ['shrubs']), ('hedge', ['clipped hedge, flat-topped,', 'will bear a man']), ('statue', ['statues']),
+        ('B', ['where the view was drawn from']),
+        ('box', ['The tower doors are not worked', 'at the door. The mages set their', 'key to the box beside it.'])]
+ROWY, y_ = [], KY
+for k, txt in rows:
+    y_ += 13 * (len(txt) - 1); ROWY.append(y_); y_ += 42 + 13 * (len(txt) - 1)
 for k in range(5):                                       # his scale: fifty feet in tens
     x0_ = 640 + k * 10 * P.s
     if k % 2 == 0: pen.n.d.rectangle([x0_ * 2, 1246 * 2, (x0_ + 10 * P.s) * 2, 1256 * 2], fill=INK + (255,))
@@ -210,19 +216,27 @@ for k in range(5):                                       # his scale: fifty feet
 for k in (0, 25, 50): pen.n.text((640 + k * P.s, 1278), str(k), 'marcellus', 20, INK)
 pen.n.text((640 + 25 * P.s, 1222), 'scale of feet', 'marcellus', 22, INK)
 lay.block((480, 1200, 700, 1295))
-lay.block((KX - 40, KY - 60, KX + 420, KY + 42 * len(rows)))
+lay.block((KX - 40, KY - 60, KX + 420, ROWY[-1] + 34))
 pen.n.text((KX + 30, KY - 44), 'KEY', 'marcellus', 28, INK, anchor='lm')
 for i, (k, txt) in enumerate(rows):
-    y = KY + i * 42; x = KX
+    y = ROWY[i]; x = KX
     if k == 'tree': tree((x, y), 15, 900)
     elif k == 'shrub': tree((x, y), 10, 901, shrub=True)
     elif k == 'hedge':
         m = np.zeros((G.H, G.W), np.uint8); cv2.rectangle(m, (x - 18, y - 11), (x + 18, y + 11), 255, -1)
         pen.wash(m, HEDGE, 0.75, seed=5); scallop(m, r=5, step=8)
     elif k == 'statue': pen.n.layer.alpha_composite(sic.resize((60, 60)), (int(x * 2 - 30), int(y * 2 - 32)))
+    elif k == 'box': TC.draw_lockbox(pen, (x, y), 10, INK, seed=6)
     else:
         pen.n.text((x, y), k + '.', 'marcellus', 26, INK)
-    pen.n.text((x + 30, y), txt, 'marcellus', 20, INK, anchor='lm')
+    for j, ln in enumerate(txt):
+        pen.n.text((x + 30, y + 26 * (j - (len(txt) - 1) / 2)), ln, 'marcellus', 20, INK, anchor='lm')
+
+# ---- the box beside each tower door, on the plan, in the tower's colour
+for nm in TCOL:
+    for o in M.objects(nm + 'Lck'):
+        if o[4] != nm + 'Lck': continue
+        c = P.T(o); TC.draw_lockbox(pen, c, 7, INK, tint=TCOL[nm], seed=len(nm)); lay.block((c[0] - 9, c[1] - 9, c[0] + 9, c[1] + 9))
 
 # ---- the Water Tower in section
 levels = [-48, -25, -15, 17, 33, 44, 60, 72]

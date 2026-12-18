@@ -43,7 +43,12 @@ def write_page(img, outdir, page):
     os.makedirs(outdir, exist_ok=True)
     n = dds_mipped(img.convert('RGB'), os.path.join(outdir, 'PAGE%03d.dds' % page), 'DXT1')
     pcx(img, os.path.join(outdir, 'PAGE%03d.PCX' % page))
-    open(os.path.join(outdir, 'P%03dRA.BIN' % page), 'wb').write(struct.pack('<4H', 0, 0, 1, 1))
+    # the 'you are here' regions (herezones.py) live beside the page: keep them. Only a page with none gets
+    # the one empty region the engine needs. (Maps and Notes 1.4.0 shipped with every page's regions
+    # overwritten by this placeholder, so nothing lit up.)
+    ra = os.path.join(outdir, 'P%03dRA.BIN' % page)
+    if os.path.exists(ra) and os.path.getsize(ra) > 8: return n
+    open(ra, 'wb').write(struct.pack('<4H', 0, 0, 1, 1))
     tiny = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
     dds_mipped(tiny, os.path.join(outdir, 'P%03dR000.dds' % page))
     pcx(tiny, os.path.join(outdir, 'P%03dR000.PCX' % page), size=(4, 4))

@@ -13,7 +13,7 @@ Fourth pass (2026-12-16): the grey scraps gone. His charcoal of the house drawn 
 roofline; the cathedral front as the Bureau's own engraved plate in an arched vignette with a printed caption."""
 import sys, os, math, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, icons as I, shotart as SA
+import kit as S, frag as G, icons as I, shotart as SA, bestiary as BE, tips_b as T
 import helpers_d as D
 import inkmap as K
 import cv2, numpy as np
@@ -129,17 +129,19 @@ fc = P.T((152, -536)); star_moon(fc, 19, RED); lay.block((fc[0] - 24, fc[1] - 24
 TX, TY = 400, 215
 pen.n.d.rectangle([(TX - 230) * 2, (TY - 105) * 2, (TX + 230) * 2, (TY + 125) * 2], outline=PR + (255,), width=5)
 pen.n.d.rectangle([(TX - 220) * 2, (TY - 95) * 2, (TX + 220) * 2, (TY + 115) * 2], outline=PR + (255,), width=2)
-pen.n.text((TX, TY - 52), 'CITY CENSUS BUREAU', 'marcellus', 22, PR)
-pen.n.text((TX, TY - 6), 'DE PERRIN STREET', 'marcellus', 40, PR)
-pen.n.text((TX, TY + 44), 'and Rubin Street, with the houses', 'fell', 24, PR)
+pen.n.text((TX, TY - 64), 'CITY CENSUS BUREAU', 'marcellus', 22, PR)
+pen.n.text((TX, TY - 22), 'DE PERRIN STREET', 'marcellus', 40, PR)
+pen.n.text((TX, TY + 24), 'and Rubin Street, with the houses', 'fell', 24, PR)
 lay.block((TX - 240, TY - 115, TX + 240, TY + 135))
 # the Bureau's legend, in the cartouche
-LX, LY = TX - 150, TY + 88
+LX, LY = TX - 150, TY + 62
 pen.n.d.rectangle([(LX - 44) * 2, (LY - 10) * 2, (LX - 14) * 2, (LY + 10) * 2], outline=PR + (255,), width=3)
 for k in range(5): pen.n.d.line([((LX - 44 + k * 6) * 2, (LY + 10) * 2), ((LX - 34 + k * 6) * 2, (LY - 10) * 2)], fill=PR + (200,), width=2)
 pen.n.text((LX - 4, LY), 'houses', 'fell', 22, PR, anchor='lm')
 for k in range(3): pen.n.d.line([((LX + 110 + k * 16) * 2, LY * 2), ((LX + 120 + k * 16) * 2, LY * 2)], fill=PR + (255,), width=5)
 pen.n.text((LX + 166, LY), 'upper floors', 'fell', 22, PR, anchor='lm')
+T.gear(pen, (LX - 29, LY + 34), 11, PR)                       # tips pass: the Bureau marks its Public Works stations with a gear
+pen.n.text((LX - 4, LY + 34), 'Public Works station', 'fell', 22, PR, anchor='lm')
 # scale and north point, printed at the foot of the sheet
 sx0, sy0 = 700, 1300
 ft = P.s
@@ -184,25 +186,21 @@ def note(lines, at, size=36, col=BR, angle=-2, font='hand'):
 tx, ty = P.T((165, -596))
 pen.n.circle((tx + 10, ty), 34, RED, 4, seed=31); pen.n.text((tx + 10, ty), '?', 'brush', 44, RED)
 lay.block((tx - 30, ty - 34, tx + 50, ty + 34))
-note(['a glint in the leaves', 'out past the arch'], (420, 810))
-pen.n.arrow((590, 820), (tx - 30, ty + 8), BR, 4, seed=33, bend=0.2)
-# the thief's house: a mine behind the door
+note(['a glint in the leaves, out past the arch'], (440, 800), size=34)
+pen.n.arrow((700, 776), (tx - 24, ty + 22), BR, 4, seed=33, bend=0.2)
+# the thief's house: a mine behind the door (tips pass: TRAPPED! moved under the plan, right of the
+# house, so the left margin can take the page about the dead)
 dx, dy = P.T((226, -558))
 pen.n.circle((dx + 6, dy + 34), 40, RED, 5, seed=13)
-mx, my = 380, 1040
+mx, my = 1290, 1165
 pen.n.text((mx, my), 'TRAPPED!', 'brush', 72, RED, angle=-3); lay.block((mx - 190, my - 50, mx + 190, my + 50))
 note(['a mine just inside the door.'], (mx, my + 84), size=36, angle=-2)
-pen.n.arrow((mx + 190, my - 10), (dx - 34, dy + 30), INK, 5, seed=21, bend=-0.2)
+pen.n.arrow((mx - 196, my - 6), (dx + 46, dy + 56), INK, 5, seed=21, bend=0.2)
 D.mine(pen, (dx + 6, dy + 34), 15, INK, seed=5)
-# the dead on Rubin St.
-zx, zy = 1400, 1200
-pen.n.text((zx, zy), 'ZOMBIES!', 'brush', 64, INK, angle=-2)
-pen.n.stroke([(zx - 130, zy + 36), (zx + 140, zy + 30)], 6, RED, amp=1, seed=9, closed=False)
-note(['cut one down and it gets up again.', 'holy water puts them down for good'], (zx, zy + 78), size=34, angle=-2)
+# the dead on Rubin St.: his skull mark where one lies
 rx, ry = P.T((236, -394))
-pen.n.arrow((zx + 160, zy - 30), (rx - 10, ry + 34), INK, 5, seed=41, bend=0.2)
 S.drawn_skull(pen, (rx - 4, ry + 4), 16, RED, seed=7)
-lay.block((zx - 300, zy - 50, zx + 300, zy + 140))
+lay.block((rx - 24, ry - 16, rx + 16, ry + 26))
 
 # ---- pictures (fourth pass): his charcoal sketch of the house drawn straight onto the sheet, cut out by
 # its own roofline; and the Bureau's own engraved view of the cathedral, printed in an arched vignette
@@ -236,7 +234,30 @@ pts = [(x0c, y1c), (x0c, y0c + rr)] + [(CXc - rr * math.cos(t), y0c + rr - rr * 
 pen.n.d.line([(u * 2, v * 2) for u, v in pts], fill=PR + (255,), width=4)
 pen.n.text((CXc, y1c + 26), 'The Cathedral front.', 'fell', 22, PR)
 lay.block((x0c - 10, y0c - 10, x1c + 10, y1c + 44))
-note(['I went no nearer'], (CXc + 30, y1c + 76), size=32, angle=-2)
+note(['I went no nearer'], (CXc + 30, y1c + 64), size=32, angle=-2)
+
+# ---- tips pass (2026-12-18), after the pictures so it keeps clear of them: what he knows of the dead, in
+# the left margin (picture to come)
+BE.entry(pen, lay, (436, 1068), 'zombie', 'THE DEAD',
+         ['Slow, and they hear you long', 'before they see you.', 'Lose one round a corner and', 'it soon forgets you.',
+          'A blade only lays it down,', 'and it gets up as you pass.', 'Holy water or a fire arrow', 'keeps it down.'],
+         'hand', 28, BR, title_font='brush', title_size=42, pic_h=240, pic_w=180, search=60, jitter=0.5, seed=71)
+# the light boxes: the Bureau's gear printed at the station on this house's wall; his note on pulling one
+gx, gy = P.T((166.8, -443.0)); gx, gy = gx + 1, gy - 22               # (on the wall's outer face: the house number sits inside)
+T.gear(pen, (gx, gy), 10, PR); lay.block((gx - 12, gy - 12, gx + 12, gy + 12))
+LB = ['Pull a light box and every lamp comes on,', 'down the sewers too. Fewer shadows for you after.']
+lw = max(S.text_size(l, 'hand', 28)[0] for l in LB); llh = S.text_size('Ag', 'hand', 28)[1] * 1.25 + 4
+cx_, cy_ = lay.spot((960, 545), lw, llh * 2, search=60, outside=True)
+note(LB, (cx_, cy_ - llh / 2), size=28, angle=-1)
+pen.n.arrow((cx_ + lw / 2 + 12, cy_ + 6), (gx - 12, gy - 6), BR, 4, seed=47, bend=-0.25)
+# landmarks: the barber's pole on Rubin St., and the broken wagon out on De Perrin St.
+bx, by = P.T((260.0, -323.4))
+lay.block(T.barber_pole(pen, (bx + 26, by + 2), 25, INK, stripe=RED, seed=81, w=2.6))
+lay.place((bx + 90, by + 10), "barber's", 'hand', 28, BR, search=60)
+wx, wy = P.T((229.0, -491.7))
+lay.block(T.broken_cart(pen, (wx - 8, wy - 30), 22, BR, seed=83, w=2.8))
+# the Bureau's road label where Rubin St. runs off the plan
+pen.n.text((rx - 12, ry + 158), 'TO SHALEBRIDGE', 'marcellus', 20, PR, angle=-90)
 
 out = S.finish(pen, paper, [])
 # folded in four in his coat

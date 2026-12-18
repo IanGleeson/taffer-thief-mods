@@ -131,24 +131,43 @@ def seen_from(n, num):
 # the door and the passage go in the room the third pass gave its two pictures, and take exactly that room,
 # so his notes (and the burnt last words) fall where they always did
 for box in [(1340, 355, 1760, 630), (1599, 228, 1617, 255), (1320, 637, 1780, 688),
-            (1436, 835, 1856, 1110), (1527, 1119, 1551, 1152), (1671, 1113, 1937, 1164)]:
+            (1586, 835, 2006, 1110), (1527, 1119, 1551, 1152), (1671, 1113, 1937, 1164)]:
     lay.block(box)
 drawn(32, 'door_scholar', 'door posts', (1550, 492), 0.5, height=245, sides={'b': 0.2})
 pen.n.text((1550, 663), '1  the door: two posts that give light', 'calli', 26, INK); seen_from(32, '1')
-drawn(35, 'passage_scholar', 'tunnel', (1646, 972), 1.2, width=400, shape=arch, sides={'b': 0.3}, fade=2.1)
+drawn(35, 'passage_scholar', 'tunnel', (1796, 972), 1.2, width=400, shape=arch, sides={'b': 0.3}, fade=2.1)
 pen.n.text((1804, 1138), '2  the passage of fire', 'calli', 26, INK); seen_from(35, '2')
 c0 = {36: (800, 1160)}
 # his words
 lay.place((560, 130), 'Down from the door', 'calli', 52, INK, jitter=0.8, seed=3, search=40)
-def note(target, lines, at, jit, seed):
-    x, y, w, h = lay.place_lines(at, lines, 'calli', 28, INK, jitter=jit, seed=seed, outside=True, search=120)
+def note(target, lines, at, jit, seed, size=28, spacing=1.25, search=120):
+    x, y, w, h = lay.place_lines(at, lines, 'calli', size, INK, spacing=spacing, jitter=jit, seed=seed, outside=True, search=search)
     sx = x - w / 2 - 8 if target[0] < x else x + w / 2 + 8
     pen.n.arrow((sx, y), (target[0], target[1] - 20), INK, 2.5, seed=seed, bend=0.15)
+    return x, y, w, h
 note(spots['doorstair'], ['the door I came in by'], (1850, 200), 1.0, 5)
 note(spots['flameice'], ['the fires walk about'], (spots['flameice'][0] - 40, spots['flameice'][1] - 120), 1.2, 6)
 note(spots['cocooncaves'], ['something is growing', 'in these'], (1850, 690), 1.4, 7)
-note(spots['spidertree'], ['spiders the size of dogs'], (1850, 900), 1.7, 8)
+sx_, sy_, sw_, sh_ = note(spots['spidertree'], ['spiders the size of dogs'], (1270, 958), 1.7, 8)
+# tips pass (2026-12-18): written under it later, smaller, when he had got away
+w_, h_ = S.text_size('they lost me when I took to the ladder', 'calli', 23)
+S.hand_text(pen, (sx_ - sw_ / 2 + w_ / 2 - 8, sy_ + sh_ / 2 + 14), 'they lost me when I took to the ladder', 'calli', 23, INK, 1.8, 81)
+lay.block((sx_ - sw_ / 2 - 14, sy_ + sh_ / 2 - 6, sx_ - sw_ / 2 + w_, sy_ + sh_ / 2 + 36))
 note(spots['fruittree'], ['the fruit heals'], (700, 1020), 1.7, 9)
+# tips pass (2026-12-18): what he learned on the way down, in the margin by each place; the dashed drops
+# kept clear from here on
+for a, wa, b, wb in links:
+    pa, pb = P[a].T(wa), P[b].T(wb)
+    for t in np.linspace(0, 1, 30):
+        q = (pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t); lay.block((q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5))
+def tip(at, lines, jit, seed, size=24, search=40):
+    return lay.place_lines(at, lines, 'calli', size, INK, spacing=1.0, jitter=jit, seed=seed, outside=True, search=search)
+tip((560, 405), ['The ice will not let a man stop.', 'I crouched low and leaned back, and', 'came to rest on the rock shelf.'], 1.2, 82)
+tip((590, 634), ['Here the water falls upward. There is', 'air to be had in it, low on the right,', 'higher on the left.'], 1.3, 83)
+tx_, ty_, tw_, th_ = tip((530, 822), ['A ladder runs up inside the', 'trunk, red as rust. At the top', 'the green slope looks too steep', 'to walk, but I walked it.'], 1.7, 84)
+tq = spots['treetree']
+pen.n.arrow((tx_ + tw_ / 2 + 8, ty_ + 10), (tq[0] - 16, tq[1] - 18), INK, 2.5, seed=84, bend=0.15)
+
 # the pit: he got this far, then the drawing and the writing give out
 unk = S.region(P['pit'], (127.0, 245.0), 110)
 LX, LY, LW, LH = lay.place_lines((1075, 1225), ['it goes on past the fire. I will go', 'a little further and see what lies'], 'calli', 25, INK,

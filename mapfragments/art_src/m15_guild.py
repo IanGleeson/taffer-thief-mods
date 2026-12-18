@@ -10,7 +10,7 @@ shots: the painting in Donal's upstairs hall, done on a scrap of better paper an
 while he watched: drops dried on the sheet and blurred the pencil under them."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, shotart as SA, vignette as V, helpers_c as C
+import kit as S, frag as G, shotart as SA, vignette as V, helpers_c as C, tips_c as TC
 import cv2, numpy as np
 from PIL import Image
 M = G.Mission(15)
@@ -83,6 +83,30 @@ lay.block((100, 418, 285, 580))
 pen.n.stroke([(262, 476), (bk[0] - 14, bk[1] - 2)], 2.0, GR, amp=0.5, seed=44, closed=False)
 
 C.write_note(lay, pen, (1110, 180), ['watched through the windows.', 'the upstairs is guesswork.'], 'nothing', 28, GR, jitter=J, seed=7, reach=60)
+
+# ---- tips pass (2026-12-18): what else he saw and heard from the street
+def tnote(at, lines, seed, size=26, spacing=1.1, search=60):
+    return lay.place_lines(at, lines, 'nothing', size, GR, spacing=spacing, jitter=J, seed=seed, search=search, outside=True)
+def lead(box, t, seed, stop=22):                     # his short pencil line from a note to the thing
+    x, y, w, h = box
+    ex = min(max(t[0], x - w / 2 + 4), x + w / 2 - 4); ey = min(max(t[1], y - h / 2 + 6), y + h / 2 - 6)
+    L = np.hypot(ex - t[0], ey - t[1]); k = stop / L
+    pen.n.stroke([(ex, ey), (t[0] + (ex - t[0]) * k, t[1] + (ey - t[1]) * k)], 2.0, GR, amp=0.5, seed=seed, closed=False)
+# Reuben's spider, caged in his cellar
+# (the cell it is kept in is too small on his plan to draw in, so it is drawn just outside, with a tick to the cell)
+cell = PRB.T((-449.8, -30.0)); sp = (cell[0] - 84, cell[1] - 4)
+TC.draw_caged_spider(pen, sp, 28, GR, seed=150); lay.block((sp[0] - 31, sp[1] - 30, sp[0] + 31, sp[1] + 28))
+pen.n.stroke([(sp[0] + 34, sp[1] + 2), (cell[0] - 14, cell[1] - 1)], 1.8, GR, amp=0.4, seed=155, closed=False)
+b_ = tnote((800, 1250), ['he keeps a spider in a cage down there, big', 'as a dog. heard it before I saw it'], 151, size=24, spacing=1.05, search=40)
+lead(b_, (sp[0], sp[1] + 18), 151, stop=6)
+# the gaming wheel in his upstairs
+wh = lay.spot(PR2.T((-419.8, 115.1)), 30, 34, search=30)
+TC.draw_gaming_wheel(pen, wh, 13, GR, seed=152); lay.block((wh[0] - 13, wh[1] - 17, wh[0] + 13, wh[1] + 15))
+b_ = tnote((270, 985), ['a gaming wheel', 'up there. card', 'room, I reckon'], 153, size=24, spacing=1.05, search=40)
+lead(b_, (wh[0] - 6, wh[1] - 6), 153, stop=14)
+# the loud tile (no line to it: he only heard it)
+tnote((815, 370), ['tile in the hall past', 'his kitchen. you can', 'hear boots on it', 'from the street'], 154)
+
 paper = S.thin(seed=8)
 img = S.finish(pen, paper, [(unk, 'fade', 12)])
 img = C.rain_spots(img, paper, (1200, 200, 2080, 860), n=16, seed=3, rmin=9, rmax=26)

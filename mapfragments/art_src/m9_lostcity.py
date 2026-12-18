@@ -4,7 +4,7 @@ backwards). Every quarter named, the water hatched, what lives where marked with
 and the tower drawn from the market as the maker saw it."""
 import sys, os, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, icons as I, vignette as V, frag as G, floors as F
+import kit as S, icons as I, vignette as V, frag as G, floors as F, bestiary as BE
 import cv2, numpy as np
 from PIL import Image
 
@@ -67,10 +67,11 @@ def crosses_words(t, c, w, h):
     return False
 
 
-def label(t, txt, size, reach=340, own=None, wide=False):
+def label(t, txt, size, reach=340, own=None, wide=False, at=None):
     """On clear floor of its own place if the words fit there (full size, then smaller); else on bare paper
-    off the plan, as near as can be, with a short line to t."""
-    for sz in (size, size * 0.72):
+    off the plan, as near as can be, with a short line to t. at: a spot fixed by hand (tips pass: where a
+    name stood before the new notes took the paper it would otherwise choose)."""
+    for sz in (() if at else (size, size * 0.72)):
         w, h = S.text_size(txt, 'brush', sz)
         h = h * 1.7 + 16                     # (capitals drawn centred on the font's full height: they sit higher than their box)
         for dx, dy in ((0, 0), (-30, 0), (30, 0), (0, -25), (0, 25)):
@@ -81,7 +82,7 @@ def label(t, txt, size, reach=340, own=None, wide=False):
             if lay._cost(x, y, w + 24, h) == 0:
                 lay.place((x, y), txt, 'brush', sz, INK, search=0); return
     best, least = None, None
-    tries = [(size, reach)] + ([(size * 0.84, reach), (size, reach * 1.4)] if wide else [])   # wide: a little smaller, then further, before any compromise
+    tries = [] if at else [(size, reach)] + ([(size * 0.84, reach), (size, reach * 1.4)] if wide else [])   # wide: a little smaller, then further, before any compromise
     for sz, rr in tries:
         w, h = S.text_size(txt, 'brush', sz); h = h * 1.7 + 16
         for r in range(30, int(rr), 10):
@@ -95,6 +96,7 @@ def label(t, txt, size, reach=340, own=None, wide=False):
                 if least is None or c < least[0]: least = (c, cx, cy, sz, w, h)
             if best: break
         if best: break
+    if at: w, h = S.text_size(txt, 'brush', size); best = (at[0], at[1], size, w, h * 1.7 + 16)
     if not best: best = least[1:]
     cx, cy, size, w, h = best
     lay.place((cx, cy), txt, 'brush', size, INK, search=0)
@@ -108,16 +110,22 @@ import shotart as SA
 HAND = ("a quick sketch made with a brush and black ink by an explorer underground: bold confident brush strokes, "
         "flat black shadows, dry-brush texture where the brush ran out, no fine hatching, no grey tones, no colour, "
         "black ink only on white")
-def brushed(n, key, subject, c, cap, height=None, width=None, sides=None, angle=0):
+def brushed(n, key, subject, c, cap, height=None, width=None, sides=None, angle=0, cap_at=None):
     art = SA.cut_image(SA.cut_drawing(n, key, subject, HAND), INK, height=height, width=width, sides=sides, seed=n, shake=1.2)
     if angle: art = art.rotate(angle, resample=Image.BICUBIC, expand=True)
     pen.n.layer.alpha_composite(art.resize((art.width * 2, art.height * 2)), (int((c[0] - art.width / 2) * 2), int((c[1] - art.height / 2) * 2)))
     lay.block((c[0] - art.width / 2, c[1] - art.height / 2, c[0] + art.width / 2, c[1] + art.height / 2))
-    return lambda: lay.place_lines((c[0], c[1] + art.height / 2 + 26), cap, 'brush', 24, INK, search=40)
-caps = [brushed(3, 'roofs_explorer', 'rooftops', (1830, 470), ['THE CITY FROM HIGH UP.', 'THE LANES BURN'], width=430, sides={'l': 0.25, 'b': 0.3}),
+    return lambda: lay.place_lines(cap_at or (c[0], c[1] + art.height / 2 + 26), cap, 'brush', 24, INK, search=40)
+caps = [brushed(3, 'roofs_explorer', 'rooftops', (1318, 246), ['THE CITY FROM HIGH UP.', 'THE LANES BURN'], width=330, sides={'l': 0.25, 'b': 0.3},
+                cap_at=(1320, 380)),          # (tips pass: smaller, up in the top middle; its corner holds the fire that walks)
         brushed(2, 'slab_explorer', 'carved slab', (1690, 790), ['SIGNS CUT', 'IN A STONE'], height=170, angle=4),
         brushed(4, 'coffin_explorer', 'painted coffin', (1960, 780), ['A PAINTED', 'COFFIN'], height=250, sides={'b': 0.25})]
 for c in caps: c()
+# tips pass (2026-12-18): the fire that walks, in the top corner where the rooftops were (picture to come)
+BE.entry(pen, lay, (1790, 400), 'fire elemental', 'FIRE THAT WALKS',
+         ['ONE WATER ARROW PUTS IT OUT.', 'FIRE AND BLASTING POWDER', 'DO NOTHING TO IT.', 'IT FACES THE WAY IT DRIFTS.',
+          'GO BY WHEN ITS SMOKE', 'TRAILS BACK TOWARD YOU.'], 'brush', 23, INK, title_size=30, pic_h=180, pic_w=230,
+         side='top', search=40, seed=91)
 QPT = {}
 for name, rx in Q:                              # in the widest open floor of the quarter
     qm = cv2.bitwise_and(P.mask([p for p in area if re.search(rx, chain0(p))]), mall)
@@ -132,7 +140,7 @@ for name, rx in Q:                              # in the widest open floor of th
         pen.n.stroke([(ex, y), (cx, cy)], 2.2, INK, amp=0.4, seed=7, closed=False)
         pen.n.d.ellipse([(cx - 4) * 2, (cy - 4) * 2, (cx + 4) * 2, (cy + 4) * 2], fill=INK + (255,))
         continue
-    label((cx, cy), name, 32 if len(name) < 12 else 28, own=qm, wide=(name == 'PALACE'))   # PALACE's only near spot was on a wall
+    label((cx, cy), name, 32 if len(name) < 12 else 28, own=qm, wide=(name == 'PALACE'), at=(1032, 313) if name == 'HOUSES' else None)   # PALACE's only near spot was on a wall
 S.levels(pen, P, 9, area, M, 2, INK, 'brush', 22, lay=lay, max_labels=6, up_word='UP')
 # below the palace, a room he found (#24): only a small ladder going down, scratched in, no words
 lx, ly = P.T((374.8, -239.9)); lx, ly = lx - 3, ly + 12
@@ -158,11 +166,19 @@ for kind, pat, _ in SIGNS:
         I.icon(pen, kind, (x, y), 15, INK, 'stamp', seed=i)
         lay.block((x - 18, y - 18, x + 18, y + 18))
 
+# he signs it under the title (tips pass: Sangar, whose party notes 9a and 9c know of); nothing else on its line
+pen.n.text((582, 308), 'FOR LORD GERVAISIUS. S.', 'brush', 22, INK)
+lay.block((392, 292, 772, 326))
+
 # the way in and the way out
 for w, txt in [((-156.5, 129.0), 'WAY IN'), ((-108, -173), 'WAY OUT')]:
     t = P.T(w); S.small_cross(pen, t, INK, 10)
-    label(t, txt, 26)
+    label(t, txt, 26, at=(282, 341) if txt == 'WAY IN' else None)      # (WAY IN a little lower than before, clear of the signature's line)
 
+
+# what wakes the lamps, in the clear corner below the caves
+lay.place_lines((372, 1188), ['THE OLD LAMPS WAKE', 'FOR ANY FOOT, MINE', "OR A BURRICK'S.", 'A ROOM LIT AHEAD OF', 'YOU IS NOT EMPTY.'],
+                'brush', 24, INK, search=80)
 
 # the library: the water got at this part of the sheet
 tomb = S.room_mask(P, M, r"^Library", grow=21)

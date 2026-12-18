@@ -7,7 +7,9 @@ thief who bought it added red-pencil notes.
 Pass 3 (2026-12-16): one scale for every plan, cellars no longer turned, section A-A + elevation added,
 names kept on their own floors (none over walls), no screenshot (the only miss 5 shot is a rooftop
 view over the market, nowhere near this house).
-Fourth pass (2026-12-16): the elevation redrawn by the AI from the level's render as the builder's finished, ruled drawing."""
+Fourth pass (2026-12-16): the elevation redrawn by the AI from the level's render as the builder's finished, ruled drawing.
+Tips pass (2026-12-18): red pencil along the gravel strip in the gateway (the bowmen's wall) and red crosses on the
+three ground-floor alarm pulls, keyed by a note under the section."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, inkmap as K, vignette as V, helpers_b as B
@@ -178,5 +180,27 @@ fp = P2.T(min(HEARTHS.get('l2', [(3, -387)]), key=lambda q: q[1]))
 red(fp, 'huge fireplaces up here', (1180, 528), bend=-0.2, seed=11)
 pt = PB.T((55, -308)); red(pt, 'burricks. stay off the planks', (1760, 1050), bend=0.2, seed=13)
 lay.place((640, 1285), "a servant took this off the steward's desk. it cost me a week's take.", 'hand', 30, RB, jitter=0.7, seed=5, search=80)
+# tips pass (2026-12-18): the gravel strip in the gateway under the bowmen's wall, wavy red pencil along it
+gx = P1.T((88.5, -338)); gx1 = P1.T((88.5, -283))
+wav = [(gx[0] + (gx1[0] - gx[0]) * t, gx[1] + (gx1[1] - gx[1]) * t + 3.2 * math.sin(t * 2 * math.pi * 11)) for t in np.linspace(0, 1, 90)]
+pen.n.stroke(wav, 2.4, RB, amp=0.3, seed=21, closed=False)
+lay.block((min(gx[0], gx1[0]) - 4, gx[1] - 8, max(gx[0], gx1[0]) + 4, gx[1] + 8))
+gm = ((gx[0] + gx1[0]) / 2 + 40, gx[1] + 4)
+def red_lines(c, lines, size=28, seed=0, lh=40):
+    """The buyer's red pencil, written exactly at c (a spot checked by eye: blank paper the layout keeps
+    for the section's frame), blocked in the layout. Returns (cx, cy, w, h)."""
+    dims = [S.text_size(l, 'hand', size) for l in lines]
+    w, h = max(d[0] for d in dims), lh * len(lines)
+    for i, ln in enumerate(lines):
+        S.hand_text(pen, (c[0], c[1] - h / 2 + lh / 2 + i * lh), ln, 'hand', size, RB, 0.8, seed + i)
+    lay.block((c[0] - w / 2 - 4, c[1] - h / 2 - 4, c[0] + w / 2 + 4, c[1] + h / 2 + 4))
+    return c[0], c[1], w, h
+cx, cy, w, h = red_lines((812, 885), ['gravel in the gate passage.', 'the bowmen on the wall hear it'], seed=22)
+pen.n.arrow((cx - w / 2 + 20, cy - h / 2 - 4), (gm[0] - 8, gm[1] + 4), RB, 2, seed=23, bend=-0.1)
+# the alarm pulls (tips pass): the note under the section, keyed with the same red cross
+cx, cy, w, h = red_lines((575, 1203), ['alarm pulls. one guard at one of these and the streets fill up'], seed=24)
+S.small_cross(pen, (cx - w / 2 - 24, cy - h / 4), RB, size=10, seed=35); lay.block((cx - w / 2 - 40, cy - h / 2, cx - w / 2, cy))
+for k, (w_, dy) in enumerate([((0.1, -377.2), -6), ((14, -215), 0), ((64, -289.6), 0)]):   # the first nudged clear of 'guards!'
+    q = P1.T(w_); S.small_cross(pen, (q[0], q[1] + dy), RB, size=10, seed=31 + k)
 paper = S.linen(seed=23)
 S.finish(pen, paper, [(unk, 'redact', 7)]).save(os.path.join(S.ART, 'out', 'm5_frag.png')); print('ok')
