@@ -130,9 +130,9 @@ def candlewrap(seed=71):
     return S._finish(np.clip(img, 0, 1), poly, edge_dark=0.25, edge_px=50)
 
 
-VIGIL_ENTRIES = [('the first hour', 'Br. Anselm', 'Nov. Tobit'), ('the second hour', 'Br. Hale', 'Nov. Corwin'),
+VIGIL_ENTRIES = [('the first hour', 'Br. Edmund', 'Nov. Tobit'), ('the second hour', 'Br. Hale', 'Nov. Corwin'),
                  ('the third hour', 'Br. Osric', 'Nov. Tobit'), ('the first hour', 'Br. Martus', 'Nov. Edric'),
-                 ('the second hour', 'Br. Anselm', 'Nov. Corwin'), ('the third hour', 'Br. Hale', '')]
+                 ('the second hour', 'Br. Edmund', 'Nov. Corwin'), ('the third hour', 'Br. Hale', '')]
 
 
 def vigil_roll(seed=81, rows=6):
