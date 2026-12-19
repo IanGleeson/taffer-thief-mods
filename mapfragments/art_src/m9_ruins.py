@@ -99,7 +99,7 @@ for i, (kind, pts, txt, col) in enumerate(FOUND):
     I.icon(pen, kind, (kx - kw / 2 + 18, ky - kh / 2 + lh * (i + 0.5)), 14, col, 'sketch', seed=50 + i)
 mk = P.T((150.0, -100.0))
 x, y, w, h = lay.place_lines((mk[0] + 40, mk[1] + 190), ['past the market the fire walks.', 'I turned back here'], F, 30, RED, spacing=1.05, jitter=J, seed=95, search=160)
-lay.place_lines((1380, 228), ['the quake took the streets down.', 'mind where you put your feet', 'in the old quarter'], F, 28, INK, spacing=1.05, jitter=J, seed=96, search=60)
+lay.place_lines((1380, 228), ['the quake took the streets down.', 'mind where you put your feet', 'on the old stones'], F, 28, INK, spacing=1.05, jitter=J, seed=96, search=60)
 
 paper = TH.notice_back(seed=91)
 pen.compose(paper).save(os.path.join(S.ART, 'out', 'm9_frag.png')); print('ok')

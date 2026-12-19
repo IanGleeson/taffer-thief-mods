@@ -133,7 +133,7 @@ lay.place((SX, zy(-80.0) - 140), 'the shaft', 'jah', 34, GR, jitter=J, seed=59, 
 
 # title, the key, the maker's mark, north
 lay.place((860, 215), 'Cragscleft mine', 'jah', 80, GR, jitter=J, seed=70, search=40)
-lines((860, 300), ['the workings as we left them'], 34, seed=71, search=40)
+lines((860, 300), ['the workings the year we stopped'], 34, seed=71, search=40)
 ps = TF.pick_shovel(pen, (1185, 222), 40, GR, seed=73)
 lay.block(ps)
 lines((860, 470), ['Top level drawn heavy.', 'Levels 2 and 3 light,', 'dashed where they pass under it.'], 30, seed=74, search=80)

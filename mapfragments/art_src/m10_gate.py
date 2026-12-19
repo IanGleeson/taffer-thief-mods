@@ -82,7 +82,7 @@ lines((tcx, TOP + 70), ['The rest of the temple.', 'They never let me past the h
 
 # ---- title, top of the right-hand column
 lay.place((1745, 215), "THE HAMMERS' TEMPLE", F, 56, INK, jitter=J_, seed=10, search=0)
-lines((1745, 290), ['the street, the gate and the front hall,', 'as far as they let me in'], 27, seed=11, search=10, align='c')
+lines((1745, 290), ['the street, the gate and the front hall,', 'drawn while I mended their window'], 27, seed=11, search=10, align='c')
 
 # ---- the three pictures, in his pencil
 def pic(name, kw, at, search=40, outside=True):

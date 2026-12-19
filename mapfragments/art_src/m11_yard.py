@@ -52,7 +52,7 @@ def lines(at, ls, size, seed=0, search=60, align='l', outside=True):
 
 # ---- title, top right
 lay.place((1900, 250), 'The Cathedral yard', F, 60, INK, jitter=JIT, seed=40, search=0)
-lines((1900, 330), ['as it was when I kept', 'the candle stall at the gate'], 30, seed=41, search=10, align='c')
+lines((1900, 330), ['when I kept the candle', 'stall at the gate'], 30, seed=41, search=10, align='c')
 
 # ---- the great doors: two leaves at the cathedral's front, with the four empty places round them
 dr = P.T((80.5, 0.0))
@@ -71,7 +71,7 @@ say((gx_, gy_ - 70), 'the gate', 34, seed=3, search=40, outside=True)
 lay.place_lines((gx_ - 10, gy_ + 30), ['from the', 'street'], F, 28, INK, spacing=1.1, jitter=JIT, seed=4, search=20, outside=False, align='c')
 ys_, xs_ = np.nonzero(mg)
 say((xs_.mean(), ys_.mean()), "the brothers' garden", 34, seed=5, search=80)
-lines((1850, 520), ['The pilgrims came in at the', 'great doors and went out the', "back, through the brothers'", 'garden and the cloister.'], 25, seed=52, search=30, align='c')
+lines((1850, 520), ['The pilgrims came in at the', 'front and went out the', "back, through the brothers'", 'garden and the cloister.'], 25, seed=52, search=30, align='c')
 cl = P.T((-62.0, -40.0)); ce = (cl[0] + 130, cl[1] - 10)
 pen.n.arrow((cl[0] + 10, cl[1]), ce, INK, 2.4, seed=6, bend=0.1)
 lay.block((cl[0], cl[1] - 14, ce[0] + 6, ce[1] + 14))

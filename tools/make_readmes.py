@@ -564,7 +564,7 @@ KNOWN LIMITATIONS
     Song of the Caverns         the caves to Giry's the caves from the opera
     Undercover                  the temple gate     the crypts
     Return to the Cathedral     the cathedral yard  the winter passages
-    Escape!                     the caves           the house as it is now
+    Escape!                     the caves           the house since the trees came
     Strange Bedfellows          the west way in     the great chapel
     Into the Maw of Chaos       down from the door  further down
 

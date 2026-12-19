@@ -74,12 +74,12 @@ for j in range(1, nm_):
     say((cm_[j][0], cm_[j][1]), '?', 34, seed=5 + j, search=40, outside=True)
 
 # ---- title and his first line, under the brothers' entries on the roll
-lay.place((1080, 522), 'Where they took the brothers', F, 58, INK, jitter=JIT, seed=10, search=0)
+lay.place((1080, 522), 'Down under the altar', F, 58, INK, jitter=JIT, seed=10, search=0)
 
 # ---- the two drawings in the margin
 bx = J.open_altar(pen, (1760, 650), 84, INK, seed=40, w=2.6)
 lay.block(bx)
-lines(((bx[0] + bx[2]) / 2, bx[3] + 40), ['the altar, as they left it'], 26, seed=41, search=20, align='c')
+lines(((bx[0] + bx[2]) / 2, bx[3] + 40), ['the altar, pushed aside'], 26, seed=41, search=20, align='c')
 lb = J.ladder_down(pen, (1620, 1020), 95, INK, seed=42, w=2.6)
 lay.block(lb)
 lines((1880, 1010), ['The ladder goeth down', 'inside it a long way.', 'I went down as far as', 'my candle showed.'], 27, seed=43, search=30)

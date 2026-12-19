@@ -74,7 +74,7 @@ lay.block((P2.rect[0], P2.rect[3] + 10, P2.rect[2], P2.rect[3] + 74))
 # ---- title, the lodge's hammer, compass and scale
 TX = 870
 TG.caps(pen, (TX, 205), 'THE HALLS OF ECHOING REPOSE', 48, IRON)
-TG.caps(pen, (TX, 272), 'THE GATE AND THE UPPER VAULTS AS THEY WERE BUILT', 28, IRON)
+TG.caps(pen, (TX, 272), 'THE GATE AND THE UPPER VAULTS', 28, IRON)
 TG.caps(pen, (TX, 318), 'SURVEYED FOR THE LODGE BY BROTHER ANSELM THE MASON', 20, IRON)
 pen.n.d.line([((TX - 520) * 2, 240 * 2), ((TX + 520) * 2, 240 * 2)], fill=IRON + (255,), width=3)
 lay.block((TX - 560, 150, TX + 560, 340))

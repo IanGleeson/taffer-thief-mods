@@ -49,7 +49,7 @@ for i, o in enumerate(M.objects(r'Tree0')):
     if 0 <= int(c[1]) < G.H and 0 <= int(c[0]) < G.W and m[int(c[1]), int(c[0])]: tree(c, 15 if Pn is PL else 12, 100 + i)
 
 # ---- her words: the floors, the rooms she knows, what has changed
-lay.place((600, 170), 'The house, as it is now', F, 62, INK, jitter=J, seed=1, search=20)
+lay.place((600, 170), 'The house since the trees came', F, 62, INK, jitter=J, seed=1, search=20)
 lay.place((600, 236), 'drawn so as I can find my way about it', F, 32, INK, jitter=J, seed=2, search=20)
 lay.place((PL.T((150, 0))[0], 300), 'ground floor and the yard', F, 30, INK, jitter=J, seed=3, search=40)
 xu = (PU.T((200, -108))[0] + PU.T((200, 133))[0]) / 2
@@ -72,7 +72,7 @@ note((1560, 1170), ['Two of the ape men stand about in my', 'kitchen now. I go i
 gate = PL.T((300.0, 1.0))
 gx, gy, gw, gh = note((gate[0] + 380, gate[1] + 250), ['Two of the frog things sit side by side', 'just in from the front gate. Our boy says', 'one arrow would do for both of them.'], 23)
 pen.n.arrow((gx - gw / 2 - 6, gy - gh / 2 + 10), (gate[0] + 4, gate[1] + 14), INK, 2.2, seed=24, bend=0.2)
-note((1560, 860), ['The master has not rung for his', 'supper since the trees came.'], 25)
+note((1560, 860), ['The master has not rung for his', 'supper since that night.'], 25)
 lay.place((1880, 1290), 'M. Hobb, cook', F, 28, INK, jitter=J, seed=26, search=40)
 
 paper = TH.daybook(seed=121)
