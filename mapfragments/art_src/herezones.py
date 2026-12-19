@@ -120,19 +120,21 @@ def pieces(pid):
         return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     out = []
     # Hand-made areas (here_groups.json, by page id): each group is one logical area of the page (a wing,
-    # (a group with "dark": true lights nothing: standing there, the game's own map page shows instead)
     # a yard, a cave chamber), made of the rooms named (and only their floor inside 'box', page px
-    # [u0, v0, u1, v1], when one is given): one piece per group and panel, whatever its size. Floors in
-    # no group are cut by room as below.
+    # [u0, v0, u1, v1], or inside any of 'boxes', a list of such, when given): one piece per group and
+    # panel, whatever its size. A group with "dark": true lights nothing (standing there, the game's own
+    # map page shows instead). Floors in no group are cut by room as below.
     hand = GROUPS.get(str(pid), [])
+    def inside(g, u, v):
+        bs = g.get('boxes') or ([g['box']] if g.get('box') else [])
+        return not bs or any(b[0] <= u <= b[2] and b[1] <= v <= b[3] for b in bs)
     for t, ps in panels.items():
         rest = []
         bygroup = {}
         for e in ps:
             nm = names.get(e[0]['room'], '?')
             for gi, g in enumerate(hand):
-                b = g.get('box')
-                if nm in g['rooms'] and (not b or (b[0] <= e[2] <= b[2] and b[1] <= e[3] <= b[3])):
+                if nm in g['rooms'] and inside(g, e[2], e[3]):
                     bygroup.setdefault(gi, []).append(e); break
             else:
                 rest.append(e)
