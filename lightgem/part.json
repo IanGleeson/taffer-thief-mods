@@ -2,5 +2,5 @@
 	"title": "Smoother Light Gem",
 	"author": "Taffer",
 	"version": "0.1.0",
-	"description": "The light gem in 32 steps instead of 16, as bright as the game's at each light level, with more of them where guards' sight changes. The frames are made from the remaster's own gem. Needs tftweaks.dll, Taffer's Tweaks' plugin."
+	"description": "The light gem in 32 steps instead of 16, as bright as the game's at each light level, with more of them where guards' sight changes. The frames are made on your PC from the remaster's own gem the first time the game starts with the plugin. Needs tftweaks.dll, Taffer's Tweaks' plugin."
 }

@@ -1,0 +1,5 @@
+[!meta]
+id = "zh-Hans"
+
+[rmlui/tftweaks]
+$statsTab = "统计"

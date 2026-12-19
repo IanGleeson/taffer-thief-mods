@@ -2,7 +2,7 @@
 
 # Taffer's Mods
 
-Six script mods for the Nightdive remaster of Thief: The Dark Project (Steam). Each pack works on its own, so you can take one or all six. They're made for the original campaign; fan missions should work but haven't been tested.
+Seven mods for the Nightdive remaster of Thief: The Dark Project (Steam). Each pack works on its own, so you can take one or all seven. They're made for the original campaign; fan missions should work but haven't been tested.
 
 **[Download the latest releases](https://github.com/IanGleeson/taffer-thief-mods/releases)**
 
@@ -18,6 +18,7 @@ Two to four players can play the campaign together with [Taffer's Co-op](https:/
 | [Maps and Notes](#maps-and-notes) | `tfmaps.kpf` | A map fragment per mission and 33 treasure notes |
 | [Weapon Wheel+](#weapon-wheel) | `tfwheel.kpf` | Action wheels that also show items added by mods |
 | [Taffer's Visuals](#taffers-visuals) | `tfvis.kpf` | Night skies, torch smoke and mist over water |
+| [Taffer's Tweaks](#taffers-tweaks) | `tftweaks.kpf` + `tftweaks.dll` | Small changes: mission stats, a finer light gem, ladders, walking, the shop's rows |
 
 ### Taffer's Tools
 
@@ -61,6 +62,15 @@ Look-alike replacements for the remaster's three action wheels (weapons on Z, to
 - **Smoke and Mist:** smoke rises from the torches and braziers, and a low mist lies over the canals, flooded caves and sewers. None of it is light, so it doesn't change how well you're hidden.
 - **Item Looks:** the Rope Arrow carries a coil of rope round its shaft.
 
+### Taffer's Tweaks
+
+Small changes to how the game works and looks, each switched on or off in Extras > Taffer's Engine > Mods. Needs [Taffer's Engine](https://github.com/IanGleeson/taffer-thief-engine).
+
+- **Mission Stats:** the mission's numbers so far (time, loot, knockouts, whether you've been seen...) on a tab of their own in the pause menu.
+- **Shop Rows** and **Shop Sorting:** shorter shop rows, so more fit on the screen, and the lists sorted by type, then by price or campaign order.
+- **Doors Carry On:** a door that stopped against you opens the rest of the way once you're clear.
+- With `tftweaks.dll`, the plugin in the download: the light gem in 32 steps instead of 16 (made on your PC from the remaster's own gem, the first time the game starts with it), climbing ladders and ropes without looking up, walking by default (hold Creep to run), and no company logos at start-up.
+
 ## Ways to play
 
 Some settings change how a whole campaign plays. Each pack's README.txt lists the settings for these playthroughs:
@@ -74,13 +84,15 @@ They can be combined: Lean years, Scavenger and Find them yourself make a hard c
 ## What you need
 
 - Thief: The Dark Project Remastered on Steam.
-- Nothing else. The packs are ordinary `.kpf` mods for the game's Mods menu and don't change any game files.
+- Nothing else for six of them: they're ordinary `.kpf` mods for the game's Mods menu and don't change any game files. Taffer's Tweaks needs [Taffer's Engine](https://github.com/IanGleeson/taffer-thief-engine) (its `dxgi.dll` in the game folder, TFENGINE enabled in Extras > Mods), and its plugin goes in the game folder's `tfengine\plugins`.
 
 ## Installing
 
 1. Download the `.kpf` files you want from the [releases](https://github.com/IanGleeson/taffer-thief-mods/releases).
 2. Copy them into the game's `mods` folder, e.g. `...\steamapps\common\Thief The Dark Project Remastered\mods\`.
 3. Start the game and open Extras > Mods. Select each one under Available Mods, click Add, then Apply.
+
+For Taffer's Tweaks, also copy `tftweaks.dll` (from the same release) into the game folder's `tfengine\plugins` folder (make it if it isn't there), with Taffer's Engine installed and TFENGINE enabled.
 
 They're best added at the start of a campaign or between missions. To turn one off, select it in Extras > Mods, click Disable (or Remove), then Apply. If you turn Taffer's Tools off in the middle of a campaign, the tools it added may vanish from your inventory.
 
