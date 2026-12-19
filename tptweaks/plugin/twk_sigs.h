@@ -38,6 +38,8 @@ enum {
     TWK_SIG_OFF_CC_SCALE,
     TWK_SIG_RVA_SUB_TEXT,
     TWK_SIG_RVA_CC_ADD,
+    TWK_SIG_RVA_SUB_BG_COLOR,
+    TWK_SIG_RVA_MENU_AMBIENT,
     TWK_SIG_COUNT
 };
 
@@ -78,6 +80,8 @@ static const SigDef g_twkSigDefs[TWK_SIG_COUNT] = {
     { "OFF_CC_SCALE", 0, 3, 0, "F3 0F 59 85 ?? ?? ?? ?? F3 0F 2C C0 89 44 24 20", 4, 4, 0, 0, 0, 0, 0x64AD2u, 0, 0xB4u },
     { "RVA_SUB_TEXT", 0, 0, 0, "40 53 48 83 EC 30 48 8B DA 48 85 D2 75 08 33 C0 48 83 C4 30 5B C3 80 3A 24 75 73 E8 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? 48 89 4C 24 20 48 C7 44 24 28 09 00 00 00", 0, 0, 0, 0, 0, 0, 0x3819D0u, 0, 0x3819D0u },
     { "RVA_CC_ADD", 0, 0, 0, "48 8B C4 48 89 58 08 48 89 70 10 48 89 78 18 55 41 54 41 55 41 56 41 57 48 8D 68 88", 0, 0, 0, 0, 0, 0, 0x64B60u, 0, 0x64B60u },
+    { "RVA_SUB_BG_COLOR", 0, 1, 0, "8B 05 ?? ?? ?? ?? 89 44 24 3C 83 3D ?? ?? ?? ?? 00", 2, 6, 0, "89 05 ?? ?? ?? ?? 75 07 EB 0F B8 00 00 00 7E 0F BA E8 18", 2, 6, 0x4B8DC7u, 0x4BA75Cu, 0xF725C00u },
+    { "RVA_MENU_AMBIENT", 0, 0, 0, "48 83 79 18 0F 76 03 48 8B 09 0F B6 01 49 B8 25 23 22 84 E4 9C F2 CB", 0, 0, 0, 0, 0, 0, 0x27F260u, 0, 0x27F260u },
 };
 
 static unsigned g_twkSigRva[TWK_SIG_COUNT];
@@ -112,3 +116,5 @@ static unsigned g_twkSigRva[TWK_SIG_COUNT];
 #define OFF_CC_SCALE (g_twkSigRva[TWK_SIG_OFF_CC_SCALE])
 #define RVA_SUB_TEXT (g_twkSigRva[TWK_SIG_RVA_SUB_TEXT])
 #define RVA_CC_ADD (g_twkSigRva[TWK_SIG_RVA_CC_ADD])
+#define RVA_SUB_BG_COLOR (g_twkSigRva[TWK_SIG_RVA_SUB_BG_COLOR])
+#define RVA_MENU_AMBIENT (g_twkSigRva[TWK_SIG_RVA_MENU_AMBIENT])

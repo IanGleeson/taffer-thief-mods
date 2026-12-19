@@ -1,0 +1,6 @@
+{
+	"title": "Difficulty Notes",
+	"author": "Taffer",
+	"version": "0.1.0",
+	"description": "After each objective the mission only sets on some difficulties, the ones it belongs to, such as (Hard, Expert): at the briefing and on the pause menu's Objectives page. Needs Taffer's Engine 1.10.0."
+}

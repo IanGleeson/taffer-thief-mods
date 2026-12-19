@@ -28,13 +28,13 @@ TWEAKS_SETTINGS = """SETTINGS
   the mission is opened.
 
 NEEDS
-  Taffer's Engine 1.9.0 or later (dxgi.dll in the game folder, with
+  Taffer's Engine 1.10.0 or later (dxgi.dll in the game folder, with
   TFENGINE enabled in Extras > Mods). Taffer's Co-op's download includes it.
-  The light gem, ladders, Walk by default, the start-up movies and the
-  subtitle settings need tftweaks.dll, Taffer's Tweaks' plugin for the
-  engine, in the game folder's tfengine\plugins folder (the download has
-  it there). Without it their rows aren't on the Mods tab and the other
-  tweaks work as usual."""
+  The light gem, ladders, Walk by default, the start-up movies, the main
+  menu sound and the subtitle settings need tftweaks.dll, Taffer's Tweaks'
+  plugin for the engine, in the game folder's tfengine\plugins folder (the
+  download has it there). Without it their rows aren't on the Mods tab and
+  the other tweaks work as usual."""
 
 FAMILY = """MORE MODS
   One of a set of mods by Taffer. Each works on its own."""
@@ -112,9 +112,11 @@ BUNDLE_INTRO = {
     Doors Carry On   - a door that stopped against you finishes opening
     Ladders          - climb up without looking up
     Walk by Default  - creep unless the Creep key is held
-    Start-up Movies  - no company logos when the game starts
+    Start-up Movies  - no company logos when the game starts, and a
+                       quiet main menu if you like
     Subtitles        - speaker names, loudness marks and sound captions
-                       on or off, and the subtitles' size""",
+                       on or off, the subtitles' size and background
+    Difficulty Notes - which difficulties an objective belongs to""",
     'tpvisuals': """  Changes to how the original missions look. Each part can be switched
   off on its own (see SETTINGS).
     Night Skies      - a night sky for each mission: moon, clouds and stars
@@ -239,7 +241,9 @@ BODY = {
   starting the game with -skipmovies.
 
   - Skip the logos (the default), Skip logos and intro, or Play them all.
-  - Takes effect the next time the game starts."""),
+  - Takes effect the next time the game starts.
+  - Main menu sound (on by default): off keeps the main menu and Extras
+    quiet."""),
 'subtitles': ("", """WHAT IT DOES
   The game puts two things in front of a spoken line: the speaker's name
   (GUARD:, HAMMERITE:) and one to three marks showing how loud the speaker
@@ -254,12 +258,23 @@ BODY = {
     row off, a line that is only a sound isn't shown and the others keep
     their words: "(Muttering) Ahh, it's wet..." becomes "Ahh, it's
     wet...". A whispered line in brackets stays.
+  - Background strip: the dark band behind mission subtitles, Off, Faint,
+    Normal (the game's) or Solid.
   - Speaker names off also takes the name off cutscene captions
     ("Garrett: I have a simple job..."); a narrator's "And he said:"
     stays.
   - The size in missions needs the remaster's own look (THIEFEE in Extras
     > Mods). With the classic look the subtitles keep the game's size;
     cutscenes still change."""),
+'goalnotes': ("", """WHAT IT DOES
+  Some objectives only exist on harder difficulties (or only on Normal).
+  With this tweak, such an objective says which difficulties it belongs
+  to, in the game's own words: "(Hard, Expert)". It shows at the briefing,
+  where you can still change the difficulty, and on the pause menu's
+  Objectives page.
+
+  - Objectives every difficulty has get no note.
+  - On by default."""),
 'missionstats': ("MissionStats", """WHAT IT DOES
   The pause menu gets a Stats tab beside Objectives and Map, with the
   mission's numbers so far, the rows the debrief shows when the mission
@@ -273,7 +288,8 @@ BODY = {
     default), under the objectives instead, or nowhere.
 
   - "Detected?" is the game's own record, the one the Ghost achievement
-    goes by.
+    goes by. Once it says Yes, it usually also says who detected you and
+    when: "Yes (guard, 0:04:12)".
   - Loot collected counts what you carry; the second number is all the
     loot in the mission when you started it."""),
 'thiefpurse': ("PersistentPurse", """WHAT IT DOES

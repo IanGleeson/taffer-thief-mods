@@ -34,3 +34,5 @@ RVA_CC_FONT        0x0064800  exe  # void(kexClosedCaptions *): the cutscene cap
 OFF_CC_SCALE       0xB4       exe @0x0064952   # kexClosedCaptions: the scale float the caption font size (cc_size) is multiplied by
 RVA_SUB_TEXT       0x0380710  exe  # const char *(void *loc, const char *key): a subtitle line's text by its "$KEY" (section [subtitles]); a localizer vtable slot
 RVA_CC_ADD         0x00649E0  exe  # void(kexClosedCaptions *, kexStr *line, u64 time left, float): one cutscene caption line shown (the movie's .srt; only caller: the movie captions' update); line +0x10 text, +0x18 length, read only
+RVA_SUB_BG_COLOR   0xF722A7C  exe  # u32: the subtitles' background strip, 0xAABBGGRR with bit 24 = on (0 = none; the game's default 0x7F000000), read by the drawing every frame
+RVA_MENU_AMBIENT   0x027E5F0  exe  # int(kexStr *name, char *loop): a menu page's shock2-ambient name -> its sound (main 1, none 7, -1 unknown)

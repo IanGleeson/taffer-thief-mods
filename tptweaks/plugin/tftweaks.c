@@ -23,7 +23,9 @@
 //    captions off: the sounds the original missions write into spoken lines ("(Coughing)") taken out, and a line
 //    that is only a sound not shown (tftweaks_subs.c); the game's own closed-captions switch never catches these.
 //    Speaker names off also takes "Garrett: " off cutscene captions, where the movies' .srt files write it into
-//    the text.
+//    the text. The background strip behind the lines: off, faint, the game's or solid (its colour flag, also read
+//    every frame).
+//  - Main menu sound: off turns the main menu's (and Extras') background loop into the "none" the credits use.
 //
 // Stays out (changes nothing) while tftweaks.kpf is off in Extras > Mods, and each part on its own when the game's
 // code isn't what it expects.
@@ -40,7 +42,7 @@
 #include "twk_sigs.h"
 #include <math.h>
 
-#define TWK_VERSION "0.4.0"
+#define TWK_VERSION "0.5.0"
 
 static const TfeApi *api;
 static TfePlugin *me;
@@ -67,6 +69,8 @@ static const char SETTINGS[] =
     "    \"choices\": [ { \"value\": \"all\", \"label\": \"Play them all\" }, { \"value\": \"logos\", \"label\": \"Skip the logos\" },"
     "                   { \"value\": \"none\", \"label\": \"Skip logos and intro\" } ],"
     "    \"help\": \"The company logos, and the intro movie before the main menu. From the next time the game starts.\" },"
+    "  { \"key\": \"menuSound\", \"label\": \"Main menu sound\", \"type\": \"onoff\", \"default\": true,"
+    "    \"help\": \"The background sound on the main menu and Extras. Off keeps them quiet.\" },"
     "  { \"heading\": \"Subtitles\" },"
     "  { \"key\": \"subNames\", \"label\": \"Speaker names\", \"type\": \"onoff\", \"default\": true,"
     "    \"help\": \"Who is talking, before each line (GUARD:, HAMMERITE:), in missions and in cutscenes. Off leaves only the words.\" },"
@@ -74,6 +78,10 @@ static const char SETTINGS[] =
     "    \"help\": \"The one to three marks before a line: three when the speaker is close, one when far off.\" },"
     "  { \"key\": \"subSounds\", \"label\": \"Sound captions\", \"type\": \"onoff\", \"default\": true,"
     "    \"help\": \"Sounds written into spoken lines, such as (Coughing) or (Humming). Off hides a line that is only a sound and keeps the words of the rest.\" },"
+    "  { \"key\": \"subStrip\", \"label\": \"Background strip\", \"type\": \"choice\", \"default\": \"game\","
+    "    \"choices\": [ { \"value\": \"off\", \"label\": \"Off\" }, { \"value\": \"faint\", \"label\": \"Faint\" },"
+    "                   { \"value\": \"game\", \"label\": \"Normal\" }, { \"value\": \"solid\", \"label\": \"Solid\" } ],"
+    "    \"help\": \"The dark band behind mission subtitles. Normal is the game's.\" },"
     "  { \"key\": \"subSize\", \"label\": \"Subtitle size\", \"type\": \"choice\", \"default\": \"100\","
     "    \"choices\": [ { \"value\": \"50\", \"label\": \"50%\" }, { \"value\": \"60\", \"label\": \"60%\" }, { \"value\": \"70\", \"label\": \"70%\" },"
     "                   { \"value\": \"80\", \"label\": \"80%\" }, { \"value\": \"90\", \"label\": \"90%\" }, { \"value\": \"100\", \"label\": \"100%\" },"
@@ -82,7 +90,7 @@ static const char SETTINGS[] =
     "    \"help\": \"How big subtitles are, in missions and in cutscenes. In missions it needs the remaster's own look (thiefee) on.\" }"
     "] }";
 
-static volatile int g_gemOn, g_walkOn, g_ladderOn, g_subNames, g_subMarks, g_subSounds, g_subSize;
+static volatile int g_gemOn, g_walkOn, g_ladderOn, g_subNames, g_subMarks, g_subSounds, g_subSize, g_subStrip, g_menuSound;
 static void ReadSettings(void)
 {
     g_gemOn = api->SettingInt(me, "lightGem", 1);
@@ -91,6 +99,10 @@ static void ReadSettings(void)
     g_subNames = api->SettingInt(me, "subNames", 1);
     g_subMarks = api->SettingInt(me, "subMarks", 1);
     g_subSounds = api->SettingInt(me, "subSounds", 1);
+    g_menuSound = api->SettingInt(me, "menuSound", 1);
+    char strip[16];
+    api->Setting(me, "subStrip", strip, sizeof strip, "game");
+    g_subStrip = !_stricmp(strip, "off") ? 0 : !_stricmp(strip, "faint") ? 1 : !_stricmp(strip, "solid") ? 3 : 2;
     int size = api->SettingInt(me, "subSize", 100);
     if (size < 50) size = 50; else if (size > 150) size = 150;
     g_subSize = (size + 5) / 10 * 10;   // the font files come in steps of 10
@@ -355,6 +367,7 @@ static SubInitFn volatile subInitNext;
 static FontLoadFn volatile subFontNext;
 static CcFontFn volatile ccFontNext;
 static int g_subDescr = -1, g_subVol = -1;   // the game's own flags after its start-up (-1: not run yet)
+static unsigned g_subBg;                     // the game's strip colour after its start-up
 static int g_subVector;                      // the remaster's look is on: its textfont is the VFONT the files copy
 static unsigned char *g_cc;                  // the captions' object, once its font has been made
 
@@ -363,6 +376,13 @@ static void SubFlagsApply(void)
     if (g_subDescr < 0) return;
     *(int *)AT(RVA_SUB_SHOW_DESCR) = g_subNames ? g_subDescr : 0;
     *(int *)AT(RVA_SUB_SHOW_VOL) = g_subMarks ? g_subVol : 0;
+    if (RVA_SUB_BG_COLOR) {   // 0xAABBGGRR, bit 24 = a strip at all (the game keeps alpha's low bit for it)
+        unsigned rgb = g_subBg & 0x00FFFFFFu, v = g_subBg;
+        if (g_subStrip == 0) v = 0;
+        else if (g_subStrip == 1) v = rgb | 0x41000000u;
+        else if (g_subStrip == 3) v = rgb | 0xFF000000u;
+        *(unsigned *)AT(RVA_SUB_BG_COLOR) = v;
+    }
 }
 
 static void SubInitWrap(void *a, void *b, void *c)
@@ -370,6 +390,7 @@ static void SubInitWrap(void *a, void *b, void *c)
     subInitNext(a, b, c);
     g_subDescr = *(int *)AT(RVA_SUB_SHOW_DESCR);
     g_subVol = *(int *)AT(RVA_SUB_SHOW_VOL);
+    if (RVA_SUB_BG_COLOR) g_subBg = *(unsigned *)AT(RVA_SUB_BG_COLOR);
     LOG("subtitles: the game's speaker names %s, loudness marks %s", g_subDescr ? "on" : "off", g_subVol ? "on" : "off");
     SubFlagsApply();
 }
@@ -427,6 +448,18 @@ static void CcAddWrap(void *cc, unsigned char *line, unsigned long long left, fl
     ccAddNext(cc, line, left, f);
 }
 
+// ---- main menu sound -----------------------------------------------------------------------------------------------------
+// The menus play a page's shock2-ambient (main.rml, main_extras.rml: "main") through this lookup each time the page on
+// top changes; "main" is 1, "none" (the credits') 7.
+typedef int (*AmbientFn)(void *name, char *loop);
+static AmbientFn volatile ambientNext;
+static int AmbientWrap(void *name, char *loop)
+{
+    int snd = ambientNext(name, loop);
+    return (snd == 1 && !g_menuSound) ? 7 : snd;
+}
+static const unsigned char AMBIENT_BYTES[5] = { 0x48, 0x83, 0x79, 0x18, 0x0F };   // cmp qword [rcx+18h], 0Fh
+
 // a new size from the settings page: both fonts made again, as the game does when the screen size changes
 static void SubSizeApply(void)
 {
@@ -474,7 +507,7 @@ static void OnSetting(int event, void *data, void *user)
     ReadSettings();
     const char *key = (const char *)data;
     if (key && _stricmp(key, "walkDefault") == 0) CreepApply();
-    if (key && (_stricmp(key, "subNames") == 0 || _stricmp(key, "subMarks") == 0)) SubFlagsApply();
+    if (key && (_stricmp(key, "subNames") == 0 || _stricmp(key, "subMarks") == 0 || _stricmp(key, "subStrip") == 0)) SubFlagsApply();
     if (key && _stricmp(key, "subSize") == 0 && g_subSize != oldSize) SubSizeApply();
 }
 
@@ -500,6 +533,10 @@ TFE_PLUGIN_EXPORT int TfePluginLoad(const TfeApi *a, TfePlugin *self)
     else LOG("ladders: left out (addresses)");
     if (RVA_CREEPON && RVA_PLAYER_CTRL) WalkInstall(); else LOG("walk by default: left out (addresses)");
     if (RVA_LOGO_JE && RVA_INTRO_JNE) MoviesInstall(); else LOG("start-up movies: left out (addresses)");
+    if (RVA_MENU_AMBIENT &&
+        api->Wrap(me, AT(RVA_MENU_AMBIENT), AMBIENT_BYTES, sizeof AMBIENT_BYTES, (void *)AmbientWrap, (void *volatile *)&ambientNext, "tftweaks (menu sound)"))
+        LOG("main menu sound: in");
+    else LOG("main menu sound: the menus' sound lookup isn't where expected (or couldn't be wrapped), left out");
     SubInstall();
     LOG("loaded (Taffer's Engine %s)", api->engineVersion);
     return 1;

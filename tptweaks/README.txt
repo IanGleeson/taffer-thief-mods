@@ -1,4 +1,4 @@
-TAFFER'S TWEAKS  0.4.0
+TAFFER'S TWEAKS  0.5.0
 ======================
 
   Small changes to how the game works and looks. Each is switched on or
@@ -10,9 +10,11 @@ TAFFER'S TWEAKS  0.4.0
     Doors Carry On   - a door that stopped against you finishes opening
     Ladders          - climb up without looking up
     Walk by Default  - creep unless the Creep key is held
-    Start-up Movies  - no company logos when the game starts
+    Start-up Movies  - no company logos when the game starts, and a
+                       quiet main menu if you like
     Subtitles        - speaker names, loudness marks and sound captions
-                       on or off, and the subtitles' size
+                       on or off, the subtitles' size and background
+    Difficulty Notes - which difficulties an objective belongs to
 
 --------------------------------------------------------------------------
 MISSION STATS
@@ -30,7 +32,8 @@ MISSION STATS
       default), under the objectives instead, or nowhere.
 
     - "Detected?" is the game's own record, the one the Ghost achievement
-      goes by.
+      goes by. Once it says Yes, it usually also says who detected you and
+      when: "Yes (guard, 0:04:12)".
     - Loot collected counts what you carry; the second number is all the
       loot in the mission when you started it.
 
@@ -130,6 +133,8 @@ START-UP MOVIES
 
     - Skip the logos (the default), Skip logos and intro, or Play them all.
     - Takes effect the next time the game starts.
+    - Main menu sound (on by default): off keeps the main menu and Extras
+      quiet.
 
 --------------------------------------------------------------------------
 SUBTITLES
@@ -148,12 +153,27 @@ SUBTITLES
       row off, a line that is only a sound isn't shown and the others keep
       their words: "(Muttering) Ahh, it's wet..." becomes "Ahh, it's
       wet...". A whispered line in brackets stays.
+    - Background strip: the dark band behind mission subtitles, Off, Faint,
+      Normal (the game's) or Solid.
     - Speaker names off also takes the name off cutscene captions
       ("Garrett: I have a simple job..."); a narrator's "And he said:"
       stays.
     - The size in missions needs the remaster's own look (THIEFEE in Extras
       > Mods). With the classic look the subtitles keep the game's size;
       cutscenes still change.
+
+--------------------------------------------------------------------------
+DIFFICULTY NOTES
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    Some objectives only exist on harder difficulties (or only on Normal).
+    With this tweak, such an objective says which difficulties it belongs
+    to, in the game's own words: "(Hard, Expert)". It shows at the briefing,
+    where you can still change the difficulty, and on the pause menu's
+    Objectives page.
+
+    - Objectives every difficulty has get no note.
+    - On by default.
 
 --------------------------------------------------------------------------
 
@@ -163,13 +183,13 @@ SETTINGS
   the mission is opened.
 
 NEEDS
-  Taffer's Engine 1.9.0 or later (dxgi.dll in the game folder, with
+  Taffer's Engine 1.10.0 or later (dxgi.dll in the game folder, with
   TFENGINE enabled in Extras > Mods). Taffer's Co-op's download includes it.
-  The light gem, ladders, Walk by default, the start-up movies and the
-  subtitle settings need tftweaks.dll, Taffer's Tweaks' plugin for the
-  engine, in the game folder's tfengine\plugins folder (the download has
-  it there). Without it their rows aren't on the Mods tab and the other
-  tweaks work as usual.
+  The light gem, ladders, Walk by default, the start-up movies, the main
+  menu sound and the subtitle settings need tftweaks.dll, Taffer's Tweaks'
+  plugin for the engine, in the game folder's tfengine\plugins folder (the
+  download has it there). Without it their rows aren't on the Mods tab and
+  the other tweaks work as usual.
 
 INSTALLING
   1. Copy tftweaks.kpf into the game's "mods" folder, e.g.
@@ -191,4 +211,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 0.4.0
+by Taffer - version 0.5.0

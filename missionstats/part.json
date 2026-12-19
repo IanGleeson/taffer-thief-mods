@@ -1,6 +1,6 @@
 {
 	"title": "Mission Stats",
 	"author": "Taffer",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "The mission's numbers so far, as the debrief shows them at the end, on a tab of their own in the pause menu (or under the objectives). Needs Taffer's Engine 1.9.0."
 }

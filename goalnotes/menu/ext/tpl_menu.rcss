@@ -1,0 +1,6 @@
+/* Taffer's Tweaks, Difficulty Notes: the "(Hard, Expert)" after an objective, a little dimmer than its text. */
+tft_diffnote {
+    display: inline;
+    opacity: 0.7;
+}
+

@@ -66,10 +66,11 @@ Look-alike replacements for the remaster's three action wheels (weapons on Z, to
 
 Small changes to how the game works and looks, each switched on or off in Extras > Taffer's Engine > Mods. Needs [Taffer's Engine](https://github.com/IanGleeson/taffer-thief-engine).
 
-- **Mission Stats:** the mission's numbers so far (time, loot, knockouts, whether you've been seen...) on a tab of their own in the pause menu.
+- **Mission Stats:** the mission's numbers so far (time, loot, knockouts, whether you've been seen, and by whom...) on a tab of their own in the pause menu.
 - **Shop Rows** and **Shop Sorting:** shorter shop rows, so more fit on the screen, and the lists sorted by type, then by price or campaign order.
 - **Doors Carry On:** a door that stopped against you opens the rest of the way once you're clear.
-- With `tftweaks.dll`, the plugin in the download: the light gem in 32 steps instead of 16 (made on your PC from the remaster's own gem, the first time the game starts with it), climbing ladders and ropes without looking up, walking by default (hold Creep to run), no company logos at start-up, and subtitles your way: speaker names, loudness marks and sounds such as (Coughing) each on or off, at 50 to 150% size, in missions and cutscenes.
+- **Difficulty Notes:** an objective that only some difficulties have says which: (Hard, Expert), at the briefing and in the pause menu.
+- With `tftweaks.dll`, the plugin in the download: the light gem in 32 steps instead of 16 (made on your PC from the remaster's own gem, the first time the game starts with it), climbing ladders and ropes without looking up, walking by default (hold Creep to run), no company logos at start-up, and subtitles your way: speaker names, loudness marks and sounds such as (Coughing) each on or off, at 50 to 150% size, in missions and cutscenes, with the background strip off, faint, normal or solid; and a quiet main menu if you like.
 
 ## Ways to play
 
