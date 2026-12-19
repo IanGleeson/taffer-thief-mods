@@ -2,8 +2,9 @@
 
 The map engine lights the region of the room object Garrett stands in (room property Automap = page,
 location; read live each time the map opens). Room objects are big (one can be a whole quarter), so
-instead of pointing whole rooms at the page, the page's drawing is cut into PIECES (room-sized parts,
-area-weighted k-means per panel, at most MAX_PIECES), and the script (tp_mapfragments.nut) looks up
+instead of pointing whole rooms at the page, the page's drawing is cut into PIECES (one per room object
+the page draws, as the game's own regions are; a room much bigger than PIECE_PX is cut further; at most
+MAX_PIECES), and the script (tp_mapfragments.nut) looks up
 which piece Garrett's spot is in a few times a second: it points his room object at that piece, and
 gives every other room it touched back its vanilla Automap (off our drawing, the vanilla map shows).
 
@@ -35,7 +36,7 @@ MISSIONS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 # '5b' = its page B (the page after the game's own, MF.B_PAGE[5], script m5b_*.py, HERE['miss5b']).
 def mnum(pid): return int(str(pid).rstrip('b'))
 def page_of(pid): return MF.B_PAGE[mnum(pid)] if str(pid).endswith('b') else 0
-MAX_PIECES = 16      # pieces (regions) per page
+MAX_PIECES = 20      # pieces (regions) per page (the most a vanilla page has: Bafford p1)
 PIECE_PX = 250 * 250  # page area (px) one piece aims at
 GRID = 2.0           # ft: the floor boxes' grid
 BAND = 8.0           # ft: a box holds floor within one band of this height
@@ -105,23 +106,49 @@ def pieces(pid):
         T = ts[tid]
         q = [T(v) for v in p['verts']]
         panels.setdefault(tid, []).append((p, T, sum(u for u, v in q) / len(q), sum(v for u, v in q) / len(q), max(area(q), 1.0)))
-    tot = sum(sum(e[4] for e in ps) for ps in panels.values())
-    k = {t: max(1, int(round(sum(e[4] for e in ps) / PIECE_PX))) for t, ps in panels.items()}
-    while sum(k.values()) > MAX_PIECES:
-        t = max(k, key=lambda t: k[t]); k[t] -= 1
+    # Pieces follow the level's rooms, as the game's own map regions do: one room's floor on one panel is
+    # one piece (each part of it that the drawing shows apart is its own piece), so a lit piece never
+    # reaches through a wall into the next room. Only a room much bigger than PIECE_PX (a whole street
+    # quarter) is cut further (area-weighted k-means over its floors). Past MAX_PIECES the smallest piece
+    # joins the piece it shares the longest edge with.
+    def mask_of(mem):
+        m = np.zeros((H, W), np.uint8)
+        for e in mem: cv2.fillPoly(m, [np.array([e[1](v) for v in e[0]['verts']], np.int32)], 255)
+        return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     out = []
     for t, ps in panels.items():
-        P = np.array([[e[2], e[3]] for e in ps], np.float64); wts = np.array([e[4] for e in ps])
-        lab = kmeans(P, wts, k[t])
-        for j in range(k[t]):
-            mem = [ps[i] for i in range(len(ps)) if lab[i] == j]
-            if not mem: continue
-            m = np.zeros((H, W), np.uint8)
-            for p, T, _, _, _ in mem: cv2.fillPoly(m, [np.array([T(v) for v in p['verts']], np.int32)], 255)
-            m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-            cnt = {}
-            for p, T, _, _, a in mem: cnt[p['room']] = cnt.get(p['room'], 0) + a
-            out.append(dict(name=names.get(max(cnt, key=cnt.get), '?'), mask=m, polys=[(e[0], e[1]) for e in mem]))
+        byroom = {}
+        for e in ps: byroom.setdefault(e[0]['room'], []).append(e)
+        for room, es in byroom.items():
+            m = mask_of(es)
+            nc, lab = cv2.connectedComponents(m)
+            parts = {}
+            for e in es:
+                u, v = int(min(max(e[2], 0), W - 1)), int(min(max(e[3], 0), H - 1))
+                c = lab[v, u]
+                if c == 0:                                   # (a sliver: the nearest part)
+                    ys, xs = np.nonzero(lab)
+                    c = lab[ys[np.argmin((xs - u) ** 2 + (ys - v) ** 2)], xs[np.argmin((xs - u) ** 2 + (ys - v) ** 2)]] if len(ys) else 1
+                parts.setdefault(c, []).append(e)
+            for mem in parts.values():
+                a = sum(e[4] for e in mem)
+                k = int(a // (PIECE_PX * 2)) + 1 if a > PIECE_PX * 2.5 else 1
+                if k > 1:
+                    P = np.array([[e[2], e[3]] for e in mem], np.float64); wts = np.array([e[4] for e in mem])
+                    lb = kmeans(P, wts, k)
+                    groups = [[mem[i] for i in range(len(mem)) if lb[i] == j] for j in range(k)]
+                else:
+                    groups = [mem]
+                for g in groups:
+                    if g: out.append(dict(name=names.get(room, '?'), mask=mask_of(g), polys=[(e[0], e[1]) for e in g], room=room))
+    while len(out) > MAX_PIECES:
+        i = min(range(len(out)), key=lambda i: int((out[i]['mask'] > 0).sum()))
+        grow = cv2.dilate(out[i]['mask'], np.ones((9, 9), np.uint8))
+        best = max((j for j in range(len(out)) if j != i), key=lambda j: (int(((grow > 0) & (out[j]['mask'] > 0)).sum()),
+                   out[j].get('room') == out[i].get('room')))
+        out[best]['mask'] = cv2.bitwise_or(out[best]['mask'], out[i]['mask'])
+        out[best]['polys'] += out[i]['polys']
+        out.pop(i)
     out.sort(key=lambda r: (np.nonzero(r['mask'])[0].mean() // 300, np.nonzero(r['mask'])[1].mean()))
     # (by their vertices: each Mission() builds its own copies of the level's floors)
     key = lambda p: tuple(round(c, 2) for v in p['verts'] for c in v)
@@ -259,24 +286,36 @@ def write(pid, regs):
         m = cv2.dilate(r['mask'], np.ones((15, 15), np.uint8))
         blob = None
         if near is not None and (m & near).any():
-            # a place the page leaves out: light a rough round glow there, not the floor's real shape
-            # (that would draw the hidden rooms back in); the rest of the piece as usual
-            part = (m & near)
-            hull = cv2.convexHull(np.argwhere(part > 0)[:, ::-1].astype(np.int32))
-            blob = np.zeros_like(m); cv2.fillConvexPoly(blob, hull, 255)
-            blob = cv2.dilate(blob, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
-            m = cv2.bitwise_or(cv2.bitwise_and(m, cv2.bitwise_not(near)), blob)
-        ys, xs = np.nonzero(m)
-        l, t = max(0, xs.min() // 4 - 1), max(0, ys.min() // 4 - 1)
-        rr, b = min(552, xs.max() // 4 + 2), min(360, ys.max() // 4 + 2)
-        rects.append((l, t, rr, b))
-        # opaque like vanilla's (the engine draws transparent pixels white): lit inside the drawn
-        # area, the plain page around it
-        k = cv2.GaussianBlur(m[t * 4:b * 4, l * 4:rr * 4], (0, 0), 4).astype(np.float32)[..., None] / 255
+            own = r['mask'] > 0
+            if (own & (near > 0)).sum() > 0.3 * own.sum():
+                # a piece of a place the page leaves out: one round soft glow over the hidden area
+                # beside it (not the floor's real shape, which would draw the hidden rooms back in)
+                part = cv2.bitwise_and(unk, cv2.dilate(m, np.ones((61, 61), np.uint8))) | (m & near)
+                hull = cv2.convexHull(np.argwhere(part > 0)[:, ::-1].astype(np.int32))
+                blob = np.zeros_like(m)
+                if len(hull) >= 5:                     # a rough oval over it, not the area's own outline
+                    (cx, cy), (ax, ay), ang = cv2.fitEllipse(hull)
+                    cv2.ellipse(blob, ((cx, cy), (ax * 0.95 + 30, ay * 0.95 + 30), ang), 255, -1)
+                else:
+                    cv2.fillConvexPoly(blob, hull, 255)
+                    blob = cv2.dilate(blob, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+                m = cv2.bitwise_or(cv2.bitwise_and(m, cv2.bitwise_not(near)), blob)
+            else:
+                # a piece leading in: lit up to where the page lets the passage give out
+                m = cv2.bitwise_and(m, cv2.bitwise_not(near))
+                if not m.any(): m = cv2.dilate(r['mask'], np.ones((15, 15), np.uint8))
+        # opaque like vanilla's (the engine draws transparent pixels white): lit inside the drawn area,
+        # the plain page around it. The light is worked out on the whole page first and the region's
+        # rectangle taken from where it reaches, so its soft edge is never cut off straight.
         if blob is not None:                                  # the glow fades out softly
-            kb = cv2.GaussianBlur(blob[t * 4:b * 4, l * 4:rr * 4], (0, 0), 14).astype(np.float32)[..., None] / 255
-            kk = cv2.GaussianBlur(cv2.bitwise_and(m, cv2.bitwise_not(blob))[t * 4:b * 4, l * 4:rr * 4], (0, 0), 4).astype(np.float32)[..., None] / 255
-            k = np.maximum(kb, kk)
+            kf = np.maximum(cv2.GaussianBlur(blob, (0, 0), 18), cv2.GaussianBlur(cv2.bitwise_and(m, cv2.bitwise_not(blob)), (0, 0), 4))
+        else:
+            kf = cv2.GaussianBlur(m, (0, 0), 4)
+        ys, xs = np.nonzero(kf > 5)
+        l, t = max(0, xs.min() // 4), max(0, ys.min() // 4)
+        rr, b = min(552, xs.max() // 4 + 1), min(360, ys.max() // 4 + 1)
+        rects.append((l, t, rr, b))
+        k = kf[t * 4:b * 4, l * 4:rr * 4].astype(np.float32)[..., None] / 255
         img = Image.fromarray((lit[t * 4:b * 4, l * 4:rr * 4] * k + pa[t * 4:b * 4, l * 4:rr * 4] * (1 - k)).astype(np.uint8))
         MF.dds_mipped(img, os.path.join(d, 'P%03dR%03d.dds' % (pg, i)), 'DXT1')
         MF.pcx(img, os.path.join(d, 'P%03dR%03d.PCX' % (pg, i)), size=(rr - l, b - t))

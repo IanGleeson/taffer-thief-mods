@@ -1,6 +1,6 @@
 {
 	"title": "Maps and Notes",
 	"author": "Taffer",
-	"version": "1.4.1",
-	"description": "Extra map pages and notes for the original missions, each part switched on or off in its own settings file. Map Fragments: one map page per mission, drawn by someone who was there, for an area the mission's own map leaves out (the temple crypts, the houses round De Perrin Street, the Water Tower), bought from your fence or found as a scrap in the level. Treasure Notes: 37 notes, most pointing at hidden loot and secret ways; most lie in the levels and some are sold by your fence."
+	"version": "2.0.0",
+	"description": "Extra map pages and notes for the original missions, each part switched on or off in its own settings file. Map Fragments: two map pages per mission, drawn by people who were there, for areas the mission's own map leaves out (the temple crypts, the houses round De Perrin Street, the Water Tower). Your fence sells one, and the other lies somewhere in the level as a scrap. Treasure Notes: 37 notes, most pointing at hidden loot and secret ways; most lie in the levels and some are sold by your fence."
 }
