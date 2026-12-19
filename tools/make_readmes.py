@@ -543,28 +543,30 @@ KNOWN LIMITATIONS
     the wrong place, and one whose spot is outside the level is left out."""),
 'mapfragments': ("MapFragments", """WHAT IT DOES
   The maps you get before a job often leave whole areas out: "INSIDE ?",
-  "LOCATION UNKNOWN", or a basement drawn as an empty box. This mod adds one
-  extra map page to every mission of the campaign for such an area, drawn
-  by someone who was there: a novice, a kitchen girl, a prisoner, a grave
-  robber, a scholar, a surveyor. Each is on its maker's own paper and in
-  their own hand, with notes, sketches and warnings in the margins.
+  "LOCATION UNKNOWN", or a basement drawn as an empty box. This mod adds two
+  extra map pages to every mission of the campaign, each drawn by someone
+  who was there: a rat-catcher, a kitchen girl, a mine foreman, a prisoner,
+  a grave robber, a watchman, a glazier, a cook, a scholar, a surveyor. Each
+  is on its maker's own paper and in their own hand, with notes, sketches
+  and warnings in the margins.
 
-    A Keeper's Training         the sparring yard and the rooms past the gate
-    Lord Bafford's Manor        the cellars and the water under them
-    Break from Cragscleft       the barracks and the officers' quarters
-    Down in the Bonehoard       the burrick tunnels under the vaults
-    Assassins                   a grand house from the inside
-    The Thieves' Guild          Reuben's and Donal's houses from the inside
-    The Sword                   Constantine's mansion from the inside
-    The Haunted Cathedral       the houses round De Perrin Street
-    The Mage Towers             the gardens, and the Water Tower
-    The Lost City               the old city under the ruins
-    Song of the Caverns         the caves on the way to Giry's
-    Undercover                  the crypts under the temple
-    Return to the Cathedral     the winter passages under the cloister
-    Escape!                     the caves under the mansion
-    Strange Bedfellows          the west way into the temple
-    Into the Maw of Chaos       the way down, in a scholar's journal
+                                first page          second page
+    A Keeper's Training         the sparring yard   the first halls
+    Lord Bafford's Manor        the street, drains  the cellars
+    Break from Cragscleft       the mines           the barracks
+    Down in the Bonehoard       the upper vaults    the burrick tunnels
+    Assassins                   the streets         the house, inside
+    The Thieves' Guild          Reuben's house      Donal's house
+    The Sword                   the ground floor    the upper floors
+    The Haunted Cathedral       De Perrin Street    the canal side
+    The Mage Towers             the gardens         the Water Tower
+    The Lost City               up to the market    past the market
+    Song of the Caverns         the caves to Giry's the caves from the opera
+    Undercover                  the temple gate     the crypts
+    Return to the Cathedral     the cathedral yard  the winter passages
+    Escape!                     the caves           the house as it is now
+    Strange Bedfellows          the west way in     the great chapel
+    Into the Maw of Chaos       down from the door  further down
 
   Each mission has two pages:
   - The first shows the early part, as an outsider knows it. Your fence
