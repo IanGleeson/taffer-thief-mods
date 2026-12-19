@@ -1,4 +1,4 @@
-TAFFER'S TWEAKS  0.1.0
+TAFFER'S TWEAKS  0.2.0
 ======================
 
   Small changes to how the game works and looks. Each is switched on or
@@ -6,6 +6,11 @@ TAFFER'S TWEAKS  0.1.0
     Mission Stats    - the mission's numbers so far, in the pause menu
     Shop Rows        - shorter shop rows, so more fit on the screen
     Shop Sorting     - the shop's lists sorted by type, then by price
+    Light Gem        - the light gem in 32 steps instead of 16
+    Doors Carry On   - a door that stopped against you finishes opening
+    Ladders          - climb up without looking up
+    Walk by Default  - creep unless the Creep key is held
+    Start-up Movies  - no company logos when the game starts
 
 --------------------------------------------------------------------------
 MISSION STATS
@@ -50,6 +55,75 @@ SHOP SORTING
       tftweaks.shopFirst=GasArrow,FireArr
 
 --------------------------------------------------------------------------
+SMOOTHER LIGHT GEM
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    The light gem has 32 steps instead of 16, so it moves more smoothly and
+    shows smaller changes in how visible you are. More of the new steps
+    sit where guards' sight changes: in the game the gem's middle steps are
+    fine, but the brightest few cover a wide range. Each step is as bright
+    as the game's gem at the same light level, so it reads as it always has.
+    The frames are made from the remaster's own gem, with its red, yellow
+    and dark side light kept to the same levels as before.
+
+    - Below the game's "low light" level the gem stays at its darkest, as
+      before: guards farther than a few feet away can't see you there.
+    - The Smoke Bomb and anything else that changes the gem still works.
+    - Needs the remaster's own look (THIEFEE in Extras > Mods, on unless you
+      switched it off); without it the game's classic gem is kept.
+
+--------------------------------------------------------------------------
+DOORS CARRY ON
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    A door that bumps into you stops where it is, and in the game it stays
+    there until someone uses it again. With this tweak it opens the rest of
+    the way once you've stepped clear.
+
+    - Closing doors can carry on too (off by default: a door shutting behind
+      you can give you away).
+    - A door that stopped against a guard or a body is left alone.
+    - In a co-op game the host's doors decide, and everyone sees them move.
+
+--------------------------------------------------------------------------
+LADDERS AND ROPES
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    On a ladder or rope the game moves you the way you look, so you climb
+    only as fast as you look up, and not at all while looking straight
+    ahead. With this tweak, forward climbs up unless you look clearly down.
+
+    - Looking clearly down, forward climbs down as before; back always
+      climbs down.
+    - Looking up further than the tweak's own angle (60 degrees) climbs a
+      little faster, as in the game.
+
+--------------------------------------------------------------------------
+WALK BY DEFAULT
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    In the game you run when you hold a movement key, and creep while the
+    Creep key is held. With Walk by default on, it's the other way round:
+    you creep (the game's quiet walk, at half speed) and holding Creep runs.
+
+    - Options > Controls > Keyboard Bindings has a "Run / walk (toggle)" row
+      at the end, under Taffer's Tweaks. Bind a key there to switch between
+      walking and running without holding anything. It works with Walk by
+      default off too, as a creep toggle.
+    - Off by default.
+
+--------------------------------------------------------------------------
+START-UP MOVIES
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    The game shows three company logos every time it starts. This skips
+    them, and can skip the intro movie before the main menu too: the same as
+    starting the game with -skipmovies.
+
+    - Skip the logos (the default), Skip logos and intro, or Play them all.
+    - Takes effect the next time the game starts.
+
+--------------------------------------------------------------------------
 
 SETTINGS
   Extras > Taffer's Engine, on the Mods tab: each tweak has its own row,
@@ -57,8 +131,12 @@ SETTINGS
   the mission is opened.
 
 NEEDS
-  Taffer's Engine (dxgi.dll in the game folder, with TFENGINE enabled in
-  Extras > Mods). Taffer's Co-op's download includes it.
+  Taffer's Engine 1.8.0 or later (dxgi.dll in the game folder, with
+  TFENGINE enabled in Extras > Mods). Taffer's Co-op's download includes it.
+  The light gem, ladders, Walk by default and the start-up movies need
+  tftweaks.dll, Taffer's Tweaks' plugin for the engine, in the game
+  folder's tfengine\plugins folder (the download has it there). Without it
+  their rows aren't on the Mods tab and the other tweaks work as usual.
 
 INSTALLING
   1. Copy tftweaks.kpf into the game's "mods" folder, e.g.
@@ -75,9 +153,9 @@ For Thief: The Dark Project Remastered (Nightdive Studios), original
 campaign. Fan missions should work but haven't been tested.
 Problems? The game's script log is
   %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\darkscript.log
-- lines from this mod start with [MissionStats].
+- lines from this mod start with [MissionStats], [DoorsCarryOn], [WalkByDefault].
 For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 0.1.0
+by Taffer - version 0.2.0

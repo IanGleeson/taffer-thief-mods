@@ -24,3 +24,9 @@ mapfragments/art_src/out/
 mapfragments/art_src/shots/m[0-9]*/
 mapfragments/art_src/shots/munplaced/
 mapfragments/art_src/shots/poslogs/
+
+# build output of Taffer's Tweaks' plugin (built by tptweaks/plugin/build.bat; shipped beside the kpf, not in it)
+tptweaks/plugin/*.dll
+tptweaks/plugin/*.obj
+tptweaks/plugin/*.exp
+tptweaks/plugin/*.lib

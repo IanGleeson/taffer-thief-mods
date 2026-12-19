@@ -2,6 +2,11 @@
 	"parts": [
 		"missionstats",
 		"shoprows",
-		"shopsort"
+		"shopsort",
+		"lightgem",
+		"doorresume",
+		"ladders",
+		"walkrun",
+		"startmovies"
 	]
 }

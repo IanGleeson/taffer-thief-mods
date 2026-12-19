@@ -1,0 +1,16 @@
+DML1
+
+// Walk by Default (Taffer's Tweaks): the script on the player (Garrett) that passes the Run / walk key and each
+// mission start to tftweaks.dll, through its own metaproperty, so it doesn't use one of Garrett's 4 script slots.
+#script "Squirrel"
+
+CreateArch "MetaProperty" "TP_WalkRunMP"
+{
+	+ObjProp "Scripts"
+	{
+		"Script 0" "TPWalkRunCtl"
+		"Don't Inherit" FALSE
+	}
+}
+
++MetaProp "Garrett" "TP_WalkRunMP"

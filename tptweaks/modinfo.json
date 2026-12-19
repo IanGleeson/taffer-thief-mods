@@ -1,6 +1,6 @@
 {
 	"title": "Taffer's Tweaks",
 	"author": "Taffer",
-	"version": "0.1.0",
-	"description": "Small changes to how the game works and looks, each switched on or off in Extras > Taffer's Engine > Mods. Mission Stats: the mission's numbers so far (time, loot, knockouts, whether you've been detected...) under the objectives in the pause menu. Shop Rows: shorter shop rows, so more fit on the screen. Shop Sorting: the shop's lists sorted by type, then by price or campaign order. Needs Taffer's Engine 1.7.0."
+	"version": "0.2.0",
+	"description": "Small changes to how the game works and looks, each switched on or off in Extras > Taffer's Engine > Mods. Mission Stats: the mission's numbers so far (time, loot, knockouts, whether you've been detected...) under the objectives in the pause menu. Shop Rows: shorter shop rows, so more fit on the screen. Shop Sorting: the shop's lists sorted by type, then by price or campaign order. Doors Carry On: a door that stopped against you opens the rest of the way once you're clear. With tftweaks.dll, the plugin in the download: the light gem in 32 steps instead of 16, climbing ladders without looking up, walk by default (hold Creep to run), and no company logos at start-up. Needs Taffer's Engine 1.8.0."
 }

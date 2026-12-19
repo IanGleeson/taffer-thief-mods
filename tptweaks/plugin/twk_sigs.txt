@@ -1,0 +1,26 @@
+# Addresses tftweaks.dll (Taffer's Tweaks' plugin) uses, as found in Thief1Remastered.exe 1.1.7314 (6B10AA78).
+# make_sigs.py --list twk_sigs.txt --out twk_sigs.h --prefix TWK_SIG turns each into a byte pattern.
+# name  old_rva  [module]
+RVA_GEM_INIT       0x044E600  exe  # the light gem's setup at the game view's start: makes the gem object, loads uicry01..16
+RVA_GEM_UPDATE     0x044EC00  exe  # void(void): picks the gem's frame from the player's AI_Visibility Level (16 frames)
+RVA_GEM_LED_CALL   0x044EF22  exe  # in RVA_GEM_UPDATE: call <void(int frame 1..16)>, the gamepad LED's colour for the frame (target = site + 5 + rel32)
+RVA_MODEL_REF      0x0464540  exe  # void(obj): (re)loads obj's model by the name at +0xF4 (type +0xF0 = 1) and counts a use
+RVA_MODEL_UNREF    0x0464720  exe  # void(obj): drops obj's use of its model
+RVA_MODEL_LOAD     0x05452E0  exe  # int(const char *name): the model slot, loaded if need be (-1: none)
+RVA_GEM_OBJ        0xF720978  exe  # the gem's object* (model type +0xF0, name +0xF4, 16 bytes)
+RVA_GEM_SKIP       0x0F646FC  exe  # int cvar vismeter_frame_skip (2): frames the gem may move per update
+RVA_PROP_VIS       0x1578DF0  exe  # AI_Visibility property* (vt+0xB8 Get(obj, &data, default)): +0 Level
+RVA_PROP_VISCTRL   0x1578DF8  exe  # AI_VisCtrl property*: +0 Low light, +8 High light
+RVA_VISCTRL_DEF    0x1578BE8  exe  # AI_VisCtrl defaults (13, 19, 44 ...)
+RVA_LOGO_JE        0x015F25F  exe  # je after CheckParm("-skipmovies") in the start-up: taken = play Atari, Kex, NightDive
+RVA_INTRO_JNE      0x0436E1B  exe  # jne after CheckParm("-skipmovies") in the menus' first state: taken = no "intro" movie
+RVA_CREEPON        0x0497C40  exe  # Dark command "creepon" (fn(void *, const char *arg)): 1 = creep while held
+RVA_PLAYER_CTRL    0xF71EB80  exe  # the player's movement state* (the movement commands' target; NULL outside a mission)
+RVA_CLIMB_CTL      0x04F89A0  exe  # void(ctl *): a physics model's control velocities (+0x10 axis on, +0x1C speed) -> world velocity; the player's
+                                   # matrix uses the view pitch only when swimming, flying or climbing (model +0xC4)
+# structure offsets (read from the game's code at these sites)
+OFF_PHYS_FLAGS     0x30       exe @0x04F89EF   # physics model flags: 0x800 = the player
+OFF_CLIMB_OBJ      0xC4       exe @0x04F8A16   # physics model: the ladder or rope being climbed (0 = none)
+OFF_SUBMODELS      0x11C      exe @0x04F8A28 @0x04F8A3F   # physics model: the submodel array (submodel 0 = the head)
+OFF_PITCH          0x56       exe @0x04F8A2F   # physics model: facing pitch (short; + = down)
+OFF_HEAD_PITCH     0x12       exe @0x04F8A33   # submodel: its pitch, added to the model's

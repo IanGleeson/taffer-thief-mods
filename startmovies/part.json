@@ -1,0 +1,6 @@
+{
+	"title": "Start-up Movies",
+	"author": "Taffer",
+	"version": "0.1.0",
+	"description": "Skips the company logos when the game starts, and the intro movie too if you like. Needs tftweaks.dll, Taffer's Tweaks' plugin."
+}

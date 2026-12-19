@@ -1,0 +1,6 @@
+{
+	"title": "Walk by Default",
+	"author": "Taffer",
+	"version": "0.1.0",
+	"description": "You creep, the game's quiet walk, unless the Creep key is held: holding it runs. A Run / walk key under Controls flips it. Needs tftweaks.dll, Taffer's Tweaks' plugin."
+}

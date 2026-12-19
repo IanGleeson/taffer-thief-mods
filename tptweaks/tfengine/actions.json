@@ -1,0 +1,6 @@
+{
+  "title": "Taffer's Tweaks",
+  "actions": [
+    { "key": "runToggle", "label": "Run / walk (toggle)" }
+  ]
+}
