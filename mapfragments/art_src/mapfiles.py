@@ -39,11 +39,21 @@ def pcx(img, path, size=(552, 360)):
     p.save(path, 'PCX')
 
 
+# page B of each mission: the page file after the game's own last one (thief.kpf intrface/missN/pageNNN)
+VANILLA_LAST = {1: 1, 2: 2, 3: 3, 4: 1, 5: 2, 6: 1, 7: 1, 9: 1, 10: 4, 11: 2, 12: 1, 13: 6, 14: 1, 15: 7, 16: 4, 17: 5}
+B_PAGE = {n: v + 1 for n, v in VANILLA_LAST.items()}
+
+
 def write_page(img, outdir, page):
     os.makedirs(outdir, exist_ok=True)
     n = dds_mipped(img.convert('RGB'), os.path.join(outdir, 'PAGE%03d.dds' % page), 'DXT1')
     pcx(img, os.path.join(outdir, 'PAGE%03d.PCX' % page))
-    open(os.path.join(outdir, 'P%03dRA.BIN' % page), 'wb').write(struct.pack('<4H', 0, 0, 1, 1))
+    # the 'you are here' regions (herezones.py) live beside the page: keep them. Only a page with none gets
+    # the one empty region the engine needs. (Maps and Notes 1.4.0 shipped with every page's regions
+    # overwritten by this placeholder, so nothing lit up.)
+    ra = os.path.join(outdir, 'P%03dRA.BIN' % page)
+    if os.path.exists(ra) and os.path.getsize(ra) > 8: return n
+    open(ra, 'wb').write(struct.pack('<4H', 0, 0, 1, 1))
     tiny = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
     dds_mipped(tiny, os.path.join(outdir, 'P%03dR000.dds' % page))
     pcx(tiny, os.path.join(outdir, 'P%03dR000.PCX' % page), size=(4, 4))

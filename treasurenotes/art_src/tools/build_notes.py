@@ -6,7 +6,8 @@ sys.path.insert(0, HERE); os.chdir(HERE)
 import compose as C, design as D
 from PIL import Image
 
-PKG = r'D:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/treasurenotes/'
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+PKG = MODS + r'treasurenotes/'
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 only_preview = '--preview-only' in sys.argv
 os.makedirs('out/notes', exist_ok=True)

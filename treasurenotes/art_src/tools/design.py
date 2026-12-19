@@ -13,6 +13,8 @@ L = {
     'parch3_full':   dict(paper='parch3', textr=(98, 40, 552, 380), area=(200, 780, 1110, 930)),
     'ledger_left':   dict(paper='ledger', textr=(142, 81, 420, 405), area=(860, 140, 1225, 830)),
     'ledger_full':   dict(paper='ledger', textr=(142, 81, 581, 380), area=(300, 770, 1160, 900)),
+    'letter_top':    dict(paper='parch', textr=(92, 74, 556, 448), area=(160, 40, 1120, 140)),
+    'letter_full':   dict(paper='parch', textr=(92, 44, 556, 448), area=(160, 900, 1120, 940)),
     'pbook':         dict(paper='pbook', textr=(52, 30, 304, 413), area=(670, 60, 1190, 900)),
 }
 
@@ -27,7 +29,7 @@ dict(id='2a', model='tpfold', hand='gochi', n=2, how='found', title="Guard's Not
      look=dict(paper='wrapping', shape='scrap', seed=21, rot=-2.0, wear=[('fold', 'both'), ('grime', (0.45, 70)), ('thumb', (1010, 820))]),
      pieces=[('pic', (230, 500, 1080, 920), P + '2a.png', dict(fade='cut', ink=(62, 60, 58))),
              ],
-     text='Wilf -\nSarge sez he never leaves his post but I seen him up in the rafters over the throne room twice now and he never come through no door. Benny thinks its summat to do with them big B banners, the one up the roof garden specially. I aint going up there to look, its your turn on the upper walk anyhow.\nHobbs'),
+     text='Wilf -\nSarge sez he never leaves his post but I seen him up in the rafters over the throne room twice now and he never come through no door. Benny thinks its summat to do with them big B banners, the one up the roof garden specially. I aint going up there to look, its your turn on the upper walk anyhow.\nHobbs\nPS that Hammer brother come again about the Sirs dealer Tarquis, the one with the box of little gears. Karras his name is. Sarge had me stand on the door the whole time.'),
 dict(id='2b', model='scroll', hand='thief', n=2, how='bought', price=40, title="Tip: Bafford's Sewers",
      desc="Directions to a flooded room in the sewers by Lord Bafford's manor, with a rough plan.", layout='parch2_left',
      pieces=[('map', (680, 70, 1230, 900), dict(n=2, bbox=(82, 140, -20, 70), z=(-20, 16), title=['the sewers'], rot=90, ts=1.3,
@@ -41,13 +43,16 @@ dict(id='3c', model='scroll', hand='thief', n=3, how='bought', price=30, title="
      pieces=[('map', (50, 70, 670, 900), dict(n=3, bbox=(184, 244, 18, 78), z=(-100, -80), title=['the lamp ladder'], ts=1.1,
               marks=[('q', 214.0, 53.0), ('up', 208.0, 36.5, 'up the ladder', (90, 120))]))],
      text="On the first level of the mines there's a ladder with a lamp hung over it. Most men climb it as far as the tunnel and stop. Keep going to the top and drop into the little cave behind. Old Haskel dug it out on his own time and kept his nuggets up there with his shovel. He never came back down for them."),
+dict(id='3d', model='tpfold', hand='hand', n=3, how='found', title="Withheld Letter", spot=[45.0, 91.6, 14.54, 90], layout='letter_top',
+     pieces=[('text', (640, 92), 'Withheld from the prisoner, as the Rule requireth.   Br. Keybond', 'fell', 27, (120, 30, 22), -1.2)],
+     text="Basso,\nThey wont let me in to see you so I gave this to the carter who takes the bread up. Mam is keeping well. Jenivere from the Rumford house asks after you every market day. I told her you had gone upriver for work.\nDikket that they let out is so thin now, he says one knock on the head would kill a man in there. So keep your head down and give them no cause. And stay out of the water. You never could swim.\nYour loving sister"),
 # ======================================================================================== miss4 Bonehoard
 dict(id='4a', model='tpnbook', hand='hand', n=4, how='found', title="Felix's Notebook", spot=[-86.0, -15.5, 0.0, 0, 'floor'], layout='pbook',
      pieces=[('pic', (700, 60, 1170, 430), P + '4a.png', dict(fade='cut', ink=SEPIA)),
              ('map', (690, 440, 1180, 900), dict(n=4, bbox=(-15, 40, -255, -205), z=(-6, 3), title=['the bone room'], ts=1.1,
               marks=[('q', 12, -223), ('label', 12, -248, 'FONT', (-120, 40)), ('label', 6, -245.9, 'ladders up', (150, 90)),
                      ('warn', 25, -230, 'plates above!', (120, -90))]))],
-     text="Cather reckons this were some old saint buried in gold, and that he's been pulled apart and spread about the halls. He says he seen an arm near the cave hall and a leg by the stairs, and another piece went in the water under the ladder bridge. The rest is supposed to be down by his coffin under the graves. I don't care nothing for saints, I wants the Horn.\nIf there's a font down there too, I never found it."),
+     text="Cather reckons this were some old saint buried in gold, and that he's been pulled apart and spread about the halls. He swears he seen an arm near the cave hall and a leg by the stairs, and another piece went in the water under the ladder bridge. The rest is supposed to be down by his coffin under the graves. I don't care nothing for saints, I wants the Horn.\nIf there's a font down there too, I never found it."),
 dict(id='4b', model='tpfold', hand='thief', n=4, how='bought', price=60, title="Tip: The Face Below",
      desc="Advice on a dangerous chamber deep in the Bonehoard.", layout='parch3_top',
      pieces=[('pic', (230, 455, 1080, 925), P + '4b.png', dict(fade='ragged', ink=BLACK))],
@@ -61,12 +66,12 @@ dict(id='4c', model='tpfold', hand='hand', n=4, how='found', title="Cather's Not
 # ======================================================================================== miss5 Assassins
 dict(id='5a', model='tpfold', hand='hand', n=5, how='found', title="Maid's Note", spot=[-8.0, -401.9, 42.58, 0], layout='parch_full',
      pieces=[('doodle', 'ring', (860, 850), 110, SEPIA), ('text', (520, 860), 'by the foot locker', 'hand', 42, SEPIA, -2)],
-     text="Lisse,\nThe Sir has lost his signet ring AGAIN and Joe says he's in a black mood over it. It'll be on the bedroom floor where he kicks his boots off, in front of the foot locker, same as last time. I saw it when I took his tea up but I didn't dare bend down for it with him sat there.\n\nYou go, you're smaller. And don't touch the bell-pull by the bed whatever you do.\n  Mina"),
+     text="Lisse,\nThe Sir has lost his signet ring AGAIN and Joe tells me he's in a black mood over it. He wants it back on his hand before Master Truart comes to dine Thursday. It'll be on the bedroom floor where he kicks his boots off, in front of the foot locker, same as last time. I saw it when I took his tea up but I didn't dare bend down for it with him sat there.\n\nYou go, you're smaller. And don't touch the bell-pull by the bed whatever you do.\n  Mina"),
 dict(id='5b', model='tpfold', hand='thief', n=5, how='bought', price=30, title="Tip: The Lower Docks",
      desc="About a footlocker on the waterfront below the street.", layout='parch2_left',
      pieces=[('map', (680, 70, 1230, 900), dict(n=5, bbox=(140, 240, -60, 60), z=(-60, -20), title=['the lower docks'], ts=1.1,
               marks=[('q', 207.1, -34.0), ('label', 170.0, 47.0, 'from the street', (-40, -120))]))],
-     text="Down on the lower docks, below the street, walk the planks south past the crates to where they stop at the river. There's a footlocker standing there on its own. Somebody keeps rope arrows in it. There were five when I looked, and no one came for them while I watched."),
+     text="Down on the lower docks, below the street, walk the planks south past the crates to where they stop at the river. There's a footlocker standing there on its own. One of the dock men keeps rope arrows in it. There were five when I looked, and no one came for them while I watched."),
 # ======================================================================================== miss6 The Sword
 dict(id='6a', model='tpfold', hand='thief', n=6, how='bought', price=50, title="Tip: The Stone Faces",
      desc="A story about Constantine's gardens, from a fence whose cousin worked there.", layout='parch2_left',
@@ -75,7 +80,7 @@ dict(id='6a', model='tpfold', hand='thief', n=6, how='bought', price=50, title="
 dict(id='6b', model='tpfold', hand='fuzzy', n=6, how='found', title="Guard's Note", spot=[289.3, 72.0, -69.42, 90, 'wall'], layout='parch_top',
      pieces=[('pic', (230, 470, 1080, 920), P + '6b.png', dict(fade='dry', angle=0.35, ink=SEPIA)),
              ],
-     text="Rolf,\nOld Pim says the master won't drink out of anything on the shelves in the bar. He keeps his good cups put away somewhere behind the counter. If you're down there tonight anyway you could have a look. Put them back after.\n  T."),
+     text="Rolf,\nPim's sure the master won't drink out of anything on the shelves in the bar. He keeps his good cups put away somewhere behind the counter. If you're down there tonight anyway you could have a look. Put them back after.\n  T."),
 dict(id='6c', model='tpcrump', hand='hand', n=6, how='found', title="Servant's Note", spot=[301.6, -23.7, -53.42, 119], layout='parch2_bottom',
      pieces=[('pic', (110, 50, 1180, 530), P + '6c.png', dict(fade='wash', ink=BLACK)),
              ],
@@ -87,10 +92,10 @@ dict(id='7a', model='tpfold', hand='thief', n=7, how='found', title="Note to Tam
                      ('warn', 236.0, -150.0, 'canal below', (60, 200))]))],
      text="Tam,\nWhen the Watch ran me through the market I got up a rope over the canal bridge and pushed the necklace into a hole high in the wall there. They had me before I could come back for it.\nTake a rope arrow.\nIf you sell it, half is mine.\n Wil"),
 dict(id='7b', model='scroll', hand='thief', n=7, how='bought', price=40, title="Tip: Over De Perrin Street",
-     desc="Where somebody hid a gold vase above De Perrin Street before the quarter was shut.", layout='parch2_right',
+     desc="Where a gold vase was hidden above De Perrin Street before the quarter was shut.", layout='parch2_right',
      pieces=[('map', (50, 70, 670, 900), dict(n=7, bbox=(170, 230, -550, -490), z=(-50, -32), title=['above the street'], ts=1.1,
               marks=[('q', 199.6, -519.0), ('up', 199.6, -519.0, 'rope up', (100, 110))]))],
-     text="Come up De Perrin Street from the ramp and take the doorway on the right just past the broken wagon. You'll need a rope to get into the room above it. A short passage runs on from there to a hole in the wall, and somebody left a gold vase in it the week the quarter was shut."),
+     text="Come up De Perrin Street from the ramp and take the doorway on the right just past the broken wagon. You'll need a rope to get into the room above it. A short passage runs on from there to a hole in the wall, and a gold vase was pushed into it the week the quarter was shut."),
 dict(id='7c', model='tpcrump', hand='reenie', n=7, how='found', title="Scrawled Note", spot=[179.6, -304.5, -53.42, 334], layout='parch3_top',
      ink=(40, 34, 30), jitter=3.5, tilt=1.2,
      look=dict(paper='cheap', shape='torn', seed=73, rot=1.0, wear=[('ring', (300, 330), 92), ('ring', (930, 860), 80, (0.4, 1.9)), ('water', (1080, 640), 300), ('crumple', 0.35)]),
@@ -120,7 +125,11 @@ dict(id='9c', model='lcscroll', hand='hand', n=9, how='found', title="Sangar's N
      pieces=[('pic', (80, 90, 640, 640), P + '9c.png', dict(fade='cut', ink=SEPIA)),
              ('text', (360, 720), 'three of them', 'hand', 46, SEPIA, -3),
              ('text', (360, 790), 'two on the stage, one upstairs', 'hand', 40, RED, -3)],
-     text='To the porters.\nTwo of the masks lie on the stage of the theatre in the civic halls, where the players left them. The third hangs between the braziers in the upper hall of the palace. You will need a rope to get up to the balcony.\n\nBram pays only for the masks he asked for in his letter, so keep the letter with you.\n S.'),
+     text='To the porters.\nTwo of the masks lie on the stage of the theatre in the civic halls, where the players left them. The third hangs between the braziers in the upper hall of the palace. You will need a rope to get up to the balcony.\n\nBram pays only for the masks he asked for in his letter, so keep the letter with you. He gives a hundred and twenty a mask, and he keeps every one he buys.\n S.'),
+# ======================================================================================== miss10 Undercover
+dict(id='10a', model='hamscrol', hand='calli', n=10, how='found', title="Novice's Letter", spot=[-190.5, -53.4, -44.0, 90, 'floor'], layout='letter_full',
+     pieces=[],
+     text="Cousin Wat,\nSince thou art to follow me here at midsummer, learn these things now, for no brother will tell thee until thou hast erred.\nKeep out of the barracks. If a brother there bids thee be off, go at once and he will think no more of it. Tarry, and he will look at thee closer.\nLay no hand on the red buttons nor on the gate lever. Every one of them calls the guard.\nTouch nothing of the Temple's. They know the moment a thing is gone, and the newest novice is the first they ask.\nAll the talk this month is of who shall follow the High Priest, for he is very old and the Master Forgers jostle for his chair. The young brothers whisper for Brother Karras, who is cleverer with gears than any of them and lets no one forget it.\nThy cousin in the Hammer,\n Petrus"),
 # ======================================================================================== miss11 Return to the Cathedral
 dict(id='11a', model='scrollop', hand='calli', n=11, how='found', title="Cook's Note", spot=[-74.9, -93.9, 2.58, 62, 'wall'], layout='parch_top',
      pieces=[('pic', (230, 470, 1080, 920), P + '11a.png', dict(fade='lean', lean=(1, 0.4), ink=SEPIA))],
@@ -128,7 +137,7 @@ dict(id='11a', model='scrollop', hand='calli', n=11, how='found', title="Cook's 
 dict(id='11b', model='scroll', hand='thief', n=11, how='bought', price=60, title="Tip: The Roof of the Nave",
      desc="A roofer's directions to the beams over the cathedral nave.", layout='parch2_bottom',
      pieces=[('pic', (110, 50, 1180, 530), P + '11b.png', dict(fade='dry', angle=-0.2, ink=BROWN))],
-     text="Before the cathedral fell I mended the lead on its roof. Two narrow beams run over the nave from the attics, and halfway along the east one there's a gem one of the novices hid up there. From the beam over the main doors you can drop to the ledge below, where somebody left a gold hammer in the west window. The nave below is full of the walking dead now."),
+     text="Before the cathedral fell I mended the lead on its roof. Two narrow beams run over the nave from the attics, and halfway along the east one there's a gem one of the novices hid up there. From the beam over the main doors you can drop to the ledge below, where one of the brothers hid a gold hammer in the west window. The nave below is full of the walking dead now."),
 dict(id='11c', model='hamscrol', hand='calli', n=11, how='found', title="Gravedigger's Note", spot=[-136.4, 21.4, -11.51, 315], layout='parch2_left',
      pieces=[('map', (680, 70, 1230, 900), dict(n=11, bbox=(-265, -160, -20, 90), z=(-8, 0), title=['the cemetery'],
               marks=[('label', -208.4, 40.7, 'Murus', (0, 70)),
@@ -158,7 +167,7 @@ dict(id='12c', model='tpfold', hand='hand', n=12, how='found', title="Maid's Not
 # ======================================================================================== miss13 Strange Bedfellows
 dict(id='13a', model='hamscrol', hand='calli', n=13, how='found', title='Hammerite Memo', spot=[-147.8, -41.6, -32.42, 90], layout='ledger_full',
      pieces=[('doodle', 'circleq', (1000, 830), 90, RED), ('text', (640, 850), 'purple on purple', 'hand', 44, SEPIA, -2)],
-     text='Brother Sanct,\nThou hast left thy purse lying upon the carpet of thy cell again, before the flower pot. I saw it through the door ere I locked it for thee. Thy cell is the first on the east corridor, coming from the dining hall. It is purple, upon a purple carpet, and I near missed it myself.\n Brother Martus'),
+     text='Brother Sanct,\nThou hast left thy purse lying upon the carpet of thy cell again, before the flower pot. I saw it through the door ere I locked it for thee. Thy cell is the first on the east corridor, coming from the dining hall. It is purple, upon a purple carpet, and I near missed it myself.\n Brother Martus\nP.S. The bell from the House of Truart is hung in the reliquary at last. The High Priest would have it struck only at the hours, and by no novice.'),
 # ======================================================================================== miss15 Thieves' Guild
 dict(id='15a', model='tpfold', hand='thief', n=15, how='bought', price=40, title="Tip: The South Cellar Hearth",
      desc="About a fireplace in the Downwinders' south cellars, next door to Magrin.", layout='parch2_left',
@@ -167,11 +176,11 @@ dict(id='15a', model='tpfold', hand='thief', n=15, how='bought', price=40, title
      text="In the south cellars, next door to Magrin, there's a room with two pillars standing in front of a fireplace. The back of that hearth is a door. Whoever had the room before Magrin kept a gold cup in behind it, and nobody's moved it since."),
 dict(id='15b', model='tpcrump', hand='fuzzy', n=15, how='found', title="Note to Davey", spot=[29.0, -135.0, -9.5, 0], layout='parch_top',
      pieces=[('pic', (300, 470, 1010, 920), P + '15b.png', dict(fade='cut', ink=SEPIA))],
-     text="Davey,\nI stuck the stone and a tonic behind the tapestry in the rug hall, south wall, for after the job. If I don't come back, cut it down and they're yours. Don't let Magrin see you do it.\n  Sid"),
+     text="Davey,\nI stuck the stone and a tonic behind the tapestry in the rug hall, south wall, for after the job. If I don't come back, cut it down and they're yours. Don't let Magrin see you do it.\n  Sid\nP.S. Word is somebody got Basso the Boxman out of the Hammer jail. He's telling everyone he's going straight, for some girl."),
 dict(id='15c', model='tpfold', hand='thief', n=15, how='found', title="Grumbling Note", spot=[-179.5, -79.8, -16.42, 0], layout='parch2_right',
      pieces=[('map', (50, 70, 670, 900), dict(n=15, bbox=(-458, -398, -41, 19), z=(-5, 6), title=["Reuben's"], ts=1.1,
               marks=[('q', -428.0, -11.0), ('label', -428.0, -11.0, 'two fires', (-140, -80))]))],
-     text="Reuben had Toller down in his cellar for a week. Toller says they walked him in from the sitting room with the two fires and he never went near a stair. They put the fire out first."),
+     text="Reuben had Toller down in his cellar for a week. Toller told me they walked him in from the sitting room with the two fires and he never went near a stair. They put the fire out first."),
 # ======================================================================================== miss16 Mage Towers
 dict(id='16a', model='tpnbook', hand='delphin', n=16, how='bought', price=50, title="Tip: Verlin's Study",
      desc="Where Mage Verlin keeps a private study off the Central Library.", layout='pbook',
@@ -203,6 +212,9 @@ dict(id='17b', model='scroll', hand='thief', n=17, how='bought', price=50, title
               marks=[('q', 66.5, -119, 30), ('q', 67, -57.3, 30), ('q', 75.6, -63.8, 30), ('q', 60.6, -81.6, 30),
                      ('label', 31, -89, 'in', (110, -70)), ('warn', 38.3, -102.3, 'servant', (-170, 60))]))],
      text="When the Lady took the house and turned us out, I hid four bottles of the old master's best in her cellar. One is on the top rack in the west bay; you'll need a crate to reach it. One is on the bottom rack in the east bay. One is on the floor of the low passage along the south wall, and the last is up on the ledge in the middle bay next to a crate.\nThey're worth fifty apiece.\n  R."),
+dict(id='17c', model='tpfold', hand='gochi', n=17, how='found', title="Giry's Note", spot=[-382.5, -381.0, 72.0, 0, 'floor'], layout='letter_full',
+     pieces=[],
+     text="Garrett,\nGo down through the old watchtower. The cellar under it opens on the caves.\nThere's a bowman on the roof. He's the Baron's man, not the Opera's, and if he turns up dead the Baron will hear of it. Leave him be.\n  Giry"),
 ]
 
 
@@ -259,6 +271,9 @@ STYLES = {
                 map=dict(pen='neat', ink=(20, 20, 24), red=(160, 30, 24), qmark='x', font='marcellus', wfont='marcellus', up_col=(20, 20, 24))),
     '16c': dict(hand='hand', ink=(70, 40, 90), look=dict(paper='plain', shape='scrap', seed=1617, rot=-2.5, wear=[('fold', 'both'), ('thumb', (1060, 800))]),
                 pic=dict(path='16c_cut.png', fade='cut', ink=GR)),
+    '3d': dict(hand='hand', ink=(48, 40, 52), text_size=46, look=dict(paper='cheap', shape='cut', seed=3030, rot=-1.0, wear=[('fold', 'both'), ('grime', (0.25, 50)), ('thumb', (1100, 850), (70, 58, 44))])),
+    '10a': dict(hand='calli', ink=(52, 34, 24), jitter=1.2, look=dict(paper='laid', shape='half', seed=1010, rot=0.8, wear=[('fold', 'three'), ('grime', (0.15, 40))])),
+    '17c': dict(hand='gochi', ink=BB, jitter=2.0, tilt=-1.0, text_size=50, look=dict(paper='linen', shape='torn', seed=1718, rot=1.6, wear=[('fold', 'v'), ('dirt', (300, 820), 200, 0.3)])),
     '9b': dict(pic=dict(path='9b_cut.png', fade='cut', ink=(60, 40, 24))),        # the journal stays a bound book
     '16a': dict(pic=dict(path='16a_cut.png', fade='cut', ink=(52, 36, 70))),       # Verlin's book stays a book
     '17b': dict(hand='delphin', ink=(60, 30, 20), look=dict(paper='ledger', shape='cut', seed=1717, rot=-0.8, wear=[('ring', (1000, 820), 90)]),

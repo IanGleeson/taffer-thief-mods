@@ -6,8 +6,12 @@
       "after": "Papyrus"
     },
     {
-      "archetype": "TP_TNote1",
+      "archetype": "TP_MapScrapB",
       "after": "TP_MapScrap"
+    },
+    {
+      "archetype": "TP_TNote1",
+      "after": "TP_MapScrapB"
     },
     {
       "archetype": "TP_TNote2",

@@ -1,6 +1,7 @@
 """Parse ROOM_DB + Automap: which rooms (boxes) the vanilla map covers."""
 import sys, struct
-sys.path.insert(0, r'd:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/musicbox/art_src/tools')
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+sys.path.insert(0, MODS + r'musicbox/art_src/tools')
 import mbscan_lib as L
 
 

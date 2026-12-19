@@ -927,6 +927,33 @@ def obscure(final, paper, mask, kind, seed=0, ink=(30, 22, 16), label=None):
     tide line), smudge (rubbed with a hand), redact (left out of the plan, hatched), torn (torn away),
     burn (a burn hole), scrape (the ink scraped off parchment). label: (text, font, size, col, (x, y))."""
     rng = np.random.default_rng(seed)
+    RAMP = 110
+    if kind.startswith('unknown') and ':' in kind:             # 'unknown:60' = a shorter give-out
+        kind, r_ = kind.split(':'); RAMP = int(r_)
+    if kind in ('unknown', 'unknown_smudge'):
+        # a place the maker never saw (user 2026-12-18: the old fade left its walls readable): nothing of
+        # it is drawn, and the passages leading in give out over their last stretch (ragged, ~RAMP px);
+        # the maker's own mark for it ('?', a note) is in the writing layer, laid on afterwards.
+        # unknown_smudge: the same, with a rubbed charcoal smear where the room would be.
+        core = cv2.dilate((mask > 0).astype(np.uint8), np.ones((13, 13), np.uint8))
+        d = cv2.distanceTransform(1 - core, cv2.DIST_L2, 5)
+        n = K.noise(H, W, 26, seed + 1) * 0.7 + K.noise(H, W, 7, seed + 2) * 0.3
+        a = np.clip(1 - d / (RAMP * (0.55 + 0.9 * n)), 0, 1) ** 0.7
+        f = np.asarray(final.convert('RGB')).astype(np.float32) / 255
+        p = np.clip(paper, 0, 1).astype(np.float32)
+        f = f * (1 - a[..., None]) + p * a[..., None]
+        if kind == 'unknown_smudge':
+            blot = cv2.GaussianBlur(core.astype(np.float32), (0, 0), 22)
+            k = np.zeros((71, 71), np.float32); cv2.line(k, (0, 50), (70, 18), 1, 5); k /= k.sum()
+            blot = cv2.filter2D(blot, -1, k) * np.clip(K.noise(H, W, 30, seed + 7) * 0.8 + 0.4, 0, 1)
+            s = np.clip(blot * 0.45, 0, 0.45)[..., None]
+            f = f * (1 - s) + np.array([0.22, 0.2, 0.18]) * s
+        out = Image.fromarray((np.clip(f, 0, 1) * 255).astype(np.uint8))
+        if label:
+            txt, font, size, col, xy = label
+            ft = ImageFont.truetype(K.FONT[font], int(size * K.TEXT_SCALE))
+            ImageDraw.Draw(out).text(xy, txt, font=ft, fill=col, anchor='mm')
+        return out
     if kind not in ('redact', 'scribble', 'torn'):            # reach past the area's own walls
         mask = cv2.dilate(mask, np.ones((61, 61), np.uint8))
     f = np.asarray(final.convert('RGB')).astype(np.float32) / 255

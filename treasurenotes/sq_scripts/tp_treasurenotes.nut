@@ -54,6 +54,7 @@
         miss3 = [
             { id = "3c", how = "bought", model = "scroll", title = "Tip: The Lamp Ladder", price = 30,
               desc = "Something a miner left at the top of a ladder in the first level of the Cragscleft mines." },
+            { id = "3d", how = "found", model = "tpfold", title = "Withheld Letter", spot = [45.00, 91.60, 14.54, 90.00] },
         ]
         miss4 = [
             { id = "4a", how = "found", model = "tpnbook", title = "Felix's Notebook", spot = [-86.00, -15.50, 0.00, 0.00, "floor"] },
@@ -75,7 +76,7 @@
         miss7 = [
             { id = "7a", how = "found", model = "tpfold", title = "Note to Tam", spot = [247.10, -560.80, -44.48, 270.00] },
             { id = "7b", how = "bought", model = "scroll", title = "Tip: Over De Perrin Street", price = 40,
-              desc = "Where somebody hid a gold vase above De Perrin Street before the quarter was shut." },
+              desc = "Where a gold vase was hidden above De Perrin Street before the quarter was shut." },
             { id = "7c", how = "found", model = "tpcrump", title = "Scrawled Note", spot = [179.60, -304.50, -53.42, 334.00] },
             { id = "7d", how = "found", model = "tpcrump", title = "Torn Note", spot = [218.50, -476.00, -74.00, 0.00, "floor"] },
         ]
@@ -84,6 +85,9 @@
               desc = "Bram Gervaisius writes about the dark gate above the river." },
             { id = "9b", how = "found", model = "keepbook", title = "Journal Page", spot = [180.20, -78.20, -3.99, 0.00] },
             { id = "9c", how = "found", model = "lcscroll", title = "Sangar's Notes", spot = [274.50, -71.00, -6.00, 0.00, "floor"] },
+        ]
+        miss10 = [
+            { id = "10a", how = "found", model = "hamscrol", title = "Novice's Letter", spot = [-190.50, -53.40, -44.00, 90.00, "floor"] },
         ]
         miss11 = [
             { id = "11a", how = "found", model = "scrollop", title = "Cook's Note", spot = [-74.90, -93.90, 2.58, 62.00, "wall"] },
@@ -116,6 +120,7 @@
             { id = "17a", how = "found", model = "playbill", title = "Usher's Note", spot = [41.50, -7.50, 21.73, 0.00] },
             { id = "17b", how = "bought", model = "scroll", title = "Tip: The Old Master's Wine", price = 50,
               desc = "Where four bottles of good wine are hidden in the Opera House cellar." },
+            { id = "17c", how = "found", model = "tpfold", title = "Giry's Note", spot = [-382.50, -381.00, 72.00, 0.00, "floor"] },
         ]
     }
 //@@END

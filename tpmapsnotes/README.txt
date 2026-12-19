@@ -1,11 +1,11 @@
-MAPS AND NOTES  1.4.1
+MAPS AND NOTES  2.0.0
 =====================
 
   Two kinds of help for the original missions, found in the levels or
   bought from your fence before a job. Each part can be switched off on its
   own (see SETTINGS).
-    Map Fragments    - a hand-drawn map page for an area the mission's own
-                       map leaves out
+    Map Fragments    - two hand-drawn map pages per mission for areas the
+                       mission's own map leaves out
     Treasure Notes   - notes that point at hidden loot and secret ways
 
 --------------------------------------------------------------------------
@@ -13,37 +13,43 @@ MAP FRAGMENTS
 --------------------------------------------------------------------------
   WHAT IT DOES
     The maps you get before a job often leave whole areas out: "INSIDE ?",
-    "LOCATION UNKNOWN", or a basement drawn as an empty box. This mod adds one
-    extra map page to every mission of the campaign for such an area, drawn
-    by someone who was there: a novice, a kitchen girl, a prisoner, a grave
-    robber, a scholar, a surveyor. Each is on its maker's own paper and in
-    their own hand, with notes, sketches and warnings in the margins.
+    "LOCATION UNKNOWN", or a basement drawn as an empty box. This mod adds two
+    extra map pages to every mission of the campaign, each drawn by someone
+    who was there: a rat-catcher, a kitchen girl, a mine foreman, a prisoner,
+    a grave robber, a watchman, a glazier, a cook, a scholar, a surveyor. Each
+    is on its maker's own paper and in their own hand, with notes, sketches
+    and warnings in the margins.
 
-      A Keeper's Training         the sparring yard and the rooms past the gate
-      Lord Bafford's Manor        the cellars and the water under them
-      Break from Cragscleft       the barracks and the officers' quarters
-      Down in the Bonehoard       the burrick tunnels under the vaults
-      Assassins                   a grand house from the inside
-      The Thieves' Guild          Reuben's and Donal's houses from the inside
-      The Sword                   Constantine's mansion from the inside
-      The Haunted Cathedral       the houses round De Perrin Street
-      The Mage Towers             the gardens, and the Water Tower
-      The Lost City               the old city under the ruins
-      Song of the Caverns         the caves on the way to Giry's
-      Undercover                  the crypts under the temple
-      Return to the Cathedral     the winter passages under the cloister
-      Escape!                     the caves under the mansion
-      Strange Bedfellows          the west way into the temple
-      Into the Maw of Chaos       the way down, in a scholar's journal
+                                  first page          second page
+      A Keeper's Training         the sparring yard   the first halls
+      Lord Bafford's Manor        the street, drains  the cellars
+      Break from Cragscleft       the mines           the barracks
+      Down in the Bonehoard       the upper vaults    the burrick tunnels
+      Assassins                   the streets         the house, inside
+      The Thieves' Guild          Reuben's house      Donal's house
+      The Sword                   the ground floor    the upper floors
+      The Haunted Cathedral       De Perrin Street    the canal side
+      The Mage Towers             the gardens         the Water Tower
+      The Lost City               up to the market    past the market
+      Song of the Caverns         the caves to Giry's the caves from the opera
+      Undercover                  the temple gate     the crypts
+      Return to the Cathedral     the cathedral yard  the winter passages
+      Escape!                     the caves           the house since the trees came
+      Strange Bedfellows          the west way in     the great chapel
+      Into the Maw of Chaos       down from the door  further down
 
-    Two ways to get one:
-    - Buy it from your fence: each mission's shop sells "Map Fragment: ..."
-      before you go in.
-    - Find it: a scrap of map lies somewhere in the level (on a table, a
-      sarcophagus, near where you start...). Pick it up.
+    Each mission has two pages:
+    - The first shows the early part, as an outsider knows it. Your fence
+      sells it before the mission ("Map: ...", 200 gold).
+    - The second shows a later part, drawn by someone from inside. Its scrap
+      lies somewhere in the early part of the level (on a table, a sarcophagus,
+      near where you start...). Pick it up.
     Either way the page is added to your map at once (a message says so),
     and the scrap stays in your inventory; use it to read the note on it.
-    Missions without a shop (Training, Escape!) only have the scrap.
+    Training and Escape! have no shop, so both their pages lie in the level.
+    With Taffer's Engine 1.8.0 each page goes in at its place among the
+    mission's own map pages; without it the first page comes before them and
+    the second after.
 
     The pages are traced from the missions' own floor plans, so they're
     accurate. They don't mark where the loot is, though some of their makers
@@ -65,9 +71,11 @@ MAP FRAGMENTS
 TREASURE NOTES
 --------------------------------------------------------------------------
   WHAT IT DOES
-    Adds 34 notes that point at hidden loot and secret ways in the campaign:
+    Adds 37 notes to the campaign. Most point at hidden loot and secret ways:
     guards' complaints, servants' letters, a grave robber's notebook, fences'
-    tips. Each is written on its writer's own paper, in pencil, charcoal or
+    tips. Three point at no loot and give advice instead: a letter the
+    Hammerites kept back from a prisoner, a novice's letter home with the
+    temple's rules, and a note from Giry. Each is written on its writer's own paper, in pencil, charcoal or
     ink: wrapping paper, a ledger page, the back of a handbill, a scrap from
     a cell. Most also carry a small drawing of the spot or a hand-drawn plan
     of the room, made from the levels themselves, so they show the real
@@ -81,7 +89,7 @@ TREASURE NOTES
     - The rest are sold in the shop before the mission ("Tip: ...", 30 to 60
       gold).
     - None of them hints at a secret that Map Fragments already covers.
-    - A Keeper's Training, Undercover and Into the Maw of Chaos have no notes.
+    - A Keeper's Training and Into the Maw of Chaos have no notes.
 
   KNOWN LIMITATIONS
     - The notes are put in place when a mission starts; a saved game from
@@ -102,30 +110,37 @@ WAYS TO PLAY
   (see SETTINGS).
 
   Bought or found (the default: nothing to change)
-    Each mission's map fragment can be bought or found. Of the 34 notes,
-    11 are sold in the shop and 23 lie in the levels.
+    Each mission's first map page is sold in the shop and its second lies
+    in the level. Of the 37 notes, 11 are sold in the shop and 26 lie in
+    the levels.
 
   Find them yourself
-    Nothing is sold. The map fragments are all in the levels, along with
-    23 of the notes; the 11 the shop would sell aren't anywhere.
+    Nothing is sold. Both map pages of each mission are in the level,
+    along with 26 of the notes; the 11 the shop would sell aren't
+    anywhere.
       tp_mapfragments.json
-        { "settings": { "sellInShop": false } }
+        {
+          "settings": { "shopPageInShop": false, "shopPageInLevel": true }
+        }
       tp_treasurenotes.json
         { "settings": { "sellInShop": false } }
 
   Shop only
-    Nothing is left in the levels. Every map fragment can be bought, along
-    with 11 of the notes; the 23 that lie in the levels aren't anywhere.
+    Nothing is left in the levels. Both map pages of each mission can be
+    bought, along with 11 of the notes; the 26 that lie in the levels
+    aren't anywhere.
       tp_mapfragments.json
-        { "settings": { "placeInLevel": false } }
+        {
+          "settings": { "foundPageInLevel": false, "foundPageInShop": true }
+        }
       tp_treasurenotes.json
         { "settings": { "placeInLevel": false } }
 
 SETTINGS
   Each part has its own settings file inside the mod (config/), every
   setting explained:
-    tp_mapfragments.json - the price, whether the fragment is sold in the shop and whether the
-      scrap is put in the level
+    tp_mapfragments.json - for each of a mission's two pages: the price, whether it is sold in
+      the shop and whether its scrap is put in the level
     tp_treasurenotes.json - whether notes are sold in the shop and put in the levels, and the
       shop prices
   To change any, create a text file with that name in
@@ -161,4 +176,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 1.4.1
+by Taffer - version 2.0.0

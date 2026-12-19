@@ -16,9 +16,10 @@ sketch spec (dict):
 """
 import os, sys, io, struct, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
-ART = r'D:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/mapfragments/art_src'
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+ART = MODS + r'mapfragments/art_src'
 sys.path.insert(0, ART)
-sys.path.insert(0, r'D:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/musicbox/art_src/tools')
+sys.path.insert(0, MODS + r'musicbox/art_src/tools')
 import numpy as np, cv2
 from PIL import Image
 import frag as G, inkmap as K, mapfiles as MF

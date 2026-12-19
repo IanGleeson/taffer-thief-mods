@@ -3,11 +3,18 @@ Fine ink on heavy cream paper, the grounds washed green, each tower in its eleme
 hedges filled dark, every tree and shrub where it stands (from the level), the statue rows, a lettered key.
 The keep is only its outline to him: he works outside it. Beside the plan: the four towers drawn in
 elevation from the level, each in its colour, a hand-coloured print of the grounds pinned into photo
-corners (sun-faded on one side), and the Water Tower in section, numbered by floor (HERE_EXTRA follows it)."""
+corners (sun-faded on one side), and the Water Tower in section, numbered by floor (HERE_EXTRA follows it).
+Lore/doodle pass (2026-12-18): a watering can and a sprig, with what came in at the north gate, in the bare top
+margin over the view of the grounds (the bottom right has no room).
+Two-pages pass (2026-12-18): this is page A (sold). The Water Tower's section went to page B (m16b_walkways.py, the
+cistern keeper's full page of it) with its HERE_EXTRA; the view, the towers' elevations and the key moved right
+into the room it left, the view and the elevations a little larger.
+Hidden-areas pass (2026-12-19): he was never inside the towers either: each tower is its outline as seen from the
+gardens, filled with its colour, no pillars or stairs inside; 'I was never let into the towers.' beside the plan."""
 import sys, os, math, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, icons as I, vignette as V, shotart as SA, floors as F
-import helpers_d as D
+import helpers_d as D, tips_c as TC, tips_d as TD
 import cv2, numpy as np
 from PIL import Image
 
@@ -30,6 +37,15 @@ hedge = [p for p in grounds if GR(p) and -42.5 < p['z'] <= -35]
 wallp = [p for p in grounds if 'Wall' in ch0(p) or (GR(p) and p['z'] > -35)]
 mall_g = P.mask(grounds)
 mg = P.mask(ground); mt = P.mask(towers)
+# hidden-areas pass (2026-12-19): he has never been inside the towers either: each is drawn as its outline seen
+# from the gardens (the hull of its floor), filled with its colour, no pillars or stairs inside
+def tower_hull(m):
+    out = np.zeros_like(m)
+    for c in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        if cv2.contourArea(c) > 2000: cv2.drawContours(out, [cv2.convexHull(c)], -1, 255, -1)
+    return out
+TOWER = {rx: tower_hull(P.mask([p for p in towers if any(rx + ' Tower' in x for x in M.chain(p))])) for rx in ('Fire', 'Air', 'Earth', 'Water')}
+mt = TOWER['Fire'] | TOWER['Air'] | TOWER['Earth'] | TOWER['Water']
 mhz = P.mask(hedge, close=3)
 # the curtain wall round the gardens between the towers: unnamed rooms on its top walk (and the tops of the
 # cross walls), some 45 ft up; the keep's own roofs at that height are left to the keep
@@ -70,7 +86,7 @@ for j in range(1, n_e):
 pen.wash(mg, GREEN, 0.32, seed=1)
 pen.wash(mh, HEDGE, 0.75, seed=2)
 for rx, col in TCOL.items():
-    pen.wash(cv2.morphologyEx(P.mask([p for p in towers if any(rx + ' Tower' in x for x in M.chain(p))]), cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8)), col, 0.42, seed=len(rx))
+    pen.wash(TOWER[rx], col, 0.42, seed=len(rx))
 pen.wash(mk, (150, 140, 125), 0.34, seed=7)
 pen.wash(mw, (92, 82, 70), 0.8, seed=8)                 # walls: solid, as a plan shows masonry
 pen.walls(mg, seed=5); pen.walls(mt, seed=9); pen.walls(mk, seed=13); pen.walls(mw, seed=15)
@@ -142,9 +158,9 @@ def soften(art, sat=0.55):
     lum = a[..., :3].mean(2, keepdims=True); a[..., :3] = lum + (a[..., :3] - lum) * sat
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 e = D.shot(72)
-art = soften(SA.cut_image(SA.cut_drawing(72, 'grounds_designer', 'grounds', HAND), INK, width=450, sides={'b': 0.35, 'l': 0.18, 'r': 0.12},
+art = soften(SA.cut_image(SA.cut_drawing(72, 'grounds_designer', 'grounds', HAND), INK, width=540, sides={'b': 0.35, 'l': 0.18, 'r': 0.12},
                           seed=72, keep_tone=True, shake=0.4))
-PX, PY = 1545, 400
+PX, PY = 1690, 420
 pen.n.layer.alpha_composite(art.resize((art.width * 2, art.height * 2), Image.LANCZOS), (int((PX - art.width / 2) * 2), int((PY - art.height / 2) * 2)))
 lay.block((PX - art.width / 2, PY - art.height / 2, PX + art.width / 2, PY + art.height / 2))
 lay.place((PX, PY + art.height / 2 + 14), 'B.  the grounds from the outer wall', 'marcellus', 20, INK, search=20)
@@ -153,8 +169,8 @@ lay.block((bx - 10, by - 10, bx + 10, by + 10))
 lay.place((bx - 26, by - 4), 'B', 'marcellus', 28, INK, search=30)
 
 # ---- the four towers in elevation, from the level, each in its colour
-EY = 760
-lay.place((1550, EY - 160), 'the towers, as built', 'marcellus', 26, INK, search=20)
+EY = 802
+lay.place((1690, EY - 166), 'the towers, as built', 'marcellus', 26, INK, search=20)
 TPOS = {'Fire': (-128, -128), 'Air': (-128, 128), 'Earth': (128, -128), 'Water': (128, 128)}
 def elevation_drawn(nm, eh, seed):
     """His elevation of a tower: the level's tower redrawn in ink (shots/styled/m16_tower_<nm>_designer.png,
@@ -191,18 +207,24 @@ def elevation_drawn(nm, eh, seed):
     out[..., 3] = np.maximum(wa, la) * 255
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 for i, (nm, (tx, ty)) in enumerate(TPOS.items()):
-    ic = elevation_drawn(nm, 200, i)
-    eh = 200; ew = ic.size[0]
-    ex = 1375 + i * 118
+    ic = elevation_drawn(nm, 220, i)
+    eh = 220; ew = ic.size[0]
+    ex = 1480 + i * 140
     pen.n.layer.alpha_composite(ic.resize((ew * 2, eh * 2), Image.LANCZOS), (int(ex * 2 - ew), int((EY + 100 - eh) * 2)))
     pen.n.stroke([(ex - ew / 2 - 10, EY + 100), (ex + ew / 2 + 10, EY + 100)], 2.2, INK, amp=0.2, seed=i, closed=False)
     lay.block((ex - ew / 2 - 10, EY + 100 - eh, ex + ew / 2 + 10, EY + 102))
     pen.n.text((ex, EY + 124), nm.upper(), 'marcellus', 20, INK); lay.block((ex - 50, EY + 108, ex + 50, EY + 140))
 
 # ---- the key
-KX, KY = 1335, 1000
-rows = [('tree', 'trees'), ('shrub', 'shrubs'), ('hedge', 'clipped hedge'), ('statue', 'statues'),
-        ('B', 'where the view was drawn from')]
+KX, KY = 1470, 1010
+# tips pass (2026-12-18): the hedge row says what the clipped hedges will bear; a row for the box beside
+# each tower door (drawn on the plan at each door). Rows of more than one line take more room.
+rows = [('tree', ['trees']), ('shrub', ['shrubs']), ('hedge', ['clipped hedge, flat-topped,', 'will bear a man']), ('statue', ['statues']),
+        ('B', ['where the view was drawn from']),
+        ('box', ['The tower doors are not worked', 'at the door. The mages set their', 'key to the box beside it.'])]
+ROWY, y_ = [], KY
+for k, txt in rows:
+    y_ += 13 * (len(txt) - 1); ROWY.append(y_); y_ += 42 + 13 * (len(txt) - 1)
 for k in range(5):                                       # his scale: fifty feet in tens
     x0_ = 640 + k * 10 * P.s
     if k % 2 == 0: pen.n.d.rectangle([x0_ * 2, 1246 * 2, (x0_ + 10 * P.s) * 2, 1256 * 2], fill=INK + (255,))
@@ -210,49 +232,34 @@ for k in range(5):                                       # his scale: fifty feet
 for k in (0, 25, 50): pen.n.text((640 + k * P.s, 1278), str(k), 'marcellus', 20, INK)
 pen.n.text((640 + 25 * P.s, 1222), 'scale of feet', 'marcellus', 22, INK)
 lay.block((480, 1200, 700, 1295))
-lay.block((KX - 40, KY - 60, KX + 420, KY + 42 * len(rows)))
+lay.block((KX - 40, KY - 60, KX + 420, ROWY[-1] + 34))
 pen.n.text((KX + 30, KY - 44), 'KEY', 'marcellus', 28, INK, anchor='lm')
 for i, (k, txt) in enumerate(rows):
-    y = KY + i * 42; x = KX
+    y = ROWY[i]; x = KX
     if k == 'tree': tree((x, y), 15, 900)
     elif k == 'shrub': tree((x, y), 10, 901, shrub=True)
     elif k == 'hedge':
         m = np.zeros((G.H, G.W), np.uint8); cv2.rectangle(m, (x - 18, y - 11), (x + 18, y + 11), 255, -1)
         pen.wash(m, HEDGE, 0.75, seed=5); scallop(m, r=5, step=8)
     elif k == 'statue': pen.n.layer.alpha_composite(sic.resize((60, 60)), (int(x * 2 - 30), int(y * 2 - 32)))
+    elif k == 'box': TC.draw_lockbox(pen, (x, y), 10, INK, seed=6)
     else:
         pen.n.text((x, y), k + '.', 'marcellus', 26, INK)
-    pen.n.text((x + 30, y), txt, 'marcellus', 20, INK, anchor='lm')
+    for j, ln in enumerate(txt):
+        pen.n.text((x + 30, y + 26 * (j - (len(txt) - 1) / 2)), ln, 'marcellus', 20, INK, anchor='lm')
 
-# ---- the Water Tower in section
-levels = [-48, -25, -15, 17, 33, 44, 60, 72]
-x0, x1 = 1830, 2010
-ytop, ybot = 330, 1180
-def Y(z): return ybot - (z - levels[0]) / (levels[-1] - levels[0]) * (ybot - ytop)
-mb = np.zeros((G.H, G.W), np.uint8); cv2.rectangle(mb, (x0, int(Y(levels[-1]))), (x1, int(Y(levels[0]))), 255, -1)
-pen.wash(mb, TCOL['Water'], 0.14, seed=11)
-mf = np.zeros((G.H, G.W), np.uint8); cv2.rectangle(mf, (x0, int(Y(-25))), (x1, int(Y(-48))), 255, -1)
-pen.wash(mf, (40, 80, 170), 0.5, seed=12)
-for xx in (x0 - 14, x1):
-    m2 = np.zeros((G.H, G.W), np.uint8); cv2.rectangle(m2, (xx, int(Y(levels[-1]))), (xx + 14, int(Y(levels[0])) + 10), 255, -1)
-    S.poche(pen, m2, 1, INK, hatch=7)
-pen.c.stroke([(x0 - 26, Y(levels[-1])), ((x0 + x1) / 2, Y(levels[-1]) - 56), (x1 + 26, Y(levels[-1]))], 2.6, INK, amp=0.2, seed=40, closed=False)
-for i, z in enumerate(levels[:-1]):
-    y = Y(z); d = pen.c.d
-    d.rectangle([(x0 - 14) * 2, (y - 3) * 2, (x1 + 14) * 2, (y + 3) * 2], fill=INK + (255,))
-    yt = Y(levels[i + 1])
-    sx = x1 - 56 if i % 2 else x0 + 10
-    for k in range(6):
-        d.line([((sx + k * 8) * 2, (y - k * (y - yt) / 7) * 2), ((sx + k * 8 + 8) * 2, (y - k * (y - yt) / 7) * 2)], fill=INK + (220,), width=3)
-    wy = (y + yt) / 2 - 10
-    d.rectangle([(x0 - 14) * 2, (wy - 12) * 2, x0 * 2, (wy + 12) * 2], fill=(240, 232, 210, 255))
-    d.rectangle([x1 * 2, (wy - 12) * 2, (x1 + 14) * 2, (wy + 12) * 2], fill=(240, 232, 210, 255))
-    pen.n.text(((x0 + x1) / 2, (y + yt) / 2 + (-14 if i == 0 else 4)), str(i + 1), 'marcellus', 32, INK)
-pen.n.text(((x0 + x1) / 2, (Y(-48) + Y(-25)) / 2 + 26), 'flooded', 'marcellus', 22, (236, 232, 220))
-lay.block((x0 - 40, ytop - 70, x1 + 40, ybot + 20))
-lay.place(((x0 + x1) / 2, ybot + 46), 'WATER TOWER', 'marcellus', 26, INK, search=30)
-lay.place(((x0 + x1) / 2, ytop - 92), 'in section', 'marcellus', 24, INK, search=30)
-HERE_EXTRA = [dict(rect=(x0, int(Y(levels[i + 1])), x1, int(Y(levels[i]))), rooms=r'Water Tower', z=(levels[i] - 1, levels[i + 1] - 1))
-              for i in range(len(levels) - 1)]
+# ---- the box beside each tower door, on the plan, in the tower's colour
+for nm in TCOL:
+    for o in M.objects(nm + 'Lck'):
+        if o[4] != nm + 'Lck': continue
+        c = P.T(o); TC.draw_lockbox(pen, c, 7, INK, tint=TCOL[nm], seed=len(nm)); lay.block((c[0] - 9, c[1] - 9, c[0] + 9, c[1] + 9))
+
+# lore/doodle pass (2026-12-18): what came in at the north gate, with a watering can and a sprig, top margin
+gx_, gy_, gw_, gh_ = lay.place_lines((1740, 200), ['A camel and a burrick came in at the north gate', 'for the mages. I was not told why.'],
+                                     'marcellus', 20, INK, spacing=1.25, search=30, align='l')
+wc = lay.spot((gx_ - gw_ / 2 - 64, gy_ - 4), 96, 64, search=30)
+lay.block(TD.watering_can(pen, wc, 42, INK, seed=161, w=1.9))
+# (hidden-areas pass) his word on the towers, in the bare paper beside the Air tower
+lay.place_lines((1320, 470), ['I was never let', 'into the towers.'], 'marcellus', 20, INK, spacing=1.25, search=60)
 paper = S.gardenplan(seed=28)
 S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm16_frag.png')); print('ok')

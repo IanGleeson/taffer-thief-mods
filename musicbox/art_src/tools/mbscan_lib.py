@@ -1,12 +1,13 @@
 import struct, zipfile, sys
-sys.path.insert(0, r'd:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/mods-src/tools')
+import os as _os; MODS = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../..')).replace('\\', '/') + '/'  # this checkout's mods-src
+sys.path.insert(0, MODS + r'tools')
 import darkbin
 GAME = r'd:/SteamLibrary/steamapps/common/Thief The Dark Project Remastered/'
 def chunks(data):
     inv = struct.unpack_from('<I', data, 0)[0]; n = struct.unpack_from('<I', data, inv)[0]; out = {}
     for i in range(n):
         name, off, size = struct.unpack_from('<12sII', data, inv + 4 + i * 20)
-        out[name.split(b'\0')[0].decode('latin1')] = data[off:off + size]
+        out[name.split(b'\0')[0].decode('latin1')] = data[off:off + 24 + size]   # the TOC size leaves out the 24-byte chunk header
     return out
 def recs(blob):
     p=24; r={}
@@ -20,7 +21,7 @@ def links(blob):
     return out
 KPF = zipfile.ZipFile(GAME + 'thief.kpf')
 MISKPF = zipfile.ZipFile(GAME + 'mods/t1fixed.kpf')   # the game loads t1fixed's rebuilt missions
-G = chunks(open(r'C:/Users/Ian_G/AppData/Local/Temp/claude/s/399518000251/scratchpad/t1fdark.gam','rb').read())
+G = chunks(MISKPF.read('t1fdark.gam'))   # t1fixed's gamesys (what the game loads)
 def names_of(c): return {k: v[4:].split(b'\0')[0].decode('latin1') for k, v in recs(c['P$SymName']).items()} if 'P$SymName' in c else {}
 def models_of(c): return {k: v.split(b'\0')[0].decode('latin1') for k, v in recs(c['P$ModelName']).items()} if 'P$ModelName' in c else {}
 GN = names_of(G); GM = models_of(G)
