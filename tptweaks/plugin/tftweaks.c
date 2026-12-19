@@ -515,9 +515,11 @@ static const TfeSigTable g_twkTable = { "tftweaks", g_twkSigDefs, TWK_SIG_COUNT,
 
 TFE_PLUGIN_EXPORT int TfePluginLoad(const TfeApi *a, TfePlugin *self)
 {
-    if (a->version < TFE_API_VERSION) return 0;   // an older engine: change nothing
+    if (a->version < 4) return 0;   // an engine before 1.9.0 (plugin interface 4, MenuDeclare): change nothing
     api = a; me = self;
     api->SetInfo(me, "Taffer's Tweaks", TWK_VERSION);
+    // every tweak is the player's own: in co-op it never stops anyone joining (Taffer's Engine 1.10.0, interface 5)
+    if (TFE_API_HAS(api, SetCoop)) api->SetCoop(me, TFE_COOP_LOCAL);
     if (!ModListed("tftweaks")) { LOG("Taffer's Tweaks is off in Extras > Mods: changing nothing"); return 0; }
     int missing = api->SigResolve(me, &g_twkTable, api->exe, 0);
     if (missing) LOG("%d of the game's addresses not found: the parts that need them are left out", missing);
