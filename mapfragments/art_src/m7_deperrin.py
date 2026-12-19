@@ -9,10 +9,12 @@ columns is drawn straight onto the sheet, cut out by its roofline. The flooded r
 plan (treasure note 7c); nothing marks the torc house (7a) or the Watchman's Grave (7b).
 Two-pages pass (2026-12-18): the sheet split at Rubin St. The canal side east of it, toward the market, is sheet 15
 (page B, m7b_canal.py, found on De Perrin St.); the Bureau's plate of the cathedral front and the barber's pole went
-to it, as the cathedral and the barber's lie that way. The page about the dead stays here by the dead on Rubin St."""
+to it, as the cathedral and the barber's lie that way. The page about the dead stays here by the dead on Rubin St.
+Hidden-areas pass (2026-12-19): houses 2 and 4, which the clerk never got into, are printed as their outer walls only
+(no rooms, hatching or upper floors) with the Bureau's NOT SURVEYED; they keep their numbers (styles/tips_m.py)."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, shotart as SA, bestiary as BE, tips_b as T, tips_g as TG
+import kit as S, frag as G, shotart as SA, tips_m as TM, bestiary as BE, tips_b as T, tips_g as TG
 import helpers_d as D
 import inkmap as K
 import cv2, numpy as np
@@ -27,10 +29,15 @@ m_out = P.mask([p for p in ground if p['out']])
 m_in = cv2.morphologyEx(P.mask([p for p in ground if not p['out']]), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
 m_up = P.mask(upper)
 m_wat = P.mask(water, close=9)
-paper, PM = TG.census_paper(m_in, m_wat, seed=27)
+# hidden-areas pass (2026-12-19): houses the clerk never got into: their outer walls only, no rooms, no hatching,
+# no upper floors, and the Bureau's NOT SURVEYED in them (they keep their numbers)
+HID = TM.census_houses(P, m_in, [(93, -488), (138, -450)])
+m_in_s, m_up = cv2.subtract(m_in, HID), cv2.subtract(m_up, cv2.dilate(HID, np.ones((5, 5), np.uint8)))
+paper, PM = TG.census_paper(m_in_s, m_wat, seed=27)
 PR, WATER = TG.PR, TG.WATER
 pen = S.Pen2('neat', col=PR, width=2.6)
-TG.census_print(pen, m_out, m_in, m_up, m_wat)
+TG.census_print(pen, m_out, m_in_s, m_up, m_wat)
+TM.census_outline(pen, HID, PR)
 lay = S.Layout(pen, plan=cv2.bitwise_or(cv2.bitwise_or(m_out, m_in), m_wat))
 INK, BR, RED = K.INK, K.BROWN, K.RED
 
@@ -104,6 +111,7 @@ lay.block(T.broken_cart(pen, (wx - 8, wy - 30), 22, BR, seed=83, w=2.8))
 # the Bureau's road label where Rubin St. runs off the plan
 pen.n.text((rx - 12, ry + 158), 'TO SHALEBRIDGE', 'marcellus', 20, PR, angle=-90)
 
+TM.not_surveyed(pen, lay, HID, PR)
 out = S.finish(pen, paper, [])
 # folded in four in his coat
 out = D.fold(out, (W / 2 + 6, 0), (W / 2 - 4, H), strength=1.0, seed=1)

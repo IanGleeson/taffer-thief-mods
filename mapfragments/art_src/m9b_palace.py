@@ -8,7 +8,9 @@ the lava caves, from where they leave the market (marked TO THE MARKET). The upp
 library, the houses and the market went to page A (m9_ruins.py, sold), with the way in and the way out, the
 view over the roofs and the carved slab (both redrawn there in its maker's crayon). Kept here: the fire that
 walks (its entry and its signs), the painted coffin, what wakes the lamps, the ladder under the palace and
-his signature. The key lists only the signs that occur on this sheet."""
+his signature. The key lists only the signs that occur on this sheet.
+Hidden-areas pass (2026-12-19): the idol's own chamber is not drawn: THE IDOL keeps its name and line, a '?' in the
+blank; the house beside it on the east (note 9b's silver) is still drawn."""
 import sys, os, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, icons as I, vignette as V, frag as G, floors as F, bestiary as BE
@@ -186,5 +188,11 @@ for rx in (r'^M2C', r'^M2T'):
 lay.place_lines((318, 1215), ['THE OLD LAMPS WAKE', 'FOR ANY FOOT, MINE', "OR A BURRICK'S.", 'A ROOM LIT AHEAD OF', 'YOU IS NOT EMPTY.'],
                 'brush', 23, INK, search=10)
 
+# hidden-areas pass (2026-12-19): the idol's own chamber is not drawn (the name stays, its line points into the
+# blank, and his '?'); the house beside it on the east, with the silver of note 9b, is still drawn
+def _cx(p): return np.mean([v[0] for v in p['verts']])
+idol = cv2.dilate(P.mask([p for p in area + wat if chain0(p) == 'NearStatue' and _cx(p) < 194]), np.ones((9, 9), np.uint8))
+iy_, ix_ = np.nonzero(idol)
+pen.n.text((ix_.mean() - 6, iy_.mean() - 4), '?', 'brush', 64, INK)
 paper = S.papyrus(seed=25)
-S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm9b_frag.png')); print('ok')
+S.finish(pen, paper, [(idol, 'unknown:24', 11)]).save(os.path.join(S.ART, 'out', 'm9b_frag.png')); print('ok')

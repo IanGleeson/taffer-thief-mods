@@ -1,0 +1,2712 @@
+{
+ "1": [
+  {
+   "name": "the target range",
+   "rooms": [
+    "Combat"
+   ],
+   "box": [
+    470,
+    270,
+    650,
+    650
+   ]
+  },
+  {
+   "name": "the porch passage",
+   "rooms": [
+    "Combat"
+   ],
+   "box": [
+    280,
+    890,
+    400,
+    1250
+   ]
+  },
+  {
+   "name": "the passage from the first halls",
+   "rooms": [
+    "Combat",
+    "PortArea"
+   ],
+   "box": [
+    630,
+    985,
+    720,
+    1250
+   ]
+  },
+  {
+   "name": "the yard",
+   "rooms": [
+    "Combat",
+    "Porch",
+    "PorchDoorTrigger",
+    "ShootingArea",
+    "SparringArea",
+    "TableArea",
+    "PortArea"
+   ]
+  }
+ ],
+ "1b": [
+  {
+   "name": "the library",
+   "rooms": [
+    "Library"
+   ]
+  },
+  {
+   "name": "the sight hall and the iron door",
+   "rooms": [
+    "Sight",
+    "SightPlatformTop",
+    "SightEntranceway",
+    "Stealth",
+    "SightDoorLocker"
+   ]
+  },
+  {
+   "name": "the passage on to the yard",
+   "rooms": [
+    "Hearing",
+    "HearDoorLocker"
+   ],
+   "box": [
+    785,
+    440,
+    1160,
+    670
+   ]
+  },
+  {
+   "name": "the hearing hall",
+   "rooms": [
+    "Hearing",
+    "HearEntranceway",
+    "HearPlatformTop"
+   ]
+  }
+ ],
+ "2": [
+  {
+   "name": "the manor (the game's own map)",
+   "rooms": [
+    "2Back",
+    "2Courtyard",
+    "2Front",
+    "2NE Tower",
+    "2NW Tower",
+    "2North Hall",
+    "2SE Tower",
+    "2SW Tower",
+    "2South Hall",
+    "2Throne Room",
+    "Carriage Ent.",
+    "Courtyard",
+    "Foyer",
+    "Front",
+    "Kitchens",
+    "Library",
+    "Lounges",
+    "NE Tower",
+    "NW Tower",
+    "North Hall",
+    "RoomWThrone",
+    "SE Tower",
+    "SW Tower",
+    "ServConvTrigger",
+    "Sleeping",
+    "South Hall"
+   ],
+   "dark": true
+  },
+  {
+   "name": "the north street",
+   "rooms": [
+    "North Street"
+   ],
+   "box": [
+    1000,
+    60,
+    1745,
+    430
+   ]
+  },
+  {
+   "name": "the east street",
+   "rooms": [
+    "North Street"
+   ],
+   "box": [
+    1745,
+    60,
+    2130,
+    930
+   ]
+  },
+  {
+   "name": "the gate and the west street",
+   "rooms": [
+    "East Street",
+    "BaffFrontGate",
+    "FrontStreet",
+    "FrontStreetVO"
+   ],
+   "box": [
+    690,
+    400,
+    1140,
+    905
+   ]
+  },
+  {
+   "name": "the south street",
+   "rooms": [
+    "South Street",
+    "UnoGuardVO",
+    "East Street"
+   ]
+  },
+  {
+   "name": "the south-west alleys",
+   "rooms": [
+    "SW Loop"
+   ]
+  },
+  {
+   "name": "the well house",
+   "rooms": [
+    "Well Shack",
+    "OneGuardVO"
+   ]
+  }
+ ],
+ "2b": [
+  {
+   "name": "the counting room",
+   "rooms": [
+    "Basement"
+   ],
+   "box": [
+    700,
+    300,
+    1020,
+    475
+   ]
+  },
+  {
+   "name": "the barrel store",
+   "rooms": [
+    "Basement"
+   ],
+   "box": [
+    1200,
+    330,
+    1330,
+    850
+   ]
+  },
+  {
+   "name": "the small store rooms",
+   "rooms": [
+    "Basement"
+   ],
+   "box": [
+    735,
+    630,
+    890,
+    1000
+   ]
+  },
+  {
+   "name": "the big store rooms",
+   "rooms": [
+    "Basement"
+   ],
+   "box": [
+    890,
+    625,
+    1210,
+    1058
+   ]
+  },
+  {
+   "name": "the misty passage to the well",
+   "rooms": [
+    "Basement",
+    "Well Shack"
+   ],
+   "box": [
+    600,
+    935,
+    1270,
+    1180
+   ]
+  },
+  {
+   "name": "the crates hall and the steward's room",
+   "rooms": [
+    "Basement",
+    "ConversationTrigger",
+    "EnterBasement"
+   ],
+   "box": [
+    450,
+    475,
+    990,
+    822
+   ]
+  },
+  {
+   "name": "the old drain",
+   "rooms": [
+    "Basement"
+   ],
+   "box": [
+    240,
+    200,
+    735,
+    960
+   ]
+  },
+  {
+   "name": "the lower cellar",
+   "rooms": [
+    "ActuallyBasement"
+   ]
+  }
+ ],
+ "3": [
+  {
+   "name": "the flooded workings",
+   "rooms": [
+    "Q_Flooded",
+    "LagoonUnderwate",
+    "Lagoon",
+    "vo0301"
+   ]
+  },
+  {
+   "name": "the stair up to the works",
+   "rooms": [
+    "Lagoony",
+    "StartConv",
+    "TopConvTrigger",
+    "FactoryTunnelSouth",
+    "vo0302"
+   ]
+  },
+  {
+   "name": "the chapel",
+   "rooms": [
+    "MineLev1"
+   ],
+   "box": [
+    1200,
+    975,
+    1440,
+    1120
+   ]
+  },
+  {
+   "name": "level 1, the west loop and the pit chamber",
+   "rooms": [
+    "Q_OutOfBounds",
+    "MineLev1"
+   ],
+   "box": [
+    1110,
+    360,
+    1460,
+    860
+   ]
+  },
+  {
+   "name": "level 1, the middle and the east workings",
+   "rooms": [
+    "MineLev1"
+   ]
+  },
+  {
+   "name": "level 2",
+   "rooms": [
+    "MineLev2"
+   ]
+  },
+  {
+   "name": "the old cut",
+   "rooms": [
+    "Q_Outside",
+    "Q_OutOfBounds"
+   ],
+   "box": [
+    330,
+    980,
+    905,
+    1280
+   ]
+  },
+  {
+   "name": "level 3, the lower workings and the flooded adit",
+   "rooms": [
+    "MineLev3",
+    "Q_OutOfBounds",
+    "Q_Outside",
+    "Q_UnderWater"
+   ]
+  }
+ ],
+ "3b": [
+  {
+   "name": "the chapel and the tithes hall",
+   "rooms": [
+    "HolyPlace",
+    "PriestTalkTrigger",
+    "Fancy",
+    "Shrine",
+    "TithesVO"
+   ]
+  },
+  {
+   "name": "the mess and kitchen",
+   "rooms": [
+    "Messhall",
+    "PrisonKitchenVO"
+   ]
+  },
+  {
+   "name": "the foyer and the dead end",
+   "rooms": [
+    "Foyer",
+    "Entrance",
+    "Upper"
+   ],
+   "box": [
+    680,
+    880,
+    790,
+    1270
+   ]
+  },
+  {
+   "name": "the north corridors",
+   "rooms": [
+    "Upper"
+   ],
+   "box": [
+    330,
+    280,
+    750,
+    600
+   ]
+  },
+  {
+   "name": "the bunks and the west corridors",
+   "rooms": [
+    "Barracks",
+    "Upper",
+    "GoingUp"
+   ]
+  },
+  {
+   "name": "the quarry",
+   "rooms": [
+    "UpperQuarry",
+    "UpperQuarryUnderwater"
+   ]
+  },
+  {
+   "name": "the grotto",
+   "rooms": [
+    "GrottoUnderwate",
+    "SecretGrotto"
+   ]
+  }
+ ],
+ "4": [
+  {
+   "name": "the passage to the octagon halls",
+   "rooms": [
+    "North"
+   ],
+   "box": [
+    150,
+    660,
+    410,
+    900
+   ]
+  },
+  {
+   "name": "the passage between the vaults and the round room",
+   "rooms": [
+    "North",
+    "South"
+   ],
+   "box": [
+    940,
+    805,
+    1150,
+    1070
+   ]
+  },
+  {
+   "name": "the north vault",
+   "rooms": [
+    "North"
+   ]
+  },
+  {
+   "name": "the south vault",
+   "rooms": [
+    "South",
+    "TopSouth"
+   ]
+  }
+ ],
+ "5": [
+  {
+   "name": "the big house (the game's own map)",
+   "rooms": [
+    "Yard (NW)",
+    "Yard (NE)",
+    "Yard (SE)",
+    "Yard (SW)",
+    "L1 (NW)",
+    "L1 (NE)",
+    "L1 (SE)",
+    "L1 (SW)",
+    "Garden",
+    "GardenTrigger",
+    "GardTrig2",
+    "JoeTrigger1",
+    "JoeTrigger2",
+    "L1SETrig",
+    "ServTrigger",
+    "ServTrigger2",
+    "TrigWorkConv",
+    "TrophyTrig2",
+    "TrophyTrigger",
+    "FrontHallConvTrig",
+    "FrontTrig",
+    "Front Gate"
+   ],
+   "box": [
+    150,
+    180,
+    935,
+    688
+   ],
+   "dark": true
+  },
+  {
+   "name": "Hightowne and the gate",
+   "rooms": [
+    "Hightowne",
+    "RamFrontGate",
+    "NearRamirez",
+    "Front Gate"
+   ]
+  },
+  {
+   "name": "Riverside",
+   "rooms": [
+    "Riverside"
+   ]
+  },
+  {
+   "name": "North Gate",
+   "rooms": [
+    "North Gate"
+   ]
+  },
+  {
+   "name": "East Side",
+   "rooms": [
+    "East Side"
+   ]
+  },
+  {
+   "name": "Central Square and New Market",
+   "rooms": [
+    "Central Square",
+    "New Market",
+    "AssassinContinue",
+    "AssassinsSpeechTrigger"
+   ]
+  },
+  {
+   "name": "Southie",
+   "rooms": [
+    "Southie"
+   ]
+  },
+  {
+   "name": "Downtowne",
+   "rooms": [
+    "Downtowne",
+    "Industrial Area",
+    "Home Turf"
+   ]
+  },
+  {
+   "name": "the wharfs",
+   "rooms": [
+    "Warfs"
+   ]
+  }
+ ],
+ "5b": [
+  {
+   "name": "the gate hall",
+   "rooms": [
+    "Front Gate",
+    "FrontTrig",
+    "FrontHallConvTrig",
+    "L1 (SW)",
+    "L1 (SE)"
+   ],
+   "box": [
+    480,
+    555,
+    690,
+    770
+   ]
+  },
+  {
+   "name": "the west rooms: kitchen, servants, trophy room",
+   "rooms": [
+    "JoeTrigger1",
+    "JoeTrigger2",
+    "ServTrigger",
+    "ServTrigger2",
+    "L1 (NW)",
+    "TrophyTrigger",
+    "TrophyTrig2",
+    "L1 (SW)"
+   ],
+   "box": [
+    250,
+    285,
+    505,
+    665
+   ]
+  },
+  {
+   "name": "the garden",
+   "rooms": [
+    "Garden",
+    "GardenTrigger",
+    "GardTrig2",
+    "L1SETrig",
+    "L1 (SW)"
+   ],
+   "box": [
+    480,
+    280,
+    640,
+    552
+   ]
+  },
+  {
+   "name": "the east rooms: dining room and study",
+   "rooms": [
+    "L1 (NE)",
+    "L1 (SE)",
+    "TrigWorkConv"
+   ]
+  },
+  {
+   "name": "the back yard",
+   "rooms": [
+    "Yard (NW)",
+    "Yard (NE)"
+   ]
+  },
+  {
+   "name": "the front yard",
+   "rooms": [
+    "Yard (SW)",
+    "Yard (SE)"
+   ]
+  },
+  {
+   "name": "the bedchamber",
+   "rooms": [
+    "L2 (NW)",
+    "L2 (SW)"
+   ],
+   "box": [
+    1060,
+    200,
+    1298,
+    450
+   ]
+  },
+  {
+   "name": "the gallery round the open hall",
+   "rooms": [
+    "TopGard3",
+    "TopGard4",
+    "TopGardTrig",
+    "TopGardTrig2",
+    "ServantTrig",
+    "L2 (NW)",
+    "L2 (SW)",
+    "L2 (SE)",
+    "L2 (NE)"
+   ],
+   "box": [
+    1222,
+    195,
+    1485,
+    428
+   ]
+  },
+  {
+   "name": "the library and the rooms by it",
+   "rooms": [
+    "L2 (NE)",
+    "L2 (SE)"
+   ],
+   "box": [
+    1480,
+    195,
+    1700,
+    440
+   ]
+  },
+  {
+   "name": "the fireplace gallery",
+   "rooms": [
+    "L2 (SW)",
+    "L2 (SE)",
+    "WorkTrig2",
+    "L2 (NW)",
+    "L2 (NE)"
+   ]
+  },
+  {
+   "name": "the stores",
+   "rooms": [
+    "Basement",
+    "JoeTrigger3"
+   ],
+   "box": [
+    1200,
+    600,
+    1480,
+    778
+   ]
+  },
+  {
+   "name": "the west cellars",
+   "rooms": [
+    "Basement"
+   ],
+   "box": [
+    1060,
+    770,
+    1370,
+    905
+   ]
+  },
+  {
+   "name": "the burrick pit and the passage round it",
+   "rooms": [
+    "Basement",
+    "ObserveRamirez",
+    "Burrick Pit",
+    "Counting Room"
+   ]
+  }
+ ],
+ "4b": [
+  {
+   "name": "a passage not drawn (north)",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    875,
+    285,
+    965,
+    345
+   ]
+  },
+  {
+   "name": "a passage not drawn (by the cave)",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    930,
+    500,
+    995,
+    565
+   ]
+  },
+  {
+   "name": "a passage not drawn (east)",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    1205,
+    435,
+    1335,
+    545
+   ]
+  },
+  {
+   "name": "a passage not drawn (south)",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    1222,
+    985,
+    1300,
+    1120
+   ]
+  },
+  {
+   "name": "the cave below the octagons",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    690,
+    250,
+    985,
+    590
+   ]
+  },
+  {
+   "name": "the tunnel to the lower octagons",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    220,
+    355,
+    800,
+    735
+   ]
+  },
+  {
+   "name": "the water channel",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    985,
+    330,
+    1140,
+    622
+   ]
+  },
+  {
+   "name": "the big octagon and the saints' ring",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    1560,
+    370,
+    2000,
+    660
+   ]
+  },
+  {
+   "name": "the round tomb and the passages to it",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    1130,
+    395,
+    1580,
+    640
+   ]
+  },
+  {
+   "name": "the burrick lair and the west passages",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    850,
+    590,
+    1470,
+    960
+   ]
+  },
+  {
+   "name": "the lower passages",
+   "rooms": [
+    "BurrickTunnels"
+   ],
+   "box": [
+    800,
+    940,
+    1520,
+    1290
+   ]
+  }
+ ],
+ "6": [
+  {
+   "name": "the stair hall and the rooms round it",
+   "rooms": [
+    "FirstFloor",
+    "SecondFloor"
+   ],
+   "box": [
+    790,
+    700,
+    1340,
+    1095
+   ]
+  },
+  {
+   "name": "the entrance, the front rooms and the west wing",
+   "rooms": [
+    "FrontRooms",
+    "InsideFrontDoor",
+    "FirstFloor",
+    "SecondFloor"
+   ],
+   "box": [
+    670,
+    700,
+    1290,
+    1180
+   ]
+  },
+  {
+   "name": "the front court",
+   "rooms": [
+    "OutsideMansion",
+    "ByFrontDoor"
+   ]
+  },
+  {
+   "name": "the west garden and the open court",
+   "rooms": [
+    "Garden",
+    "SecondFloor",
+    "FirstFloor"
+   ],
+   "box": [
+    690,
+    370,
+    1050,
+    700
+   ]
+  },
+  {
+   "name": "the north rooms",
+   "rooms": [
+    "FirstFloor"
+   ],
+   "box": [
+    1040,
+    165,
+    1545,
+    500
+   ]
+  },
+  {
+   "name": "the garden",
+   "rooms": [
+    "Garden"
+   ],
+   "box": [
+    1040,
+    330,
+    1545,
+    725
+   ]
+  },
+  {
+   "name": "the south garden rooms",
+   "rooms": [
+    "Garden"
+   ]
+  }
+ ],
+ "6b": [
+  {
+   "name": "the west rooms by the carved sign",
+   "rooms": [
+    "SecondFloor"
+   ],
+   "box": [
+    140,
+    385,
+    440,
+    850
+   ]
+  },
+  {
+   "name": "the north hall",
+   "rooms": [
+    "SecondFloor"
+   ],
+   "box": [
+    440,
+    385,
+    705,
+    690
+   ]
+  },
+  {
+   "name": "the south corridor",
+   "rooms": [
+    "SecondFloor"
+   ],
+   "box": [
+    270,
+    1005,
+    880,
+    1140
+   ]
+  },
+  {
+   "name": "the south-west rooms and the round tower",
+   "rooms": [
+    "SecondFloor"
+   ],
+   "box": [
+    150,
+    850,
+    450,
+    1130
+   ]
+  },
+  {
+   "name": "the hall where the ceiling looks wrong",
+   "rooms": [
+    "SecondFloor"
+   ],
+   "box": [
+    340,
+    690,
+    700,
+    1005
+   ]
+  },
+  {
+   "name": "the trap corridor and the stair up",
+   "rooms": [
+    "SecondFloor",
+    "TrapRoom1"
+   ],
+   "box": [
+    700,
+    555,
+    1075,
+    760
+   ]
+  },
+  {
+   "name": "the east rooms",
+   "rooms": [
+    "SecondFloor"
+   ]
+  },
+  {
+   "name": "the top floor, west",
+   "rooms": [
+    "ThirdFloor"
+   ],
+   "box": [
+    1130,
+    330,
+    1560,
+    800
+   ]
+  },
+  {
+   "name": "the top floor halls, east",
+   "rooms": [
+    "ThirdFloor"
+   ],
+   "box": [
+    1560,
+    330,
+    1850,
+    740
+   ]
+  },
+  {
+   "name": "the sword room, never reached",
+   "rooms": [
+    "SwordRoom",
+    "AlcoveDoorTrigger",
+    "HallsNearAlcove",
+    "TunnelNearConv",
+    "ThirdFloor"
+   ],
+   "box": [
+    1700,
+    320,
+    2110,
+    700
+   ]
+  },
+  {
+   "name": "the checked hall and the grass walk",
+   "rooms": [
+    "ThirdFloor",
+    "SwordRoom"
+   ]
+  }
+ ],
+ "7": [
+  {
+   "name": "the street by Torc's house",
+   "rooms": [
+    "TorcResidence"
+   ],
+   "box": [
+    1240,
+    110,
+    1850,
+    292
+   ]
+  },
+  {
+   "name": "house 2",
+   "rooms": [
+    "TorcResidence"
+   ]
+  },
+  {
+   "name": "house 1",
+   "rooms": [
+    "MagicArea"
+   ],
+   "box": [
+    1820,
+    180,
+    2040,
+    340
+   ]
+  },
+  {
+   "name": "the canal",
+   "rooms": [
+    "SewerCanal"
+   ]
+  },
+  {
+   "name": "house 4 and the way down to the station",
+   "rooms": [
+    "MagicArea"
+   ],
+   "box": [
+    1520,
+    495,
+    1770,
+    700
+   ]
+  },
+  {
+   "name": "house 8 and the yard by the cart",
+   "rooms": [
+    "MagicArea"
+   ],
+   "box": [
+    1300,
+    860,
+    1530,
+    1140
+   ]
+  },
+  {
+   "name": "the crossing by house 6",
+   "rooms": [
+    "MagicArea"
+   ],
+   "box": [
+    1300,
+    690,
+    1645,
+    1020
+   ]
+  },
+  {
+   "name": "De Perrin Street, house 3 and the drain",
+   "rooms": [
+    "MagicArea"
+   ],
+   "box": [
+    920,
+    580,
+    1395,
+    1160
+   ]
+  },
+  {
+   "name": "the houses east of the crossing",
+   "rooms": [
+    "MagicArea"
+   ],
+   "box": [
+    1640,
+    640,
+    1860,
+    1100
+   ]
+  },
+  {
+   "name": "Rubin Street",
+   "rooms": [
+    "MagicArea"
+   ]
+  }
+ ],
+ "7b": [
+  {
+   "name": "house 9 and the alley north of the canal",
+   "rooms": [
+    "MagicArea",
+    "TorcResidence"
+   ],
+   "box": [
+    180,
+    120,
+    525,
+    320
+   ]
+  },
+  {
+   "name": "the canal",
+   "rooms": [
+    "SewerCanal"
+   ],
+   "box": [
+    200,
+    300,
+    690,
+    540
+   ]
+  },
+  {
+   "name": "the barber's and house 17",
+   "rooms": [
+    "MagicArea"
+   ],
+   "box": [
+    455,
+    1020,
+    800,
+    1340
+   ]
+  },
+  {
+   "name": "Rubin Street",
+   "rooms": [
+    "MagicArea",
+    "MarketArea"
+   ],
+   "box": [
+    180,
+    630,
+    470,
+    1100
+   ]
+  },
+  {
+   "name": "houses 10 and 11 on the canal bank",
+   "rooms": [
+    "MagicArea"
+   ],
+   "box": [
+    370,
+    390,
+    600,
+    690
+   ]
+  },
+  {
+   "name": "the square north of the market",
+   "rooms": [
+    "MagicArea",
+    "MarketArea"
+   ],
+   "box": [
+    520,
+    195,
+    830,
+    470
+   ]
+  },
+  {
+   "name": "the market, north",
+   "rooms": [
+    "MagicArea",
+    "MarketArea"
+   ],
+   "box": [
+    580,
+    515,
+    1030,
+    770
+   ]
+  },
+  {
+   "name": "the cathedral road",
+   "rooms": [
+    "MarketArea"
+   ],
+   "box": [
+    700,
+    310,
+    1300,
+    770
+   ]
+  },
+  {
+   "name": "the walled yard and the works station drain",
+   "rooms": [
+    "SewerCanal",
+    "MagicArea",
+    "MarketArea"
+   ],
+   "box": [
+    455,
+    640,
+    800,
+    1025
+   ]
+  },
+  {
+   "name": "the market, south",
+   "rooms": [
+    "MagicArea",
+    "MarketArea"
+   ]
+  }
+ ],
+ "9": [
+  {
+   "name": "the way down and the long passage",
+   "rooms": [
+    "UpperCity",
+    "Caverns"
+   ],
+   "box": [
+    230,
+    360,
+    560,
+    962
+   ]
+  },
+  {
+   "name": "the caves",
+   "rooms": [
+    "Caverns"
+   ],
+   "box": [
+    290,
+    960,
+    625,
+    1220
+   ]
+  },
+  {
+   "name": "the caves by the way out",
+   "rooms": [
+    "Caverns"
+   ]
+  },
+  {
+   "name": "the library",
+   "rooms": [
+    "Library",
+    "L2R",
+    "Library L01",
+    "Library L02",
+    "Library L03",
+    "Library L04",
+    "Library L05",
+    "Library L06",
+    "Library L07",
+    "Library L08",
+    "Library L09",
+    "Library L10",
+    "Library L11",
+    "Library L12",
+    "Library L13",
+    "Library L14",
+    "Library L15",
+    "Library L16",
+    "Library L17",
+    "Library L18",
+    "Library L19"
+   ]
+  },
+  {
+   "name": "somebody's camp",
+   "rooms": [
+    "ResidentSquare",
+    "Resident"
+   ],
+   "box": [
+    1320,
+    400,
+    1520,
+    650
+   ]
+  },
+  {
+   "name": "the fallen houses, north",
+   "rooms": [
+    "Resident"
+   ],
+   "box": [
+    1050,
+    300,
+    1330,
+    555
+   ]
+  },
+  {
+   "name": "the fallen houses, south",
+   "rooms": [
+    "Resident"
+   ]
+  },
+  {
+   "name": "the market",
+   "rooms": [
+    "R2M",
+    "Marketplace"
+   ]
+  }
+ ],
+ "9b": [
+  {
+   "name": "the way in from the market",
+   "rooms": [
+    "M2C"
+   ]
+  },
+  {
+   "name": "the civic halls",
+   "rooms": [
+    "Civic",
+    "Civic L01",
+    "Civic L02",
+    "Civic L03",
+    "Civic L04",
+    "Civic L05",
+    "Civic L06",
+    "Civic L07",
+    "Civic L08",
+    "M2A"
+   ],
+   "box": [
+    715,
+    320,
+    1170,
+    722
+   ]
+  },
+  {
+   "name": "the tower and the idol",
+   "rooms": [
+    "M2T",
+    "Tower",
+    "Tower L01",
+    "Tower L02",
+    "Tower L03",
+    "Tower L04"
+   ]
+  },
+  {
+   "name": "the camp and the passage to it",
+   "rooms": [
+    "A2T"
+   ],
+   "box": [
+    480,
+    690,
+    775,
+    1110
+   ]
+  },
+  {
+   "name": "the stair rooms",
+   "rooms": [
+    "A2T"
+   ]
+  },
+  {
+   "name": "the lava caves",
+   "rooms": [
+    "M2A"
+   ]
+  },
+  {
+   "name": "the palace",
+   "rooms": [
+    "ArenaIndoor",
+    "Arena L01",
+    "Arena L02",
+    "Arena L03",
+    "Arena L04",
+    "Arena L05",
+    "Arena L06",
+    "Arena L07",
+    "Arena L08",
+    "Arena L09",
+    "Arena L10",
+    "Arena L11",
+    "Arena L12",
+    "Arena L13",
+    "Arena L14",
+    "Arena L15",
+    "Arena L16",
+    "Arena L17"
+   ]
+  },
+  {
+   "name": "the arena",
+   "rooms": [
+    "Arena"
+   ]
+  }
+ ],
+ "10": [
+  {
+   "name": "the graveyard",
+   "rooms": [
+    "Graveyard"
+   ]
+  },
+  {
+   "name": "the garden",
+   "rooms": [
+    "Garden"
+   ],
+   "box": [
+    1030,
+    320,
+    1225,
+    755
+   ]
+  },
+  {
+   "name": "the yard north of the temple",
+   "rooms": [
+    "Garden"
+   ]
+  },
+  {
+   "name": "the gate court",
+   "rooms": [
+    "CentralStreets",
+    "HallPass"
+   ],
+   "box": [
+    610,
+    880,
+    1085,
+    1045
+   ]
+  },
+  {
+   "name": "the street south of the gate",
+   "rooms": [
+    "CentralStreets"
+   ]
+  },
+  {
+   "name": "the east streets",
+   "rooms": [
+    "EastStreets"
+   ]
+  },
+  {
+   "name": "the south-west yard",
+   "rooms": [
+    "WestStreets"
+   ],
+   "box": [
+    220,
+    1170,
+    700,
+    1400
+   ]
+  },
+  {
+   "name": "the west streets",
+   "rooms": [
+    "WestStreets"
+   ]
+  }
+ ],
+ "10b": [
+  {
+   "name": "the room under the forecourt",
+   "rooms": [
+    "TalismanRoom",
+    "MagicTrigger",
+    "ScrollTrigger"
+   ]
+  },
+  {
+   "name": "the passage to the Inquisitor's rooms",
+   "rooms": [
+    "Crypts"
+   ],
+   "box": [
+    960,
+    495,
+    1060,
+    960
+   ]
+  },
+  {
+   "name": "the north passage",
+   "rooms": [
+    "Crypts"
+   ],
+   "box": [
+    1030,
+    95,
+    1395,
+    185
+   ]
+  },
+  {
+   "name": "the east crypt and the way up to the storerooms",
+   "rooms": [
+    "Crypts"
+   ],
+   "box": [
+    1395,
+    195,
+    1545,
+    560
+   ]
+  },
+  {
+   "name": "the west crypt",
+   "rooms": [
+    "Crypts"
+   ],
+   "box": [
+    915,
+    160,
+    1100,
+    500
+   ]
+  },
+  {
+   "name": "the middle rows",
+   "rooms": [
+    "Crypts"
+   ]
+  }
+ ],
+ "11": [
+  {
+   "name": "the garden behind the cathedral",
+   "rooms": [
+    "Garden"
+   ],
+   "box": [
+    770,
+    270,
+    962,
+    560
+   ]
+  },
+  {
+   "name": "the brothers' garden",
+   "rooms": [
+    "Garden",
+    "FirstOutOfCath"
+   ]
+  },
+  {
+   "name": "the yard north of the cathedral",
+   "rooms": [
+    "Out_Cathedral"
+   ],
+   "box": [
+    520,
+    490,
+    970,
+    600
+   ]
+  },
+  {
+   "name": "the yard before the great doors",
+   "rooms": [
+    "Out_Cathedral"
+   ],
+   "box": [
+    320,
+    490,
+    610,
+    1010
+   ]
+  },
+  {
+   "name": "the yard south and east of the cathedral",
+   "rooms": [
+    "Out_Cathedral"
+   ]
+  },
+  {
+   "name": "the brothers' graves",
+   "rooms": [
+    "Cemetery",
+    "Cemetery_Gate",
+    "Martello_Grave"
+   ]
+  },
+  {
+   "name": "the cloister",
+   "rooms": [
+    "Out_Cloister"
+   ]
+  }
+ ],
+ "11b": [
+  {
+   "name": "the still room",
+   "rooms": [
+    "Tunnels"
+   ],
+   "box": [
+    780,
+    700,
+    1000,
+    1015
+   ]
+  },
+  {
+   "name": "the passages under St. Vale's",
+   "rooms": [
+    "Tunnels"
+   ],
+   "box": [
+    900,
+    370,
+    1345,
+    700
+   ]
+  },
+  {
+   "name": "the passages round St. Jenel's",
+   "rooms": [
+    "Tunnels"
+   ]
+  },
+  {
+   "name": "the bathhouse stair",
+   "rooms": [
+    "Bathhouse"
+   ]
+  },
+  {
+   "name": "St. Tennor's",
+   "rooms": [
+    "St_Tenors"
+   ]
+  },
+  {
+   "name": "St. Vale's",
+   "rooms": [
+    "St_Vales"
+   ]
+  },
+  {
+   "name": "St. Jenel's",
+   "rooms": [
+    "St_Jenels"
+   ]
+  }
+ ],
+ "12": [
+  {
+   "name": "the hut in the tree",
+   "rooms": [
+    "Lair",
+    "Lair-EAX=Tunnel",
+    "Lair-EAX=Room",
+    "Lair-EAX=Space",
+    "Lair-EAX=Hallway",
+    "CueRoom"
+   ],
+   "box": [
+    1320,
+    200,
+    1530,
+    360
+   ]
+  },
+  {
+   "name": "the cave of the fires at the bird",
+   "rooms": [
+    "Lair",
+    "Lair-EAX=Tunnel",
+    "Lair-EAX=Room",
+    "Lair-EAX=Space",
+    "Lair-EAX=Hallway",
+    "CueRoom"
+   ],
+   "box": [
+    850,
+    390,
+    1215,
+    690
+   ]
+  },
+  {
+   "name": "the spider passages and the moving fire",
+   "rooms": [
+    "Lair",
+    "Lair-EAX=Tunnel",
+    "Lair-EAX=Room",
+    "Lair-EAX=Space",
+    "Lair-EAX=Hallway",
+    "CueRoom"
+   ],
+   "box": [
+    1200,
+    350,
+    1460,
+    925
+   ]
+  },
+  {
+   "name": "the spider room",
+   "rooms": [
+    "Lair",
+    "Lair-EAX=Tunnel",
+    "Lair-EAX=Room",
+    "Lair-EAX=Space",
+    "Lair-EAX=Hallway",
+    "CueRoom"
+   ],
+   "box": [
+    790,
+    810,
+    1210,
+    1010
+   ]
+  },
+  {
+   "name": "the tunnel the ape things walk",
+   "rooms": [
+    "Lair",
+    "Lair-EAX=Tunnel",
+    "Lair-EAX=Room",
+    "Lair-EAX=Space",
+    "Lair-EAX=Hallway",
+    "CueRoom"
+   ],
+   "box": [
+    640,
+    990,
+    1130,
+    1295
+   ]
+  },
+  {
+   "name": "the passages south and the other hut",
+   "rooms": [
+    "Lair",
+    "Lair-EAX=Tunnel",
+    "Lair-EAX=Room",
+    "Lair-EAX=Space",
+    "Lair-EAX=Hallway",
+    "CueRoom"
+   ],
+   "box": [
+    1110,
+    900,
+    1460,
+    1300
+   ]
+  },
+  {
+   "name": "the long middle passage",
+   "rooms": [
+    "Lair",
+    "Lair-EAX=Tunnel",
+    "Lair-EAX=Room",
+    "Lair-EAX=Space",
+    "Lair-EAX=Hallway",
+    "CueRoom"
+   ]
+  }
+ ],
+ "12b": [
+  {
+   "name": "the big hearth and the long room",
+   "rooms": [
+    "FirstFloor"
+   ],
+   "box": [
+    330,
+    700,
+    820,
+    880
+   ]
+  },
+  {
+   "name": "the east rooms and the cellar door",
+   "rooms": [
+    "FirstFloor"
+   ],
+   "box": [
+    670,
+    460,
+    965,
+    900
+   ]
+  },
+  {
+   "name": "my kitchen and the west rooms",
+   "rooms": [
+    "FirstFloor"
+   ],
+   "box": [
+    200,
+    340,
+    690,
+    870
+   ]
+  },
+  {
+   "name": "the front passage and the round towers",
+   "rooms": [
+    "FirstFloor"
+   ],
+   "box": [
+    200,
+    860,
+    900,
+    995
+   ]
+  },
+  {
+   "name": "the yard, all grown over",
+   "rooms": [
+    "OutsideMansion"
+   ]
+  },
+  {
+   "name": "the beasts' camp",
+   "rooms": [
+    "SecondFloor"
+   ],
+   "box": [
+    1130,
+    630,
+    1420,
+    910
+   ]
+  },
+  {
+   "name": "upstairs",
+   "rooms": [
+    "SecondFloor",
+    "ThirdFloor"
+   ],
+   "box": [
+    1380,
+    300,
+    1900,
+    640
+   ]
+  }
+ ],
+ "13": [
+  {
+   "name": "a bit of street off the drawing",
+   "rooms": [
+    "WestStreets"
+   ],
+   "box": [
+    1280,
+    395,
+    1370,
+    470
+   ],
+   "dark": true
+  },
+  {
+   "name": "the temple (the game's own map)",
+   "rooms": [
+    "BarracksLeft",
+    "BarracksRight",
+    "Center",
+    "ChapelLeflt",
+    "ChapelRight",
+    "Foyer",
+    "Garden",
+    "HighPriest",
+    "JustInMainHall",
+    "LeftPriestQtrs",
+    "Library",
+    "LowerCenter",
+    "LowerDiningRoom",
+    "LowerKitchen",
+    "MainChurch",
+    "NovicesLeft",
+    "NovicesRight",
+    "Reliquary",
+    "RightPriestQtrs",
+    "SparringRoom",
+    "TalismanCorridor"
+   ],
+   "box": [
+    170,
+    385,
+    1160,
+    810
+   ],
+   "dark": true
+  },
+  {
+   "name": "the temple past the drawing (the game's own map)",
+   "rooms": [
+    "BarracksLeft",
+    "BarracksRight",
+    "Center",
+    "ChapelLeflt",
+    "ChapelRight",
+    "Foyer",
+    "Garden",
+    "HighPriest",
+    "JustInMainHall",
+    "LeftPriestQtrs",
+    "Library",
+    "LowerCenter",
+    "LowerDiningRoom",
+    "LowerKitchen",
+    "MainChurch",
+    "NovicesLeft",
+    "NovicesRight",
+    "Reliquary",
+    "RightPriestQtrs",
+    "SparringRoom",
+    "TalismanCorridor"
+   ],
+   "dark": true
+  },
+  {
+   "name": "our graveyard",
+   "rooms": [
+    "Graveyard"
+   ]
+  },
+  {
+   "name": "West Street",
+   "rooms": [
+    "WestStreets",
+    "NearBody"
+   ],
+   "box": [
+    1300,
+    540,
+    1600,
+    1120
+   ]
+  },
+  {
+   "name": "the long street south",
+   "rooms": [
+    "WestStreets"
+   ],
+   "box": [
+    995,
+    800,
+    1160,
+    1240
+   ]
+  },
+  {
+   "name": "the great gate and the street before it",
+   "rooms": [
+    "FrontGate",
+    "WestStreets"
+   ]
+  }
+ ],
+ "13b": [
+  {
+   "name": "the great chapel",
+   "rooms": [
+    "MainChurch"
+   ]
+  },
+  {
+   "name": "the hall",
+   "rooms": [
+    "Center",
+    "JustInMainHall"
+   ]
+  },
+  {
+   "name": "the cave under the altar",
+   "rooms": [
+    "StorageRmA",
+    "StorageRmB",
+    "StorageRmE"
+   ]
+  }
+ ],
+ "14": [
+  {
+   "name": "the top of the stair, by the door",
+   "rooms": [
+    "Stairway"
+   ],
+   "box": [
+    1500,
+    200,
+    1830,
+    470
+   ]
+  },
+  {
+   "name": "the stair down",
+   "rooms": [
+    "Stairway"
+   ]
+  },
+  {
+   "name": "the lower ice",
+   "rooms": [
+    "IceSlides"
+   ],
+   "box": [
+    780,
+    885,
+    1400,
+    1010
+   ]
+  },
+  {
+   "name": "the ice where the fires walk",
+   "rooms": [
+    "IceSlides"
+   ],
+   "box": [
+    1125,
+    735,
+    1400,
+    890
+   ]
+  },
+  {
+   "name": "the upper ice and the bottom of the slope",
+   "rooms": [
+    "IceSlides",
+    "BottomOfSlope"
+   ]
+  }
+ ],
+ "14b": [
+  {
+   "name": "the cocoon cave",
+   "rooms": [
+    "The Maw of Chaos"
+   ],
+   "box": [
+    860,
+    220,
+    1200,
+    410
+   ]
+  },
+  {
+   "name": "the cocoon ledges",
+   "rooms": [
+    "The Maw of Chaos"
+   ]
+  },
+  {
+   "name": "the great tree",
+   "rooms": [
+    "TreeLand",
+    "ByTheTree"
+   ],
+   "box": [
+    600,
+    560,
+    915,
+    760
+   ]
+  },
+  {
+   "name": "the spiders' cave above the tree",
+   "rooms": [
+    "TreeLand"
+   ]
+  },
+  {
+   "name": "the pit",
+   "rooms": [
+    "RitualPit",
+    "StartRitual"
+   ],
+   "box": [
+    1100,
+    1150,
+    1360,
+    1265
+   ]
+  },
+  {
+   "name": "the passage of fire",
+   "rooms": [
+    "RitualPit",
+    "ByBridge",
+    "ByBadPortal",
+    "StartRitual"
+   ]
+  }
+ ],
+ "15": [
+  {
+   "name": "the pillared hall",
+   "rooms": [
+    "R1stFlr"
+   ],
+   "box": [
+    565,
+    260,
+    905,
+    545
+   ]
+  },
+  {
+   "name": "the north-west rooms",
+   "rooms": [
+    "R1stFlr"
+   ],
+   "box": [
+    335,
+    260,
+    612,
+    606
+   ]
+  },
+  {
+   "name": "the bunk room",
+   "rooms": [
+    "R1stFlr"
+   ],
+   "box": [
+    390,
+    606,
+    612,
+    770
+   ]
+  },
+  {
+   "name": "the rooms in the middle",
+   "rooms": [
+    "R1stFlr"
+   ],
+   "box": [
+    610,
+    540,
+    790,
+    830
+   ]
+  },
+  {
+   "name": "the south-west rooms",
+   "rooms": [
+    "R1stFlr"
+   ],
+   "box": [
+    340,
+    765,
+    625,
+    1295
+   ]
+  },
+  {
+   "name": "the long south hall",
+   "rooms": [
+    "R1stFlr"
+   ],
+   "box": [
+    600,
+    1020,
+    1145,
+    1255
+   ]
+  },
+  {
+   "name": "the kitchen",
+   "rooms": [
+    "R1stFlr"
+   ],
+   "box": [
+    900,
+    675,
+    1230,
+    832
+   ]
+  },
+  {
+   "name": "the east rooms",
+   "rooms": [
+    "R1stFlr"
+   ]
+  },
+  {
+   "name": "upstairs, the card room",
+   "rooms": [
+    "R2ndFloor"
+   ],
+   "box": [
+    1740,
+    340,
+    1960,
+    580
+   ]
+  },
+  {
+   "name": "upstairs, the west and middle rooms",
+   "rooms": [
+    "R2ndFloor"
+   ]
+  },
+  {
+   "name": "the cellar",
+   "rooms": [
+    "RBasement"
+   ]
+  }
+ ],
+ "15b": [
+  {
+   "name": "the north-west room",
+   "rooms": [
+    "DonalFirstFlr"
+   ],
+   "box": [
+    180,
+    255,
+    450,
+    682
+   ]
+  },
+  {
+   "name": "the south-west room",
+   "rooms": [
+    "DonalFirstFlr"
+   ],
+   "box": [
+    140,
+    682,
+    450,
+    945
+   ]
+  },
+  {
+   "name": "the pillared hall",
+   "rooms": [
+    "DonalFirstFlr"
+   ],
+   "box": [
+    450,
+    250,
+    655,
+    945
+   ]
+  },
+  {
+   "name": "the room with the statue",
+   "rooms": [
+    "DonalFirstFlr"
+   ],
+   "box": [
+    655,
+    270,
+    835,
+    560
+   ]
+  },
+  {
+   "name": "the long room with the alcoves",
+   "rooms": [
+    "DonalFirstFlr"
+   ],
+   "box": [
+    835,
+    260,
+    1160,
+    645
+   ]
+  },
+  {
+   "name": "the north-east rooms",
+   "rooms": [
+    "DonalFirstFlr"
+   ],
+   "box": [
+    1160,
+    320,
+    1360,
+    645
+   ]
+  },
+  {
+   "name": "the south-east rooms",
+   "rooms": [
+    "DonalFirstFlr"
+   ]
+  },
+  {
+   "name": "upstairs, the north rooms",
+   "rooms": [
+    "DonalSecondFlr"
+   ],
+   "box": [
+    1540,
+    300,
+    2000,
+    505
+   ]
+  },
+  {
+   "name": "upstairs, the south rooms",
+   "rooms": [
+    "DonalSecondFlr"
+   ]
+  },
+  {
+   "name": "the cellar",
+   "rooms": [
+    "DonalBasement",
+    "TrigSutter"
+   ]
+  }
+ ],
+ "16": [
+  {
+   "name": "the four towers (the game's own map)",
+   "rooms": [
+    "Fire Tower",
+    "Air Tower",
+    "Earth Tower",
+    "Water Tower"
+   ],
+   "dark": true
+  },
+  {
+   "name": "the statue walk (north garden)",
+   "rooms": [
+    "North grounds"
+   ]
+  },
+  {
+   "name": "the great hall",
+   "rooms": [
+    "Great Hall"
+   ]
+  },
+  {
+   "name": "the keep",
+   "rooms": [
+    "1st floor"
+   ]
+  },
+  {
+   "name": "the north-west garden",
+   "rooms": [
+    "NW grounds",
+    "West Wall"
+   ],
+   "box": [
+    330,
+    360,
+    600,
+    735
+   ]
+  },
+  {
+   "name": "the north-east garden",
+   "rooms": [
+    "NE grounds",
+    "East Wall"
+   ],
+   "box": [
+    850,
+    360,
+    1120,
+    735
+   ]
+  },
+  {
+   "name": "the south-west garden",
+   "rooms": [
+    "SW grounds",
+    "West Wall"
+   ]
+  },
+  {
+   "name": "the south-east garden",
+   "rooms": [
+    "SE grounds",
+    "Water Trig",
+    "East Wall"
+   ]
+  },
+  {
+   "name": "the library and the south door",
+   "rooms": [
+    "Library",
+    "LibraryVO",
+    "Lower Library",
+    "South Wall"
+   ]
+  }
+ ],
+ "16b": [
+  {
+   "name": "the middle tower, not entered",
+   "rooms": [
+    "Tower Walkways"
+   ],
+   "box": [
+    645,
+    650,
+    795,
+    800
+   ]
+  },
+  {
+   "name": "the ring round the middle tower",
+   "rooms": [
+    "Tower Walkways"
+   ],
+   "box": [
+    560,
+    570,
+    875,
+    880
+   ]
+  },
+  {
+   "name": "the bridge to the Fire tower",
+   "rooms": [
+    "Tower Walkways"
+   ],
+   "box": [
+    210,
+    220,
+    610,
+    630
+   ]
+  },
+  {
+   "name": "the bridge to the Air tower",
+   "rooms": [
+    "Tower Walkways"
+   ],
+   "box": [
+    830,
+    220,
+    1225,
+    630
+   ]
+  },
+  {
+   "name": "the bridge to the Earth tower",
+   "rooms": [
+    "Tower Walkways"
+   ],
+   "box": [
+    210,
+    820,
+    610,
+    1230
+   ]
+  },
+  {
+   "name": "the bridge to the Water tower",
+   "rooms": [
+    "Tower Walkways"
+   ],
+   "box": [
+    830,
+    820,
+    1225,
+    1230
+   ]
+  }
+ ],
+ "17": [
+  {
+   "name": "the deep pool (station 4)",
+   "rooms": [
+    "CraymanCavern"
+   ],
+   "box": [
+    380,
+    1010,
+    700,
+    1285
+   ]
+  },
+  {
+   "name": "the passage on to the lake",
+   "rooms": [
+    "CraymanCavern",
+    "LakeCavern"
+   ],
+   "box": [
+    1170,
+    960,
+    1400,
+    1085
+   ]
+  },
+  {
+   "name": "the crayman caves, west (station 5)",
+   "rooms": [
+    "CraymanCavern"
+   ],
+   "box": [
+    540,
+    690,
+    900,
+    1012
+   ]
+  },
+  {
+   "name": "the crayman caves, east",
+   "rooms": [
+    "CraymanCavern"
+   ]
+  },
+  {
+   "name": "the lake caves (station 6)",
+   "rooms": [
+    "LakeCavern"
+   ]
+  },
+  {
+   "name": "the passage to Giry's (station 7)",
+   "rooms": [
+    "GiryHome",
+    "GiryCavern"
+   ]
+  },
+  {
+   "name": "up and out (station 8)",
+   "rooms": [
+    "CavernsOutside"
+   ]
+  }
+ ],
+ "17b": [
+  {
+   "name": "the opera steps (A)",
+   "rooms": [
+    "OHOutside",
+    "Streets"
+   ],
+   "box": [
+    600,
+    495,
+    1095,
+    630
+   ]
+  },
+  {
+   "name": "the west side of the opera house",
+   "rooms": [
+    "Streets"
+   ],
+   "box": [
+    285,
+    360,
+    600,
+    805
+   ]
+  },
+  {
+   "name": "the street along the opera house",
+   "rooms": [
+    "Streets"
+   ],
+   "box": [
+    595,
+    360,
+    1240,
+    630
+   ]
+  },
+  {
+   "name": "the corner by the cart and the manhole (B, C)",
+   "rooms": [
+    "Streets"
+   ],
+   "box": [
+    1225,
+    460,
+    1460,
+    905
+   ]
+  },
+  {
+   "name": "the street down to the cellar door (1)",
+   "rooms": [
+    "Streets"
+   ]
+  },
+  {
+   "name": "the sewer (2)",
+   "rooms": [
+    "Sewer"
+   ]
+  },
+  {
+   "name": "the hermit's hut (3)",
+   "rooms": [
+    "HermitCavern",
+    "HermitConversation",
+    "HermitHome",
+    "HermitVoiceOver"
+   ]
+  },
+  {
+   "name": "the shrine, not entered (4)",
+   "rooms": [
+    "TalismanCavern"
+   ],
+   "box": [
+    1515,
+    345,
+    1935,
+    775
+   ]
+  },
+  {
+   "name": "the way on to sheet 2",
+   "rooms": [
+    "TalismanCavern"
+   ]
+  }
+ ]
+}

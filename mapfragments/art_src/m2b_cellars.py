@@ -100,7 +100,7 @@ kx = 1660
 lay.place((kx + 120, 245), 'Remarks', 'delphin', 46, INK, search=10)
 lines = [(1, ["The master's counting room, I think.", "I saw lamplight through a crack but", "never found the door. It must be", "reached from upstairs."]),
          (2, ["Water stands in the lower cellar,", "deep enough to drown in."]),
-         (3, ["Something lives down here with too", "many legs. Cook would not come", "down after dark. The groom says it",
+         (3, ["Something lives down here with too", "many legs. Cook would not come", "down after dark. The groom swears it",
               "jumps clean over your head and", "bites from behind."]),
          (4, ["The steward kept this book on his", "table. He hangs a key on the board", "by the door."]),
          (5, ["In the street the house guard lets", "a body pass. Below stairs they will", "not stop to ask your business."])]

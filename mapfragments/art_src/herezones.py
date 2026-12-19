@@ -40,6 +40,7 @@ MAX_PIECES = 20      # pieces (regions) per page (the most a vanilla page has: B
 PIECE_PX = 250 * 250  # page area (px) one piece aims at
 MIN_PIECE_PX = 45 * 45  # a smaller piece (a sliver of floor) joins its neighbour
 TRIGGER = re.compile(r'trig|conversation|voice ?over|VO$', re.I)   # rooms that are triggers, not places
+GROUPS = json.load(open(os.path.join(HERE, 'here_groups.json'), encoding='utf-8')) if os.path.exists(os.path.join(HERE, 'here_groups.json')) else {}   # hand-made areas per page id
 GRID = 2.0           # ft: the floor boxes' grid
 BAND = 8.0           # ft: a box holds floor within one band of this height
 MAX_BOXES = 1200     # more than this on the GRID grid: a coarser grid
@@ -118,9 +119,29 @@ def pieces(pid):
         for e in mem: cv2.fillPoly(m, [np.array([e[1](v) for v in e[0]['verts']], np.int32)], 255)
         return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     out = []
+    # Hand-made areas (here_groups.json, by page id): each group is one logical area of the page (a wing,
+    # (a group with "dark": true lights nothing: standing there, the game's own map page shows instead)
+    # a yard, a cave chamber), made of the rooms named (and only their floor inside 'box', page px
+    # [u0, v0, u1, v1], when one is given): one piece per group and panel, whatever its size. Floors in
+    # no group are cut by room as below.
+    hand = GROUPS.get(str(pid), [])
     for t, ps in panels.items():
+        rest = []
+        bygroup = {}
+        for e in ps:
+            nm = names.get(e[0]['room'], '?')
+            for gi, g in enumerate(hand):
+                b = g.get('box')
+                if nm in g['rooms'] and (not b or (b[0] <= e[2] <= b[2] and b[1] <= e[3] <= b[3])):
+                    bygroup.setdefault(gi, []).append(e); break
+            else:
+                rest.append(e)
+        for gi, mem in bygroup.items():
+            if hand[gi].get('dark'): continue          # 'dark': these floors light nothing here (the game's own map shows instead)
+            out.append(dict(name=hand[gi].get('name', mem[0] and names.get(mem[0][0]['room'], '?')), mask=mask_of(mem),
+                            polys=[(e[0], e[1]) for e in mem], room=mem[0][0]['room'], hand=True))
         byroom = {}
-        for e in ps: byroom.setdefault(e[0]['room'], []).append(e)
+        for e in rest: byroom.setdefault(e[0]['room'], []).append(e)
         for room, es in byroom.items():
             m = mask_of(es)
             nc, lab = cv2.connectedComponents(m)
@@ -155,7 +176,7 @@ def pieces(pid):
         out[best]['polys'] += out[i]['polys']
         out.pop(i)
     while len(out) > 1:
-        small = [i for i in range(len(out)) if TRIGGER.search(out[i]['name']) or int((out[i]['mask'] > 0).sum()) < MIN_PIECE_PX]
+        small = [i for i in range(len(out)) if not out[i].get('hand') and (TRIGGER.search(out[i]['name']) or int((out[i]['mask'] > 0).sum()) < MIN_PIECE_PX)]
         if not small: break
         merge_into_neighbour(min(small, key=lambda i: int((out[i]['mask'] > 0).sum())))
     while len(out) > MAX_PIECES:

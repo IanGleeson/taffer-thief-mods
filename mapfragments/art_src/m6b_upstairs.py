@@ -8,8 +8,11 @@ Moved here from the one-sheet page (m6_sword.py before the split): the checked h
 (shot 65, taken on the top floor) with its sight mark, the glyph that sets off the stone faces and his warning,
 the trap, the ceiling that looks wrong (#17), the grass on the top floor, 'the sword in here?', 'I got lost in here
 twice', and 'I couldn't make the stairs line up with the floors'. Nothing marks the east sitting room's chimney
-or its chest (treasure note 6c)."""
-import sys, os, random, math
+or its chest (treasure note 6c).
+Hidden-areas pass (2026-12-19): the top floor's east wing, past the sword room and up the tunnel by the
+conservatory, is not drawn (he never got up there): the passages give out, his '?' and 'never got up this far' in
+the blank; his crossed-out first try leaves it out too."""
+import sys, os, random, math, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, inkmap as K, shotart as SA, helpers_b as B, tips_a as T, tips_g as TG
 from PIL import Image, ImageDraw
@@ -34,6 +37,11 @@ for Pn, ps in ((P2, f2), (P3, f3)):
     st, ob = S.level_changes(6, ps, M)
     S.stairs_clean(pen, Pn, st[::2], 2, INK, 'zeyada', 30, lay=lay, max_labels=2)        # he found about half of them
 unk = S.room_mask(P3, M, r'^SwordRoom', grow=25, z=(-60, 40))
+# hidden-areas pass (2026-12-19): the top floor's east wing past the sword room, up the tunnel by the conservatory,
+# he never got up to: not drawn, the passages give out, his '?' and a line in the blank
+def _wc(p): return np.mean([v[0] for v in p['verts']]), np.mean([v[1] for v in p['verts']])
+wing = [p for p in f3 if _wc(p)[0] < 135 and _wc(p)[1] > 118 and not re.search(r'SwordRoom|AlcoveDoor|HallsNearAlcove', ' '.join(M.chain(p)))]
+unk_w = cv2.dilate(P3.mask(wing), np.ones((7, 7), np.uint8))
 J = 0.8
 def say(at, s, size=40, seed=0, search=60):
     return lay.place(at, s, 'zeyada', size, INK, jitter=J, seed=seed, search=search)
@@ -45,7 +53,8 @@ m3 = FLOORS[1]
 small = cv2.warpAffine(m3, np.float32([[0.27, 0, 0], [0, 0.27, 0]]), (G.W, G.H))
 ys2, xs2 = np.nonzero(small)
 dx, dy = 1180 - xs2.min(), 1110 - ys2.min()
-small = cv2.warpAffine(small, np.float32([[1, 0, dx], [0, 1, dy]]), (G.W, G.H))
+small = cv2.warpAffine(cv2.warpAffine(m3 & ~unk_w, np.float32([[0.27, 0, 0], [0, 0.27, 0]]), (G.W, G.H)),   # (no east wing on it either; same spot)
+                       np.float32([[1, 0, dx], [0, 1, dy]]), (G.W, G.H))
 for c in K.contours(small, eps=2, min_area=40)[:14]:
     pen.c.stroke(c, 2.4, INK, amp=1.0, seed=int(c[0][0]))
 ys, xs = np.nonzero(small)
@@ -117,5 +126,9 @@ lay.block((q[0] - 40, q[1] - 10, q[0] + 40, q[1] + 50))
 S.hand_text(pen, (q[0] - 62, q[1] + 8), '1', 'zeyada', 48, INK, J, 22); pen.n.circle((q[0] - 62, q[1] + 6), 22, INK, 2.6, seed=3)
 
 lay.place((640, 1290), "I couldn't make the stairs line up with the floors.", 'zeyada', 40, INK, jitter=J, seed=9, search=80)
+uy_, ux_ = np.nonzero(unk_w); ucx, ucy = ux_.mean() + 10, uy_.mean() - 40
+pen.n.text((ucx, ucy), '?', 'zeyada', 96, INK)
+S.hand_text(pen, (ucx - 6, ucy + 88), 'never got', 'zeyada', 34, INK, J, 51)
+S.hand_text(pen, (ucx - 6, ucy + 124), 'up this far', 'zeyada', 34, INK, J, 52)
 paper = S.sugar(seed=26)
-S.finish(pen, paper, [(unk, 'scribble', 8)]).save(os.path.join(S.ART, 'out', 'm6b_frag.png')); print('ok')
+S.finish(pen, paper, [(unk_w, 'unknown:36', 9), (unk, 'scribble', 8)]).save(os.path.join(S.ART, 'out', 'm6b_frag.png')); print('ok')

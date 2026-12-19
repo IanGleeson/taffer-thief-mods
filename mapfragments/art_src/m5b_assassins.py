@@ -11,7 +11,10 @@ Fourth pass (2026-12-16): the elevation redrawn by the AI from the level's rende
 Tips pass (2026-12-18): red pencil along the gravel strip in the gateway (the bowmen's wall) and red crosses on the
 three ground-floor alarm pulls, keyed by a note under the section.
 Lore/doodle pass (2026-12-18): a small dagger and the buyer's word on the watch (and Mosley) in red pencil, in
-the bare linen below the cellars, left of the title block (the bottom left is full)."""
+the bare linen below the cellars, left of the title block (the bottom left is full).
+Hidden-areas pass (2026-12-19): the two bedchambers beside the master's suite on the first floor are left off the
+sheet as well, the same hatched block with NOT SHOWN (his own bedroom keeps note 5a's ring and the red-pencil
+fireplace, the library keeps the books note); the suite's name is BEDCHAMBER now."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, inkmap as K, vignette as V, helpers_b as B, tips_d as TD
@@ -108,6 +111,13 @@ pen.c.d.line([((ex - 20) * 2, (EL[3] + 1) * 2), ((ex + aw + 20) * 2, (EL[3] + 1)
 lay = S.Layout(pen)
 lay.occ = np.maximum(lay.occ, lay0.occ); lay.ii = None
 lay.block((ux.min() - 4, uy.min() - 4, ux.max() + 4, uy.max() + 4))
+# hidden-areas pass (2026-12-19): the two bedchambers next to the master's suite left off the sheet as well, the
+# same hatched block. (His own bedroom keeps the ring of treasure note 5a and the red-pencil fireplace, so it stays.)
+_a, _b = P2.T((-17.6, -371.2)), P2.T((27.6, -345.4))
+unk2 = np.zeros((G.H, G.W), np.uint8)
+cv2.rectangle(unk2, (int(min(_a[0], _b[0])), int(min(_a[1], _b[1]))), (int(max(_a[0], _b[0])), int(max(_a[1], _b[1]))), 255, -1)
+uy2, ux2 = np.nonzero(unk2)
+lay.block((ux2.min() - 4, uy2.min() - 4, ux2.max() + 4, uy2.max() + 4))
 lay.block((ex - 10, ey - 10, ex + aw + 10, EL[3] + 10))
 lay.block(SR)
 # titles of each drawing, underlined twice the way draughtsmen do
@@ -139,8 +149,9 @@ lay.block((ua - 30, yy0 - 60, ua + 40, yy0 + 4)); lay.block((ua - 30, yy1 - 4, u
 # rooms: each name on its own floor (spots read off the plan; the level's rooms here are only quarters)
 for xy, txt in [((355, 388), 'KITCHEN'), ((322, 462), 'SERVANTS'), ((567, 482), 'GARDEN'),
                 ((697, 376), 'DINING'), ((790, 470), 'STUDY'), ((590, 706), 'GATE'), ((640, 262), 'YARD'),
-                ((1160, 345), 'BEDCHAMBERS'), ((1612, 352), 'LIBRARY'), ((1392, 1002), 'PIT'), ((1345, 690), 'STORES')]:
+                ((1612, 352), 'LIBRARY'), ((1392, 1002), 'PIT'), ((1345, 690), 'STORES')]:
     B.place_clear(lay, xy, txt, F, (20, 18, 16), INK, search=60)
+B.place_clear(lay, (1140, 335), 'BEDCHAMBER', F, (18, 16, 14), INK, search=60)     # (one now: the two beside it are not shown)
 B.place_clear(lay, (ua - 22, 435), 'TROPHY ROOM', F, (18, 16), INK, search=30, angle=90)
 B.place_clear(lay, P2.T((-11, -313)), 'OPEN TO BELOW', F, (16, 14), INK, search=30, angle=90)
 # the counting room: left off by order
@@ -210,4 +221,5 @@ wx_, wy_, ww_, wh_ = lay.place_lines((1305, 1228), ['the watch round here takes 
 dg = lay.spot((wx_ - ww_ / 2 - 46, wy_), 70, 94, search=40)
 lay.block(TD.dagger(pen, dg, 44, RB, seed=41, w=2.2))
 paper = S.linen(seed=23)
-S.finish(pen, paper, [(unk, 'redact', 7)]).save(os.path.join(S.ART, 'out', 'm5b_frag.png')); print('ok')
+lay.callout((ux2.mean() + 10, uy2.min() + 18), 'NOT SHOWN', (1450, 172), F, 20, INK, bend=0.0, width=2)
+S.finish(pen, paper, [(unk, 'redact', 7), (unk2, 'redact', 17)]).save(os.path.join(S.ART, 'out', 'm5b_frag.png')); print('ok')

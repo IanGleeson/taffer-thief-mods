@@ -6,9 +6,11 @@ elevation from the level, each in its colour, a hand-coloured print of the groun
 corners (sun-faded on one side), and the Water Tower in section, numbered by floor (HERE_EXTRA follows it).
 Lore/doodle pass (2026-12-18): a watering can and a sprig, with what came in at the north gate, in the bare top
 margin over the view of the grounds (the bottom right has no room).
-Two-pages pass (2026-12-18): this is page A (sold). The Water Tower's section went to page B (m16b_water.py, the
+Two-pages pass (2026-12-18): this is page A (sold). The Water Tower's section went to page B (m16b_walkways.py, the
 cistern keeper's full page of it) with its HERE_EXTRA; the view, the towers' elevations and the key moved right
-into the room it left, the view and the elevations a little larger."""
+into the room it left, the view and the elevations a little larger.
+Hidden-areas pass (2026-12-19): he was never inside the towers either: each tower is its outline as seen from the
+gardens, filled with its colour, no pillars or stairs inside; 'I was never let into the towers.' beside the plan."""
 import sys, os, math, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, icons as I, vignette as V, shotart as SA, floors as F
@@ -35,6 +37,15 @@ hedge = [p for p in grounds if GR(p) and -42.5 < p['z'] <= -35]
 wallp = [p for p in grounds if 'Wall' in ch0(p) or (GR(p) and p['z'] > -35)]
 mall_g = P.mask(grounds)
 mg = P.mask(ground); mt = P.mask(towers)
+# hidden-areas pass (2026-12-19): he has never been inside the towers either: each is drawn as its outline seen
+# from the gardens (the hull of its floor), filled with its colour, no pillars or stairs inside
+def tower_hull(m):
+    out = np.zeros_like(m)
+    for c in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        if cv2.contourArea(c) > 2000: cv2.drawContours(out, [cv2.convexHull(c)], -1, 255, -1)
+    return out
+TOWER = {rx: tower_hull(P.mask([p for p in towers if any(rx + ' Tower' in x for x in M.chain(p))])) for rx in ('Fire', 'Air', 'Earth', 'Water')}
+mt = TOWER['Fire'] | TOWER['Air'] | TOWER['Earth'] | TOWER['Water']
 mhz = P.mask(hedge, close=3)
 # the curtain wall round the gardens between the towers: unnamed rooms on its top walk (and the tops of the
 # cross walls), some 45 ft up; the keep's own roofs at that height are left to the keep
@@ -75,7 +86,7 @@ for j in range(1, n_e):
 pen.wash(mg, GREEN, 0.32, seed=1)
 pen.wash(mh, HEDGE, 0.75, seed=2)
 for rx, col in TCOL.items():
-    pen.wash(cv2.morphologyEx(P.mask([p for p in towers if any(rx + ' Tower' in x for x in M.chain(p))]), cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8)), col, 0.42, seed=len(rx))
+    pen.wash(TOWER[rx], col, 0.42, seed=len(rx))
 pen.wash(mk, (150, 140, 125), 0.34, seed=7)
 pen.wash(mw, (92, 82, 70), 0.8, seed=8)                 # walls: solid, as a plan shows masonry
 pen.walls(mg, seed=5); pen.walls(mt, seed=9); pen.walls(mk, seed=13); pen.walls(mw, seed=15)
@@ -248,5 +259,7 @@ gx_, gy_, gw_, gh_ = lay.place_lines((1740, 200), ['A camel and a burrick came i
                                      'marcellus', 20, INK, spacing=1.25, search=30, align='l')
 wc = lay.spot((gx_ - gw_ / 2 - 64, gy_ - 4), 96, 64, search=30)
 lay.block(TD.watering_can(pen, wc, 42, INK, seed=161, w=1.9))
+# (hidden-areas pass) his word on the towers, in the bare paper beside the Air tower
+lay.place_lines((1320, 470), ['I was never let', 'into the towers.'], 'marcellus', 20, INK, spacing=1.25, search=60)
 paper = S.gardenplan(seed=28)
 S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm16_frag.png')); print('ok')

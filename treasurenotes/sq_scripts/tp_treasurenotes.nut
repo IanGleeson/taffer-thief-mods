@@ -76,7 +76,7 @@
         miss7 = [
             { id = "7a", how = "found", model = "tpfold", title = "Note to Tam", spot = [247.10, -560.80, -44.48, 270.00] },
             { id = "7b", how = "bought", model = "scroll", title = "Tip: Over De Perrin Street", price = 40,
-              desc = "Where somebody hid a gold vase above De Perrin Street before the quarter was shut." },
+              desc = "Where a gold vase was hidden above De Perrin Street before the quarter was shut." },
             { id = "7c", how = "found", model = "tpcrump", title = "Scrawled Note", spot = [179.60, -304.50, -53.42, 334.00] },
             { id = "7d", how = "found", model = "tpcrump", title = "Torn Note", spot = [218.50, -476.00, -74.00, 0.00, "floor"] },
         ]

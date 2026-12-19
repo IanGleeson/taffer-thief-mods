@@ -11,7 +11,9 @@ plate made smaller and moved to the left margin, his dates to the foot; the drau
 to his fire-arrow note; the nine Hammer saints drawn in their little room with a note.
 Two-pages pass (2026-12-18): this is page B now, found in the upper vaults (where his tunnels come up); page A is
 the Hammer masons' survey of the gate and the upper vaults (m4_vaults.py, sold). Nothing moved: the shelf and the
-saints are in his tunnels, and the horn and the octagon plate show places neither page draws."""
+saints are in his tunnels, and the horn and the octagon plate show places neither page draws.
+Hidden-areas pass (2026-12-19): the deeper passages under the rest are no longer drawn, only his '?' where each
+lies; the shelf room and the way to it stay dashed."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, helpers_a as A, shotart as SA, tips_a as T, bestiary as BE
@@ -31,7 +33,13 @@ mh = P.mask(hi); ml = P.mask(lo); mw = P.mask(wat, close=3)
 pen.walls(cv2.bitwise_or(mh, mw), seed=4)
 G.water_hatch(pen.c, mw, spacing=16, amp=2, col=INK, width=1.6, seed=6)
 only_low = cv2.subtract(ml, cv2.dilate(mh, np.ones((5, 5), np.uint8)))
-pen.walls(only_low, seed=50, dashed=True, min_area=200)
+# hidden-areas pass (2026-12-19): the deeper passages he only knew went on below are no longer drawn (no dashes);
+# the upper tunnels' walls stay as they were (the deep ones ran beside and under them); his '?' on each. The shelf
+# room and the way to it stay dashed. (The unknown op is kept inside them, for the 'you are here' zones.)
+def _cw(p): return np.mean([v[0] for v in p['verts']])
+deep = cv2.subtract(P.mask([p for p in lo if _cw(p) < 215]), cv2.dilate(mh, np.ones((5, 5), np.uint8)))
+deep = cv2.dilate(cv2.morphologyEx(deep, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), np.ones((7, 7), np.uint8))
+pen.walls(cv2.subtract(only_low, deep), seed=50, dashed=True, min_area=200)
 plan = cv2.bitwise_or(mh, ml)
 lay = S.Layout(pen, plan=plan)
 S.levels(pen, P, 4, hi + lo, M, 1, INK, 'apple', 26, lay=lay, max_labels=4)
@@ -105,14 +113,65 @@ sx, sy, sw, sh = A.write(lay, pen, (1676, 352), ['nine Hammer saints in a ring,'
 pen.n.stroke([(sx + sw / 2 - 20, sy + 6), (rg[0] - 26, rg[1] - 8)], 2, INK, amp=0.4, seed=61, closed=False)
 # the burrick, as he knew it (bestiary entry; replaces his old red note on the skulls, which said they hear every step)
 BE.entry(pen, lay, (1795, 962), 'burrick', 'The burrick.',
-         ['Slow on its feet but keen of eye,', 'and hard to come at from behind.', 'Its belch is a cloud of poison.',
+         ['Slow on its feet but keen of eye,', 'and hard to creep up on.', 'Its belch is a cloud of poison.',
           'Keep to its flank and never', 'stand before the mouth.'], 'apple', 22, INK, pic_w=250, pic_h=170, side='top', seed=62, search=60)
 A.write(lay, pen, (1935, 1276), ['Adolpho'], 'apple', 40, INK)
 
 cl = max(seen, key=lambda q: sum(np.hypot(q[0] - o[0], q[1] - o[1]) < 220 for o in seen)) if seen else (1100, 700)
-unk = np.zeros((G.H, G.W), np.uint8); cv2.circle(unk, (int(cl[0]), int(cl[1])), 95, 255, -1)
+n_, lab_, st_, cen_ = cv2.connectedComponentsWithStats(cv2.dilate(deep, np.ones((61, 61), np.uint8)))
+far = cv2.distanceTransform((mh == 0).astype(np.uint8), cv2.DIST_L2, 5)
+for i in range(1, n_):                                    # his '?' where each of them lies, clear of the upper walls
+    if st_[i][4] < 9000: continue
+    ys_, xs_ = np.nonzero((lab_ == i) & (deep > 0)); k = int(np.argmax(far[ys_, xs_]))
+    pen.n.text((xs_[k], ys_[k]), '?', 'apple', 56, INK)
 paper = S.vellum(seed=22)
-img = S.finish(pen, paper, [(unk, 'blood', 6)])
+img = S.finish(pen, paper, [(cv2.subtract(cv2.erode(deep, np.ones((15, 15), np.uint8)), cv2.dilate(mh, np.ones((31, 31), np.uint8))), 'unknown:6', 7)])
+
+
+def adolpho_blood(img, c, seed=0):
+    """His blood over the worst place, covering the plan there (user 2026-12-19: the old soft wash read as
+    spilt wine): long dried, so dark brown-red, crisp and ragged at the edge, darker at the dried rim,
+    mottled where it pooled thick or thin, a few clots, and drops splashed round it."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:G.H, 0:G.W].astype(np.float32)
+    def nz(sc, k): return S.K.noise(G.H, G.W, sc, seed + k)
+    cx, cy = c
+    # the pool: ragged at two scales, a lobe or two where it ran
+    r = np.hypot((xx - cx) / 118, (yy - cy) / 96) + (nz(40, 1) - 0.5) * 0.55 + (nz(9, 2) - 0.5) * 0.14
+    for k in range(3):
+        a_ = rng.uniform(0, 2 * np.pi); lx, ly = cx + np.cos(a_) * rng.uniform(70, 110), cy + np.sin(a_) * rng.uniform(55, 90)
+        r = np.minimum(r, np.hypot((xx - lx) / rng.uniform(30, 50), (yy - ly) / rng.uniform(25, 45)) + (nz(10, 3 + k) - 0.5) * 0.3)
+    pool = np.clip((1 - r) / 0.05, 0, 1)
+    th = pool * (0.35 + 0.5 * np.clip((nz(35, 6) - 0.3) * 1.5, 0, 1) + 0.15 * nz(4, 7))
+    for k in range(6):                                        # clots
+        d = np.hypot(xx - (cx + rng.normal(0, 45)), yy - (cy + rng.normal(0, 38))) / rng.uniform(5, 11)
+        th = np.maximum(th, np.clip((1 - d) / 0.3, 0, 1) * 0.95 * pool)
+    # drops thrown out round it, crisp, with fine specks; a few big ones ran a little
+    for k in range(26):
+        a_ = rng.uniform(0, 2 * np.pi); dd = rng.uniform(100, 230)
+        x, y = cx + np.cos(a_) * dd * 1.15, cy + np.sin(a_) * dd * 0.9
+        rad = rng.uniform(2.5, 11) * (1.3 - dd / 330)
+        d = np.hypot(xx - x, yy - y) / (rad * (1 + (nz(3, 60 + k) - 0.5) * 0.35))
+        th = np.maximum(th, np.clip((1 - d) / 0.12, 0, 1) * 0.95)
+        if rad > 8 and rng.random() < 0.4:
+            run = rng.uniform(10, 24); t = np.clip((yy - y) / run, 0, 1)
+            tail = (yy > y) & (yy < y + run) & (np.abs(xx - x) < rad * 0.4 * (1 - t))
+            th = np.maximum(th, tail * 0.6 * (1 - 0.5 * t))
+        for _ in range(int(rad / 2.2)):
+            sx, sy = x + rng.normal(0, rad * 2.3), y + rng.normal(0, rad * 2.3)
+            th = np.maximum(th, (np.hypot(xx - sx, yy - sy) < rng.uniform(1, 2.4)) * 0.85)
+    m = (th > 0.05).astype(np.uint8)
+    rim = cv2.GaussianBlur((m - cv2.erode(m, np.ones((7, 7), np.uint8))).astype(np.float32), (0, 0), 1.2)
+    th = np.clip(cv2.GaussianBlur(th, (0, 0), 0.8) * (0.8 + 0.3 * nz(4, 70)) + rim * 0.5, 0, 1)
+    soak = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 3) * 0.10 * (1 - m)   # where the vellum drank it
+    f = np.asarray(img.convert('RGB')).astype(np.float32) / 255
+    body = np.array([0.40, 0.10, 0.07], np.float32); dark = np.array([0.21, 0.05, 0.03], np.float32)
+    col = body * (1 - th[..., None]) + dark * th[..., None]
+    a = np.clip(0.80 + th * 0.18, 0, 0.96) * m                     # thick: it lies over the ink and hides most of the plan
+    f = f * (1 - a[..., None]) + col * a[..., None]
+    f = f * (1 - soak[..., None] * (1 - body))                       # the halo only tints the paper round it
+    return S.Image.fromarray(np.clip(f * 255, 0, 255).astype(np.uint8))
+img = adolpho_blood(img, cl, seed=6)
 
 # the plate: cut square from a printed book, the octagon halls in a line engraving, a printed caption;
 # pinned through the top, the lower corner torn away

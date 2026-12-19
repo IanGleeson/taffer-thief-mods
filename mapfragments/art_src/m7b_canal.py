@@ -7,10 +7,12 @@ north point, the filing stamp. The same thief carried both sheets folded in four
 Moved here from the one-sheet page (two-pages pass, 2026-12-18): the Bureau's engraved plate of the cathedral front
 in its arched vignette with his 'I went no nearer' (the cathedral lies past this sheet's east edge), the barber's
 pole on Rubin St. Nothing marks the market bridge's hole in the wall (treasure note 7a) or the cubby in the market
-sewer; the flooded run under the pub stays off the plan (7c)."""
+sewer; the flooded run under the pub stays off the plan (7c).
+Hidden-areas pass (2026-12-19): house 9 and the long house on the road to the cathedral, which the clerk never got
+into, are printed as their outer walls only with the Bureau's NOT SURVEYED, as on sheet 14 (styles/tips_m.py)."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, shotart as SA, tips_b as T, tips_g as TG
+import kit as S, frag as G, shotart as SA, tips_m as TM, tips_b as T, tips_g as TG
 import helpers_d as D
 import inkmap as K
 import cv2, numpy as np
@@ -27,10 +29,15 @@ m_out = P.mask([p for p in ground if p['out']])
 m_in = cv2.morphologyEx(P.mask([p for p in ground if not p['out']]), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
 m_up = P.mask(upper)
 m_wat = P.mask(water, close=9)
-paper, PM = TG.census_paper(m_in, m_wat, seed=28)
+# hidden-areas pass (2026-12-19): houses the clerk never got into: their outer walls only, no rooms, no hatching,
+# no upper floors, and the Bureau's NOT SURVEYED in them (they keep their numbers)
+HID = TM.census_houses(P, m_in, [(70, -362), (86, -204)])
+m_in_s, m_up = cv2.subtract(m_in, HID), cv2.subtract(m_up, cv2.dilate(HID, np.ones((5, 5), np.uint8)))
+paper, PM = TG.census_paper(m_in_s, m_wat, seed=28)
 PR, WATER = TG.PR, TG.WATER
 pen = S.Pen2('neat', col=PR, width=2.6)
-TG.census_print(pen, m_out, m_in, m_up, m_wat)
+TG.census_print(pen, m_out, m_in_s, m_up, m_wat)
+TM.census_outline(pen, HID, PR)
 lay = S.Layout(pen, plan=cv2.bitwise_or(cv2.bitwise_or(m_out, m_in), m_wat))
 INK, BR, RED = K.INK, K.BROWN, K.RED
 
@@ -73,6 +80,7 @@ bx, by = P.T((260.0, -323.4))
 lay.block(T.barber_pole(pen, (bx + 26, by + 2), 25, INK, stripe=RED, seed=81, w=2.6))
 lay.place((bx + 90, by + 10), "barber's", 'hand', 28, BR, search=60)
 
+TM.not_surveyed(pen, lay, HID, PR)
 out = S.finish(pen, paper, [])
 out = D.fold(out, (W / 2 + 6, 0), (W / 2 - 4, H), strength=1.0, seed=3)      # folded in four in his coat, like sheet 14
 out = D.fold(out, (0, H / 2 - 8), (W, H / 2 + 4), strength=0.8, seed=4)
