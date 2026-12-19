@@ -1,6 +1,7 @@
 <rml>
 <!-- Taffer's Tweaks, Mission Stats: its own tab on the pause menu (Taffer's Engine 1.9.0, tptweaks/tfengine/tabs.json),
-     the rows the debrief shows at the end. menu/ext/tftweaks_stats.lua fills them each time the page is shown. -->
+     the rows the debrief shows at the end. menu/ext/tftweaks_stats.lua fills them each time the page is shown.
+     Detected: who first detected you and when (stats 16, 17: tp_missionstats.nut's tp_ms_det_who / tp_ms_det_time). -->
     <head>
         <link type="text/template" href="tpl_sim.rml" />
         <style>
@@ -40,7 +41,7 @@
             <tft_head>$stats:missionStats</tft_head>
             <tft_table>
                 <tft_row><span>$stats:missionTime</span><span>{{ stats[0].value | sim_time }}</span></tft_row>
-                <tft_row><span>$stats:detected</span><span><span data-if="!stats[1].value">$no</span><span data-if="stats[1].value">$yes</span></span></tft_row>
+                <tft_row><span>$stats:detected</span><span><span data-if="!stats[1].value">$no</span><span data-if="stats[1].value">$yes<span data-if="stats[17].value != 0"> (<span data-if="stats[16].value == 1">$tftweaks:det1</span><span data-if="stats[16].value == 2">$tftweaks:det2</span><span data-if="stats[16].value == 3">$tftweaks:det3</span><span data-if="stats[16].value == 4">$tftweaks:det4</span><span data-if="stats[16].value == 5">$tftweaks:det5</span><span data-if="stats[16].value == 6">$tftweaks:det6</span><span data-if="stats[16].value == 7">$tftweaks:det7</span><span data-if="stats[16].value == 8">$tftweaks:det8</span><span data-if="stats[16].value == 9">$tftweaks:det9</span><span data-if="stats[16].value == 10">$tftweaks:det10</span><span data-if="stats[16].value == 11">$tftweaks:det11</span><span data-if="stats[16].value == 12">$tftweaks:det12</span><span data-if="stats[16].value == 13">$tftweaks:det13</span><span data-if="stats[16].value == 14">$tftweaks:det14</span><span data-if="stats[16].value == 15">$tftweaks:det15</span><span data-if="stats[16].value == 16">$tftweaks:det16</span><span data-if="stats[16].value == 17">$tftweaks:det17</span><span data-if="stats[16].value == 18">$tftweaks:det18</span><span data-if="stats[16].value == 19">$tftweaks:det19</span><span data-if="stats[16].value == 20">$tftweaks:det20</span><span data-if="stats[16].value != 0">, </span>{{ stats[17].value | sim_time }})</span></span></span></tft_row>
                 <tft_row><span>$stats:totalLoot</span><span>{{ stats[2].value }} / {{ stats[3].value }}</span></tft_row>
                 <tft_row><span>$stats:pickPocket</span><span>{{ stats[4].value }} / {{ stats[5].value }}</span></tft_row>
                 <tft_row><span>$stats:lockPick</span><span>{{ stats[6].value }}</span></tft_row>

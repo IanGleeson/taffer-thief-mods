@@ -3,7 +3,7 @@
 local STATS = {
     "tp_ms_time", "DrAchDetected", "tp_ms_loot", "tp_ms_lootmax", "DrSPocketOK", "DrSPocketCnt", "DrSLockPick",
     "DrSBackStabs", "DrSKnockout", "DrSAerials", "DrSDmgDealt", "DrSDmgTaken", "DrSHealing", "DrSKills", "DrSInnocent",
-    "DrSBodyFound",
+    "DrSBodyFound", "tp_ms_det_who", "tp_ms_det_time",
 }
 
 local function refresh()
