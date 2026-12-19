@@ -4,7 +4,10 @@ scriptorium hand: the heading in careful temple capitals, then the rest in a hur
 of ruled temple parchment. He knows the graveyard stone by stone and the streets only as far as he ran;
 the temple itself he leaves as a black block (it is theirs now), with the beasts marked where he saw
 them. Two drawings: the graveyard wall, framed as a scribe frames a picture, and the bones in the
-kitchen, done fast. The sheet was folded in four to carry; his cut hand left blood on one corner."""
+kitchen, done fast. The sheet was folded in four to carry; his cut hand left blood on one corner.
+Two-pages pass (2026-12-18): this is page A (sold). The tip about the great chapel's open altar went to page B
+(m13b_chapel.py, the vigil novice's leaf of the great chapel and the way down, found outside the graveyard gate):
+B draws the chapel. The hall-tiles tip moved left into its place."""
 import sys, os, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, shotart as SA, helpers_c as C, vignette as V, tips_c as TC, bestiary as B
@@ -134,16 +137,15 @@ note((1800, 1060), ['the red marks are', 'beasts. keep out', 'of the lamplight']
 note((1690, 1230), ['I do not know the', 'streets past here'], (40, -140), INK, 75, 10)
 
 
-# ---- tips pass (2026-12-18): the bug-woman, and three things a brother would tell a friend of the house
+# ---- tips pass (2026-12-18): the bug-woman, and three things a brother would tell a friend of the house (two-pages
+# pass: the open altar went to page B)
 def tip(xy, lines, seed, size=24, search=80):
     return lay.place_lines(xy, lines, HF, size, INK, spacing=1.15, jitter=J, seed=seed, search=search, outside=True)
 B.entry(pen, lay, (1612, 380), 'bugbeast', 'THE BUG-WOMAN.',
         ['Slow afoot, yet she sendeth her swarm from', 'afar. The sleeping fumes lay her down, but',
          'only the blade endeth her. Meddle not with', 'one, lest thou have to do with all of them.'],
         HF, 24, INK, title_font=HT, title_size=30, pic_w=210, pic_h=200, side='left', seed=131, jitter=J, search=60)
-cx_, cy_, cw_, ch_ = tip((500, 308), ['That way lieth the great chapel. Its altar', 'standeth open, and that is the road', 'they took the brothers by.'], 132, search=40)
-pen.n.arrow((cx_ - cw_ / 2 - 12, cy_ - 8), (156, cy_ + 34), INK, 2.4, seed=132, bend=0.2)          # off the sheet, to the west
-tip((985, 308), ['The tiles of the hall ring', 'under a boot. Tread upon', 'the banner that is fallen.'], 133, search=40)
+tip((620, 308), ['The tiles of the hall ring', 'under a boot. Tread upon', 'the banner that is fallen.'], 133, search=40)
 tip((1345, 1200), ['If thou art come to help', 'us, the brothers that live', 'will not raise a hammer', 'against thee.'], 134, search=40)
 
 paper = C.scriptorium(seed=16)

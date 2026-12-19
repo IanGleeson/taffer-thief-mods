@@ -9,7 +9,10 @@ pictures: a printed engraving of the cathedral front (shot 19) pasted in, its ed
 done on the page by the brother himself.
 Lore/doodle pass (2026-12-18): the Hammer with its light, small, under the moulds on St. Tennor's casting floor,
 and the saint's story in red inside St. Tennor's footprint beside it (the part over the still room: the only
-bare paper inside the footprint)."""
+bare paper inside the footprint).
+Two-pages pass (2026-12-18): this is page B now (found in the yard before the great doors; the candle-seller's
+yard page, m11_yard.py, is page A, sold). The engraving of the cathedral front shows a place on page A, so it went
+there (as the pilgrims' print she sold at her stall); the top left is bare paper now."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, inkmap as K, vignette as V, shotart as SA, helpers_b as B, bestiary as BE, tips_b as T, tips_d as TD
@@ -54,41 +57,8 @@ for k, name in ABOVE:
 lay.place((1104, 170), 'The Winter Passages', 'fraktur', 72, RUB, search=0)
 lay.place((1104, 245), 'beneath the cloister, for the brothers when the snow lies deep', FT, 32, INK, search=0)
 
-# fourth pass (2026-12-16): the engraving cut out of its book along the building's own line, then scorched;
-# the cloister-yard painting gone, a rubbing of the brass before the shrine in its place (shot 20)
-def cut_round(art, margin=10, paper_col=(226, 214, 186), seed=0):
-    """The print on a scrap cut round its own outline in straight scissor cuts (opaque)."""
-    a = np.asarray(art)[..., 3]
-    h, w = a.shape; M_ = margin + 4
-    m = np.zeros((h + 2 * M_, w + 2 * M_), np.uint8); m[M_:M_ + h, M_:M_ + w] = (a > 30).astype(np.uint8) * 255
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8))
-    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * margin + 1, 2 * margin + 1)))
-    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    poly = cv2.approxPolyDP(max(cs, key=cv2.contourArea), 6, True)
-    sh = np.zeros_like(m); cv2.fillPoly(sh, [poly.astype(np.int32)], 255)
-    base = np.ones(m.shape + (3,), np.float32) * np.array(paper_col, np.float32)
-    base *= (0.95 + 0.06 * K.noise(m.shape[0], m.shape[1], 60, seed))[..., None]
-    card = Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert('RGBA')
-    card.alpha_composite(art, (M_, M_))
-    o = np.asarray(card).copy(); o[..., 3] = sh
-    return Image.fromarray(o)
-eng = SA.cut_image(SA.cut_drawing(19, 'facade_print', 'cathedral front', 'engraving'), INK, width=400, seed=19)
-card = cut_round(eng, seed=19)
-card = B.scorch(card, side='r', depth=70, seed=4)
-a = np.asarray(card).copy(); hh, ww = a.shape[:2]
-for (hx, hy, hr) in ((0.86, 0.36, 14), (0.93, 0.66, 9), (0.8, 0.86, 7)):     # holes burnt through, browned round
-    yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
-    n = K.noise(hh, ww, 6, int(hx * 100))
-    d = np.hypot(xx - hx * ww, yy - hy * hh) - hr * (0.7 + 0.6 * n)
-    ring = np.clip(1 - d / 16, 0, 1) * (d > 0)
-    a[..., :3] = (a[..., :3] * (1 - ring[..., None] * 0.85) + np.array([40, 24, 12]) * ring[..., None] * 0.85).astype(np.uint8)
-    a[..., 3] = np.where(d <= 0, 0, a[..., 3])
-card = Image.fromarray(a)
-EX, EY = 385, 312                   # (tips pass: up into the top corner, the margin below is the haunts')
-cw, ch = B.place_card(pen, card, (EX, EY), angle=-2)
-lay.block((EX - cw / 2 - 10, EY - ch / 2 - 10, EX + cw / 2 + 10, EY + ch / 2 + 10))
-lay.place((EX, EY + ch / 2 + 34), 'The Cathedral, before it was shut', FT, 30, INK, search=30)
-
+# fourth pass (2026-12-16): a rubbing of the brass before the shrine (shot 20); (two-pages pass: the engraving of
+# the cathedral front went to page A)
 def rubbing(path, height, seed=0, col=(22, 18, 16)):
     """A heelball rubbing of a floor brass: wax laid in slanting strokes over the plate, the engraved lines
     left as bare paper, the strokes running past the plate's edge here and there, thinner at the foot."""
@@ -179,4 +149,4 @@ lay.block((mx - 205, my - 54, mx - 75, my + 100))
 lay.block(TD.first_hammer(pen, (mx, my + 62), 11, INK, seed=116, w=1.7))
 
 paper = S.parchment(seed=26)
-S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm11_frag.png')); print('ok')
+S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm11b_frag.png')); print('ok')

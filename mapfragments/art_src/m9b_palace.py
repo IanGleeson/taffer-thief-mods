@@ -1,7 +1,14 @@
 """the Lost City, redesign 2 (2026-12-16): the whole buried city, so the place can be found
 around. Brushed in black ink on the back of an old papyrus glyph map (its little figures show through
 backwards). Every quarter named, the water hatched, what lives where marked with small signs and a key,
-and the tower drawn from the market as the maker saw it."""
+and the tower drawn from the market as the maker saw it.
+Two-pages pass (2026-12-18): this is page B now, Sangar's own sheet, found at the porters' camp near the way in.
+It keeps the deep half of the city only, larger: the civic halls, the palace, the tower, the idol's square and
+the lava caves, from where they leave the market (marked TO THE MARKET). The upper city, the caves, the
+library, the houses and the market went to page A (m9_ruins.py, sold), with the way in and the way out, the
+view over the roofs and the carved slab (both redrawn there in its maker's crayon). Kept here: the fire that
+walks (its entry and its signs), the painted coffin, what wakes the lamps, the ladder under the palace and
+his signature. The key lists only the signs that occur on this sheet."""
 import sys, os, re
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, icons as I, vignette as V, frag as G, floors as F, bestiary as BE
@@ -12,12 +19,21 @@ M = G.Mission(9)
 INK = (20, 16, 12)
 SIGNS = [('flame', 'FireElementalYellow', 'FIRE THAT WALKS'), ('beast', '^Burrick$', 'BURRICKS'),
          ('spider', 'Spider', 'SPIDERS'), ('lava', '^amb .*lava|^lava', 'BURNING ROCK'), ('tent', '^Bedroll$', 'SOMEONE CAMPED HERE')]
-# the middle of the city, from the ruins to the palace; the burial ground and the King's Tomb beyond it
-# are left for another sheet
-OFF = r"^(EndMission|Burial Grounds|King's Tomb|C2B|KeeperCamp)( \||$)"     # (matched against the room's whole chain)
-area = M.select(medium=1, exclude=OFF)
-wat = M.select(medium=2, exclude=OFF)
-P = G.Panel(area + wat, (150, 280, 2070, 1340), pad=20, rot=270)
+def objs(pat, gap=70):                          # (moved up: the key lists only the signs that occur on this sheet)
+    keep = []
+    for o in M.objects(pat.strip('^$')):
+        if not re.search(pat, o[4]): continue
+        t = P.T(o)
+        m = cv2.dilate(mall, np.ones((41, 41), np.uint8))
+        if not (0 <= int(t[1]) < m.shape[0] and 0 <= int(t[0]) < m.shape[1] and m[int(t[1]), int(t[0])]): continue
+        if all(np.hypot(t[0] - k[0], t[1] - k[1]) > gap for k in keep): keep.append(t)
+    return keep
+# past the market: the civic halls, the tower, the idol's square, the lava caves and the palace (and the ways to
+# them from the market); the burial ground and the King's Tomb beyond are left off, as before
+BR = r"^(Civic|Tower|A2T|NearStatue|M2A|Arena|M2C|M2T)"
+area = M.select(rooms=BR, medium=1)
+wat = M.select(rooms=BR, medium=2)
+P = G.Panel(area + wat, (140, 300, 1560, 1330), pad=20, rot=270)
 def clean(m, keep=0.004):                       # drop stray bits that aren't part of the city
     n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(m, np.ones((9, 9), np.uint8)))
     tot = st[1:, cv2.CC_STAT_AREA].sum()
@@ -29,9 +45,10 @@ mw = cv2.bitwise_and(mw, mall)
 pen = S.Pen2('brush', col=INK, width=4.5)
 pen.walls(mall, seed=9)
 G.water_hatch(pen.c, mw, spacing=14, amp=2, col=INK, width=1.6, seed=10)
+SIGNS = [sg for sg in SIGNS if objs(sg[1])]
 lay = S.Layout(pen, plan=mall)                  # names first, before the water and the signs fill the floors
 lay.place((560, 170), 'THE OLD CITY', 'brush', 66, INK, search=0)
-lay.place((560, 245), 'UNDER THE RUINS', 'brush', 30, INK, search=0)
+lay.place((560, 245), 'PAST THE MARKET', 'brush', 30, INK, search=0)
 # the key
 kx, ky, kw, kh = lay.place_lines((1770, 1190), ['    ' + s[2] for s in SIGNS] + ['    DEEP WATER'], 'brush', 26, INK, align='l', search=200)
 lh = kh / (len(SIGNS) + 1)
@@ -42,9 +59,7 @@ for k in range(3): pen.n.stroke([(kx - kw / 2 + 2, yy - 8 + k * 8), (kx - kw / 2
 
 
 # the quarters, named where their floors are
-Q = [("THE RUINS ABOVE", r'^UpperCity'), ('CAVES', r'^Caverns$'), ('LIBRARY', r'^Library'), ('HOUSES', r'^Resident'),
-     ('MARKET', r'^Marketplace'), ('CIVIC HALLS', r'^Civic'), ('LAVA CAVES', r'^M2A$'), ('PALACE', r'^Arena'),
-     ('TOWER', r'^Tower'), ('THE IDOL', r'^NearStatue')]
+Q = [('CIVIC HALLS', r'^Civic'), ('LAVA CAVES', r'^M2A$'), ('PALACE', r'^Arena'), ('TOWER', r'^Tower'), ('THE IDOL', r'^NearStatue')]
 def chain0(p):
     ch = M.chain(p); return ch[0] if ch and ch[0] else ''
 PAPER = (214, 196, 150)
@@ -116,12 +131,9 @@ def brushed(n, key, subject, c, cap, height=None, width=None, sides=None, angle=
     pen.n.layer.alpha_composite(art.resize((art.width * 2, art.height * 2)), (int((c[0] - art.width / 2) * 2), int((c[1] - art.height / 2) * 2)))
     lay.block((c[0] - art.width / 2, c[1] - art.height / 2, c[0] + art.width / 2, c[1] + art.height / 2))
     return lambda: lay.place_lines(cap_at or (c[0], c[1] + art.height / 2 + 26), cap, 'brush', 24, INK, search=40)
-caps = [brushed(3, 'roofs_explorer', 'rooftops', (1318, 246), ['THE CITY FROM HIGH UP.', 'THE LANES BURN'], width=330, sides={'l': 0.25, 'b': 0.3},
-                cap_at=(1320, 380)),          # (tips pass: smaller, up in the top middle; its corner holds the fire that walks)
-        brushed(2, 'slab_explorer', 'carved slab', (1690, 790), ['SIGNS CUT', 'IN A STONE'], height=170, angle=4),
-        brushed(4, 'coffin_explorer', 'painted coffin', (1960, 780), ['A PAINTED', 'COFFIN'], height=250, sides={'b': 0.25})]
+caps = [brushed(4, 'coffin_explorer', 'painted coffin', (1880, 860), ['A PAINTED', 'COFFIN'], height=260, sides={'b': 0.25})]
 for c in caps: c()
-# tips pass (2026-12-18): the fire that walks, in the top corner where the rooftops were (picture to come)
+# tips pass (2026-12-18): the fire that walks, in the top corner (picture to come)
 BE.entry(pen, lay, (1790, 400), 'fire elemental', 'FIRE THAT WALKS',
          ['ONE WATER ARROW PUTS IT OUT.', 'FIRE AND BLASTING POWDER', 'DO NOTHING TO IT.', 'IT FACES THE WAY IT DRIFTS.',
           'GO BY WHEN ITS SMOKE', 'TRAILS BACK TOWARD YOU.'], 'brush', 23, INK, title_size=30, pic_h=180, pic_w=230,
@@ -135,12 +147,12 @@ for name, rx in Q:                              # in the widest open floor of th
     QPT[name] = (cx, cy)
     if name == 'LAVA CAVES':                    # named first, just east of them, with a short leader (PALACE then finds its own room)
         w0, _ = S.text_size(name, 'brush', 30)
-        x, y, w, h = lay.place((cx + w0 / 2 + 24, cy - 4), name, 'brush', 30, INK, search=30)
+        x, y, w, h = lay.place((cx + w0 / 2 + 78, cy - 4), name, 'brush', 30, INK, search=30)
         ex = x - w / 2 - 6
         pen.n.stroke([(ex, y), (cx, cy)], 2.2, INK, amp=0.4, seed=7, closed=False)
         pen.n.d.ellipse([(cx - 4) * 2, (cy - 4) * 2, (cx + 4) * 2, (cy + 4) * 2], fill=INK + (255,))
         continue
-    label((cx, cy), name, 32 if len(name) < 12 else 28, own=qm, wide=(name == 'PALACE'), at=(1032, 313) if name == 'HOUSES' else None)   # PALACE's only near spot was on a wall
+    label((cx, cy), name, 32 if len(name) < 12 else 28, own=qm, wide=(name == 'PALACE'))
 S.levels(pen, P, 9, area, M, 2, INK, 'brush', 22, lay=lay, max_labels=6, up_word='UP')
 # below the palace, a room he found (#24): only a small ladder going down, scratched in, no words
 lx, ly = P.T((374.8, -239.9)); lx, ly = lx - 3, ly + 12
@@ -151,15 +163,6 @@ _L([(lx - 5, ly + 13), (lx, ly + 19), (lx + 5, ly + 13)], 5)
 lay.block((lx - 8, ly - 12, lx + 8, ly + 19))
 
 # what lives where: a sign at each, explained in the key (stamped pictograms, the way glyphs are cut)
-def objs(pat, gap=70):
-    keep = []
-    for o in M.objects(pat.strip('^$')):
-        if not re.search(pat, o[4]): continue
-        t = P.T(o)
-        m = cv2.dilate(mall, np.ones((41, 41), np.uint8))
-        if not (0 <= int(t[1]) < m.shape[0] and 0 <= int(t[0]) < m.shape[1] and m[int(t[1]), int(t[0])]): continue
-        if all(np.hypot(t[0] - k[0], t[1] - k[1]) > gap for k in keep): keep.append(t)
-    return keep
 for kind, pat, _ in SIGNS:
     for i, t in enumerate(objs(pat, 260 if kind == 'lava' else 70)):
         x, y = lay.spot(t, 34, 34, search=40)
@@ -170,17 +173,18 @@ for kind, pat, _ in SIGNS:
 pen.n.text((582, 308), 'FOR LORD GERVAISIUS. S.', 'brush', 22, INK)
 lay.block((392, 292, 772, 326))
 
-# the way in and the way out
-for w, txt in [((-156.5, 129.0), 'WAY IN'), ((-108, -173), 'WAY OUT')]:
-    t = P.T(w); S.small_cross(pen, t, INK, 10)
-    label(t, txt, 26, at=(282, 341) if txt == 'WAY IN' else None)      # (WAY IN a little lower than before, clear of the signature's line)
+# where this sheet leaves the market (page A has the market): the ends of the two ways to it nearest it
+mk = np.array([v[:2] for p in M.select(rooms=r'^Marketplace') for v in p['verts']])
+for rx in (r'^M2C', r'^M2T'):
+    vs = np.array([v[:2] for p in M.select(rooms=rx) for v in p['verts']])
+    d = np.min(np.hypot(vs[:, None, 0] - mk[None, :, 0], vs[:, None, 1] - mk[None, :, 1]), axis=1)
+    t = P.T(vs[int(np.argmin(d))]); S.small_cross(pen, t, INK, 10)
+    label(t, 'TO THE MARKET', 24)
 
 
 # what wakes the lamps, in the clear corner below the caves
-lay.place_lines((372, 1188), ['THE OLD LAMPS WAKE', 'FOR ANY FOOT, MINE', "OR A BURRICK'S.", 'A ROOM LIT AHEAD OF', 'YOU IS NOT EMPTY.'],
-                'brush', 24, INK, search=80)
+lay.place_lines((318, 1215), ['THE OLD LAMPS WAKE', 'FOR ANY FOOT, MINE', "OR A BURRICK'S.", 'A ROOM LIT AHEAD OF', 'YOU IS NOT EMPTY.'],
+                'brush', 23, INK, search=10)
 
-# the library: the water got at this part of the sheet
-tomb = S.room_mask(P, M, r"^Library", grow=21)
 paper = S.papyrus(seed=25)
-S.finish(pen, paper, [(tomb, 'wash', 9)]).save(os.path.join(S.ART, 'out', 'm9_frag.png')); print('ok')
+S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm9b_frag.png')); print('ok')

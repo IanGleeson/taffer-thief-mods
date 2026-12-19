@@ -7,10 +7,15 @@ the Inquisitor. His advice down the left; two things you pass on the way down, d
 temple gate in ink straight on the sheet across the fold (shot 15), and the foyer window as a
 watercolour on a cut piece pasted in (shot 17), and the brothers' banner cut down from shot 18.
 Lore/doodle pass (2026-12-18): the brothers' greeting and its answer, with a little hooded novice beside it, in
-the bare top right (under the advice there is no room beside the window)."""
+the bare top right (under the advice there is no room beside the window).
+Two-pages pass (2026-12-18): this is page B now (found at the foot of the stone brother left of the gate; the
+glazier's street-and-gate page, m10_gate.py, is page A, sold). The three pictures show places on page A, so they
+went there, redrawn in his pencil: the gate and its stone brothers, the hall window, the barracks banner. In
+their place one of the coffins drawn in its niche from the level (bottom left), and the Karras lines moved
+down into the bottom right, larger."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
-import kit as S, frag as G, inkmap as K, icons as I, vignette as V, shotart as SA, helpers_b as B, tips_d as TD
+import kit as S, frag as G, inkmap as K, icons as I, vignette as V, helpers_b as B, tips_d as TD
 import cv2, numpy as np
 from PIL import Image
 
@@ -62,18 +67,6 @@ for k, ln in enumerate(ADV):
         S.hand_text(pen, (150 + w_ / 2, y), ln, F, 30, INK, J, 10 + k); lay.block((146, y - 24, 154 + w_, y + 22))
     y += 39 if ln else 26
 
-# the temple gate, drawn from the street in ink on the sheet itself (the fold goes through it): fourth
-# pass, cut out: the arch and the two stone brothers alone, the street under them left out
-HAND = ("a quick, confident pen sketch in brown-black iron-gall ink by a young man who copied pictures in a temple "
-        "scriptorium: fast loose lines drawn once and left, a little cross-hatching in the shadows, some parts only "
-        "suggested, no grey wash")
-gate = SA.cut_image(SA.cut_drawing(15, 'gate_exnovice', 'temple gate and the two hooded statues', HAND), INK, width=560,
-                    sides={'b': 0.3}, seed=15, shake=1.0)
-GX, GY = 1790, 770
-pen.n.layer.alpha_composite(gate.resize((gate.width * 2, gate.height * 2), Image.LANCZOS), (int((GX - gate.width / 2) * 2), int((GY - gate.height / 2) * 2)))
-lay.block((GX - gate.width / 2 - 10, GY - gate.height / 2 - 10, GX + gate.width / 2 + 10, GY + gate.height / 2 + 10))
-lay.place((GX, GY - gate.height / 2 - 34), 'the gate, a stone brother either side', F, 30, INK, jitter=J, seed=40, search=40)
-
 # where it joins the rest of the temple
 def way(world, txt, near, seed):
     t = P.T(world)
@@ -81,54 +74,22 @@ def way(world, txt, near, seed):
 way((-195, -29), 'up to the sparring room', (P.T((-195, -29))[0] - 60, P.T((-195, -29))[1] - 170), 31)
 way((-143, 48), 'up to the storerooms', (P.T((-143, 48))[0] + 230, P.T((-143, 48))[1] + 60), 32)
 way((-76, -36), "the Inquisitor's rooms. don't", (P.T((-76, -36))[0] + 300, P.T((-76, -36))[1] - 30), 33)
-# the foyer window, in watercolour on a piece of paper cut round the window with scissors and pasted in
-def cut_round(art, margin=12, paper_col=(236, 230, 214), seed=0):
-    """The drawing on a scrap cut round its own outline in a few straight scissor cuts (opaque)."""
-    a = np.asarray(art)[..., 3]
-    h, w = a.shape; M_ = margin + 4
-    m = np.zeros((h + 2 * M_, w + 2 * M_), np.uint8); m[M_:M_ + h, M_:M_ + w] = (a > 20).astype(np.uint8) * 255
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
-    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * margin + 1, 2 * margin + 1)))
-    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    c = max(cs, key=cv2.contourArea)
-    poly = cv2.approxPolyDP(c, 7, True)
-    rng = np.random.default_rng(seed); poly = poly + rng.integers(-2, 3, poly.shape)
-    sh = np.zeros_like(m); cv2.fillPoly(sh, [poly.astype(np.int32)], 255)
-    base = np.ones(m.shape + (3,), np.float32) * np.array(paper_col, np.float32)
-    base *= (0.95 + 0.06 * K.noise(m.shape[0], m.shape[1], 60, seed))[..., None]
-    card = Image.fromarray(base.clip(0, 255).astype(np.uint8)).convert('RGBA')
-    card.alpha_composite(art, (M_, M_))
-    o = np.asarray(card).copy(); o[..., 3] = sh
-    return Image.fromarray(o)
-win = SA.cut_image(SA.cut_drawing(17, 'window_exnovice', 'stained-glass window', HAND), INK, height=250, seed=17, keep_tone=True)
-def faded(art, sat=0.38, warm=(1.0, 0.95, 0.84), alpha=0.82):
-    """Cheap watercolours, faded: most of the colour gone out of them, warmed by the paper."""
-    o = np.asarray(art).astype(np.float32).copy()
-    lum = o[..., :3].mean(2, keepdims=True)
-    o[..., :3] = (lum + (o[..., :3] - lum) * sat) * np.array(warm) + np.array([10, 6, 0])
-    o[..., 3] *= alpha
-    return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
-win = faded(win)
-card = cut_round(win, seed=17)
-WX, WY = 390, 1076
-B.glue_marks(pen, (WX - 80, WY - 136, WX + 80, WY + 136), seed=3)
-cw, ch = B.place_card(pen, card, (WX, WY), angle=3, shadow=True)
-lay.block((WX - cw / 2 - 10, WY - ch / 2 - 10, WX + cw / 2 + 10, WY + ch / 2 + 10))
-S.hand_text(pen, (WX + 50, WY + ch / 2 + 34), 'the foyer window, inside the gate', F, 29, INK, J, 41)
-
-# the brothers' banner (shot 18, room BarracksRight), drawn alone in ink; his sleeve has rubbed its foot
-ban = SA.cut_image(SA.cut_drawing(18, 'banner_exnovice', 'banner with crossed hammers', HAND), INK, height=275,
-                   sides={'b': 0.4}, seed=18, shake=1.0)
-BX, BY = 1820, 1125
-pen.n.layer.alpha_composite(ban.resize((ban.width * 2, ban.height * 2), Image.LANCZOS), (int((BX - ban.width / 2) * 2), int((BY - ban.height / 2) * 2)))
-lay.block((BX - ban.width / 2 - 10, BY - ban.height / 2 - 10, BX + ban.width / 2 + 10, BY + ban.height / 2 + 10))
-lay.place_lines((BX - 300, BY - 10), ['their banner. it hangs', 'in the barracks'], F, 28, INK, jitter=J, seed=50, search=60)
 # lore/doodle pass (2026-12-18): the greeting, with a little hooded novice beside it, in the bare top right
 nx_, ny_, nw_, nh_ = lay.place_lines((1840, 300), ['If a brother says', "'Builder walk with thee',", "answer 'And thee.'"], F, 28, INK,
-                                     jitter=J, seed=60, search=80, align='l')
-# Karras lore (user 2026-12-18): the maker is the apprentice Dolan's steam gyr scalded (canon conversation HM2C1501/1503)
-lay.place_lines((1830, 475), ['The burn on my hand is from', "Dolan's steam gyr. Brother Karras", 'offered me a place at his bench', 'after, and I left the Order instead.'], F, 23, INK, jitter=J, seed=71, search=30, align='l')
+                                     jitter=J, seed=60, search=80, align='l')
+# Karras lore (user 2026-12-18): the maker is the apprentice Dolan's steam gyr scalded (canon conversation HM2C1501/1503);
+# two-pages pass: down in the bottom right where the banner was, larger
+lay.place_lines((1840, 1120), ['The burn on my hand is from', "Dolan's steam gyr. Brother Karras", 'offered me a place at his bench', 'after, and I left the Order instead.'], F, 27, INK, jitter=J, seed=71, search=40, align='l')
 nv = lay.spot((nx_ - nw_ / 2 - 62, ny_ + 4), 70, 116, search=40)
 lay.block(TD.novice(pen, nv, 54, INK, seed=61, w=3.2))
+# two-pages pass (2026-12-18): one of the coffins drawn in its niche (from the level), bottom left where the
+# window was
+sc = V.Scene(10, (-187.2, 43.7, -77.0), 10, walls=True)
+v = sc.view((-180.0, 34.0, -71.0), (-187.2, 43.7, -75.5), fov=60, size=(420, 420))
+art = V.ink(v, 'hatch', col=INK, line=2.0, fade=0.35, seed=5)
+CX, CY = 400, 1080
+pen.n.layer.alpha_composite(art.resize((840, 840), Image.LANCZOS), (int((CX - 210) * 2), int((CY - 210) * 2)))
+lay.block((CX - 190, CY - 170, CX + 190, CY + 170))
+S.hand_text(pen, (CX + 20, CY + 196), 'a coffin in its niche', F, 29, INK, J, 42)
 paper = S.laid(seed=13)
-S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm10_frag.png')); print('ok')
+S.finish(pen, paper, []).save(os.path.join(S.ART, 'out', 'm10b_frag.png')); print('ok')

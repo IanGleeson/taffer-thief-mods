@@ -4,7 +4,10 @@ Pass 3 (2026-12-16): the plan larger; every note beside its own place (no long l
 from drawn small where it was (the ape-things in their tunnel, spiders, the fire-thing in its ring,
 the bird idol between its fires, the two huts up in the trees). Two quick sketches from the shots:
 the fire shrine by the way down (a sooty thumbprint on it) and the trees with a hut, which ran into
-the corner that was torn off the page later."""
+the corner that was torn off the page later.
+Two-pages pass (2026-12-18): this is page A (found near the cell; no shop before Escape!). The house above is
+page B now (m12b_house.py, the cook's plan of it as it is now), so the frog things' last lines, the two side by
+side at the front gate, went there; their entry here keeps the rest."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, shotart as SA, helpers_c as C, bestiary as BE, tips_b as T
@@ -96,8 +99,8 @@ lay.block(T.bone_pile(pen, (x, y), 20, INK, seed=124, w=3.4))
 x, y = lay.spot((1206, 752), 48, 50, search=16)            # the third tree, a table at its foot
 lay.block(T.tree_table(pen, (x, y), 25, INK, seed=125, w=4.0))
 BE.entry(pen, lay, (1752, 1064), 'frogbeast', 'FROG THINGS',
-         ['THEY RUN AT YOU AND', 'BURST. SHOOT ONE', 'BEFORE IT SEES YOU.', 'A CLUB WORKS IF YOU', 'NEVER MISS. TWO MORE',
-          'AT THE FRONT GATE,', 'SIDE BY SIDE. ONE', 'ARROW CAN TAKE BOTH.'], 'reenie', 36, INK, title_size=48,
+         ['THEY RUN AT YOU AND', 'BURST. SHOOT ONE', 'BEFORE IT SEES YOU.', 'A CLUB WORKS IF YOU', 'NEVER MISS.'],
+         'reenie', 36, INK, title_size=48,
          pic_h=230, pic_w=170, search=40, jitter=J, seed=130)
 
 # his warnings, each beside its place
