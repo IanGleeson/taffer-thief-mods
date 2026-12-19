@@ -126,10 +126,10 @@ st = P.T((-80, -18))
 B.place_clear(lay, st, 'the still room', FT, (28, 24, 20), INK, search=60)
 
 # ---- tips pass (2026-12-18): the fallen brethren (picture to come) in the margin by the still room
-BE.entry(pen, lay, (400, 960), 'haunt', 'OUR FALLEN BRETHREN',
+BE.entry(pen, lay, (300, 1040), 'haunt', 'OUR FALLEN BRETHREN',
          ['They rise with sword in hand and', 'are swifter than any living man.', 'Flee not, for thou canst not', 'outrun them.',
           'Smite one from behind ere it', 'turneth and one blow sufficeth.', 'Else fire, or the blessed water', 'in plenty.'],
-         FT, 25, INK, title_size=31, pic_h=210, pic_w=200, side='top', search=80, seed=111, title_col=RUB)
+         FT, 23, INK, title_size=26, pic_h=340, pic_w=140, side='left', search=0, seed=111, title_col=RUB)
 # the burning shade on the lowest passage, under St. Vale's
 FS = ['A burning shade walketh', 'the lowest passage. Water', 'driveth it off, and it', 'leaveth a coal of fire', 'where it fled. It', 'returneth ere long.']
 fx, fy, fw, fh = lay.place_lines((1595, 566), FS, FT, 25, INK, search=0)

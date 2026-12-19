@@ -38,6 +38,8 @@ def mnum(pid): return int(str(pid).rstrip('b'))
 def page_of(pid): return MF.B_PAGE[mnum(pid)] if str(pid).endswith('b') else 0
 MAX_PIECES = 20      # pieces (regions) per page (the most a vanilla page has: Bafford p1)
 PIECE_PX = 250 * 250  # page area (px) one piece aims at
+MIN_PIECE_PX = 45 * 45  # a smaller piece (a sliver of floor) joins its neighbour
+TRIGGER = re.compile(r'trig|conversation|voice ?over|VO$', re.I)   # rooms that are triggers, not places
 GRID = 2.0           # ft: the floor boxes' grid
 BAND = 8.0           # ft: a box holds floor within one band of this height
 MAX_BOXES = 1200     # more than this on the GRID grid: a coarser grid
@@ -141,6 +143,21 @@ def pieces(pid):
                     groups = [mem]
                 for g in groups:
                     if g: out.append(dict(name=names.get(room, '?'), mask=mask_of(g), polys=[(e[0], e[1]) for e in g], room=room))
+    # Trigger rooms (small room objects a mission uses to start a conversation or a voice-over, e.g.
+    # ConversationTrigger, TrigSutter, HermitVoiceOver) and slivers aren't places on a map: each joins the
+    # piece it shares the longest edge with (a real room's, where there is one).
+    def merge_into_neighbour(i):
+        grow = cv2.dilate(out[i]['mask'], np.ones((9, 9), np.uint8))
+        cand = [j for j in range(len(out)) if j != i]
+        best = max(cand, key=lambda j: (not TRIGGER.search(out[j]['name']), int(((grow > 0) & (out[j]['mask'] > 0)).sum()),
+                                        out[j].get('room') == out[i].get('room')))
+        out[best]['mask'] = cv2.bitwise_or(out[best]['mask'], out[i]['mask'])
+        out[best]['polys'] += out[i]['polys']
+        out.pop(i)
+    while len(out) > 1:
+        small = [i for i in range(len(out)) if TRIGGER.search(out[i]['name']) or int((out[i]['mask'] > 0).sum()) < MIN_PIECE_PX]
+        if not small: break
+        merge_into_neighbour(min(small, key=lambda i: int((out[i]['mask'] > 0).sum())))
     while len(out) > MAX_PIECES:
         i = min(range(len(out)), key=lambda i: int((out[i]['mask'] > 0).sum()))
         grow = cv2.dilate(out[i]['mask'], np.ones((9, 9), np.uint8))

@@ -11,9 +11,18 @@ import os
 from PIL import Image
 import kit as S, shotart as SA
 
-# creature -> (shot number in shots/index.json, styled key, subject phrase for cut_drawing); filled in once
-# the in-game pictures are taken
-PICS = {}
+# creature -> (shot number in shots/index.json, styled key, subject phrase for cut_drawing). In-game shots of
+# 2026-12-19 (the creature frozen and lit, the camera on a marker), drawn in pencil by shotart.cut_drawing with
+# the crop kept in the index (fire elemental turned grey, the zombie's stray notebook edge painted out by hand)
+PICS = {
+    'burrick': (78, 'burrick', 'burrick'),
+    'fire elemental': (79, 'fire_elemental', 'fire elemental'),
+    'zombie': (80, 'zombie', 'zombie'),
+    'haunt': (81, 'haunt', 'haunt'),
+    'frogbeast': (82, 'frogbeast_w', 'frog beast'),
+    'bugbeast': (83, 'bugbeast', 'bug beast'),
+    'crayman': (84, 'crayman', 'crayman'),
+}
 
 
 def picture(creature, ink, height, hand='pencil sketch', seed=0):

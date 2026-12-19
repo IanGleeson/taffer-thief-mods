@@ -97,7 +97,7 @@ pen.n.arrow((cx_ + lw / 2 + 12, cy_ - 6), (gx - 12, gy + 4), BR, 4, seed=47, ben
 BE.entry(pen, lay, (436, 1068), 'zombie', 'THE DEAD',
          ['Slow, and they hear you long', 'before they see you.', 'Lose one round a corner and', 'it soon forgets you.',
           'A blade only lays it down,', 'and it gets up as you pass.', 'Holy water or a fire arrow', 'keeps it down.'],
-         'hand', 28, BR, title_font='brush', title_size=42, pic_h=240, pic_w=180, search=60, jitter=0.5, seed=71)
+         'hand', 28, BR, title_font='brush', title_size=42, pic_h=370, pic_w=230, search=60, jitter=0.5, seed=71)
 # landmarks: the broken wagon out on De Perrin St.
 wx, wy = P.T((229.0, -491.7))
 lay.block(T.broken_cart(pen, (wx - 8, wy - 30), 22, BR, seed=83, w=2.8))

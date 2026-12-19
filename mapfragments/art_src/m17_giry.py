@@ -45,7 +45,7 @@ E = (int(xs_[np.argmax(ys_ - xs_)]), int(ys_[np.argmax(ys_ - xs_)])) if len(xs_)
 cost = TI.passage_cost(mall)
 mids = TI.traverse(pen, P, cost, [(E, p) for p in pts])
 lay = S.Layout(pen, plan=mall)
-TBAT, NAT, SCAT, KAT, BEAT = (1820, 1050), (1470, 1215), (1820, 1225), (300, 900), (980, 420)
+TBAT, NAT, SCAT, KAT, BEAT = (1820, 1050), (1470, 1215), (1820, 1225), (300, 900), (895, 425)
 S.levels(pen, P, 17, cav, M, 2, INK, 'footlight', 24, lay=lay, max_labels=3)
 TI.stations(pen, lay, pts, [5, 6, 7, 8], INK)
 lay.place((E[0] + 10, E[1] + 40), 'from 3, sheet 1', 'footlight', 22, INK, search=60)
@@ -86,7 +86,7 @@ lead(bb, (bx_, by_), stop=18)
 B.entry(pen, lay, BEAT, 'crayman', 'CRAYMAN.',
         ['Breathes the water, so the', 'pools are his. Turns slow;', 'get round behind him. Face', 'on he parries a sword like',
          "a fencing master, and dead", "he's too heavy to shift.", "The spiders won't follow", 'you into the water.'],
-        'footlight', 22, INK, title_font='carleton', title_size=28, pic_w=220, pic_h=200, side='left', seed=171, search=60)
+        'footlight', 22, INK, title_font='carleton', title_size=28, pic_w=215, pic_h=300, side='left', seed=171, search=0)
 
 paper = S.survey(seed=31)
 S.finish(pen, paper).save(os.path.join(S.ART, 'out', 'm17_frag.png')); print('ok')

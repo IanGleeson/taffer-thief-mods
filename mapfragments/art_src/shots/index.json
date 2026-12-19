@@ -1481,5 +1481,96 @@
   "n": 77,
   "kind": "vista",
   "source": "Steam screenshot, fly-through 2026-12-16"
+ },
+ {
+  "file": "creature_burrick.png",
+  "miss": 4,
+  "n": 78,
+  "kind": "creature",
+  "crop": [
+   0.55,
+   0.08,
+   0.95,
+   0.62
+  ],
+  "source": "in-game shot 2026-12-19: the creature frozen and lit, camera on a marker"
+ },
+ {
+  "file": "creature_fire_elemental.png",
+  "miss": 9,
+  "n": 79,
+  "kind": "creature",
+  "crop": [
+   0.55,
+   0.15,
+   0.95,
+   0.88
+  ],
+  "source": "in-game shot 2026-12-19: the creature frozen and lit, camera on a marker"
+ },
+ {
+  "file": "creature_zombie.png",
+  "miss": 7,
+  "n": 80,
+  "kind": "creature",
+  "crop": [
+   0.3,
+   0.05,
+   0.68,
+   0.94
+  ],
+  "source": "in-game shot 2026-12-19: the creature frozen and lit, camera on a marker"
+ },
+ {
+  "file": "creature_haunt.png",
+  "miss": 11,
+  "n": 81,
+  "kind": "creature",
+  "crop": [
+   0.3,
+   0.02,
+   0.72,
+   0.94
+  ],
+  "source": "in-game shot 2026-12-19: the creature frozen and lit, camera on a marker"
+ },
+ {
+  "file": "creature_frogbeast.png",
+  "miss": 12,
+  "n": 82,
+  "kind": "creature",
+  "crop": [
+   0.38,
+   0.22,
+   0.72,
+   0.84
+  ],
+  "source": "in-game shot 2026-12-19: the creature frozen and lit, camera on a marker"
+ },
+ {
+  "file": "creature_bugbeast.png",
+  "miss": 13,
+  "n": 83,
+  "kind": "creature",
+  "crop": [
+   0.3,
+   0.05,
+   0.66,
+   0.94
+  ],
+  "source": "in-game shot 2026-12-19: the creature frozen and lit, camera on a marker"
+ },
+ {
+  "file": "creature_crayman.png",
+  "miss": 17,
+  "n": 84,
+  "kind": "creature",
+  "crop": [
+   0.2,
+   0.0,
+   0.9,
+   0.94
+  ],
+  "source": "in-game shot 2026-12-19: the creature frozen and lit, camera on a marker"
  }
 ]
