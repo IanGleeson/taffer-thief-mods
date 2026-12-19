@@ -69,7 +69,7 @@ Small changes to how the game works and looks, each switched on or off in Extras
 - **Mission Stats:** the mission's numbers so far (time, loot, knockouts, whether you've been seen...) on a tab of their own in the pause menu.
 - **Shop Rows** and **Shop Sorting:** shorter shop rows, so more fit on the screen, and the lists sorted by type, then by price or campaign order.
 - **Doors Carry On:** a door that stopped against you opens the rest of the way once you're clear.
-- With `tftweaks.dll`, the plugin in the download: the light gem in 32 steps instead of 16 (made on your PC from the remaster's own gem, the first time the game starts with it), climbing ladders and ropes without looking up, walking by default (hold Creep to run), and no company logos at start-up.
+- With `tftweaks.dll`, the plugin in the download: the light gem in 32 steps instead of 16 (made on your PC from the remaster's own gem, the first time the game starts with it), climbing ladders and ropes without looking up, walking by default (hold Creep to run), no company logos at start-up, and subtitles your way: speaker names, loudness marks and sounds such as (Coughing) each on or off, at 50 to 150% size, in missions and cutscenes.
 
 ## Ways to play
 
