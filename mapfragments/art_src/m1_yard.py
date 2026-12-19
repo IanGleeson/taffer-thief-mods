@@ -5,7 +5,10 @@ the table from their own models, the targets, the trees, the gate); the partner'
 and what he glimpsed through the bars drawn small beside them; the lock lesson's door copied into the
 book as an exercise in a ruled box, a corner of it rubbed out with bread and drawn again.
 Lore/doodle pass (2026-12-18): a row of heel-and-toe footprints (the drill) beside the yard; under REMARKS,
-what Artemus made of the drill."""
+what Artemus made of the drill.
+Two-pages pass (2026-12-18): this is page A (found on the yard's table). The lock lesson (lesson 2, the iron
+door off the first hall, with the key drawn again and the rubbed-out keyhole) moved to his next leaf, page B
+(m1b_halls.py), which draws the first halls where that door is."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'styles'))   # the page kit
 import kit as S, frag as G, icons as I, helpers_a as A, shotart as SA, tips_d as TD
@@ -37,24 +40,7 @@ partner = T((-124.1, 267.5)); I.icon(pen, 'guard', partner, 18, GR, 'sketch', se
 ys, xs = np.nonzero(unk); uc = (xs.mean(), ys.mean() - 30)
 pen.n.text(uc, '?', 'hand', 120, GR); lay.block((uc[0] - 40, uc[1] - 64, uc[0] + 40, uc[1] + 64))
 
-# the lock lesson's door, copied into the book as an exercise: the lock plate and key drawn alone (cut
-# out by their own outline), the key drawn again on its own, and a first crooked keyhole rubbed out
-FX, FY = 1690, 1000
-lock = SA.cut_image(SA.cut_drawing(40, 'lock_novice', 'iron lock plate with its keyhole and the key beside it', 'novice'),
-                    GR, height=330, sides={'b': 0.28, 'l': 0.1}, seed=7, shake=2.4)
-A.put(pen, lock, (FX, FY), angle=-3)
-lay.block((FX - lock.width / 2 - 10, FY - lock.height / 2 - 10, FX + lock.width / 2 + 10, FY + lock.height / 2 + 10))
-key = SA.cut_image(SA.cut_drawing(40, 'key_novice', 'old key', 'novice'), GR, width=190, sides={'r': 0.22}, seed=8, shake=2.5)
-KX, KY = FX + lock.width / 2 + 110, FY + 70
-A.put(pen, key, (KX, KY), angle=24)
-lay.block((KX - 110, KY - 90, KX + 110, KY + 90))
-lay.place((KX - 20, KY - 80), 'again', 'hand', 30, GR, jitter=J, seed=22, search=30)
-# his first keyhole, crooked, before he started over (rubbed out after the page is finished)
-EX, EY = FX - lock.width / 2 - 110, FY + 70
-ring = [(EX + 34 * np.cos(t), EY - 30 + 38 * np.sin(t)) for t in np.linspace(0.75 * np.pi, 2.25 * np.pi, 16)]
-pen.n.stroke(ring + [(EX + 30, EY + 70), (EX - 36, EY + 76), ring[0]], 2.8, GR, amp=1.2, seed=41, closed=False)
-pen.n.stroke([(EX - 70, EY - 90), (EX + 60, EY - 96)], 2.2, GR, amp=0.8, seed=42, closed=False)
-lay.place_lines((FX + 40, FY + lock.height / 2 + 60), ['lesson 2. the iron door off the', 'first hall. draw the lock as it is'], 'hand', 32, GR, jitter=J, seed=21, search=40)
+# (the lock lesson moved to his next leaf, page B: the door is off the first hall)
 
 # his words
 tx, ty, tw, th = lay.place((1060, 190), 'the sparring yard', 'hand', 66, GR, jitter=J, seed=1, search=20)
@@ -97,5 +83,4 @@ lay.place_lines((1850, 275), ['Artemus watched the drill', 'today. He said nothi
 paper = S.drillbook(seed=21)
 rooms_only = unk.copy(); rooms_only[790:] = 0          # the hall below them, where the partner waits, stays drawn
 img = S.finish(pen, paper, [(rooms_only, 'unknown:60', 3)])
-img = A.eraser(img, paper, (EX - 70, EY - 100, EX + 60, EY + 100), seed=3, strength=0.86, grey_amt=0.08)     # the first keyhole, rubbed out
 img.save(os.path.join(S.ART, 'out', 'm1_frag.png')); print('ok')

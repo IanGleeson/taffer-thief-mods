@@ -36,16 +36,22 @@ F = {  # page A, n: (page png, title, shop description, scrap note, spot[, False
       "Drawn by a Hammerite novice who got out when the beasts took the temple: the west way in, the graveyard and the streets beside it. There is blood on one corner.", '[-137.5, -33.2, -32.43, 0]'),
  14: ('m14_frag', 'The Maw', "A leaf from a scholar's journal: the way down through the Maw, as far as he got.",
       "A leaf from a scholar's journal, damp and burnt along one side: the way down from the door, place by place, as far as he got.", '[-397.0, 154.0, 171.0, 0, "floor"]'),
- 15: ('m15_frag', "Reuben's and Donal's", "The insides of Reuben's and Donal's houses, as far as anyone in the Guild has seen them.",
-      "Two houses, Reuben's and Donal's, drawn from what could be seen through the windows. Some of it is guesswork.", '[9.6, 8.6, -8.03, 0]'),
+ 15: ('m15_frag', "Reuben's House", "Reuben's house, ground floor, upstairs and cellar, as far as a thief could see through the windows.",
+      "Reuben's house in pencil on cheap paper: the ground floor, a guess at the upstairs, and the cellar, drawn from what could be seen through the windows. Some of it is guesswork.", '[9.6, 8.6, -8.03, 0]'),
  16: ('m16_frag', 'The Gardens and the Water Tower', "The gardens between the towers, and the Water Tower that the other maps leave out.",
       "A garden designer's plan of the grounds between the towers, with the Water Tower drawn in section at the side, floor by floor.", '[84.8, 0.6, -46.97, 90]'),
- 17: ('m17_frag', 'The Caves', "The caves around Giry's home, under the city.",
-      "The caves around Giry's home, drawn by one of Captain Colliard's men sent down after the spiders.", '[47.1, -46.2, -5.75, 0]'),
+ 17: ('m17_frag', "The Caves to Giry's", "A cave surveyor's sheet: the way down from the street past Giry's to the deep water.",
+      "Sheet two of a cave survey by one of Captain Colliard's men: from the street down past Giry's, the swim, and the deep water where the craymen are.", '[-388.0, -362.0, 68.0, 0, "floor"]'),
 }
 
 # page B, n: (page png, title, shop description, scrap note, spot)
 FB = {
+ 1:  ('m1b_frag', 'The First Halls', "A novice's next drill-book leaf: the library, the sight and hearing halls, and the lock lesson.",
+      "Another leaf from the same novice's drill book: the halls from the library to the hearing room, and the lock of the iron door copied out twice.", '[22.0, -4.0, 0.0, 90, "floor"]'),
+ 15: ('m15b_frag', "Donal's House", "Donal's house, drawn from the street by the same thief who watched Reuben's.",
+      "A second sheet by the same hand: Donal's house, the ground floor, a guess at the upstairs, and a cellar he never saw into. The door word of the Downwinders is written at the bottom.", '[-111.3, -39.5, -16.42, 0]'),
+ 17: ('m17b_frag', 'The Caves from the Opera', "Sheet one of the same cave survey: from the opera's cellar door to the old shrine.",
+      "Sheet one of the same survey: from the opera's cellar door through the sewer, past the hermit's hut, to a shrine the surveyor would not enter.", '[-494.0, -298.0, 13.25, 90, "floor"]'),
  3:  ('m3b_frag', 'The Barracks', "The barracks, chapel and officers' quarters above the prison, drawn by a former prisoner.",
       "Scratched on a scrap of wrapping paper with a burnt stick: the barracks, the mess, the chapel and the officers' rooms above the cell blocks. Dikket the heretic drew it after they let him go, for someone who meant to get in through the mines.", '[381.0, 141.0, -132.0, 90, "floor"]'),
  5:  ('m5b_frag', 'A Grand House, Inside', "The builder's plans of a grand house, with a thief's notes in red.",
@@ -54,6 +60,9 @@ FB = {
 # a page's place in the map's order with Taffer's Engine (the game's pages are 100, 200, ...): n: (A key, B key);
 # missing = A first (50), B after the game's pages
 KEYS = {
+ 1:  (50, 150),
+ 15: (650, 750),    # each house after the game's own page of it
+ 17: (150, 160),    # sheet 2 (from the start) after the game's cave picture, sheet 1 just before the opera pages
  3:  (150, 350),    # the mines after the game's cartoon of the mine levels; the barracks after the cell blocks
  5:  (150, 250),    # streets after the game's street map; the house plans after its page of the house
 }
