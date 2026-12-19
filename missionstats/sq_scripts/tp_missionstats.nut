@@ -1,5 +1,5 @@
 // ============================================================================
-//  Mission Stats  v0.1.1  (Taffer's Tweaks)
+//  Mission Stats  v0.2.0  (Taffer's Tweaks)
 //  for Thief: The Dark Project Remastered (Nightdive KEX engine)
 //
 //  The pause menu's Objectives page lists the mission's numbers so far (menu/ext/sim_goals.lua).
@@ -13,7 +13,7 @@
 
 ::TPStats <- {
 
-    VERSION = "0.1.1"
+    VERSION = "0.2.0"
     TAG     = "MissionStats"   // log prefix
     ENABLED = true
     DEBUG   = false
