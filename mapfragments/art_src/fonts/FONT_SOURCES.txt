@@ -12,3 +12,11 @@ build time; not shipped in the mod packages). From github.com/google/fonts:
 Licence texts: https://openfontlicense.org and https://www.apache.org/licenses/LICENSE-2.0
 Added 2026-12-18 (Cragscleft mines page, the foreman's hand):
   JustAnotherHand-Regular.ttf     Just Another Hand    Apache License 2.0 (apache/justanotherhand)
+Added 2026-12-18 (two-pages pass: Undercover's gate page, the glazier; Return's yard page, the candle-seller;
+Bedfellows' chapel page, the vigil novice):
+  PatrickHand-Regular.ttf         Patrick Hand         SIL OFL 1.1 (ofl/patrickhand)
+  Cedarville-Cursive.ttf          Cedarville Cursive   SIL OFL 1.1 (ofl/cedarvillecursive)
+  ShadowsIntoLight.ttf            Shadows Into Light   SIL OFL 1.1 (ofl/shadowsintolight)
+Added 2026-12-18 (two-pages pass: Bafford's street page, the rat-catcher; Bonehoard's upper vaults page, the Hammer builders' survey):
+  CoveredByYourGrace.ttf          Covered By Your Grace SIL OFL 1.1 (ofl/coveredbyyourgrace)
+  Cinzel-wght.ttf                 Cinzel               SIL OFL 1.1 (ofl/cinzel, Cinzel[wght].ttf)

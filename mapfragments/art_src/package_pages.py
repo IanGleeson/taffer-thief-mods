@@ -12,16 +12,16 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pages')   # the 
 F = {  # page A, n: (page png, title, shop description, scrap note, spot[, False = not sold in the shop])
  1:  ('m1_frag', 'The Sparring Yard', "A novice's sketch of the sparring yard and the rooms past the portcullis.",
       "A novice's sketch on the back of a lesson sheet: the sparring yard, the porch, and the rooms behind the portcullis that novices aren't allowed into.", '[-122.2, 197.6, 10.58, 0]'),
- 2:  ('m2_frag', "Bafford's Cellars", "A plan of the cellars under Lord Bafford's manor, drawn by a former servant.",
-      "Drawn by Hettie, a kitchen girl who left Bafford's service last winter. It shows the cellars, the flooded parts and the stairs. She signed it with an H, in one corner.", '[54.9, 41.6, 2.58, 0]'),
+ 2:  ('m2_frag', 'The Street and the Drains', "A rat-catcher's plan of the street round Lord Bafford's manor and the drains under it.",
+      "Drawn in grease pencil on the back of a rat-catcher's handbill: the street round Lord Bafford's manor, the drains under it and their iron lids, and the well that goes down to the water under the house.", '[-15.0, -160.0, -8.0, 0, "floor"]'),
  3:  ('m3_frag', 'The Cragscleft Mines', "The mine under Cragscleft, drawn by the foreman of the last crew that worked it.",
       "Pencilled on the back of an ore tally from the mine office: the old quarry and the mine levels below the works. The man who drew it was foreman of the hired crew that dug there until the dead got up.", '[514.1, 138.4, -143.36, 0]'),
- 4:  ('m4_frag', 'The Burrick Tunnels', "The grave robber Adolpho's sketch of the burrick tunnels under the Halls of Echoing Repose.",
-      "A sketch by Adolpho, a grave robber, of the tunnels under the vaults and where they come up, with the dates of his visits in the margin.", '[110.4, 44.6, 35.52, 0]'),
+ 4:  ('m4_frag', 'The Upper Vaults', "The Hammer masons' survey of the gate and the upper vaults of the Halls of Echoing Repose.",
+      "A copy of the Hammer masons' own survey, made when the halls were built: the gate on the hill, the stair down and the upper vaults, north and south, with every tomb drawn in.", '[350.0, 128.0, 104.0, 0, "floor"]'),
  5:  ('m5_frag', "The Night Watch's Beat", "A night watchman's beat plan of the streets from New Market up to Hightowne.",
       "A City Watch beat plan, filled in by the watchman who walked it: the streets from New Market up through the Old Quarter and Riverside to Hightowne, and every lamp post on the way. The big house at the end is only drawn from outside.", '[150.0, -110.0, 24.0, 0, "floor"]'),
- 6:  ('m6_frag', "Constantine's Mansion", "A rough plan of Constantine's house from the inside, as far as anyone could follow it.",
-      "Three floors of Constantine's house in brown ink on blue paper, drawn, crossed out and drawn again.", '[309.8, -85.8, -69.42, 0]'),
+ 6:  ('m6_frag', "Constantine's Ground Floor", "A thief's plan of Constantine's ground floor and the gardens round it.",
+      "The ground floor of Constantine's house and its gardens in brown ink on blue paper, by a thief who got lost in there.", '[309.8, -85.8, -69.42, 0]'),
  7:  ('m7_frag', 'De Perrin Street', "A copy of the Census Bureau's plan of the houses round De Perrin Street, with a thief's warnings written on it.",
       "A copy of the Census Bureau's plan of the houses round De Perrin Street, inside and out. A thief has written warnings over it.", '[355.0, -480.0, -60.0, 120, "floor"]'),
  9:  ('m9_frag', 'The Old City', "An explorer's map of the old city under the ruins, brushed on the back of a glyph map.",
@@ -46,6 +46,14 @@ F = {  # page A, n: (page png, title, shop description, scrap note, spot[, False
 
 # page B, n: (page png, title, shop description, scrap note, spot)
 FB = {
+ 2:  ('m2b_frag', "Bafford's Cellars", "A plan of the cellars under Lord Bafford's manor, drawn by a former servant.",
+      "Drawn by Hettie, a kitchen girl who left Bafford's service last winter. It shows the cellars, the flooded parts and the stairs. She signed it with an H, in one corner. Someone left it by the well.", '[85.0, 52.0, 12.52, 30, "floor"]'),
+ 4:  ('m4b_frag', 'The Burrick Tunnels', "The grave robber Adolpho's sketch of the burrick tunnels under the Halls of Echoing Repose.",
+      "A sketch by Adolpho, a grave robber, of the tunnels under the vaults and where they come up, with the dates of his visits in the margin.", '[110.4, 44.6, 35.52, 0]'),
+ 6:  ('m6b_frag', "Constantine's Upper Floors", "The same thief's second sheet: the upper floors of Constantine's house.",
+      "A second sheet in the same brown ink on blue paper, numbered 2: the upstairs and the top floor, drawn, crossed out and drawn again.", '[211.2, -18.3, -69.0, 90, "floor"]'),
+ 7:  ('m7b_frag', 'The Canal Side', "The Census Bureau's next sheet: the canal and the houses east of Rubin Street, toward the market.",
+      "Sheet 15 of the Census Bureau's plan of the ward: the canal and the houses east of Rubin Street. It has been folded in four like the thief's other sheet.", '[190.8, -527.5, -44.41, 0]'),
  1:  ('m1b_frag', 'The First Halls', "A novice's next drill-book leaf: the library, the sight and hearing halls, and the lock lesson.",
       "Another leaf from the same novice's drill book: the halls from the library to the hearing room, and the lock of the iron door copied out twice.", '[22.0, -4.0, 0.0, 90, "floor"]'),
  15: ('m15b_frag', "Donal's House", "Donal's house, drawn from the street by the same thief who watched Reuben's.",
@@ -60,6 +68,10 @@ FB = {
 # a page's place in the map's order with Taffer's Engine (the game's pages are 100, 200, ...): n: (A key, B key);
 # missing = A first (50), B after the game's pages
 KEYS = {
+ 2:  (40, 60),      # the street and drains, then the cellars, before the manor's floors
+ 4:  (50, 150),
+ 6:  (50, 150),
+ 7:  (150, 160),    # Census sheets 14 and 15 after the game's street map
  1:  (50, 150),
  15: (650, 750),    # each house after the game's own page of it
  17: (150, 160),    # sheet 2 (from the start) after the game's cave picture, sheet 1 just before the opera pages
