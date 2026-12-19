@@ -1,0 +1,5 @@
+[!meta]
+id = "fr"
+
+[rmlui/tftweaks]
+$statsTab = "Stats"

@@ -1,0 +1,59 @@
+<rml>
+<!-- Taffer's Tweaks, Mission Stats: its own tab on the pause menu (Taffer's Engine 1.9.0, tptweaks/tfengine/tabs.json),
+     the rows the debrief shows at the end. menu/ext/tftweaks_stats.lua fills them each time the page is shown. -->
+    <head>
+        <link type="text/template" href="tpl_sim.rml" />
+        <style>
+            tft_statpage {
+                position: absolute;
+                left: 0dp;
+                top: 40dp;
+                display: block;
+                width: 100%;
+            }
+            tft_head {
+                display: block;
+                font-family: var(--alt-font-family);
+                font-size: 22pt;
+                text-align: center;
+            }
+            tft_table {
+                display: block;
+                width: 70%;
+                margin: 14dp auto 0dp auto;
+                border-top: 1dp #efd7bf;
+            }
+            tft_row {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                height: 50dp;
+                padding: 0dp 14dp 0dp 14dp;
+                font-family: var(--alt-font-family);
+                font-size: 20pt;
+                line-height: 50dp;
+            }
+        </style>
+    </head>
+    <body template="sim">
+        <tft_statpage data-model="thief_goals">
+            <tft_head>$stats:missionStats</tft_head>
+            <tft_table>
+                <tft_row><span>$stats:missionTime</span><span>{{ stats[0].value | sim_time }}</span></tft_row>
+                <tft_row><span>$stats:detected</span><span><span data-if="!stats[1].value">$no</span><span data-if="stats[1].value">$yes</span></span></tft_row>
+                <tft_row><span>$stats:totalLoot</span><span>{{ stats[2].value }} / {{ stats[3].value }}</span></tft_row>
+                <tft_row><span>$stats:pickPocket</span><span>{{ stats[4].value }} / {{ stats[5].value }}</span></tft_row>
+                <tft_row><span>$stats:lockPick</span><span>{{ stats[6].value }}</span></tft_row>
+                <tft_row><span>$stats:backstabs</span><span>{{ stats[7].value }}</span></tft_row>
+                <tft_row><span>$stats:knockouts</span><span>{{ stats[8].value }}</span></tft_row>
+                <tft_row><span>$stats:aerials</span><span>{{ stats[9].value }}</span></tft_row>
+                <tft_row><span>$stats:damageDealt</span><span>{{ stats[10].value }}</span></tft_row>
+                <tft_row><span>$stats:damageTaken</span><span>{{ stats[11].value }}</span></tft_row>
+                <tft_row><span>$stats:healingTaken</span><span>{{ stats[12].value }}</span></tft_row>
+                <tft_row><span>$stats:kills</span><span>{{ stats[13].value }}</span></tft_row>
+                <tft_row><span>$stats:innocentKills</span><span>{{ stats[14].value }}</span></tft_row>
+                <tft_row><span>$stats:bodiesDiscovered</span><span>{{ stats[15].value }}</span></tft_row>
+            </tft_table>
+        </tft_statpage>
+    </body>
+</rml>

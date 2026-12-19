@@ -2,7 +2,7 @@
 -- the rows the debrief shows at the end, with its labels. The game's own statistics are read the way the debrief reads
 -- them (thief.push_stat + thief.refresh_stats fill the thief_goals data model's stats); the time, the loot carried and
 -- the mission's loot are the mission quest values tp_missionstats.nut keeps (the game only works those out at the end).
--- Setting <mod>.missionStats (Extras > Taffer's Engine > Mods), checked each time the page is shown.
+-- Setting <mod>.missionStats (Extras > Taffer's Engine > Mods): "objectives" shows them here; checked each time the page is shown.
 local MOD = tfe_ext.cur_mod or "tftweaks"   -- this mod's name in the mod list (a Workshop item's number too)
 
 local STATS = {
@@ -43,7 +43,7 @@ local ROWS = {
 
 local function enabled()
     local v = type(tfe_call) == "function" and tfe_call("engine.setting", MOD .. ".missionStats") or nil
-    return v ~= "0"
+    return v == "objectives"   -- "tab" (the default): its own pause menu tab instead (menu/tftweaks_stats.rml)
 end
 
 local function refresh()

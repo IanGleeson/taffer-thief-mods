@@ -1,0 +1,6 @@
+{
+  "tabs": [
+    { "menu": "pause", "key": "stats", "label": "$tftweaks:statsTab", "page": "tftweaks_stats.rml", "frame": "objectives", "after": "map",
+      "when": "@self.missionStats=tab" }
+  ]
+}

@@ -1,9 +1,9 @@
-TAFFER'S TWEAKS  0.2.0
+TAFFER'S TWEAKS  0.3.0
 ======================
 
   Small changes to how the game works and looks. Each is switched on or
   off in Extras > Taffer's Engine > Mods (see SETTINGS).
-    Mission Stats    - the mission's numbers so far, in the pause menu
+    Mission Stats    - the mission's numbers so far, on a pause menu tab
     Shop Rows        - shorter shop rows, so more fit on the screen
     Shop Sorting     - the shop's lists sorted by type, then by price
     Light Gem        - the light gem in 32 steps instead of 16
@@ -16,12 +16,16 @@ TAFFER'S TWEAKS  0.2.0
 MISSION STATS
 --------------------------------------------------------------------------
   WHAT IT DOES
-    The pause menu's Objectives page lists the mission's numbers so far
-    under the objectives, the rows the debrief shows when the mission ends:
-    time, whether you've been detected, loot collected (of all the loot in
-    the mission), pockets picked, locks picked, backstabs, knockouts,
-    aerials, damage dealt and taken, healing, kills, innocent kills and
-    bodies discovered.
+    The pause menu gets a Stats tab beside Objectives and Map, with the
+    mission's numbers so far, the rows the debrief shows when the mission
+    ends: time, whether you've been detected, loot collected (of all the
+    loot in the mission), pockets picked, locks picked, backstabs,
+    knockouts, aerials, damage dealt and taken, healing, kills, innocent
+    kills and bodies discovered. PgUp / PgDn and the gamepad's bumpers go
+    through the tabs.
+
+    - The Mission stats setting puts the rows on their own tab (the
+      default), under the objectives instead, or nowhere.
 
     - "Detected?" is the game's own record, the one the Ghost achievement
       goes by.
@@ -64,7 +68,9 @@ SMOOTHER LIGHT GEM
     fine, but the brightest few cover a wide range. Each step is as bright
     as the game's gem at the same light level, so it reads as it always has.
     The frames are made from the remaster's own gem, with its red, yellow
-    and dark side light kept to the same levels as before.
+    and dark side light kept to the same levels as before: the plugin makes
+    them on your PC the first time the game starts (and again if the
+    remaster's gem changes), into tftweaks.kpf.
 
     - Below the game's "low light" level the gem stays at its darkest, as
       before: guards farther than a few feet away can't see you there.
@@ -131,7 +137,7 @@ SETTINGS
   the mission is opened.
 
 NEEDS
-  Taffer's Engine 1.8.0 or later (dxgi.dll in the game folder, with
+  Taffer's Engine 1.9.0 or later (dxgi.dll in the game folder, with
   TFENGINE enabled in Extras > Mods). Taffer's Co-op's download includes it.
   The light gem, ladders, Walk by default and the start-up movies need
   tftweaks.dll, Taffer's Tweaks' plugin for the engine, in the game
@@ -158,4 +164,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 0.2.0
+by Taffer - version 0.3.0

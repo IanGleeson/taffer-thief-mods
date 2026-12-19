@@ -4,8 +4,8 @@
 // tftweaks.kpf. A plugin and a mod of the same name share their settings and their heading on the Mods tab, so
 // these rows sit under "Taffer's Tweaks" with the kpf's own.
 //
-//  - Light gem: 32 frames instead of 16 (tfgem01..32 in the kpf, made by tools/make_gem_frames.py from the
-//    remaster's own gem), each as bright as the game's gem at the visibility it stands for. Below Low light: the darkest frame, as before; Low to
+//  - Light gem: 32 frames instead of 16 (tfgem01..32, made on the player's PC from the remaster's own gem into their
+//    tftweaks.kpf: tftweaks_gem.c), each as bright as the game's gem at the visibility it stands for. Below Low light: the darkest frame, as before; Low to
 //    High light: 22 even steps (the game: 10); High light to 100: 9 even steps (the game: 4), so with the default
 //    13/44 two step edges land at 62.7 and 93.8, where guards 22 ft and 35 ft away first see the player fully.
 //    The edges still come from the player's AI_VisCtrl, so the Smoke Bomb (which raises it) still darkens the gem.
@@ -25,17 +25,22 @@
 // Install: <game>\tfengine\plugins\tftweaks.dll. Log: Saved Games\...\tfengine_<pid>.log, lines "[tftweaks] ...".
 #include <windows.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include "tfe_api.h"
 #include "twk_sigs.h"
+#include <math.h>
 
-#define TWK_VERSION "0.2.0"
+#define TWK_VERSION "0.3.0"
 
 static const TfeApi *api;
 static TfePlugin *me;
 #define LOG(...) api->Log(me, __FILE__, __LINE__, __VA_ARGS__)
 #define AT(rva) (api->exe + (rva))
+
+static void GemLog(const char *fmt, ...);
+#include "tftweaks_gem.c"   // the gem's frames, built on the player's PC from the remaster's own gem
 
 // ---- settings ----------------------------------------------------------------------------------------------------
 static const char SETTINGS[] =
@@ -174,6 +179,16 @@ static void GemUpdateWrap(void)
 
 static const unsigned char GEM_INIT_BYTES[5] = { 0x48, 0x89, 0x5C, 0x24, 0x20 };     // mov [rsp+20h], rbx
 static const unsigned char GEM_UPDATE_BYTES[5] = { 0x48, 0x89, 0x5C, 0x24, 0x10 };   // mov [rsp+10h], rbx
+
+static void GemLog(const char *fmt, ...)
+{
+    char line[400];
+    va_list ap;
+    va_start(ap, fmt);
+    _vsnprintf_s(line, sizeof line, _TRUNCATE, fmt, ap);
+    va_end(ap);
+    LOG("%s", line);
+}
 
 static void GemInstall(void)
 {
@@ -314,6 +329,8 @@ TFE_PLUGIN_EXPORT int TfePluginLoad(const TfeApi *a, TfePlugin *self)
     ReadSettings();
     api->SettingsDeclare(me, SETTINGS);
     api->On(me, TFE_EV_SETTING, OnSetting, NULL);
+    // the frames go into tftweaks.kpf now, before the game mounts it (the gem's setup checks they're there)
+    if (ModListed("thiefee")) GemBuild(api->gameDir, GemLog);
     if (RVA_GEM_INIT && RVA_GEM_UPDATE && RVA_GEM_LED_CALL && RVA_MODEL_REF && RVA_MODEL_UNREF && RVA_MODEL_LOAD &&
         RVA_GEM_OBJ && RVA_GEM_SKIP && RVA_PROP_VIS && RVA_PROP_VISCTRL && RVA_VISCTRL_DEF) GemInstall();
     else LOG("light gem: left out (addresses)");
