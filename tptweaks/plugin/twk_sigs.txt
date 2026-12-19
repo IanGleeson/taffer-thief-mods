@@ -24,3 +24,13 @@ OFF_CLIMB_OBJ      0xC4       exe @0x04F8A16   # physics model: the ladder or ro
 OFF_SUBMODELS      0x11C      exe @0x04F8A28 @0x04F8A3F   # physics model: the submodel array (submodel 0 = the head)
 OFF_PITCH          0x56       exe @0x04F8A2F   # physics model: facing pitch (short; + = down)
 OFF_HEAD_PITCH     0x12       exe @0x04F8A33   # submodel: its pitch, added to the model's
+# subtitles (2026-12-19)
+RVA_SUB_INIT       0x04B8FB0  exe  # void(): the subtitles' start-up (once, at the game's start): enable_* flags, the font, subtitles_show_descr/_volume
+RVA_SUB_FONT_LOAD  0x04B7BF0  exe  # IRes *LoadSubtitleFontResource(const char *dir "intrface/", const char *name "textfont"); subtitles_font_name wins over name
+RVA_SUB_FONT_RELOAD 0x04B94C0 exe  # void(): the subtitles' font released and loaded again (the game: resolution / language changes)
+RVA_SUB_SHOW_DESCR 0xF722A80  exe  # int: subtitles_show_descr (the speaker's name before the line), read by the drawing every frame
+RVA_SUB_SHOW_VOL   0xF722AB0  exe  # int: subtitles_show_volume (1-3 loudness marks left of the line), read by the drawing every frame
+RVA_CC_FONT        0x0064800  exe  # void(kexClosedCaptions *): the cutscene captions' font made again at cc_size * the scale float at +0xB4
+OFF_CC_SCALE       0xB4       exe @0x0064952   # kexClosedCaptions: the scale float the caption font size (cc_size) is multiplied by
+RVA_SUB_TEXT       0x0380710  exe  # const char *(void *loc, const char *key): a subtitle line's text by its "$KEY" (section [subtitles]); a localizer vtable slot
+RVA_CC_ADD         0x00649E0  exe  # void(kexClosedCaptions *, kexStr *line, u64 time left, float): one cutscene caption line shown (the movie's .srt; only caller: the movie captions' update); line +0x10 text, +0x18 length, read only

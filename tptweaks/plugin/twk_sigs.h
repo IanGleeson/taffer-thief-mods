@@ -29,6 +29,15 @@ enum {
     TWK_SIG_OFF_SUBMODELS,
     TWK_SIG_OFF_PITCH,
     TWK_SIG_OFF_HEAD_PITCH,
+    TWK_SIG_RVA_SUB_INIT,
+    TWK_SIG_RVA_SUB_FONT_LOAD,
+    TWK_SIG_RVA_SUB_FONT_RELOAD,
+    TWK_SIG_RVA_SUB_SHOW_DESCR,
+    TWK_SIG_RVA_SUB_SHOW_VOL,
+    TWK_SIG_RVA_CC_FONT,
+    TWK_SIG_OFF_CC_SCALE,
+    TWK_SIG_RVA_SUB_TEXT,
+    TWK_SIG_RVA_CC_ADD,
     TWK_SIG_COUNT
 };
 
@@ -60,6 +69,15 @@ static const SigDef g_twkSigDefs[TWK_SIG_COUNT] = {
     { "OFF_SUBMODELS", 0, 3, 0, "48 8B 87 ?? ?? ?? ?? 0F B7 4F 56 66 03 48 12 66 89 8C 24 B2 00 00 00", 3, 4, 0, "48 8B 87 ?? ?? ?? ?? 48 8D 94 24 B0 00 00 00 0F B7 4F 58", 3, 4, 0x4F9E48u, 0x4F9E5Fu, 0x11Cu },
     { "OFF_PITCH", 0, 3, 0, "0F B7 4F ?? 66 03 48 12 66 89 8C 24 B2 00 00 00", 3, 1, 0, 0, 0, 0, 0x4F9E4Fu, 0, 0x56u },
     { "OFF_HEAD_PITCH", 0, 3, 0, "66 03 48 ?? 66 89 8C 24 B2 00 00 00 48 8B 87 1C 01 00 00", 3, 1, 0, 0, 0, 0, 0x4F9E53u, 0, 0x12u },
+    { "RVA_SUB_INIT", 0, 0, 0, "4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 53 56 57 48 8B EC", 0, 0, 0, 0, 0, 0, 0x4BA3D0u, 0, 0x4BA3D0u },
+    { "RVA_SUB_FONT_LOAD", 0, 0, 0, "48 89 5C 24 08 48 89 74 24 10 55 57 41 56 48 8D AC 24 70 FE FF FF", 0, 0, 0, 0, 0, 0, 0x4B9010u, 0, 0x4B9010u },
+    { "RVA_SUB_FONT_RELOAD", 0, 0, 0, "48 83 EC 28 48 8B 15 ?? ?? ?? ?? 48 85 D2 74 17", 0, 0, 0, 0, 0, 0, 0x4BA8E0u, 0, 0x4BA8E0u },
+    { "RVA_SUB_SHOW_DESCR", 0, 1, 0, "83 3D ?? ?? ?? ?? 00 0F 84 ?? ?? ?? ?? 48 83 7F 10 00", 2, 7, 0, "83 3D ?? ?? ?? ?? 00 0F 95 44 24 38 8B 05 ?? ?? ?? ??", 2, 7, 0x4B87BBu, 0x4B8DBBu, 0xF725C04u },
+    { "RVA_SUB_SHOW_VOL", 0, 1, 0, "83 3D ?? ?? ?? ?? 00 74 0E 83 3D ?? ?? ?? ?? 00 C6 44 24 41 01", 2, 7, 0, "89 05 ?? ?? ?? ?? C7 45 30 14 00 00 00 C7 45 34 28 00 00 00", 2, 6, 0x4B8DDDu, 0x4BA69Du, 0xF725BF8u },
+    { "RVA_CC_FONT", 0, 0, 0, "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 55 41 56 41 57 48 83 EC 50", 0, 0, 0, 0, 0, 0, 0x64980u, 0, 0x64980u },
+    { "OFF_CC_SCALE", 0, 3, 0, "F3 0F 59 85 ?? ?? ?? ?? F3 0F 2C C0 89 44 24 20", 4, 4, 0, 0, 0, 0, 0x64AD2u, 0, 0xB4u },
+    { "RVA_SUB_TEXT", 0, 0, 0, "40 53 48 83 EC 30 48 8B DA 48 85 D2 75 08 33 C0 48 83 C4 30 5B C3 80 3A 24 75 73 E8 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? 48 89 4C 24 20 48 C7 44 24 28 09 00 00 00", 0, 0, 0, 0, 0, 0, 0x3819D0u, 0, 0x3819D0u },
+    { "RVA_CC_ADD", 0, 0, 0, "48 8B C4 48 89 58 08 48 89 70 10 48 89 78 18 55 41 54 41 55 41 56 41 57 48 8D 68 88", 0, 0, 0, 0, 0, 0, 0x64B60u, 0, 0x64B60u },
 };
 
 static unsigned g_twkSigRva[TWK_SIG_COUNT];
@@ -85,3 +103,12 @@ static unsigned g_twkSigRva[TWK_SIG_COUNT];
 #define OFF_SUBMODELS (g_twkSigRva[TWK_SIG_OFF_SUBMODELS])
 #define OFF_PITCH (g_twkSigRva[TWK_SIG_OFF_PITCH])
 #define OFF_HEAD_PITCH (g_twkSigRva[TWK_SIG_OFF_HEAD_PITCH])
+#define RVA_SUB_INIT (g_twkSigRva[TWK_SIG_RVA_SUB_INIT])
+#define RVA_SUB_FONT_LOAD (g_twkSigRva[TWK_SIG_RVA_SUB_FONT_LOAD])
+#define RVA_SUB_FONT_RELOAD (g_twkSigRva[TWK_SIG_RVA_SUB_FONT_RELOAD])
+#define RVA_SUB_SHOW_DESCR (g_twkSigRva[TWK_SIG_RVA_SUB_SHOW_DESCR])
+#define RVA_SUB_SHOW_VOL (g_twkSigRva[TWK_SIG_RVA_SUB_SHOW_VOL])
+#define RVA_CC_FONT (g_twkSigRva[TWK_SIG_RVA_CC_FONT])
+#define OFF_CC_SCALE (g_twkSigRva[TWK_SIG_OFF_CC_SCALE])
+#define RVA_SUB_TEXT (g_twkSigRva[TWK_SIG_RVA_SUB_TEXT])
+#define RVA_CC_ADD (g_twkSigRva[TWK_SIG_RVA_CC_ADD])

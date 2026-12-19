@@ -30,10 +30,11 @@ TWEAKS_SETTINGS = """SETTINGS
 NEEDS
   Taffer's Engine 1.9.0 or later (dxgi.dll in the game folder, with
   TFENGINE enabled in Extras > Mods). Taffer's Co-op's download includes it.
-  The light gem, ladders, Walk by default and the start-up movies need
-  tftweaks.dll, Taffer's Tweaks' plugin for the engine, in the game
-  folder's tfengine\plugins folder (the download has it there). Without it
-  their rows aren't on the Mods tab and the other tweaks work as usual."""
+  The light gem, ladders, Walk by default, the start-up movies and the
+  subtitle settings need tftweaks.dll, Taffer's Tweaks' plugin for the
+  engine, in the game folder's tfengine\plugins folder (the download has
+  it there). Without it their rows aren't on the Mods tab and the other
+  tweaks work as usual."""
 
 FAMILY = """MORE MODS
   One of a set of mods by Taffer. Each works on its own."""
@@ -111,7 +112,9 @@ BUNDLE_INTRO = {
     Doors Carry On   - a door that stopped against you finishes opening
     Ladders          - climb up without looking up
     Walk by Default  - creep unless the Creep key is held
-    Start-up Movies  - no company logos when the game starts""",
+    Start-up Movies  - no company logos when the game starts
+    Subtitles        - speaker names, loudness marks and sound captions
+                       on or off, and the subtitles' size""",
     'tpvisuals': """  Changes to how the original missions look. Each part can be switched
   off on its own (see SETTINGS).
     Night Skies      - a night sky for each mission: moon, clouds and stars
@@ -237,6 +240,26 @@ BODY = {
 
   - Skip the logos (the default), Skip logos and intro, or Play them all.
   - Takes effect the next time the game starts."""),
+'subtitles': ("", """WHAT IT DOES
+  The game puts two things in front of a spoken line: the speaker's name
+  (GUARD:, HAMMERITE:) and one to three marks showing how loud the speaker
+  is (three when close, one when far off). Each can be switched off here,
+  and so can the sounds written into the lines.
+  The Subtitle size row makes the lines smaller or bigger, from 50% to
+  150%, in missions and in cutscenes.
+
+  - Sound captions: the original missions write sounds into the spoken
+    lines, such as (Coughing) or (Humming), so the game's own "Enable
+    Closed Captions" switch (Options > Audio) never hides them. With this
+    row off, a line that is only a sound isn't shown and the others keep
+    their words: "(Muttering) Ahh, it's wet..." becomes "Ahh, it's
+    wet...". A whispered line in brackets stays.
+  - Speaker names off also takes the name off cutscene captions
+    ("Garrett: I have a simple job..."); a narrator's "And he said:"
+    stays.
+  - The size in missions needs the remaster's own look (THIEFEE in Extras
+    > Mods). With the classic look the subtitles keep the game's size;
+    cutscenes still change."""),
 'missionstats': ("MissionStats", """WHAT IT DOES
   The pause menu gets a Stats tab beside Objectives and Map, with the
   mission's numbers so far, the rows the debrief shows when the mission

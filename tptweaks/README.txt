@@ -1,4 +1,4 @@
-TAFFER'S TWEAKS  0.3.0
+TAFFER'S TWEAKS  0.4.0
 ======================
 
   Small changes to how the game works and looks. Each is switched on or
@@ -11,6 +11,8 @@ TAFFER'S TWEAKS  0.3.0
     Ladders          - climb up without looking up
     Walk by Default  - creep unless the Creep key is held
     Start-up Movies  - no company logos when the game starts
+    Subtitles        - speaker names, loudness marks and sound captions
+                       on or off, and the subtitles' size
 
 --------------------------------------------------------------------------
 MISSION STATS
@@ -130,6 +132,30 @@ START-UP MOVIES
     - Takes effect the next time the game starts.
 
 --------------------------------------------------------------------------
+SUBTITLES
+--------------------------------------------------------------------------
+  WHAT IT DOES
+    The game puts two things in front of a spoken line: the speaker's name
+    (GUARD:, HAMMERITE:) and one to three marks showing how loud the speaker
+    is (three when close, one when far off). Each can be switched off here,
+    and so can the sounds written into the lines.
+    The Subtitle size row makes the lines smaller or bigger, from 50% to
+    150%, in missions and in cutscenes.
+
+    - Sound captions: the original missions write sounds into the spoken
+      lines, such as (Coughing) or (Humming), so the game's own "Enable
+      Closed Captions" switch (Options > Audio) never hides them. With this
+      row off, a line that is only a sound isn't shown and the others keep
+      their words: "(Muttering) Ahh, it's wet..." becomes "Ahh, it's
+      wet...". A whispered line in brackets stays.
+    - Speaker names off also takes the name off cutscene captions
+      ("Garrett: I have a simple job..."); a narrator's "And he said:"
+      stays.
+    - The size in missions needs the remaster's own look (THIEFEE in Extras
+      > Mods). With the classic look the subtitles keep the game's size;
+      cutscenes still change.
+
+--------------------------------------------------------------------------
 
 SETTINGS
   Extras > Taffer's Engine, on the Mods tab: each tweak has its own row,
@@ -139,10 +165,11 @@ SETTINGS
 NEEDS
   Taffer's Engine 1.9.0 or later (dxgi.dll in the game folder, with
   TFENGINE enabled in Extras > Mods). Taffer's Co-op's download includes it.
-  The light gem, ladders, Walk by default and the start-up movies need
-  tftweaks.dll, Taffer's Tweaks' plugin for the engine, in the game
-  folder's tfengine\plugins folder (the download has it there). Without it
-  their rows aren't on the Mods tab and the other tweaks work as usual.
+  The light gem, ladders, Walk by default, the start-up movies and the
+  subtitle settings need tftweaks.dll, Taffer's Tweaks' plugin for the
+  engine, in the game folder's tfengine\plugins folder (the download has
+  it there). Without it their rows aren't on the Mods tab and the other
+  tweaks work as usual.
 
 INSTALLING
   1. Copy tftweaks.kpf into the game's "mods" folder, e.g.
@@ -164,4 +191,4 @@ For more detail, put a file called tp_debug.txt (it can be empty) in
 that same folder and load a mission or saved game: every one of
 Taffer's mods then writes what it is doing. Delete the file when done.
 
-by Taffer - version 0.3.0
+by Taffer - version 0.4.0

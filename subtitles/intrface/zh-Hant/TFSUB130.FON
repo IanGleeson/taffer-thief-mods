@@ -1,0 +1,9 @@
+VFONT
+typeface1=NotoSerifTC-Regular.ttf
+size=22
+color1=0,0,0,255
+color2=0,0,0,255
+colorfactor1=1.0,1.0,1.0,0.0
+colorfactor2=0.0,0.0,0.0,0.0
+shadow=1
+shadowoffset=-1,1

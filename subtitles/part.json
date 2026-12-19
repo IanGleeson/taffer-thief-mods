@@ -1,0 +1,6 @@
+{
+	"title": "Subtitles",
+	"author": "Taffer",
+	"version": "0.1.0",
+	"description": "Speaker names, loudness marks and sound captions in spoken lines, each on or off, and the subtitles' size from 50% to 150%, in missions and in cutscenes. Needs tftweaks.dll, Taffer's Tweaks' plugin."
+}

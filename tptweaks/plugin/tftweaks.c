@@ -16,6 +16,14 @@
 //    level: no climbing at all). While climbing, a view that isn't clearly down counts as at least 60 degrees up;
 //    looking clearly down still climbs down with forward, and back still climbs down.
 //  - Start-up movies: the logos (Atari, Kex, NightDive) and the "intro" movie, skipped as -skipmovies would.
+//  - Subtitles: the speaker's name before a line ("GUARD: ") and the loudness marks left of it, each on or off (the
+//    game turns both on in its own cam_ext.cfg and reads them every frame); the lines' size, 50 to 150%: in a
+//    mission the game's font file is swapped for one of tftweaks.kpf's (intrface/TFSUBnnn.FON, the remaster's own
+//    TEXTFONT.FON at another size), in cutscenes the captions' font is made at that share of cc_size. Sound
+//    captions off: the sounds the original missions write into spoken lines ("(Coughing)") taken out, and a line
+//    that is only a sound not shown (tftweaks_subs.c); the game's own closed-captions switch never catches these.
+//    Speaker names off also takes "Garrett: " off cutscene captions, where the movies' .srt files write it into
+//    the text.
 //
 // Stays out (changes nothing) while tftweaks.kpf is off in Extras > Mods, and each part on its own when the game's
 // code isn't what it expects.
@@ -32,7 +40,7 @@
 #include "twk_sigs.h"
 #include <math.h>
 
-#define TWK_VERSION "0.3.0"
+#define TWK_VERSION "0.4.0"
 
 static const TfeApi *api;
 static TfePlugin *me;
@@ -41,6 +49,7 @@ static TfePlugin *me;
 
 static void GemLog(const char *fmt, ...);
 #include "tftweaks_gem.c"   // the gem's frames, built on the player's PC from the remaster's own gem
+#include "tftweaks_subs.c"  // sounds taken out of subtitle lines
 
 // ---- settings ----------------------------------------------------------------------------------------------------
 static const char SETTINGS[] =
@@ -57,15 +66,34 @@ static const char SETTINGS[] =
     "  { \"key\": \"startMovies\", \"label\": \"Start-up movies\", \"type\": \"choice\", \"default\": \"logos\","
     "    \"choices\": [ { \"value\": \"all\", \"label\": \"Play them all\" }, { \"value\": \"logos\", \"label\": \"Skip the logos\" },"
     "                   { \"value\": \"none\", \"label\": \"Skip logos and intro\" } ],"
-    "    \"help\": \"The company logos, and the intro movie before the main menu. From the next time the game starts.\" }"
+    "    \"help\": \"The company logos, and the intro movie before the main menu. From the next time the game starts.\" },"
+    "  { \"heading\": \"Subtitles\" },"
+    "  { \"key\": \"subNames\", \"label\": \"Speaker names\", \"type\": \"onoff\", \"default\": true,"
+    "    \"help\": \"Who is talking, before each line (GUARD:, HAMMERITE:), in missions and in cutscenes. Off leaves only the words.\" },"
+    "  { \"key\": \"subMarks\", \"label\": \"Loudness marks\", \"type\": \"onoff\", \"default\": true,"
+    "    \"help\": \"The one to three marks before a line: three when the speaker is close, one when far off.\" },"
+    "  { \"key\": \"subSounds\", \"label\": \"Sound captions\", \"type\": \"onoff\", \"default\": true,"
+    "    \"help\": \"Sounds written into spoken lines, such as (Coughing) or (Humming). Off hides a line that is only a sound and keeps the words of the rest.\" },"
+    "  { \"key\": \"subSize\", \"label\": \"Subtitle size\", \"type\": \"choice\", \"default\": \"100\","
+    "    \"choices\": [ { \"value\": \"50\", \"label\": \"50%\" }, { \"value\": \"60\", \"label\": \"60%\" }, { \"value\": \"70\", \"label\": \"70%\" },"
+    "                   { \"value\": \"80\", \"label\": \"80%\" }, { \"value\": \"90\", \"label\": \"90%\" }, { \"value\": \"100\", \"label\": \"100%\" },"
+    "                   { \"value\": \"110\", \"label\": \"110%\" }, { \"value\": \"120\", \"label\": \"120%\" }, { \"value\": \"130\", \"label\": \"130%\" },"
+    "                   { \"value\": \"140\", \"label\": \"140%\" }, { \"value\": \"150\", \"label\": \"150%\" } ],"
+    "    \"help\": \"How big subtitles are, in missions and in cutscenes. In missions it needs the remaster's own look (thiefee) on.\" }"
     "] }";
 
-static volatile int g_gemOn, g_walkOn, g_ladderOn;
+static volatile int g_gemOn, g_walkOn, g_ladderOn, g_subNames, g_subMarks, g_subSounds, g_subSize;
 static void ReadSettings(void)
 {
     g_gemOn = api->SettingInt(me, "lightGem", 1);
     g_ladderOn = api->SettingInt(me, "ladderUp", 1);
     g_walkOn = api->SettingInt(me, "walkDefault", 0);
+    g_subNames = api->SettingInt(me, "subNames", 1);
+    g_subMarks = api->SettingInt(me, "subMarks", 1);
+    g_subSounds = api->SettingInt(me, "subSounds", 1);
+    int size = api->SettingInt(me, "subSize", 100);
+    if (size < 50) size = 50; else if (size > 150) size = 150;
+    g_subSize = (size + 5) / 10 * 10;   // the font files come in steps of 10
 }
 
 // ---- the mod list --------------------------------------------------------------------------------------------------
@@ -308,12 +336,146 @@ static void MoviesInstall(void)
     }
 }
 
+// ---- subtitles ---------------------------------------------------------------------------------------------------------
+// The subtitles' start-up (RVA_SUB_INIT, once as the game starts) reads subtitles_show_descr and subtitles_show_volume
+// into two flags the drawing reads every frame: kept here as the game had them, and cleared while the setting is off.
+// The size: the start-up (and the game's font reload) asks LoadSubtitleFontResource for "textfont" in intrface/;
+// the remaster's is a VFONT text file (Podkova, size=17), and tftweaks.kpf carries the same at 50..150% as
+// TFSUB050..TFSUB150 (also in ja/, zh-Hans/, zh-Hant/ with those languages' typefaces). Without the remaster's look
+// (thiefee) the game's textfont is a bitmap font: left as it is. A subtitles_font_name in the player's cam_ext.cfg
+// wins over both. Cutscene captions are a Kex font made at cc_size times a scale float: raised for that one call.
+typedef void (*SubInitFn)(void *, void *, void *);
+typedef void *(*FontLoadFn)(const char *dir, const char *name);
+typedef void (*CcFontFn)(unsigned char *cc);
+typedef const char *(*SubTextFn)(void *loc, const char *key);
+typedef void (*CcAddFn)(void *cc, unsigned char *line, unsigned long long left, float f);
+static CcAddFn volatile ccAddNext;
+static SubTextFn volatile subTextNext;
+static SubInitFn volatile subInitNext;
+static FontLoadFn volatile subFontNext;
+static CcFontFn volatile ccFontNext;
+static int g_subDescr = -1, g_subVol = -1;   // the game's own flags after its start-up (-1: not run yet)
+static int g_subVector;                      // the remaster's look is on: its textfont is the VFONT the files copy
+static unsigned char *g_cc;                  // the captions' object, once its font has been made
+
+static void SubFlagsApply(void)
+{
+    if (g_subDescr < 0) return;
+    *(int *)AT(RVA_SUB_SHOW_DESCR) = g_subNames ? g_subDescr : 0;
+    *(int *)AT(RVA_SUB_SHOW_VOL) = g_subMarks ? g_subVol : 0;
+}
+
+static void SubInitWrap(void *a, void *b, void *c)
+{
+    subInitNext(a, b, c);
+    g_subDescr = *(int *)AT(RVA_SUB_SHOW_DESCR);
+    g_subVol = *(int *)AT(RVA_SUB_SHOW_VOL);
+    LOG("subtitles: the game's speaker names %s, loudness marks %s", g_subDescr ? "on" : "off", g_subVol ? "on" : "off");
+    SubFlagsApply();
+}
+
+static void *SubFontWrap(const char *dir, const char *name)
+{
+    if (g_subSize != 100 && g_subVector && name && _stricmp(name, "textfont") == 0) {
+        char mine[16];
+        _snprintf_s(mine, sizeof mine, _TRUNCATE, "tfsub%03d", g_subSize);
+        void *font = subFontNext(dir, mine);
+        if (font) { LOG("subtitles: font %s (%d%%)", mine, g_subSize); return font; }
+        LOG("subtitles: font %s not found (tftweaks.kpf?), the game's size is kept", mine);
+    }
+    return subFontNext(dir, name);
+}
+
+static void CcFontWrap(unsigned char *cc)
+{
+    if (cc) g_cc = cc;
+    if (!cc || g_subSize == 100) { ccFontNext(cc); return; }
+    float *scale = (float *)(cc + OFF_CC_SCALE), keep = *scale;
+    *scale = keep * (float)g_subSize / 100.0f;
+    ccFontNext(cc);
+    *scale = keep;
+}
+
+// a line's text, read each time it is drawn: without its sounds while Sound captions is off
+static const char *SubTextWrap(void *loc, const char *key)
+{
+    const char *text = subTextNext(loc, key);
+    if (g_subSounds || !text) return text;
+    static char bufs[4][SUB_TEXT_MAX];   // the game copies the text at once; a few in turn to be safe
+    static int next;
+    next = (next + 1) & 3;
+    return SubSoundsOut(text, bufs[next], SUB_TEXT_MAX);
+}
+
+// a cutscene caption line (a kexStr: +0x10 the text, +0x18 its length): without "Garrett: " while Speaker names is
+// off. The game only reads the line here, so a copy that starts after the name is passed; nothing of the game's changes.
+static void CcAddWrap(void *cc, unsigned char *line, unsigned long long left, float f)
+{
+    if (!g_subNames && line) {
+        const char *text = *(const char **)(line + 0x10);
+        size_t len = *(size_t *)(line + 0x18);
+        int skip = text && len < 4096 ? SubNameSkip(text, len) : 0;
+        if (skip) {
+            unsigned char copy[0x28];
+            memcpy(copy, line, sizeof copy);
+            *(const char **)(copy + 0x10) = text + skip;
+            *(size_t *)(copy + 0x18) = len - (size_t)skip;
+            ccAddNext(cc, copy, left, f);
+            return;
+        }
+    }
+    ccAddNext(cc, line, left, f);
+}
+
+// a new size from the settings page: both fonts made again, as the game does when the screen size changes
+static void SubSizeApply(void)
+{
+    if (g_subDescr >= 0 && g_subVector && subFontNext) ((VoidFn)AT(RVA_SUB_FONT_RELOAD))();
+    if (g_cc && ccFontNext) CcFontWrap(g_cc);
+}
+
+static const unsigned char SUB_INIT_BYTES[5] = { 0x4C, 0x89, 0x44, 0x24, 0x18 };   // mov [rsp+18h], r8
+static const unsigned char SUB_FONT_BYTES[5] = { 0x48, 0x89, 0x5C, 0x24, 0x08 };   // mov [rsp+8], rbx
+static const unsigned char CC_FONT_BYTES[5] = { 0x48, 0x89, 0x5C, 0x24, 0x08 };    // mov [rsp+8], rbx
+static const unsigned char CC_ADD_BYTES[7] = { 0x48, 0x8B, 0xC4, 0x48, 0x89, 0x58, 0x08 };   // mov rax,rsp; mov [rax+8],rbx
+static const unsigned char SUB_TEXT_BYTES[9] = { 0x40, 0x53, 0x48, 0x83, 0xEC, 0x30, 0x48, 0x8B, 0xDA };   // push rbx; sub rsp,30h; mov rbx,rdx
+
+static void SubInstall(void)
+{
+    if (RVA_SUB_INIT && RVA_SUB_SHOW_DESCR && RVA_SUB_SHOW_VOL &&
+        api->Wrap(me, AT(RVA_SUB_INIT), SUB_INIT_BYTES, sizeof SUB_INIT_BYTES, (void *)SubInitWrap, (void *volatile *)&subInitNext, "tftweaks (subtitles' start-up)"))
+        LOG("subtitles: names and marks in");
+    else LOG("subtitles: the start-up couldn't be wrapped, names and marks left out");
+    g_subVector = ModListed("thiefee");
+    if (!g_subVector) LOG("subtitles: the remaster's look (thiefee) is off, the mission subtitles keep the game's size");
+    else if (RVA_SUB_FONT_LOAD && RVA_SUB_FONT_RELOAD &&
+        api->Wrap(me, AT(RVA_SUB_FONT_LOAD), SUB_FONT_BYTES, sizeof SUB_FONT_BYTES, (void *)SubFontWrap, (void *volatile *)&subFontNext, "tftweaks (subtitles' font)"))
+        LOG("subtitles: size in");
+    else LOG("subtitles: the font loader couldn't be wrapped, the mission subtitles keep the game's size");
+    if (RVA_CC_FONT && OFF_CC_SCALE &&
+        api->Wrap(me, AT(RVA_CC_FONT), CC_FONT_BYTES, sizeof CC_FONT_BYTES, (void *)CcFontWrap, (void *volatile *)&ccFontNext, "tftweaks (cutscene captions' font)"))
+        LOG("subtitles: cutscene size in");
+    else LOG("subtitles: the captions' font couldn't be wrapped, cutscenes keep the game's size");
+    if (RVA_SUB_TEXT &&
+        api->Wrap(me, AT(RVA_SUB_TEXT), SUB_TEXT_BYTES, sizeof SUB_TEXT_BYTES, (void *)SubTextWrap, (void *volatile *)&subTextNext, "tftweaks (subtitle lines' text)"))
+        LOG("subtitles: sound captions in");
+    else LOG("subtitles: the lines' text couldn't be wrapped, sound captions left out");
+    if (RVA_CC_ADD &&
+        api->Wrap(me, AT(RVA_CC_ADD), CC_ADD_BYTES, sizeof CC_ADD_BYTES, (void *)CcAddWrap, (void *volatile *)&ccAddNext, "tftweaks (cutscene caption lines)"))
+        LOG("subtitles: cutscene speaker names in");
+    else LOG("subtitles: the captions' lines couldn't be wrapped, cutscenes keep their speaker names");
+}
+
 // ---- the plugin --------------------------------------------------------------------------------------------------------
 static void OnSetting(int event, void *data, void *user)
 {
     (void)event; (void)user;
+    int oldSize = g_subSize;
     ReadSettings();
-    if (data && _stricmp((const char *)data, "walkDefault") == 0) CreepApply();
+    const char *key = (const char *)data;
+    if (key && _stricmp(key, "walkDefault") == 0) CreepApply();
+    if (key && (_stricmp(key, "subNames") == 0 || _stricmp(key, "subMarks") == 0)) SubFlagsApply();
+    if (key && _stricmp(key, "subSize") == 0 && g_subSize != oldSize) SubSizeApply();
 }
 
 static const TfeSigTable g_twkTable = { "tftweaks", g_twkSigDefs, TWK_SIG_COUNT, g_twkSigRva, NULL, NULL, NULL };
@@ -338,6 +500,7 @@ TFE_PLUGIN_EXPORT int TfePluginLoad(const TfeApi *a, TfePlugin *self)
     else LOG("ladders: left out (addresses)");
     if (RVA_CREEPON && RVA_PLAYER_CTRL) WalkInstall(); else LOG("walk by default: left out (addresses)");
     if (RVA_LOGO_JE && RVA_INTRO_JNE) MoviesInstall(); else LOG("start-up movies: left out (addresses)");
+    SubInstall();
     LOG("loaded (Taffer's Engine %s)", api->engineVersion);
     return 1;
 }
