@@ -81,11 +81,11 @@
                         desc = "The Hammer masons' survey of the gate and the upper vaults of the Halls of Echoing Repose." },
                   b = { title = "The Burrick Tunnels", page = 2, spot = [94.5, 42.5, 34.0, 0, "floor"], key = 150,
                         desc = "The grave robber Adolpho's sketch of the burrick tunnels under the Halls of Echoing Repose." } }
-        miss5  = { a = { title = "The Night Watch's Beat", spot = [208.7, -24.5, -24.46, 0], key = 150,
+        miss5  = { a = { title = "The Night Watch's Beat", spot = [208.7, -24.5, -24.34, 0], key = 150,
                         desc = "A night watchman's beat plan of the streets from New Market up to Hightowne." },
-                  b = { title = "A Grand House, Inside", page = 3, spot = [7.1, -278.6, 43.04, 0], key = 250,
+                  b = { title = "A Grand House, Inside", page = 3, spot = [7.1, -278.6, 43.16, 0], key = 250,
                         desc = "The builder's plans of a grand house, with a thief's notes in red." } }
-        miss6  = { a = { title = "Constantine's Ground Floor", spot = [289.0, 73.5, -69.56, 0], key = 50,
+        miss6  = { a = { title = "Constantine's Ground Floor", spot = [289.0, 73.5, -69.42, 0], key = 50,
                         desc = "A thief's plan of Constantine's ground floor and the gardens round it." },
                   b = { title = "Constantine's Upper Floors", page = 2, spot = [210.3, -16.5, -69.0, 90, "floor"], key = 150,
                         desc = "Another sheet from that thief: the upper floors of Constantine's house." } }
@@ -93,7 +93,7 @@
                         desc = "A copy of the Census Bureau's plan of the houses round De Perrin Street, with a thief's warnings written on it." },
                   b = { title = "The Canal Side", page = 2, spot = [219.0, -487.0, -77.0, 0, "floor"], key = 160,
                         desc = "The Census Bureau's next sheet: the canal and the houses east of Rubin Street, toward the market." } }
-        miss9  = { a = { title = "Under the Old Quarter", spot = [-193.8, 30.2, 175.51, 0], key = 150,
+        miss9  = { a = { title = "Under the Old Quarter", spot = [-193.8, 30.2, 175.64, 0], key = 150,
                         desc = "A scavenger's map of the ruined city under the Old Quarter, up to the market." },
                   b = { title = "The Old City, Past the Market", page = 2, spot = [189.0, 22.0, -0.5, 0, "floor"], key = 160,
                         desc = "Sangar's map of the civic halls, the palace, the tower and the lava caves." } }
@@ -103,13 +103,13 @@
                         desc = "A former novice's crib of the crypts under the temple." } }
         miss11 = { a = { title = "The Cathedral Grounds", spot = [18.5, -38.5, 0.0, 0, "floor"], key = 50,
                         desc = "The cathedral yard, the cemetery and the lane behind the cloister, from the memory of the woman who kept the candle stall at the gate." },
-                  b = { title = "The Winter Passages", page = 3, spot = [-75.8, 39.3, -9.56, 0], key = 250,
+                  b = { title = "The Winter Passages", page = 3, spot = [-75.8, 39.3, -9.42, 0], key = 250,
                         desc = "The passages under the cloister that the brothers used when the snow was deep." } }
         miss12 = { a = { title = "Under the Mansion", spot = [78.5, 219.5, -92.5, 0, "floor"], key = 50,
                         desc = "The caves under Constantine's mansion, where the beasts live." },
                   b = { title = "The House Since the Trees Came", page = 2, spot = [192.5, -32.0, -69.0, 0], key = 150,
                         desc = "The cook's plan of Constantine's ground floor and yard, and what she knows of upstairs." }, shop = false }
-        miss13 = { a = { title = "The West Streets", spot = [-188.45, -66.47, -42.18, 90], key = 50,
+        miss13 = { a = { title = "The West Streets", spot = [-188.45, -66.47, -42.04, 90], key = 50,
                         desc = "A novice's plan of the west way into the Hammer temple, made after the beasts took it." },
                   b = { title = "The Great Chapel", page = 7, spot = [-167.9, -40.4, -44.42, 0], key = 350,
                         desc = "A novice's pencil plan of the great chapel and the way down under its altar, to the first cave." } }
@@ -117,13 +117,13 @@
                         desc = "The first leaf of a scholar's journal: the way down through the Maw from the door to the ice." },
                   b = { title = "Further Down", page = 2, spot = [-137.0, -80.0, -133.3, 90, "floor"], key = 150,
                         desc = "A later leaf from the scholar's journal: the cocoon caves, the great tree and the pit." } }
-        miss15 = { a = { title = "Reuben's House", spot = [16.4, -17.7, 14.44, 0], key = 650,
+        miss15 = { a = { title = "Reuben's House", spot = [16.4, -17.7, 14.58, 0], key = 650,
                         desc = "Reuben's house, ground floor, upstairs and cellar, seen through the windows." },
-                  b = { title = "Donal's House", page = 8, spot = [-106.4, -318.9, -9.18, 0], key = 750,
+                  b = { title = "Donal's House", page = 8, spot = [-106.4, -318.9, -9.04, 0], key = 750,
                         desc = "Donal's house, seen from the street by the thief who watched Reuben's." } }
-        miss16 = { a = { title = "The Gardens", spot = [-11.8, -58.45, -40.56, 90], key = 150,
+        miss16 = { a = { title = "The Gardens", spot = [-11.8, -58.45, -40.42, 90], key = 150,
                         desc = "The gardens between the towers, by the man who laid them out." },
-                  b = { title = "The Bridges", page = 5, spot = [-132.4, 170.7, 8.91, 0], key = 350,
+                  b = { title = "The Bridges", page = 5, spot = [-132.4, 170.7, 9.03, 0], key = 350,
                         desc = "The cistern keeper's rounds: the bridges between the towers, the middle tower as far as he may go, and the Water Tower cut through." } }
         miss17 = { a = { title = "The Caves to Giry's", spot = [-492.5, -297.5, 15.5, 0, "floor"], key = 150,
                         desc = "A cave surveyor's sheet: from the street past Giry's to the deep water." },
@@ -508,7 +508,7 @@
         local z = (s.len() > 4 && s[4] == "floor") ? hit.z : s[2];
         local o = Object.BeginCreate(Object.Named(ArchName(p)));
         Object.SetName(o, "TP_MapScrap_Level_" + p);
-        Object.Teleport(o, vector(s[0], s[1], z + 0.15), vector(0, 0, s[3]));
+        Object.Teleport(o, vector(s[0], s[1], z + 0.2), vector(0, 0, s[3]));   // (the scroll reaches 0.2 ft below its middle)
         Object.EndCreate(o);
         // hold it where it was put (lying on a table it would otherwise slide or drop through);
         // picking it up still works
