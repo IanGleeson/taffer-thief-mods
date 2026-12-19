@@ -308,17 +308,19 @@ static int GemWriteKpf(const char *path, const unsigned char *z, size_t n, const
     memset(eocd, 0, sizeof eocd);
     P32(eocd, 0x06054b50); P16(eocd + 8, total); P16(eocd + 10, total); P32(eocd + 12, (unsigned)cen.n); P32(eocd + 16, cdAt);
     GPut(&out, eocd, sizeof eocd);
+    int cenBad = cen.bad;
     free(cen.p);
-    if (out.bad) { free(out.p); log("light gem: out of memory writing tftweaks.kpf"); return 0; }
+    if (out.bad || cenBad) { free(out.p); log("light gem: out of memory writing tftweaks.kpf"); return 0; }
     char tmp[MAX_PATH];
-    _snprintf_s(tmp, sizeof tmp, _TRUNCATE, "%s.tmp", path);
+    if (_snprintf_s(tmp, sizeof tmp, _TRUNCATE, "%s.tmp", path) < 0) { free(out.p); log("light gem: the game folder's path is too long - the game's gem is kept"); return 0; }   // (review) a cut name could be the kpf itself
     FILE *f = NULL;
     int ok = !fopen_s(&f, tmp, "wb") && f && fwrite(out.p, 1, out.n, f) == out.n;
     if (f && fclose(f)) ok = 0;
     free(out.p);
     if (!ok || !MoveFileExA(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        DWORD err = GetLastError();
         DeleteFileA(tmp);
-        log("light gem: tftweaks.kpf couldn't be written (%lu) - the game's gem is kept", GetLastError());
+        log("light gem: tftweaks.kpf couldn't be written (%lu) - the game's gem is kept", err);
         return 0;
     }
     return 1;
@@ -369,7 +371,7 @@ static int GemBuild(const char *gameDir, GemLogFn log)
     for (int s = 0; s < 7; s++) { unsigned o = U32(md + 82 + 4 * s); if (o > uvOff && o < uvEnd) uvEnd = o; }   // the next section
     int stems = 0;
     for (size_t i = 0; i + 11 <= mesh->usize; i++) if (!memcmp(md + i, "ND-lightgem", 11)) stems++;
-    if (stems != 2 || uvOff < 110 || uvEnd > mesh->usize) { log("light gem: UICRY01.bin isn't laid out as it was - the game's gem is kept"); goto done; }
+    if (stems != 2 || uvOff < 110 || uvEnd > mesh->usize || uvOff >= uvEnd || uvEnd - uvOff < 8) { log("light gem: UICRY01.bin isn't laid out as it was - the game's gem is kept"); goto done; }
     for (int k = 1; k <= GEM_FRAMES_N; k++) {
         GBuf *b = &files[nf].data;
         _snprintf_s(files[nf].name, sizeof files[nf].name, _TRUNCATE, "obj/tfgem%02d.bin", k);
